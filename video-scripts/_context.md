@@ -30,7 +30,7 @@ A video script is the **narration + visual plan for a short, pre-recorded, anima
 |---|---|---|
 | **Video script** (this type) | Pre-recorded, narration + Manim animation, no avatar | Visual-first explanation or worked-example walkthrough, built once, watched any number of times |
 | **Teacher notes package** (`notes-packages/`) | Live instruction, SHOW/SAY/CUE | A real teacher in the room, adjusting in real time, cueing students to write |
-| **STEAM capstone video** (`_courses/steam/`) | Student-produced | Students document *their own* design process — a different use case entirely; don't confuse the two naming-wise |
+| **STEAM capstone video** (`steam/`) | Student-produced | Students document *their own* design process — a different use case entirely; don't confuse the two naming-wise |
 | **Avatar explainer pipeline** (`scripts/_context.md`, `videos/character/`) | Lip-synced character over slides/screen-recording | A separate, already-built pipeline this video type does **not** use — do not route a 3B1B-style script through `scripts/make_explainer_video.py` |
 | **Three Act Math video** (`research/three-act-math-research.md`) | A short clip or photo used to launch a lesson's Act 1 | A hook *pattern* borrowed into the concept-explainer arc below — not a full video of this type |
 
