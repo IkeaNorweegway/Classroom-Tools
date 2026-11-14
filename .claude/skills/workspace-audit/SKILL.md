@@ -9,13 +9,13 @@ Compare what is on disk against the rules in `CLAUDE.md` and `_status.md`, and r
 
 ## Fast path
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File ".claude/skills/workspace-audit/scripts/audit.ps1"
+```bash
+python3 .claude/skills/workspace-audit/scripts/audit.py
 ```
 
-Add `-Detail` to list every finding instead of the first 10 per check. Exit 0 = no drift. Exit 1 = drift found. Bloat and info never fail the run.
+Add `--detail` to list every finding instead of the first 10 per check (`--max N` changes the cap). Exit 0 = no drift. Exit 1 = drift found. Bloat and info never fail the run.
 
-The script is PowerShell because this machine has no Python or Node on the PATH.
+The script uses only the Python standard library and works out the repo root from its own location, so it runs in any checkout or worktree.
 
 ---
 
@@ -60,7 +60,7 @@ The script is PowerShell because this machine has no Python or Node on the PATH.
 
 ## Workflow
 
-1. **Run the script** and read the whole output. Use `-Detail` when a check is truncated and the hidden rows matter.
+1. **Run the script** and read the whole output. Use `--detail` when a check is truncated and the hidden rows matter.
 2. **Triage before reporting.** The script matches patterns, so judge each finding:
    - `UNBUILT_REF` is mostly planned materials in a course context's suite table, or naming examples in `CLAUDE.md`. Only raise the ones that look like a renamed or deleted file.
    - `SUPERSEDED_VERSION` marked `STILL REFERENCED` is live on the site. Do not propose removing it until the link in `src/` is repointed.
@@ -83,15 +83,16 @@ Do not write the report to a file unless the user asks for one.
 
 ## Accepting an exception
 
-When the user decides a finding is fine as it is, record it in the config block at the top of `scripts/audit.ps1` so it stops reappearing:
+When the user decides a finding is fine as it is, record it in the config block at the top of `scripts/audit.py` so it stops reappearing:
 
 | To accept... | Edit |
 |---|---|
-| A new subject folder and its prefix | `$PrefixMap` |
-| A file that belongs at the repo root | `$RootFiles` |
-| A file with no version number | `$NameAllow` |
-| A larger always-read file | `$AlwaysRead` (line budget per file) or `$AlwaysReadBytes` |
-| A new top-level materials folder | `$MaterialRoots` / `$ContextRoots` |
+| A new subject folder and its prefix | `PREFIX_MAP` |
+| A file that belongs at the repo root | `ROOT_FILES` |
+| A file with no version number | `NAME_ALLOW` |
+| A larger always-read file | `ALWAYS_READ` (line budget per file) or `ALWAYS_READ_BYTES` |
+| A tracked file allowed over 2 MB | `LARGE_FILE_ALLOW` |
+| A new top-level materials folder | `MATERIAL_ROOTS` / `CONTEXT_ROOTS` |
 
 Raise a size budget only when the user chooses to. The point of the budget is to make growth a decision.
 
