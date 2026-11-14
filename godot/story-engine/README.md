@@ -6,7 +6,7 @@ Four games run on it:
 - **CEFL Town** (`games/cefl_town/`, the default): five areas of 60 × 45 tiles, laid out like a plus sign: **Downtown** in the middle, **College Campus** north, **School Grounds** west, **Shopping District** east, **Neighbourhoods** south. Realistic streets (sidewalks, parking lane, two traffic lanes, bike lane), crossings with lights, moving traffic that stops at red lights and for you, people strolling, parked cars, patios, a duck pond. All 26 v1 buildings and 13 townspeople keep their names; every building has its 9 × 7 room. Walking off the end of a street fades into the next area; a big arch at each crossing names the area ahead, and the first 12 tiles of the next area show past the edge. With no mission: walk around and meet people.
 - **Payday** (`games/payday/`, CEFL 7-IT, `game=payday`): the first v1 mission on the five-area town. It extends the CEFL Town game, so the maps and people are the same. The pay model is v1's, checked cent for cent against the v1 JavaScript. All four chapters, the soft gate between them, the Pay-O-Matic mystery and the report, and a **live shift** at every paycheque: about two minutes on the job's own 3D work floor, with a new twist each paycheque (nine jobs). Not yet: help requests, news, Town Mail and the wallet.
 - **Rosa's Corner Café** (`games/demo_cafe/`, CEFL 9-EX1, sample numbers): the engine demo. Open it with `game=demo` (`?game=demo` on the web).
-- **The Measure of the Realm** (`games/realm/`, Math 9, `game=realm`): not CEFL. A year-long fantasy quest, one chapter per Math 9 topic; Chapter 1 (Rational numbers) is built. Its own maps and the Blender model packs in `assets/realm/`. Design: `_courses/math-9/realm-game/`.
+- **The Measure of the Realm** (`games/realm/`, Math 9, `game=realm`): not CEFL. A year-long fantasy quest, one chapter per Math 9 topic; Chapter 1 (Rational numbers) is built. Its own maps and the Blender model packs in `assets/realm/`. Design: `_courses/math-9/realm-game/`. Dialogue and cut-scene captions are shown by Dialogic 2 (`addons/dialogic`, `engine/dialogic_bridge.gd`, style `games/realm/dialogic_style.tres`); a new scene can be written as a `.dtl` and played with `T.timeline("res://…dtl")` (example: `games/realm/timelines/example.dtl`), or dropped into a cut scene as a `{ timeline: "res://…dtl" }` shot.
 
 Neither is linked from the site yet.
 
@@ -21,6 +21,7 @@ Neither is linked from the site yet.
 | `engine/core/money.gd` | Money in cents, typed-money parsing, clock text. |
 | `engine/world/art.gd` | 2D drawing still used by the interface: portraits, speech bubbles, product icons, the colour swatches on the character screen. |
 | `engine/world/map_data.gd` | A map built from a game's dictionary (format at the top of the file). A map can give its ground as rect fills or as a whole grid (`ground`), plus `draws` (fountain, bridge, field) and `districts`. |
+| `engine/world/ldtk_map.gd` | LDtk levels to those map dictionaries: reads a `.ldtk` project (inline or external levels) as JSON, turns its IntGrid into ground kinds and its entities into props, buildings, links and spots. Works headless and in an export; conventions at the top of the file. |
 | `engine/world3d/art3d.gd` | All 3D drawing: ground tiles with curbs and markings, six building styles that size themselves to any footprint (civic, campus, glass, shop, industry, house), every prop, rooms, chamber shells (cave, cellar, ice, vault; floors `c_rock`, `c_flag`, `c_ice`, `c_vault`), people (built once per look). |
 | `engine/world3d/world3d.gd` | The map on screen: walking tile by tile (keys, or tap to walk with `AStarGrid2D`), doors and edge links, people, the gold goal marker and the edge arrow, the follow camera (mouse wheel zooms), sections built and freed as you walk, the start of each neighbouring area shown past its edge, see-through buildings, traffic and traffic lights, strollers, ducks, customers walking during a business day. A map can carry `traffic` and `walkers` (format above `_setup_life`). |
 | `engine/live_shift.gd` | A live shift: a job model running in real time on its own work floor. Customers walk in and stand where the model says, with a patience ring; you walk to a station (Space or tap) and a work card docks at the bottom while the clock keeps running (Gentle: half speed while a card with buttons is open, and a gold arrow at the most urgent station). Number keys press card buttons; Esc/P or any panel pauses. Test player: `auto=` finishes a shift with the model's bots; `shift=play` walks the real floor (`ts=4` speeds time, `park=<s>` stops at the first station for screenshots). |
@@ -45,10 +46,13 @@ Neither is linked from the site yet.
 | `tests/test_payday.gd` | Payday's model: the Pay Card matches its formula, every boss mistake is worth $5, and bots on 1,800 runs (a careful planner always wins, even with every shift poor; doing nothing never does; planning from gross pay never does at 19 or 24). `-- dump=FILE` writes the grid that `tests/payday/compare.sh` checks against v1 (`tests/payday/v1_ref.cjs` runs v1's own model in Node). |
 | `tests/test_jobs.gd` | The nine live shifts: bots on every twist, Gentle and Real (`-- job=grocer n=40 v=1`). Passes when a careful bot gets great at least 90% of the time, a steady (slower) bot gets poor at most a quarter of the time, idle and random players never reach ok, and every station on every floor can be reached. |
 | `tests/test_nav.gd` | From the start: every door, doorstep, thing and person can be reached, and every room has a way out (`-- game=town`, `demo` or `payday`). A game whose people move with the story lists the states to check in `nav_states()`. |
+| `tests/test_ldtk_map.gd` | LDtk to map data, on a small project written on the fly: ground kinds, the kinds override, level fields, every entity kind, a point field, the bake, an external level, a broken file, and MapData taking the result. |
 | `tests/perf_walk.gd` | Walks across the whole town in a window and reports frames per second, the slowest frame, and sections built and freed. |
 | `tests/test_chamber.gd` | Puzzle chambers and cut scenes on the lab game: pushing into walls, blocks and onto plates; the reset lever; the saved state; a wrong test then a right one (tier "second"); a scene skipped half way still makes its story changes and gives back the camera, top bar and input. |
+| `tests/test_dialogic.gd` | The Dialogic bridge on a fake town: a line list, a question's chosen index, a `.dtl` timeline, speakers and `{name}`, and `ui.open`/`cur` restored. A windowed run is the reliable form: Dialogic 2.0-alpha-20 aborts while a headless process shuts down after drawing text, so check the `DIALOGIC-TEST` line rather than the exit code. |
 | `games/lab/game.gd` | The engine lab (`game=lab`, not on the site): one short cut scene and one ice-cave puzzle (push −5/6, −3/4, 1/2, 2/3 onto the frost line in order). Use it to try engine changes to scenes and chambers. |
 | `tests/shot.gd` | Runs the game and saves a screenshot (`go=map,x,y[,zoom]` puts you anywhere once the steps are done). |
+| `tools/ldtk_bake.gd` | Bakes every `.ldtk` under `games/` (or the paths given) into `<level>.map.json`; run by `scripts/ldtk_bake.sh`. |
 | `main.gd` | Picks the game: `game=town` (default) or `game=demo`. |
 
 ## Making a new game
@@ -62,6 +66,16 @@ func d1_order(T) -> void:
 	await T.shop_order("Lin's Wholesale", "Rosa's notes: …")
 ```
 
+## Levels in LDtk
+
+Levels are drawn in [LDtk](https://ldtk.io/) and played by the engine like any other map dictionary. Three steps:
+
+1. Put the `.ldtk` project under `games/<game>/levels/` and author it in LDtk. One LDtk cell is one tile. The layer named `ground` (or the first IntGrid layer) is the ground, value 0 being the level's `base`; entities named `prop`, `building`, `link`, `door`, `spot` and `person` become map entries, and every other entity field is copied through; level fields `name`, `base`, `room` and `map` set the map's name, base kind, room block, and merge extra keys last (conventions at the top of `engine/world/ldtk_map.gd`).
+2. Bake it: `scripts/ldtk_bake.sh games/<game>/levels` writes `<level>.map.json` beside each `.ldtk` (no arguments: every game). Check the `.map.json` in with the level. A game runs on the baked file, which is why an exported build works — Godot ships an imported `.ldtk` as a scene and cannot read the source file.
+3. In the game: `LDtkMap.maps("res://games/<game>/levels/<name>.map.json")` (or the `.ldtk` path in the editor and tests) returns `{ map id: map dictionary }`, and `map_dict(level, defs)` converts one level. Story changes (a bridge that falls, a frozen pond) stay in the game code, overriding the baked map as the Realm's `maps.gd` does.
+
+The editor plugin `addons/ldtk-importer` (heygleeson's, MIT, 2.0.1, enabled in Project Settings) opens `.ldtk` files in Godot for looking at levels and checking entities. Its TileMap output is 2D and is not the pipeline: the game reads the level JSON, not the imported scene.
+
 ## Testing (no window needed)
 
 ```sh
@@ -74,6 +88,9 @@ godot --headless --path godot/story-engine -s res://tests/test_jobs.gd          
 godot --path godot/story-engine --resolution 1366x768 -s res://tests/shot.gd -- game=payday debug=1 auto=right shift=play shift_only=grocer:2 park=28 wait=42 out=/abs/shot.png   # one live shift on screen
 godot --headless --path godot/story-engine -s res://tests/test_nav.gd -- game=town      # can you walk everywhere?
 godot --headless --path godot/story-engine -s res://tests/test_chamber.gd -- game=lab debug=1 auto=right hold=puzzle   # puzzle chambers and cut scenes
+godot --headless --path godot/story-engine -- game=realm debug=1 auto=right quit=1 dialogic=1   # Realm with Dialogic: read AUTO-RESULT, not the code (alpha 20 aborts on headless shutdown)
+godot --headless --path godot/story-engine -s res://tests/test_ldtk_map.gd                   # LDtk levels to map data
+godot --headless --path godot/story-engine res://tests/test_dialogic.tscn                       # Dialogic bridge: read DIALOGIC-TEST
 godot --path godot/story-engine --resolution 1366x768 -s res://tests/shot.gd -- game=lab debug=1 auto=right scene=lab_open wait=3 out=/abs/shot.png   # a cut scene on screen
 godot --path godot/story-engine --resolution 1366x768 -s res://tests/perf_walk.gd -- debug=1 auto=right   # frame rate on a walk across town
 scripts/playtest_town2.sh OUTDIR "auto=right seed=7" "auto=wrong seed=3 pick=rand"  # play-through probe: transcript, walking check on every map, OUTDIR/digest.md

@@ -14,6 +14,7 @@
 #   await T.shop_order(title, note) · await T.shop_plan(note) · var res = await T.shop_run(event) · await T.ledger(res)
 #   var st = await T.live_shift(job, { seed, real, p, boss, boss_at, hour })   a job's live shift on its work floor (engine/live_shift.gd)
 #   await T.scene(id, shots)                       a cut scene: camera moves, captions, story changes (engine/cutscene.gd)
+#   await T.timeline(path)                         a Dialogic 2 timeline (.dtl): dialogue or a cut scene, Realm only
 #   var r = await T.puzzle(cfg)                    a walk-in puzzle in a chamber map (engine/chamber.gd) → like T.ask's result
 #   T.give / take / has · T.flag / set_flag · T.remember / knows / trust · T.log_line · T.advance / set_time · T.go(map, x, y, dir)
 #   T.banner(kicker, title) · T.toast(text) · T.confetti() · T.save()
@@ -40,6 +41,7 @@ const TownMap = preload("res://engine/ui/town_map.gd")
 const LiveShift = preload("res://engine/live_shift.gd")
 const Frac = preload("res://engine/core/frac.gd")
 const Cutscene = preload("res://engine/cutscene.gd")
+const DialogicBridge = preload("res://engine/dialogic_bridge.gd")
 const Chamber = preload("res://engine/chamber.gd")
 const ModelView = preload("res://engine/ui/model_view.gd")
 const PRONOUNS := {"they": ["they", "them", "their"], "she": ["she", "her", "her"], "he": ["he", "him", "his"]}
@@ -71,7 +73,10 @@ var reduce_motion := false
 var people_def := {}
 var live                               # the live-shift runner (engine/live_shift.gd)
 var cutscene                           # the cut-scene runner (engine/cutscene.gd)
+var dialogic                           # Dialogic 2 bridge (engine/dialogic_bridge.gd); Realm only
+var dialogic_on := false
 var chamber                            # the puzzle-chamber runner (engine/chamber.gd)
+var _music: AudioStreamPlayer = null    # one music cue at a time (ElevenLabs tracks)
 var _auto_wait := 0
 var _hold_seen := 0
 
@@ -84,6 +89,11 @@ var S: Dictionary:
 func start(def) -> void:
 	D = def
 	_read_args()
+	# Realm uses Dialogic for dialogue. Headless runs keep the old textbox unless dialogic=1 is passed:
+	# Dialogic alpha 20 crashes while shutting down a headless process after it has drawn a timeline.
+	dialogic_on = str(D.get("id")).begins_with("realm") and DisplayServer.get_name() != "headless"
+	if args.has("dialogic"):
+		dialogic_on = str(args["dialogic"]) != "0"
 	for id in D.maps():
 		maps[id] = MapData.new(id, D.maps()[id])
 	people_def = D.people()
@@ -110,9 +120,17 @@ func start(def) -> void:
 	cutscene = Cutscene.new()
 	cutscene.T = self
 	add_child(cutscene)
+	dialogic = DialogicBridge.new()
+	dialogic.T = self
+	dialogic.enabled = dialogic_on
+	add_child(dialogic)
 	chamber = Chamber.new()
 	chamber.T = self
 	add_child(chamber)
+	_music = AudioStreamPlayer.new()
+	_music.name = "Music"
+	_music.volume_db = -8.0
+	add_child(_music)
 	if _map_view() != null:
 		ui.add_hud_button("Map", open_town_map)
 	ui.add_hud_button("Bag", open_bag)
@@ -584,6 +602,9 @@ func fill(text: String) -> String:
 
 
 func say(who: String, text) -> void:
+	if dialogic_on and dialogic and dialogic.enabled:
+		await dialogic.say(who, text)
+		return
 	var lines: Array = text if text is Array else [text]
 	for line in lines:
 		var sp := _speaker(who)
@@ -599,6 +620,8 @@ func say(who: String, text) -> void:
 
 ## best: the option the test player picks for "right" (the last one for "wrong").
 func choose(who: String, text: String, options: Array, best := 0) -> int:
+	if dialogic_on and dialogic and dialogic.enabled:
+		return await dialogic.choose(who, text, options, best)
 	var sp := _speaker(who)
 	var shown := []
 	for o in options:
@@ -709,7 +732,7 @@ func calc(o: Dictionary) -> String:
 ##       shows this button, which shows the hint), why?, show?: Callable(body), unit? ("°C"), traps?: [[value, feedback]],
 ##       judge?: Callable(value) → extra line for a wrong value, on_wrong?: Callable(value), lose? (no answer shown after the
 ##       last try: returns "lost"), tries? (override), record? (false: not in the report), right_line? }
-## → "first" | "second" | "later" (| "lost"). A rounded decimal for a repeating answer says "close" and is not a try.
+## → "first" | "second" | "third" (right on the last Gentle try) | "later" (shown the answer) (| "lost"). A rounded decimal for a repeating answer says "close" and is not a try.
 func frac(o: Dictionary) -> String:
 	var ans: Array = o.answer if o.answer is Array else Frac.parse(str(o.answer))
 	var p: Dictionary = ui.open_panel(o.get("title", "Check your answer"), o.get("kicker", ""))
@@ -760,7 +783,7 @@ func frac(o: Dictionary) -> String:
 			bad.call("Close, but that decimal is rounded. Give it as a fraction.")
 			return
 		if c.ok:
-			st.tier = ["first", "second", "later"][mini(st.tries, 2)]
+			st.tier = ["first", "second", "third"][mini(st.tries, 2)]
 			var line: String = o.get("right_line", "Right: %s." % ans_text)
 			if not c.simplest:
 				line += " (Simplest form: %s.)" % Frac.text(ans)
@@ -850,6 +873,23 @@ func typed(o: Dictionary) -> String:
 func flag(k: String, default = null) -> Variant: return Story.flag(S, k, default)
 func set_flag(k: String, v) -> void: Story.set_flag(S, k, v)
 func remember(who: String, note := "", t := 0) -> void: Story.remember(S, who, note, t)
+
+
+# ── Music (ElevenLabs tracks in assets/realm2/music) ──
+func music(path: String, loop := false) -> void:
+	if _music == null or DisplayServer.get_name() == "headless":
+		return
+	var st = load(path)
+	if st == null:
+		push_warning("[Realm] music track not found: " + path)
+		return
+	_music.stream = st
+	_music.play()
+
+
+func stop_music() -> void:
+	if _music != null:
+		_music.stop()
 func knows(who: String, note: String) -> bool: return Story.knows(S, who, note)
 func trust(who: String) -> int: return Story.trust(S, who)
 func log_line(text: String) -> void: Story.log_line(S, text)
@@ -960,6 +1000,17 @@ func box(kind: String, title: String, build: Callable, solve: Callable, kicker :
 func scene(id: String, shots: Array, replay := false) -> void:
 	_trace("scene " + id)
 	await cutscene.play(id, shots, replay)
+
+
+## A Dialogic 2 timeline (.dtl), for dialogue or a cut scene authored in Dialogic. Realm only.
+## Text is filled like T.say's ({name}, {they}); speakers resolve to person ids or display names.
+## auto_secs > 0 gives a one-line caption a timer (a tap or key still advances it early).
+func timeline(path: Variant, auto_secs := 0.0) -> void:
+	_trace("timeline " + str(path))
+	if dialogic_on and dialogic and dialogic.enabled:
+		await dialogic.play_timeline(path, auto_secs)
+	else:
+		push_warning("[Realm] T.timeline needs the Dialogic bridge: " + str(path))
 
 
 ## A walk-in puzzle in a chamber (engine/chamber.gd). Returns { tier, first, picks, worked }.
@@ -1434,11 +1485,13 @@ func report_sections() -> Array:
 	var rows := []
 	for k in S.answers:
 		var a: Dictionary = S.answers[k]
-		rows.append([a.label, {"first": "Right on the first try", "second": "Right on the second try", "later": "Shown the answer"}.get(a.tier, a.tier)])
+		rows.append([a.label, {"first": "Right on the first try", "second": "Right on the second try", "third": "Right on the third try", "later": "Shown the answer"}.get(a.tier, a.tier)])
 	if rows.size():
 		out.append({"title": "Checked answers", "rows": rows})
 	for k in S.typed:
-		out.append({"title": "In my own words", "text": "%s\n\n%s" % [S.typed[k].prompt, S.typed[k].text]})
+		var plain := RegEx.new()
+		plain.compile("\\[/?[a-z_]+(=[^\\]]*)?\\]")
+		out.append({"title": "In my own words", "text": "%s\n\n%s" % [plain.sub(str(S.typed[k].prompt), "", true), S.typed[k].text]})
 	var log_rows := []
 	for l in S.log:
 		log_rows.append(["%s %d" % [_log_unit(), int(l.day)], l.text])
@@ -1511,12 +1564,15 @@ func _avatar_screen() -> void:
 		_avatar_pick()
 		return
 	var look: Dictionary = P.look.duplicate()
+	var pick_look: bool = not ("avatar_looks" in D) or D.avatar_looks   # false: a set hero, so only name, pronouns and mode
 	var st := {"mode": "gentle"}
 	var p: Dictionary = ui.open_panel(str(D.avatar_title) if "avatar_title" in D else "Make your character", "New game", true)
 	var body: VBoxContainer = p.body
 	var top: HBoxContainer = ui.hbox(16)
-	var preview: Control = ui.pic("portrait", 120, look)
-	top.add_child(preview)
+	var preview: Control = null
+	if pick_look:
+		preview = ui.pic("portrait", 120, look)
+		top.add_child(preview)
 	var col: VBoxContainer = ui.vbox(8)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_child(ui.label("Your first name", "Strong"))
@@ -1548,21 +1604,22 @@ func _avatar_screen() -> void:
 			b.pressed.connect(func(): look[key] = i; preview.look = look; preview.queue_redraw())
 			flow.add_child(b)
 		body.add_child(flow)
-	swatches.call("Skin", "skin", Art.SKIN)
-	swatches.call("Hair colour", "hair", Art.HAIR)
-	body.add_child(ui.label("Hair", "Strong"))
-	var hflow := HFlowContainer.new()
-	hflow.add_theme_constant_override("h_separation", 6)
-	var hg := ButtonGroup.new()
-	for i in Art.HAIR_STYLES.size():
-		var b: Button = ui.button(Art.HAIR_STYLES[i])
-		b.toggle_mode = true
-		b.button_group = hg
-		b.button_pressed = int(look.get("hair_style", 0)) == i
-		b.pressed.connect(func(): look.hair_style = i; preview.look = look; preview.queue_redraw())
-		hflow.add_child(b)
-	body.add_child(hflow)
-	swatches.call("Shirt", "shirt", Art.SHIRT)
+	if pick_look:
+		swatches.call("Skin", "skin", Art.SKIN)
+		swatches.call("Hair colour", "hair", Art.HAIR)
+		body.add_child(ui.label("Hair", "Strong"))
+		var hflow := HFlowContainer.new()
+		hflow.add_theme_constant_override("h_separation", 6)
+		var hg := ButtonGroup.new()
+		for i in Art.HAIR_STYLES.size():
+			var b: Button = ui.button(Art.HAIR_STYLES[i])
+			b.toggle_mode = true
+			b.button_group = hg
+			b.button_pressed = int(look.get("hair_style", 0)) == i
+			b.pressed.connect(func(): look.hair_style = i; preview.look = look; preview.queue_redraw())
+			hflow.add_child(b)
+		body.add_child(hflow)
+		swatches.call("Shirt", "shirt", Art.SHIRT)
 	if "pronouns" in D and D.pronouns:   # the story calls you by name or by these
 		st.pron = str(P.get("pron", "they"))
 		body.add_child(ui.label("Pronouns", "Strong"))

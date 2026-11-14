@@ -1,8 +1,9 @@
 # Puzzle chambers and cut scenes (engine/chamber.gd, engine/cutscene.gd), played on the lab game (games/lab/game.gd).
 #   godot --headless --path godot/story-engine -s res://tests/test_chamber.gd -- game=lab debug=1 auto=right hold=puzzle
+#   godot --path godot/story-engine --resolution 1366x768 -s res://tests/test_chamber.gd -- game=lab debug=1 auto=right hold=puzzle out=/abs/dir
 # Checks: pushing (into walls, into blocks, onto plates), the reset lever, the saved state, a wrong test then a right one
-# (tier "second"), that a skipped scene still makes its story changes, and that a scene skipped half way gives the camera,
-# the top bar and input back.
+# (tier "second"), that a skipped scene still makes its story changes, that a scene skipped half way gives the camera,
+# the top bar and input back, and that a cutscene video loads, fills the letterbox band and frees on skip.
 extends SceneTree
 
 var fails := []
@@ -22,6 +23,10 @@ func frames(n: int) -> void:
 
 
 func _initialize() -> void:
+	var args := {}
+	for a in OS.get_cmdline_user_args():
+		var kv := a.split("=", true, 1)
+		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	change_scene_to_file("res://main.tscn")
 	await frames(3)
 	T = root.get_node("Town")
@@ -119,6 +124,88 @@ func _initialize() -> void:
 	ok(not T.cutscene.playing, "a skipped scene ends")
 	ok(T.flag("t_a", false) and T.flag("t_b", false), "both story changes ran though the scene was skipped")
 	ok(not W.cam_hold and T.ui.hud.visible and T.ui.open == open_before, "camera, top bar and input are given back")
+
+	# A cutscene still: the image loads and is shown at a whole-number scale, centred, then freed on skip.
+	T.auto = ""
+	var still_path := "res://assets/realm2/cutscenes/bridge_fall.png"
+	var still_tex = load(still_path)
+	ok(still_tex != null, "the bridge_fall still loads (run scripts/blender/render_still.sh bridge_fall)")
+	open_before = T.ui.open
+	T.scene("t_still", [
+		{"still": still_path, "secs": 10.0},
+		{"say": "The bridge drops.", "secs": 10.0},
+	])
+	waited = 0
+	while T.cutscene.playing and T.cutscene._still_rect == null and waited < 120:
+		await process_frame
+		waited += 1
+	var sr: TextureRect = T.cutscene._still_rect
+	ok(sr != null, "the still is shown")
+	if sr:
+		ok(sr.texture != null and sr.texture.resource_path == still_path, "the still uses the cutscene image")
+		ok(sr.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "the still uses nearest filtering")
+		var k: int = int(sr.size.x / sr.texture.get_width())
+		ok(k >= 1 and sr.size == sr.texture.get_size() * k, "the still is scaled by a whole number")
+		ok(sr.position.is_equal_approx((T.ui.root.size - sr.size) * 0.5), "the still is centred")
+		ok(sr.get_parent() == T.ui.fx_layer, "the still lives in the fx layer")
+		ok(T.cutscene._still_bg != null and T.cutscene._still_bg.get_parent() == T.ui.fx_layer, "the still has a black backing")
+	if args.has("out"):
+		if DisplayServer.get_name() == "headless":
+			print("headless; screenshot skipped")
+		else:
+			await create_timer(0.45).timeout   # let the fade-in finish
+			var simg: Image = root.get_texture().get_image()
+			DirAccess.make_dir_recursive_absolute(str(args.out))
+			var sshot: String = str(args.out).path_join("cutscene_still.png")
+			simg.save_png(sshot)
+			print("saved ", sshot)
+	T.cutscene.skip()
+	waited = 0
+	while T.cutscene.playing and waited < 600:
+		await process_frame
+		waited += 1
+	ok(not T.cutscene.playing, "the skipped still scene ends")
+	ok(T.cutscene._still_rect == null, "a skipped still frees its texture")
+	ok(not W.cam_hold and T.ui.hud.visible and T.ui.open == open_before, "the still scene gives the camera and HUD back")
+
+	# A cutscene video: the Ogg loads and plays under the bars, then frees on skip.
+	T.auto = ""
+	var video_path := "res://assets/realm2/cutscenes/bridge_fall.ogv"
+	var video_stream = load(video_path)
+	ok(video_stream != null, "the bridge_fall video loads (run scripts/blender/render_still.sh bridge_fall)")
+	open_before = T.ui.open
+	T.scene("t_video", [{"video": video_path}])
+	waited = 0
+	while T.cutscene.playing and T.cutscene._video == null and waited < 120:
+		await process_frame
+		waited += 1
+	var vp: VideoStreamPlayer = T.cutscene._video
+	ok(vp != null, "the video is shown")
+	if vp:
+		ok(vp.stream != null, "the video has a stream")
+		ok(vp.is_playing(), "the video is playing")
+		ok(vp.get_parent() == T.ui.fx_layer, "the video lives in the fx layer")
+		ok(T.cutscene._video_back != null and T.cutscene._video_back.get_parent() == T.ui.fx_layer, "the video has a black backing")
+		var bar: float = T.ui.root.size.y * 0.12
+		ok(is_equal_approx(vp.position.y, bar) and is_equal_approx(vp.size.y, T.ui.root.size.y - bar * 2.0), "the video fills the letterbox band")
+	if args.has("out"):
+		if DisplayServer.get_name() == "headless":
+			print("headless; screenshot skipped")
+		else:
+			await create_timer(0.8).timeout
+			var img: Image = root.get_texture().get_image()
+			DirAccess.make_dir_recursive_absolute(str(args.out))
+			var shot: String = str(args.out).path_join("cutscene_video.png")
+			img.save_png(shot)
+			print("saved ", shot)
+	T.cutscene.skip()
+	waited = 0
+	while T.cutscene.playing and waited < 600:
+		await process_frame
+		waited += 1
+	ok(not T.cutscene.playing, "the skipped video scene ends")
+	ok(T.cutscene._video == null and T.cutscene._video_back == null, "a skipped video frees its player and backing")
+	ok(not W.cam_hold and T.ui.hud.visible and T.ui.open == open_before, "the video scene gives the camera and HUD back")
 	_done()
 
 

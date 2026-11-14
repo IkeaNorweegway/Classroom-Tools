@@ -12,7 +12,12 @@
 #   { do: Callable }                          a story change (set_flag, rebuild_maps). It runs even when the scene is skipped,
 #                                             so a skipped or half-watched scene leaves the story exactly as a watched one
 #   { wait: secs } · { fade: "out" | "in", secs } · { shake: amount } · { title: [kicker, title] } · { fx: Callable(T) }
+#   { still: "res://…/x.png", secs? }          a still image over the world, under the bars; held for secs, freed at the end
+#   { video: "res://…/x.ogv", secs? }          a Blender-rendered cutscene video under the bars; freed at the end
+#   { music: "res://…/x.ogg" }                  starts a music cue (see T.music) as the shot plays
+#   { timeline: "res://…/x.dtl" }              a Dialogic 2 timeline (Realm only), played in place
 # where = [x, y] (a tile) | person id | "you" | Vector3
+# Realm: `say` captions are shown by Dialogic's textbox (engine/dialogic_bridge.gd) and still advance on their secs.
 #
 # Esc or the Skip button skips the rest (its `do`s still run). Reduced motion: camera moves become cuts and there is no shake.
 # Test player (auto=…): scenes skip at once and print "SCENE <id>"; scene=<id> plays that one in full instead (screenshots).
@@ -114,10 +119,14 @@ func _shot(s: Dictionary) -> void:
 		await _cam(s.cam)
 	elif s.has("say"):
 		var who := str(s.get("who", ""))
-		var nm: String = T._speaker(who)[0] if who != "" else ""
 		var text: String = T.fill(str(s.say))
-		_caption(nm, text)
-		await _hold(float(s.get("secs", clampf(1.4 + text.length() * 0.045, 2.2, 7.0))), true)
+		var secs := float(s.get("secs", clampf(1.4 + text.length() * 0.045, 2.2, 7.0)))
+		if T.dialogic_on and T.dialogic.enabled:
+			await T.dialogic.say(who, str(s.say), secs)
+		else:
+			var nm: String = T._speaker(who)[0] if who != "" else ""
+			_caption(nm, text)
+			await _hold(secs, true)
 	elif s.has("walk"):
 		await _walk(str(s.walk), Vector2i(int(s.to[0]), int(s.to[1])), float(s.get("secs", 1.0)))
 	elif s.has("face"):
@@ -139,6 +148,14 @@ func _shot(s: Dictionary) -> void:
 	elif s.has("title"):
 		T.ui.banner(str(s.title[0]), str(s.title[1]))
 		await _hold(1.6, false)
+	elif s.has("still"):
+		await _still(str(s.still), float(s.get("secs", 4.0)))
+	elif s.has("video"):
+		await _play_video(str(s.video), float(s.get("secs", 0.0)))
+	elif s.has("music"):
+		T.music(str(s.music))
+	elif s.has("timeline"):
+		await T.timeline(str(s.timeline))
 	elif s.has("fx"):
 		await s.fx.call(T)
 
@@ -232,6 +249,101 @@ func _walk(id: String, to: Vector2i, secs: float) -> void:
 	n.action = "idle"
 
 
+# ── Stills: an image over the world, under the bars and captions ──
+func _still(path: String, secs: float) -> void:
+	_clear_still()
+	var tex: Texture2D = null
+	if ResourceLoader.exists(path):
+		tex = load(path) as Texture2D
+	if tex == null:
+		push_warning("cutscene still not found: " + path)
+		await _hold(secs, true)
+		return
+	var r := TextureRect.new()
+	r.texture = tex
+	r.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	r.stretch_mode = TextureRect.STRETCH_SCALE
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var vp: Vector2 = T.ui.root.size
+	var k: int = maxi(1, int(minf(vp.x / tex.get_width(), vp.y / tex.get_height())))
+	r.size = Vector2(tex.get_width(), tex.get_height()) * k
+	r.position = (vp - r.size) * 0.5
+	var bg := ColorRect.new()
+	bg.color = Color.BLACK
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	T.ui.fx_layer.add_child(bg)
+	T.ui.fx_layer.move_child(bg, 0)   # hide the world behind the image
+	T.ui.fx_layer.add_child(r)
+	T.ui.fx_layer.move_child(r, 1)   # under the bars and captions
+	_still_bg = bg
+	_still_rect = r
+	var tw := create_tween()
+	if T.reduce_motion:
+		r.modulate.a = 1.0
+	else:
+		r.modulate.a = 0.0
+		tw.tween_property(r, "modulate:a", 1.0, 0.35)
+	await _hold(secs, true)
+
+
+func _clear_still() -> void:
+	if _still_rect:
+		_still_rect.queue_free()
+		_still_rect = null
+	if _still_bg:
+		_still_bg.queue_free()
+		_still_bg = null
+
+
+# ── Video: the same band, a Blender-rendered clip with its own camera move ──
+func _play_video(path: String, secs: float) -> void:
+	_clear_video()
+	var vs: VideoStream = null
+	if ResourceLoader.exists(path):
+		vs = load(path) as VideoStream
+	if vs == null:
+		push_warning("cutscene video not found: " + path)
+		await _hold(4.0 if secs <= 0.0 else secs, true)
+		return
+	var vp: Vector2 = T.ui.root.size
+	var bar: float = vp.y * 0.12
+	_video_back = ColorRect.new()
+	_video_back.color = Color.BLACK
+	_video_back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_video_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	T.ui.fx_layer.add_child(_video_back)
+	T.ui.fx_layer.move_child(_video_back, 0)   # hide the world behind the clip
+	_video = VideoStreamPlayer.new()
+	_video.stream = vs
+	_video.expand = true
+	_video.loop = false
+	_video.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_video.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_video.position = Vector2(0.0, bar)
+	_video.size = Vector2(vp.x, vp.y - bar * 2.0)
+	T.ui.fx_layer.add_child(_video)
+	T.ui.fx_layer.move_child(_video, 1)   # under the bars and captions
+	_video.play()
+	var left := secs
+	while _video.is_playing() and not skipping and (secs <= 0.0 or left > 0.0):
+		await get_tree().process_frame
+		if secs > 0.0:
+			left -= get_process_delta_time()
+	if _video:
+		_video.stop()
+
+
+func _clear_video() -> void:
+	if _video:
+		_video.stop()
+		_video.queue_free()
+		_video = null
+	if _video_back:
+		_video_back.queue_free()
+		_video_back = null
+
+
 # ── Waiting: a time, cut short by a skip (or by a tap, for captions) ──
 func _hold(secs: float, tap_ends: bool) -> void:
 	var left := secs
@@ -262,6 +374,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 func skip() -> void:
 	skipping = true
+	if T.dialogic and T.dialogic.active:
+		T.dialogic.stop()
 	_tap.emit()
 
 
@@ -323,6 +437,8 @@ func _build_ui() -> void:
 
 
 func _free_ui() -> void:
+	_clear_still()
+	_clear_video()
 	for r in bars:
 		r.queue_free()
 	bars.clear()
@@ -365,7 +481,7 @@ func _fade(out: bool, secs: float) -> void:
 			_fade_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 			_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			T.ui.fx_layer.add_child(_fade_rect)
-			T.ui.fx_layer.move_child(_fade_rect, 0)   # under the bars and captions
+			T.ui.fx_layer.move_child(_fade_rect, 2 if (_still_rect != null or _video != null) else 0)   # under the bars, over the image
 		_fade_rect.modulate.a = 0.0
 	elif _fade_rect == null:
 		return
@@ -383,3 +499,7 @@ func _fade(out: bool, secs: float) -> void:
 
 
 var _fade_rect: ColorRect
+var _still_rect: TextureRect
+var _still_bg: ColorRect
+var _video: VideoStreamPlayer
+var _video_back: ColorRect
