@@ -64,6 +64,24 @@ func _initialize() -> void:
 	var top := hero.find_child("Top", true, false) as MeshInstance3D
 	check(top != null and (top.material_override as StandardMaterial3D).albedo_color.is_equal_approx(Color("#d9675c")), "hero top takes the shirt colour")
 	check(not (hero.find_child("Glasses", true, false) as MeshInstance3D).visible, "hero glasses hidden")
+	# Chapter 3: the hero can wear the Emberdale hat (look.wear.hat), and Mags and the goats are in the pack
+	for hat in ["", "novice", "emberdale"]:
+		var hh := Pack.person(P, "hero", {"wear": {"hat": hat}})
+		var shown := []
+		for c in hh.find_children("What_*", "MeshInstance3D", true, false):
+			if c.visible:
+				shown.append(String(c.name))
+		check(shown == ([] if hat == "" else ["What_" + hat]), "hero hat '%s' shows %s" % [hat, shown])
+		hh.free()
+	for nm in ["mags", "goat", "goat_brown", "goat_kid", "goat_kid_brown"]:
+		check(models.has(nm), nm + " is in the pack")
+	if models.has("mags"):
+		for a in ["idle", "walk", "talk", "cast", "cheer"]:
+			check(a in models.mags.anims, "mags has " + a)
+	for nm in ["goat", "goat_brown", "goat_kid", "goat_kid_brown"]:
+		if models.has(nm):
+			for a in ["idle", "walk", "graze"]:
+				check(a in models[nm].anims, "%s has %s" % [nm, a])
 	hero.free()
 	print("voxel people pack: %d models, %s" % [models.size(), "PASS" if fails == 0 else "%d FAIL" % fails])
 	if args.has("out"):
@@ -93,15 +111,22 @@ func _lineup(stage: Node3D, placed: Array, names: Array, out: String) -> void:
 		for z in range(-1, 3):
 			Pack.place("realm/emberdale", "t_grass", ground, Vector3(x * 2.0, 0, z * 2.0))
 	# people in a row, then a few heroes in different looks, animals in front
-	var looks := [{"skin": 0, "hair": 3, "hair_style": 1, "shirt": 4, "pants": 1, "cloak": "#7a2e3a"},
-		{"skin": 5, "hair": 0, "hair_style": 3, "shirt": 3, "pants": 0},
+	var looks := [{"skin": 0, "hair": 3, "hair_style": 1, "shirt": 4, "pants": 1, "cloak": "#7a2e3a", "wear": {"hat": "emberdale"}},
+		{"skin": 5, "hair": 0, "hair_style": 3, "shirt": 3, "pants": 0, "wear": {"hat": "novice"}},
 		{"skin": 2, "hair": 1, "hair_style": 5, "shirt": 0, "pants": 2, "glasses": true, "cloak": "#4f6b4a"},
 		{"skin": 3, "hair": 0, "hair_style": 4, "shirt": 1, "pants": 4}]
 	var i := 0
 	var j := 0
+	var pick := PackedStringArray()   # pick=a,b,c lines up only these models
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("pick="):
+			pick = a.substr(5).split(",", false)
 	for k in placed.size():
 		var n: Node3D = placed[k]
 		var m: String = names[k]
+		if pick.size() > 0 and not (m in pick):
+			n.visible = false
+			continue
 		if Pack.info(P).models[m].kind == "animal":
 			n.position = Vector3(1.0 + j * 1.6, 0.05, 3.2)
 			Pack.play(n, ["idle", "walk", "graze", "idle", "peck", "walk", "sit"][j % 7])

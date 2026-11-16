@@ -69,7 +69,7 @@ gate:4 → pens → bridge (rune) → sigil3 → under → chapter_end3   (after
 | **Orrin Vael** | From the opening on: the bank above the vault, the footings, the bridge | Asks the predict and "why?" questions at the footings and the rune; the Act I ending |
 | **Reeve Odile Marsh** | The common barn | The threshing floor |
 | **Bram Ostler** | The Highstead ford, with his cart | Rope for the ferry |
-| **Gale Harrow** | The tower yard, Highstead | The tower rescue (it is her tower) |
+| **Gale Harrow** | The tower yard, Highstead | The tower rescue (it is Gale's tower) |
 | **Mags Carrow**, bridgewright *(new)* | The north end of the broken bridge, Brindle Ford | The footings; works the rebuild |
 | **Rowan Tull** | The fold, then the common field | The goat pens |
 | **Sefa** | The far end of the broken bridge | Seen once, no choice (§7) **(Q8)** |
@@ -236,7 +236,7 @@ Named errors on the fixes: the plate's own value (21, 23): "That's what the plat
 
 **Earning it (`sigil3`):** on the bridge, as the rune breaks (above): the first cast is the deck lifting. Banner, the sigil drawn in copper-gold on the apprentice's palm, confetti, a line in the Journal. (Unlike Chapters 1 and 2, the sigil is earned in the rune scene, not after it, since the bridge is the sigil's first use.)
 
-**Using it.** At a Bridgecraft spot (a copper-gold ✶ marker) the panel draws the gap as a right triangle and names what is known. Three kinds, seeded per spot and visit:
+**Using it.** At a Bridgecraft spot (a copper-gold marker: a right triangle with a square at the right angle) the panel draws the gap as a right triangle and names what is known. Three kinds, seeded per spot and visit:
 
 | Kind | Example | Answer | Practises |
 |---|---|---|---|
@@ -276,11 +276,11 @@ All variants to be checked by hand and in `test_realm` before the build (no name
 
 | Spot | Area | Kind | Opens | Later use |
 |---|---|---|---|---|
-| ✶ The gorge bridge | Brindle Ford, cells 24–26, row 13 | (the rune) | The village to the far bank, so Highstead is a short walk | Ch 4: the road out |
-| ✶ The pond ledge lookout | Brindle Ford, on from the Chapter 2 pond ledge | Span | A plank to the rock spur above the waterfall: a view down the gorge (what Chapter 2 promised) | — |
-| ✶ The mill race | Brindle Ford, beside the mill wheel | Span (irrational seeds) | A short cut over the race to the north field | — |
-| ✶ The vault bank | Highstead, the top of the bank (Chapter 2's vault vine) | Drop | A rope down the bank to the old quarry path: a short cut to the Highstead end of the new bridge (after the rune, like every spot) | — |
-| ✶ The gorge wall | Brindle Ford, the ledge under the bridge's north end (needs 5 pips) | Span | The secret | — |
+| The gorge bridge | Brindle Ford, cells 24–26, row 13 | (the rune) | The village to the far bank, so Highstead is a short walk | Ch 4: the road out |
+| The pond ledge lookout | Brindle Ford, on from the Chapter 2 pond ledge | Span | A plank to the rock spur above the waterfall: a view down the gorge (what Chapter 2 promised) | — |
+| The mill race | Brindle Ford, beside the mill wheel | Span (irrational seeds) | A short cut over the race to the north field | — |
+| The vault bank | Highstead, the top of the bank (Chapter 2's vault vine) | Drop | A rope down the bank to the old quarry path: a short cut to the Highstead end of the new bridge (after the rune, like every spot) | — |
+| The gorge wall | Brindle Ford, the ledge under the bridge's north end (needs 5 pips) | Span | The secret | — |
 
 **Balance and Growth in this chapter (spaced practice):** the Chapter 1 and 2 spots stay live with fresh numbers. In the story: the vault vine in the opening (Growth, if not grown in Chapter 2). The ford-post (§6.2) is plain work, not a spot.
 
@@ -312,7 +312,7 @@ No new areas: Brindle Ford and Highstead as built. New or changed things:
 | The grain-tower hatch and ladder | Highstead, a grain tower | Pell and the cat at the hatch during `ladder`; a 13 m ladder against the tower after |
 | The footings | North end of the bridge | Stakes and a knotted rope; two posts after `footings_done` |
 | Goat pens | Common field (north field) | Two square pens of hurdles after `pens_done`; goats (check the pack; sheep recoloured if none) |
-| Bridgecraft spots | As the table in §8 | Copper-gold ✶, a different colour from Balance's gold and Growth's green-gold |
+| Bridgecraft spots | As the table in §8 | Copper-gold right-triangle mark, a different shape and colour from Balance's gold and Growth's green-gold |
 
 **New models:** new bridge (deck, posts, cables at two lengths, so the rune can show the sagging cable), cable plate, ladder (13 m), raft, ford post, hurdles, goats, knotted rope, flagstone grid, plank and rope for the spots, the Emberdale hat (voxel-people). **New person:** Mags Carrow.
 

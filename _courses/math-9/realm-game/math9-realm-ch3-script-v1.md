@@ -147,9 +147,9 @@ Chapter 1's gate, with these section names: 2 "Non-perfect squares and irrationa
 
 - `""`: "Copper-gold light runs from your palm along the new cable, then the next." / `""`: "The deck timbers rise off the bank and settle into place across the gorge."
 - Banner: "The Bridgecraft sigil" · under it: "Span any gap with a beam or rope of exact length."
-- orrin: "Bridgecraft. Find the right angle, and a beam or rope will go exactly where the squares say." / "Too short and it drops. Too long and it sags. There are copper-gold stars where it's wanted."
-- Journal: "I have the Bridgecraft sigil. At a copper-gold star: find the right triangle, then the length. Square, add or take away, then one root."
-- Charge line (as Chapter 1's, with Bridgecraft and the star places): "Your Bridgecraft is charged %s. There are copper-gold stars at the pond ledge, by the mill race and on the vault bank, if you want the practice."
+- orrin: "Bridgecraft. Find the right angle, and a beam or rope will go exactly where the squares say." / "Too short and it drops. Too long and it sags. There are copper-gold marks where it's wanted."
+- Journal: "I have the Bridgecraft sigil. At a copper-gold mark: find the right triangle, then the length. Square, add or take away, then one root."
+- Charge line (as Chapter 1's, with Bridgecraft and the mark places): "Your Bridgecraft is charged %s. There are copper-gold marks at the pond ledge, by the mill race and on the vault bank, if you want the practice."
 
 ## 11. Under the bridge (`under`)
 
@@ -205,7 +205,7 @@ Seeded per spot and visit (design §8). The panel draws the right triangle with 
 - Pond lookout, first time across: `""`: "From the rock spur you can see down the whole gorge to where the river bends west." / `""`: "Somewhere past that bend is Riverholm."
 - Race crossing: `""`: "The plank lands across the mill race. A short cut to the north field."
 - Vault bank: `""`: "The rope drops down the bank to the old quarry path. A short cut to the Highstead end of the bridge."
-- Gorge wall without five pips: `""`: "A copper-gold star, faint, across the gap to a hollow in the gorge wall. Your Bridgecraft isn't charged enough to span it."
+- Gorge wall without five pips: `""`: "A copper-gold mark, faint, across the gap to a hollow in the gorge wall. Your Bridgecraft isn't charged enough to span it."
 - Gorge wall (the secret): `""`: "The beam lands in the mouth of a hollow in the rock." / `""`: "Two sets of initials are cut side by side in the wall: O.V. and M. Between them, a Warden's mark, a square in a circle." / `""`: "Under them, a tally of squares, faded: 1, 4, 9, 16, 25. It stops there." (`T.remember` on Orrin: `orrin_initials`.) Journal: "In the gorge wall: O.V. and M., carved side by side, a long time ago."
 
 ## Second looks: prompts

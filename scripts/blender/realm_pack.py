@@ -19,6 +19,7 @@ OUT = os.path.join(ROOT, "godot", "story-engine", "assets", "realm", "emberdale"
 GRASS_Y, PATH_Y, WATER_Y, GORGE_Y = 0.05, 0.07, -0.25, -4.0
 
 MODELS = {}
+CH3 = "Chapter 3, 2026-11-15. "
 
 
 def model(name, kind, w, d, note=""):
@@ -1255,9 +1256,8 @@ def barn():
     p.done()
 
 
-@model("grain_tower", "building", 4, 4, "Prairie grain elevator: tall wooden tower with a headhouse (about 9 high)")
-def grain_tower():
-    p = Part("grain_tower")
+def _grain_tower(name, hatch=False):
+    p = Part(name)
     W, D, H = 2.6, 2.6, 7.0
     p.box(-W / 2 - 0.1, 0, -D / 2 - 0.1, W + 0.2, 0.3, D + 0.2, "stone")
     p.box(-W / 2, 0.3, -D / 2, W, H, D, "barn_red")
@@ -1281,7 +1281,25 @@ def grain_tower():
     p.box(-0.7, H - 1.6, D / 2, 1.4, 0.5, 0.05, "barn_trim")         # sign board (Label3D goes here, y = H-1.35)
     window(p, 0.6, 1.0, D / 2, w=0.35, h=0.45, frame="barn_trim")
     p.cyl(W / 2 - 0.25, 0.3, D / 2 + 0.2, 0.08, H - 0.5, "metal_lt", seg=5)   # spout pipe
+    if hatch:   # Chapter 3: a loading hatch on the +z face, sill 4.2 up (the 13 m ladder's top rests here), at x = 0
+        z = D / 2
+        p.box(-0.5, 4.1, z, 1.0, 0.1, 0.3, "wood_dk", top="wood")                 # sill board
+        p.box(-0.46, 4.2, z + 0.005, 0.92, 0.82, 0.03, "timber")                   # frame
+        p.box(-0.38, 4.2, z + 0.03, 0.76, 0.72, 0.01, "#262a2e")                   # the dark opening
+        p.box(-0.5, 5.04, z, 1.0, 0.07, 0.12, "timber")                            # lintel
+        p.box(-0.04, 5.11, z + 0.02, 0.08, 0.35, 0.08, "metal")                    # a hoist bracket
+        p.box(-0.04, 5.43, z + 0.02, 0.4, 0.06, 0.08, "metal")
     p.done()
+
+
+@model("grain_tower", "building", 4, 4, "Prairie grain elevator: tall wooden tower with a headhouse (about 9 high)")
+def grain_tower():
+    _grain_tower("grain_tower")
+
+
+@model("grain_tower_hatch", "building", 4, 4, CH3 + "The grain tower with a loading hatch on its +z face (x = 0, opening 4.2 to 4.95 up, sill board 0.3 proud). Same footprint and height as 'grain_tower'. Use for the Highstead tower where the ladder leans.")
+def grain_tower_hatch():
+    _grain_tower("grain_tower_hatch", hatch=True)
 
 
 # Wizard tower pieces. A round wall has SEG faces; face centres sit at 18° + 36°·i (270° faces +z, the front).
@@ -2437,6 +2455,461 @@ def blight_patch():
 @model("moss_patch", "prop", 1, 1, CH2 + "The blight patch in fresh green moss (same shape), 0.1 high, a few low tufts.")
 def moss_patch_model():
     _patch("moss_patch", ["#6aa84f", "#5b9a48", "#7cb85c", "#8cc063"], 12, tufts={"n": 6, "col": "#86bf5a"})
+
+
+# ─────────────────────────────── Chapter 3: the bridge and the rest ───────────────────────────────
+# Scale used for the bridge: 1 tile = 2 m in the story, so the 9 m post is 4.5 high, the 12 m deck run is 6 long
+# (three 2-tile deck pieces) and the 15 m cable is 7.5 long.
+
+DECK_Y = 0.10      # top of the bridge planks (a little over the grass at 0.05)
+POST_H = 4.5
+RUN = 6.0
+
+
+def _deck(p, abut=False):
+    for sx in (-0.6, 0.6):   # stringers under the deck
+        p.box(sx - 0.08, -0.3, -1, 0.16, DECK_Y - 0.05 + 0.3, 2.0, "wood_dk", top="trunk")
+    for z in (-0.5, 0.5):    # cross beams
+        p.box(-0.7, -0.16, z - 0.07, 1.4, 0.12, 0.14, "wood_dk")
+    n = 10
+    pl = 2.0 / n
+    for k in range(n):       # planks across, slightly uneven
+        p.box(-0.85 + (k % 3) * 0.01, DECK_Y - 0.06, -1 + k * pl + 0.01, 1.7 - (k % 3) * 0.02, 0.06, pl - 0.025, ("wood", "wood_lt", "wood")[k % 3])
+    for sx in (-0.82, 0.82):  # rails: posts at z = +-0.5 (the same on every piece, so pieces join), two rails
+        for z in (-0.5, 0.5):
+            p.cbox(sx, DECK_Y - 0.06, z, 0.09, 0.62, 0.09, "wood_dk", top="wood")
+        for y in (0.68, 0.4):
+            p.box(sx - 0.03, y, -1, 0.06, 0.06, 2.0, "wood")
+    if abut:   # the bank end (z = -1): a stone sill the deck sits on
+        p.box(-0.95, -0.45, -1.0, 1.9, 0.5 + DECK_Y - 0.06, 0.45, "fieldstone_dk", top="fieldstone")
+        p.box(-0.95, -0.45, -1.0, 0.12, 0.8, 0.45, "fieldstone")
+        p.box(0.83, -0.45, -1.0, 0.12, 0.8, 0.45, "fieldstone")
+
+
+@model("bridge_deck", "building", 2, 2, CH3 + "The rebuilt timber bridge, one 2 x 2 piece: plank deck (top 0.10, 1.7 wide), stringers beneath to -0.3, a low rail each side (top 0.74). Crosses along z; yaw 90 for east-west. Three pieces end to end make the 3-cell (6 tile) span. Walkable. Replaces 'bridge_broken'.")
+def bridge_deck():
+    p = Part("bridge_deck")
+    _deck(p)
+    p.done()
+
+
+@model("bridge_deck_end", "building", 2, 2, CH3 + "A bank-end piece of the new bridge: like 'bridge_deck' with a stone sill at its z = -1 end (the end that meets the bank). Yaw 180 for the other bank.")
+def bridge_deck_end():
+    p = Part("bridge_deck_end")
+    _deck(p, abut=True)
+    p.done()
+
+
+@model("bridge_post", "building", 1, 1, CH3 + "A tall timber bridge post, 4.5 high (the 9 m post), 0.34 square on a stone footing, iron anchor ring at the top on the +z face. Origin at the base centre. Place one at each side of the deck end, about x = +-0.95 from the deck centre line (clear of the rails).")
+def bridge_post():
+    p = Part("bridge_post")
+    p.box(-0.3, -0.3, -0.3, 0.6, 0.45, 0.6, "fieldstone_dk", top="fieldstone")
+    p.cbox(0, 0.15, 0, 0.34, POST_H - 0.15, 0.34, "wood_dk", top="wood")
+    p.cbox(0, POST_H, 0, 0.44, 0.1, 0.44, "wood")   # cap
+    p.cbox(0, POST_H + 0.1, 0, 0.22, 0.1, 0.22, "wood_dk")
+    p.cbox(0, POST_H - 0.55, 0, 0.4, 0.08, 0.4, "iron")   # iron bands
+    p.cbox(0, 0.9, 0, 0.4, 0.08, 0.4, "iron")
+    p.box(-0.06, POST_H - 0.3, 0.17, 0.12, 0.12, 0.1, "iron")   # the anchor lug and ring
+    p.box(-0.1, POST_H - 0.33, 0.25, 0.2, 0.03, 0.03, "metal_lt")
+    p.box(-0.1, POST_H - 0.15, 0.25, 0.2, 0.03, 0.03, "metal_lt")
+    for sx in (-0.1, 0.1):
+        p.box(sx - 0.015, POST_H - 0.33, 0.25, 0.03, 0.21, 0.03, "metal_lt")
+    # a slanted foot brace on the -z side
+    limb(p, (0, 0.2, -0.17), (0, 1.5, -0.17), 0.07, 0.05, "wood")
+    p.done()
+
+
+def _cable(name, h):
+    """A stay cable from the post-top ring (z 0.28, 4.2 up) to the deck end (z = 6, y = 0.12). h = sag below the straight line."""
+    p = Part(name)
+    a = (0.0, POST_H - 0.3, 0.28)
+    b = (0.0, DECK_Y + 0.02, RUN)
+    n = 14 if h else 3
+    pts = []
+    for i in range(n + 1):
+        t = i / n
+        y = a[1] + (b[1] - a[1]) * t - 4 * h * t * (1 - t)
+        pts.append((0.0, y, a[2] + (b[2] - a[2]) * t))
+    for i in range(n):
+        limb(p, pts[i], pts[i + 1], 0.028, 0.028, "rope", seg=4)
+    p.box(-0.05, b[1] - 0.04, b[2] - 0.06, 0.1, 0.08, 0.12, "iron")   # the deck-end shackle
+    p.done()
+    g = Part(name + "_glow")   # faint gold flecks along the rope (unlit; the game can hide or pulse them)
+    for i in range(n):
+        for f in (0.3, 0.7):
+            q = Vector(pts[i]).lerp(Vector(pts[i + 1]), f)
+            g.box(q.x - 0.012, q.y + 0.02, q.z - 0.04 if not h else q.z - 0.02, 0.024, 0.022, 0.08 if not h else 0.04, "gold")
+    g.done()
+    return pts
+
+
+@model("cable_taut", "prop", 1, 6, CH3 + "The true 15 m stay cable: a straight rope from the anchor ring of 'bridge_post' (4.2 up) to the deck end 6 along +z at deck height (7.5 long, 3 + gold flecks in 'cable_taut_glow'). ORIGIN = the post base centre, x = 0; place at the post's x and z, runs toward +z. Yaw with the post.")
+def cable_taut():
+    _cable("cable_taut", 0.0)
+
+
+@model("cable_sag", "prop", 1, 6, CH3 + "The plate's 21 m cable: same ends as 'cable_taut' but 10.5 long, hanging in a deep belly that drops to about 0.8 below deck level, down into the gorge. Gold flecks in 'cable_sag_glow'. Origin and placing as 'cable_taut' (shown beside it, offset in x by about 0.15, to compare).")
+def cable_sag():
+    _cable("cable_sag", 2.9)
+
+
+def _plate_marks(p, cracked):
+    """Grey carved lines on the plate face (x -0.28..0.28, y 1.18..1.62, z face = 0.06): three rows and a root sign."""
+    z = 0.062
+    g = "#8e9399"
+    p.box(-0.24, 1.52, z, 0.48, 0.022, 0.004, g)       # 'Post 9 m'
+    p.box(-0.24, 1.44, z, 0.38, 0.022, 0.004, g)       # 'Deck run 12 m'
+    p.box(-0.24, 1.36, z, 0.1, 0.022, 0.004, g)        # 'Cable'
+    # the root sign: a tick and a long bar, then lines for the numbers
+    p.box(-0.1, 1.28, z, 0.02, 0.045, 0.004, g)
+    p.quad((-0.1, 1.28, z), (-0.075, 1.28, z), (-0.065, 1.255, z), (-0.085, 1.255, z), g, out=(0, 0, 1))
+    p.box(-0.075, 1.31, z, 0.34, 0.02, 0.004, g)
+    p.box(-0.06, 1.275, z, 0.3, 0.018, 0.004, g)
+    p.box(-0.24, 1.2, z, 0.5, 0.018, 0.004, g)
+
+
+@model("cable_plate", "prop", 1, 1, CH3 + "The bridgewright's plate: a weathered timber plate 0.66 wide, 0.52 tall, carved with grey lines (no text), hanging 1.12 to 1.64 up on two short brackets. Face +z. Origin on the ground below it; place against the north post, at the post's x and z + 0.2 (touching its +z face). Talkable.")
+def cable_plate():
+    p = Part("cable_plate")
+    for sx in (-0.25, 0.25):   # brackets that reach the post
+        p.box(sx - 0.03, 1.4, -0.16, 0.06, 0.08, 0.2, "wood_dk")
+    p.box(-0.33, 1.12, -0.02, 0.66, 0.52, 0.08, "wood_dk")      # frame
+    p.box(-0.29, 1.16, 0.0, 0.58, 0.44, 0.065, "#a89a7e")        # the weathered face
+    p.box(-0.29, 1.16, 0.0, 0.58, 0.02, 0.07, "#8c7f66")
+    _plate_marks(p, False)
+    p.done()
+
+
+@model("cable_plate_cracked", "prop", 1, 1, CH3 + "'cable_plate' after the rune breaks: a diagonal crack across the face and a gold seam in 'cable_plate_cracked_glow' (unlit, flash it). Same size and placing.")
+def cable_plate_cracked():
+    p = Part("cable_plate_cracked")
+    for sx in (-0.25, 0.25):
+        p.box(sx - 0.03, 1.4, -0.16, 0.06, 0.08, 0.2, "wood_dk")
+    p.box(-0.33, 1.12, -0.02, 0.66, 0.52, 0.08, "wood_dk")
+    p.box(-0.29, 1.16, 0.0, 0.58, 0.44, 0.065, "#a89a7e")
+    _plate_marks(p, True)
+    p.done()
+    g = Part("cable_plate_cracked_glow")
+    pts = [(-0.05, 1.6), (0.04, 1.5), (-0.03, 1.42), (0.08, 1.33), (0.0, 1.25), (0.1, 1.18)]
+    for i in range(len(pts) - 1):
+        a, b = pts[i], pts[i + 1]
+        g.quad((a[0] - 0.012, a[1], 0.068), (a[0] + 0.012, a[1], 0.068), (b[0] + 0.012, b[1], 0.068), (b[0] - 0.012, b[1], 0.068), "gold", out=(0, 0, 1))
+    g.done()
+
+
+@model("ladder_long", "prop", 1, 3, CH3 + "The 13 m ladder (4.55 long, 0.7 wide) leaning on the +z wall of 'grain_tower_hatch': feet at z = 1.75 out, top at the wall plane z = 0, 4.2 up (the hatch sill). 5-12-13 in miniature. Origin on the ground AT THE WALL FACE: place at the tower's x and z + 1.3 (its wall), facing +z. Yaw the tower's way.")
+def ladder_long():
+    p = Part("ladder_long")
+    foot, top = 1.75, 4.2
+    L = math.hypot(foot, top)
+    for sx in (-0.35, 0.35):
+        limb(p, (sx, 0.0, foot), (sx, top, 0.04), 0.04, 0.04, "wood_dk", seg=4)
+    n = 14
+    for k in range(1, n):
+        t = k / n
+        p.box(-0.35, top * (1 - t) - 0.025, foot * t - 0.0 + 0.0 - 0.025 + 0.0, 0.7, 0.05, 0.05, "wood") if False else None
+        y, z = top * t, foot * (1 - t)
+        limb(p, (-0.35, y, z), (0.35, y, z), 0.025, 0.025, "wood", seg=4)
+    p.done()
+
+
+@model("raft_square", "prop", 2, 2, CH3 + "Bram's square timber raft, 1.8 x 1.8, eight planks lashed on two battens, four corner bollards and a rope fixed to the NE bollard that trails out to the east edge. Deck top 0.12 over its waterline: place at the water height (y = -0.25 in the pack's rivers), not on ground.")
+def raft_square():
+    p = Part("raft_square")
+    for k in range(8):
+        w = 1.8 / 8
+        p.box(-0.9 + k * w + 0.01, -0.06, -0.9, w - 0.02, 0.16, 1.8, ("wood", "wood_lt", "wood_dk", "wood")[k % 4])
+    for z in (-0.55, 0.55):
+        p.box(-0.95, 0.1, z - 0.07, 1.9, 0.05, 0.14, "wood_dk")
+    for sx in (-0.82, 0.82):
+        for sz in (-0.82, 0.82):
+            p.cyl(sx, 0.15, sz, 0.07, 0.22, "trunk", seg=5)
+    a = (0.82, 0.3, -0.82)
+    path = [a, (0.95, 0.2, -0.55), (1.0, 0.13, -0.2), (1.0, 0.1, 0.2), (0.95, 0.1, 0.45)]
+    for i in range(len(path) - 1):
+        limb(p, path[i], path[i + 1], 0.03, 0.03, "rope", seg=4)
+    p.cyl(0.82, 0.2, -0.82, 0.1, 0.04, "rope", seg=6)   # the lashing on the bollard
+    p.done()
+
+
+@model("ford_post", "prop", 1, 1, CH3 + "An old weathered ford post: 0.2 square, leaning a touch, 1.45 tall from -0.45 (so the foot reaches the ford bed at about -0.2) with a notch, grey-green moss at the base and a worn cap. Two are placed 7 m (3.5 tiles) apart.")
+def ford_post():
+    p = Part("ford_post")
+    p.cbox(0.0, -0.45, 0, 0.2, 1.1, 0.2, "#8a7a68", top="#9c8d78")
+    p.at(0.02, 0.65, 0, 0)
+    p.cbox(0.0, 0.0, 0, 0.2, 0.55, 0.2, "#8a7a68", top="#a59680")
+    p.reset()
+    p.cbox(0, 0.72, 0, 0.24, 0.05, 0.24, "#6f6354")
+    p.box(-0.1, 0.35, 0.1, 0.2, 0.04, 0.02, "#5a4e42")       # a notch
+    p.box(-0.1, 0.08, 0.1, 0.2, 0.05, 0.02, "#6b7d56")       # moss and a waterline
+    p.box(-0.1, -0.02, 0.1, 0.2, 0.07, 0.02, "#6b7d56")
+    p.cbox(0, 0.35, 0.0, 0.215, 0.04, 0.215, "#6f6354")
+    p.done()
+
+
+@model("hurdle", "prop", 2, 1, CH3 + "A woven wattle pen hurdle: 2 long along x, 0.9 tall, 0.1 thick, seven stakes and four rails woven in and out. Corner stakes stand 0.1 proud of each end so panels end to end share a post. Yaw 90 for the sides of a pen. Four of them make a square pen.")
+def hurdle():
+    p = Part("hurdle")
+    xs = [-1.0 + k * (2.0 / 6) for k in range(7)]
+    for x in xs:
+        p.cbox(x, 0, 0, 0.07, 0.9, 0.07, "wood_dk", top="wood")
+    for r in range(4):
+        y = 0.15 + r * 0.2
+        for k in range(6):
+            z = 0.04 if (k + r) % 2 else -0.04
+            p.box(xs[k] - 0.01, y, z - 0.025, xs[k + 1] - xs[k] + 0.02, 0.07, 0.05, ("wood_lt", "wood")[(k + r) % 2])
+    p.done()
+
+
+@model("stake", "prop", 1, 1, CH3 + "A short corner stake, 0.1 square, 0.55 tall with a pointed foot, a white cloth tie at the top.")
+def stake():
+    p = Part("stake")
+    p.cbox(0, 0.0, 0, 0.1, 0.5, 0.1, "wood", top="wood_lt")
+    p.cone(0, -0.0, 0, 0.0, 0.0, "wood") if False else None
+    p.cbox(0, 0.3, 0, 0.13, 0.07, 0.13, "#e9e2d0")
+    p.cbox(0, 0.0, 0, 0.14, 0.04, 0.14, "soil")
+    p.done()
+
+
+@model("knotted_rope", "prop", 3, 2, CH3 + "Mags's 3-4-5 rope laid on the ground as a right triangle: legs 4 spans (2.0 tiles, along x) and 3 spans (1.5 tiles, along z), hypotenuse 5 spans (2.5), a knot every 0.5. Corners (centred footprint, rope ends meet at the stakes): right angle at (-1.0, +0.75), the 4-leg runs east to (+1.0, +0.75), the 3-leg runs north to (-1.0, -0.75). Put 'stake' at those three points. 0.06 high.")
+def knotted_rope():
+    p = Part("knotted_rope")
+    c = [(-1.0, 0.75), (1.0, 0.75), (-1.0, -0.75)]
+    for i in range(3):
+        a, b = Vector((c[i][0], 0, c[i][1])), Vector((c[(i + 1) % 3][0], 0, c[(i + 1) % 3][1]))
+        ln = (b - a).length
+        n = int(round(ln / 0.5))
+        limb(p, a + Vector((0, 0.03, 0)), b + Vector((0, 0.03, 0)), 0.025, 0.025, "rope", seg=4)
+        for k in range(n + 1):
+            q = a.lerp(b, k / n)
+            p.blob(q.x, 0.035, q.z, 0.06, 0.04, 0.06, "#8f7646", seg=5, rings=2, jit=0.05, seed=k)
+    p.done()
+
+
+@model("rope_coil", "prop", 1, 1, CH3 + "A coil of rope on the ground, 0.5 across, 0.12 high, a loose end trailing out.")
+def rope_coil():
+    p = Part("rope_coil")
+    for r, y in ((0.2, 0.025), (0.17, 0.07), (0.14, 0.115)):
+        n = 10
+        for i in range(n):
+            a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+            limb(p, (r * math.cos(a0), y, -r * math.sin(a0)), (r * math.cos(a1), y, -r * math.sin(a1)), 0.03, 0.03, "rope", seg=4)
+    limb(p, (0.2, 0.025, 0.0), (0.4, 0.02, 0.15), 0.025, 0.025, "rope", seg=4)
+    p.done()
+
+
+def _flat_base(p, col="#8a8070"):
+    p.box(-1, -0.12, -1, 2, 0.18, 2, col)
+
+
+@model("floor_cracked", "terrain", 2, 2, CH3 + "A 2 x 2 tile of the threshing floor before: cracked, frost-heaved flagstones (four rough flags with broken corners, dark gaps, one tilted). Top about 0.08 (0.06 to 0.11), walkable. Tiles with itself.")
+def floor_cracked():
+    p = Part("floor_cracked")
+    rng = random.Random(41)
+    p.box(-1, -0.12, -1, 2, 0.19, 2, "#6d6254")
+    tones = ["fieldstone", "stone", "fieldstone_dk", "#c4baa8"]
+    flags = [(-1, -1, 0), (0, -1, 1), (-1, 0, 2), (0, 0, 3)]
+    for (fx, fz, k) in flags:
+        x0, z0 = fx + 0.03, fz + 0.03
+        s = 0.94
+        y = 0.07 + rng.uniform(-0.01, 0.025)
+        if k in (1, 2):    # these split on a diagonal crack, one half heaved
+            ya, yb = y, y + 0.03
+            p.face([(x0, ya, z0), (x0 + s - 0.06, ya, z0), (x0, ya, z0 + s - 0.06)], tones[k], out=(0, 1, 0))
+            p.face([(x0 + s, yb, z0 + 0.06), (x0 + s, yb, z0 + s), (x0 + 0.06, yb, z0 + s)], shade(tones[k], 0.06), out=(0, 1, 0))
+            p.box(x0, 0.0, z0, s - 0.06, ya - 0.0, 0.04, "#6d6254")
+            p.face([(x0 + s, 0.06, z0 + 0.06), (x0 + s, yb, z0 + 0.06), (x0 + 0.06, yb, z0 + s), (x0 + s, 0.06, z0 + s)], shade(tones[k], -0.2), out=(1, 0, 1))
+        else:
+            p.box(x0, 0.0, z0, s, y, s, tones[k], top=shade(tones[k], 0.04))
+            p.box(x0 + 0.05, y, z0 + 0.06, 0.1, 0.004, 0.5, "#5d5448") if k == 0 else None
+        for _ in range(2):   # chips and weeds in the gaps
+            if rng.random() < 0.7:
+                gx, gz = rng.choice([-1, 0]) + rng.uniform(0, 1), rng.choice([-0.02, 0.0, 1.0]) + rng.choice([-1, 0])
+                if abs(gx) < 1 and abs(gz) < 1:
+                    p.cone(gx, 0.05, gz, 0.03, 0.06, "grass_dk", seg=3)
+    p.done()
+
+
+@model("floor_flags", "terrain", 2, 2, CH3 + "A 2 x 2 tile of the threshing floor after: a clean 4 x 4 grid of new square flags (each 0.5 = one grid unit, pale, crisp joints). Top 0.08, flat, walkable. A 12 x 12 floor is 3 x 3 of these tiles (6 x 6 tiles).")
+def floor_flags():
+    p = Part("floor_flags")
+    p.box(-1, -0.12, -1, 2, 0.2, 2, "#8a8070")
+    tones = ["#d9d2c2", "#cfc8b8", "#d4cdbd", "#dcd5c6"]
+    for i in range(4):
+        for j in range(4):
+            p.box(-1 + i * 0.5 + 0.012, 0.0, -1 + j * 0.5 + 0.012, 0.476, 0.08, 0.476, tones[(i * 3 + j * 5) % 4], top=tones[(i + j * 2) % 4])
+    p.done()
+
+
+@model("stone_patch", "prop", 2, 2, CH3 + "Hesper's garden path: a 7 x 7 patch of small square stones (each 0.2, pitch 0.22, so the patch is a 1.54 square, centred), on a thin earth bed, 0.09 high, walkable. Slightly mixed tones.")
+def stone_patch():
+    p = Part("stone_patch")
+    rng = random.Random(17)
+    w = 7 * 0.22
+    p.box(-w / 2 - 0.02, 0.0, -w / 2 - 0.02, w + 0.04, 0.05, w + 0.04, "soil")
+    tones = ["stone", "fieldstone", "#cfc6b0", "#c4bba6"]
+    for i in range(7):
+        for j in range(7):
+            h = 0.07 + rng.uniform(0.0, 0.015)
+            tc = tones[rng.randint(0, 3)]
+            p.box(-w / 2 + i * 0.22 + 0.01, 0.0, -w / 2 + j * 0.22 + 0.01, 0.2, h, 0.2, tc)
+    p.done()
+
+
+@model("stone_loose", "prop", 1, 1, CH3 + "A small stack of loose square stones (the same 0.2 stones as 'stone_patch'): a pile of 8 on the ground, 0.2 high.")
+def stone_loose():
+    p = Part("stone_loose")
+    rng = random.Random(5)
+    spots = [(-0.12, -0.1, 0), (0.12, -0.1, 0), (0.0, 0.14, 0), (-0.12, 0.14, 0), (0.12, 0.14, 0), (-0.06, -0.05, 1), (0.08, 0.06, 1), (0.0, 0.0, 2)]
+    for (x, z, lv) in spots:
+        p.at(x, lv * 0.06, z, rng.uniform(-15, 15))
+        p.box(-0.09, 0.0, -0.09, 0.18, 0.06, 0.18, ("stone", "fieldstone", "#cfc6b0")[rng.randint(0, 2)], top="stone")
+        p.reset()
+    p.done()
+
+
+@model("plank_span", "prop", 1, 1, CH3 + "The beam a Bridgecraft spot lays across a gap: a squared timber 0.3 wide, 0.12 thick and 1.0 long along z, with light end-cuts and an iron strap each end. Centred; scale z to the span. Top at 0.1.")
+def plank_span():
+    p = Part("plank_span")
+    p.box(-0.15, -0.02, -0.5, 0.3, 0.12, 1.0, "wood", top="wood_lt")
+    p.box(-0.152, 0.0, -0.5, 0.304, 0.1, 0.03, "wood_lt")
+    p.box(-0.152, 0.0, 0.47, 0.304, 0.1, 0.03, "wood_lt")
+    for z in (-0.4, 0.4):
+        p.box(-0.16, 0.0, z - 0.02, 0.32, 0.105, 0.04, "iron")
+    p.done()
+
+
+@model("rope_span", "prop", 1, 1, CH3 + "The rope a Bridgecraft spot lays across a gap: a 1.0 long rope along z with a loop knot at each end, hung level at y = 0.15. Centred; scale z to the span (the game can sag it to show 'too long').")
+def rope_span():
+    p = Part("rope_span")
+    limb(p, (0, 0.15, -0.46), (0, 0.15, 0.46), 0.03, 0.03, "rope", seg=4)
+    for z in (-0.47, 0.47):
+        p.blob(0, 0.15, z, 0.07, 0.06, 0.06, "#8f7646", seg=5, rings=2, jit=0.05, seed=3)
+        p.cyl(0, 0.0, z * 1.0, 0.05, 0.12, "wood_dk", seg=5)
+    p.done()
+
+
+@model("bridgecraft_marker", "prop", 2, 2, CH3 + "Where the Bridgecraft sigil opens: the stone disc of 'sigil_spot' with a copper ring and a right triangle with a square at its right angle in 'bridgecraft_marker_glow' (unlit; pulse it). Copper (#d9843b / #f0a455), clearly not Balance gold or Growth green-gold.")
+def bridgecraft_marker():
+    p = Part("bridgecraft_marker")
+    p.cyl(0, 0, 0, 0.9, 0.06, "fieldstone_dk", seg=12, top_col="stone")
+    p.done()
+    g = Part("bridgecraft_marker_glow")
+    y = 0.065
+    n = 16
+    for i in range(n):
+        a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+        o0, o1 = (0.8 * math.cos(a0), -0.8 * math.sin(a0)), (0.8 * math.cos(a1), -0.8 * math.sin(a1))
+        i0, i1 = (0.7 * math.cos(a0), -0.7 * math.sin(a0)), (0.7 * math.cos(a1), -0.7 * math.sin(a1))
+        g.quad((o0[0], y, o0[1]), (o1[0], y, o1[1]), (i1[0], y, i1[1]), (i0[0], y, i0[1]), "#d9843b" if i % 2 else "#f0a455", out=(0, 1, 0))
+    A, B, C = (-0.38, 0.3), (0.38, 0.3), (-0.38, -0.34)    # right angle at A
+    t = 0.07
+    cols = ("#d9843b", "#f0a455")
+    g.quad((A[0] - t, y, A[1] + t), (B[0] + t * 0.6, y, B[1] + t), (B[0] - t * 0.6, y, B[1] - t * 0.2), (A[0] + t, y, A[1] - t), cols[0], out=(0, 1, 0))
+    g.quad((A[0] - t, y, A[1] + t), (A[0] + t, y, A[1] - t), (C[0] + t, y, C[1] + t * 0.2), (C[0] - t, y, C[1] - t * 0.6), cols[1], out=(0, 1, 0))
+    g.quad((B[0] + t * 0.6, y, B[1] + t), (B[0] - t * 0.6, y, B[1] - t * 0.2), (C[0] + t, y, C[1] + t * 0.2), (C[0] - t, y, C[1] - t * 0.6), cols[0], out=(0, 1, 0))
+    s = 0.17   # the little square at the right angle
+    g.box(A[0] + t, y, A[1] - t - s, s, 0.004, s, "#f6d08a")
+    g.done()
+
+
+@model("t_gorge_steps", "terrain", 2, 2, CH3 + "A gorge-wall tile with cut stone steps: like 't_gorge_edge' (lip north, rock dropping south), with eight stone steps cut along the face from the west end (lip height) down to the east end (ledge, 1.55 down). Walk it west to east. Pair with 'gorge_ledge' to its east/south. Yaw like t_gorge_edge.")
+def t_gorge_steps():
+    p = Part("t_gorge_steps")
+    p.box(-1, GRASS_Y - 0.3, -1, 2, 0.3, 0.35, "rock_tan", top="grass")
+    strata(p, -1, 1, -0.65, 1.0, GRASS_Y, GORGE_Y, seed=1)
+    solid_behind(p, -0.65, 1.0, GRASS_Y - 0.3)
+    p.box(-1, GORGE_Y - 0.5, -1, 2, 0.5, 2, "rock_dk")
+    n = 8
+    for k in range(n):
+        top = GRASS_Y - 0.0 - 0.2 * (k + 1) + 0.2    # first tread level with the lip
+        top = GRASS_Y - 0.2 * k
+        x0 = -1 + k * 0.25
+        zf = 0.15 + 0.4
+        # a block that runs from the rock face out to zf, from the tread down to the ledge level
+        p.box(x0, -1.6 - 0.1, -0.2, 0.25 + 0.0, top + 1.7, zf + 0.2, "rock_pale" if k % 2 else "stone", top="stone" if k % 2 else "#d9d2c0")
+        p.box(x0 + 0.01, top - 0.22, zf - 0.0, 0.23, 0.2, 0.01, shade("rock_pale", -0.25))   # riser shadow line
+    p.box(-1.0, -1.7, 0.45, 0.02, 1.8, 0.04, "rock_dk")
+    p.done()
+
+
+@model("gorge_ledge", "terrain", 2, 2, CH3 + "A walkable rock ledge halfway down the gorge, under the bridge's north end: flat top at y = -1.5, striped rock sides (south, east, west) down to the gorge floor, a few pebbles. Tiles with itself and meets the steps at the east end of 't_gorge_steps'.")
+def gorge_ledge():
+    p = Part("gorge_ledge")
+    top = -1.5
+    p.box(-1, top - 0.12, -1, 2, 0.12, 2, "rock_pale", top="#c9a888")
+    for x0, x1, o in ((-1, 1, "s"),):
+        strata(p, -1, 1, 1.0, 1.0, top - 0.12, GORGE_Y, seed=9)
+    for x, o in ((-1, -1), (1, 1)):
+        p.quad((x, top - 0.12, -1), (x, top - 0.12, 1), (x, GORGE_Y, 1), (x, GORGE_Y, -1), "rock_red", out=(o, 0, 0))
+    p.box(-1, GORGE_Y - 0.5, -1, 2, 0.5, 2, "rock_dk")
+    rng = random.Random(9)
+    for _ in range(3):
+        p.blob(rng.uniform(-0.7, 0.7), top, rng.uniform(-0.7, 0.7), 0.1, 0.05, 0.08, "rock_tan", seg=5, rings=2, seed=rng.randint(0, 9))
+    p.done()
+
+
+def _stroke(p, a, b, w, z, col):
+    """A flat carved stroke from a to b (x, y), width w, on the plane z, facing +z."""
+    d = Vector((b[0] - a[0], b[1] - a[1]))
+    n = Vector((-d.y, d.x)).normalized() * (w / 2)
+    p.quad((a[0] - n.x, a[1] - n.y, z), (a[0] + n.x, a[1] + n.y, z), (b[0] + n.x, b[1] + n.y, z), (b[0] - n.x, b[1] - n.y, z), col, out=(0, 0, 1))
+
+
+@model("gorge_hollow", "prop", 2, 1, CH3 + "The secret hollow in the gorge wall: a rock face 2 wide, 1.6 high, 0.6 deep facing +z, with an arched opening (1.2 wide, 1.1 high) and, carved on the back wall, 'O.V.' and 'M.' side by side with a square-in-circle mark between them and a faded tally of dot-squares (1, 4, 9, 16, 25). Place it on the ledge (or against the gorge wall), face +z. Carvings are 0.035 strokes, small but readable up close.")
+def gorge_hollow():
+    p = Part("gorge_hollow")
+    t = 0.03
+    # the face: left and right piers, a lintel, a floor and a back wall
+    p.box(-1, 0.0, -0.3, 0.4, 1.6, 0.9, "rock_tan", top="rock_pale")
+    p.box(0.6, 0.0, -0.3, 0.4, 1.6, 0.9, "rock_tan", top="rock_pale")
+    p.box(-0.6, 1.1, -0.3, 1.2, 0.5, 0.9, "rock_red", top="rock_pale")
+    p.box(-0.6, 0.0, -0.3, 1.2, 0.1, 0.9, "rock_dk", top="#7a5a48")
+    p.box(-1, 0.0, -0.4, 2, 1.6, 0.1, "rock_dk")          # back
+    for i, c in enumerate(["rock_red", "rock_pale", "rock_tan"]):   # strata bands across the piers
+        p.box(-1.001, 0.4 + 0.45 * i, 0.58, 0.402, 0.07, 0.02, c)
+        p.box(0.599, 0.4 + 0.45 * i, 0.58, 0.402, 0.07, 0.02, c)
+    p.box(-0.64, 1.1, 0.59, 1.28, 0.06, 0.03, "rock_pale")      # arch shoulders
+    for sx in (-1, 1):
+        p.quad((sx * 0.6, 1.1, 0.6), (sx * 0.5, 1.1, 0.6), (sx * 0.6, 0.95, 0.6), (sx * 0.6, 0.95, 0.6), "rock_red", out=(0, 0, 1))
+    zc = -0.28   # the carved back wall (rock_dk), marks a little lighter / darker
+    p.quad((-0.6, 0.1, zc), (0.6, 0.1, zc), (0.6, 1.1, zc), (-0.6, 1.1, zc), "#8a6252", out=(0, 0, 1))
+    dark, faded = "#3f2a22", "#a8826c"
+    y0, y1 = 0.66, 0.94
+    # O
+    ox = -0.52
+    for a, b in (((ox, y0), (ox + 0.14, y0)), ((ox, y1), (ox + 0.14, y1)), ((ox, y0), (ox, y1)), ((ox + 0.14, y0), (ox + 0.14, y1))):
+        _stroke(p, a, b, t, zc + 0.004, dark)
+    p.box(ox + 0.19, y0 - 0.005, zc, 0.03, 0.03, 0.008, dark)
+    # V
+    vx = ox + 0.26
+    _stroke(p, (vx, y1), (vx + 0.07, y0), t, zc + 0.004, dark)
+    _stroke(p, (vx + 0.07, y0), (vx + 0.14, y1), t, zc + 0.004, dark)
+    p.box(vx + 0.18, y0 - 0.005, zc, 0.03, 0.03, 0.008, dark)
+    # the square-and-circle mark at the middle
+    cx, cy, r = 0.0, 0.8, 0.15
+    n = 12
+    for i in range(n):
+        a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+        _stroke(p, (cx + r * math.cos(a0), cy + r * math.sin(a0)), (cx + r * math.cos(a1), cy + r * math.sin(a1)), 0.026, zc + 0.004, "#5a3e30")
+    q = r / math.sqrt(2) * 0.98
+    for a, b in (((cx - q, cy - q), (cx + q, cy - q)), ((cx + q, cy - q), (cx + q, cy + q)), ((cx + q, cy + q), (cx - q, cy + q)), ((cx - q, cy + q), (cx - q, cy - q))):
+        _stroke(p, a, b, 0.022, zc + 0.004, "#5a3e30")
+    # M.
+    mx = 0.28
+    _stroke(p, (mx, y0), (mx, y1), t, zc + 0.004, dark)
+    _stroke(p, (mx, y1), (mx + 0.09, y0 + 0.1), t, zc + 0.004, dark)
+    _stroke(p, (mx + 0.09, y0 + 0.1), (mx + 0.18, y1), t, zc + 0.004, dark)
+    _stroke(p, (mx + 0.18, y1), (mx + 0.18, y0), t, zc + 0.004, dark)
+    p.box(mx + 0.23, y0 - 0.005, zc, 0.03, 0.03, 0.008, dark)
+    # the faded tally: squares 1, 4, 9, 16, 25 as grids of dots
+    x = -0.5
+    for k in range(1, 6):
+        for i in range(k):
+            for j in range(k):
+                p.box(x + i * 0.05, 0.16 + j * 0.05, zc, 0.032, 0.032, 0.008, faded)
+        x += (k - 1) * 0.05 + 0.032 + 0.07
+    p.done()
 
 
 # ─────────────────────────────── build ───────────────────────────────

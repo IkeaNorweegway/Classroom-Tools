@@ -613,6 +613,36 @@ def rowan():
     return F.finish(hold="R")
 
 
+@model("mags", "person", "Mags Carrow, bridgewright of Highstead: tall and lean, sun-browned, dark hair in a short braid, red-brown leather apron over a blue-grey shirt with rolled sleeves, a knotted measuring rope coiled at the left hip")
+def mags():
+    skin, sh, ap, hr = "#b5794f", "#6f7f95", "#8a4a32", "#2a1f1a"
+    F = person("mags", skin, {"thigh": 6})
+    n, h, w = F.neck, F.hip, F.wrist
+    trousers(F, "#3b3a40", "#4a3526", boot_rows=3)
+    F.box(F.X0, h, F.X1, n - 1, sh)
+    sleeves(F, sh, cuff="#566478", skin=skin, roll=True)
+    F.box(-3, 5, 2, n - 2, ap, 0)                            # leather apron: bib to the knee
+    F.box(-3, 5, 2, 5, shade(ap, -0.18), 0)
+    F.box(F.X0, h, F.X1, h, "#4b3a2c")                       # belt, front and back
+    F.box(-1, h, 0, h, GOLD_DK, 0)
+    F.box(-3, n - 1, -3, n - 1, shade(ap, -0.18), 0)         # straps over the shoulders
+    F.box(2, n - 1, 2, n - 1, shade(ap, -0.18), 0)
+    F.box(-3, h + 1, 2, h + 1, shade(ap, -0.18), 1)          # strap cross-band at the back
+    hair(F, "short", hr)
+    for y in range(n - 4, n + 2):                            # the braid hangs down the back, one column wide
+        F.put(0, y, hr, 2, "head")
+    F.put(0, n - 5, "#7a4a2c", 2, "head")                    # the tie
+    ro, kn = "#cbb27a", "#6e4a2a"                            # knotted rope: a coil on the hip and a tail with knots
+    x0 = F.X1 + 1
+    F.box(x0, w + 1, x0 + 2, w + 5, ro, -1, "fore_L")
+    F.box(x0 + 1, w + 2, x0 + 1, w + 4, shade(ro, -0.3), -1, "fore_L")
+    for x, y in ((x0, w + 3), (x0 + 2, w + 3), (x0 + 1, w + 5)):
+        F.put(x, y, kn, -1, "fore_L")
+    for y in range(w - 3, w + 1):
+        F.put(x0 + 2, y, kn if y % 2 == 0 else ro, -1, "fore_L")
+    return F.finish(hold="L")
+
+
 @model("odile", "person", "Reeve Odile Marsh: long wine-red coat, gold chain of office, auburn bun, glasses")
 def odile():
     skin, ct = "#e8b98f", "#7a2e3a"
@@ -861,6 +891,18 @@ def hero_base(F):
     glasses(F)
 
 
+def hero_hats(F):
+    """The two pointed hats the tinted hero can wear (look.wear.hat = "novice" or "emberdale"), same pieces as hero_f/m."""
+    F.use("What_novice")                                     # patched brown felt, crooked tip
+    y = hat_pointed(F, "#7a5a3a", "#5e442c")
+    for x, yy in ((-2, y + 3), (-1, y + 3), (-2, y + 4), (2, y + 2)):
+        F.front(x, yy, "#a07650")
+    F.use("What_emberdale")                                  # canola-gold band, wheat sprig, frost-blue tip
+    y = hat_pointed(F, "#8a6a3a", "#e8c838", tip="#bfe0ee")
+    for yy in (y + 1, y + 2, y + 3):
+        F.put(5, yy, "#d9b866", -1, "head")
+
+
 @model("hero", "person", "The tinted villager and apprentice: slot meshes coloured from the look (Pack.dress), six hair styles, cloak, belt and pouch")
 def hero():
     W, G1, G2 = "#ffffff", "#d6d6d6", "#bdbdbd"
@@ -883,6 +925,7 @@ def hero():
     F.use("Cloak")
     F.box(F.X0, F.knee, F.X1, n - 1, W, 2, "spine")
     F.box(F.X0, n - 1, F.X1, n - 1, G1, 2, "spine")
+    hero_hats(F)                                             # What_novice, What_emberdale: own colours, shown by look.wear.hat
     return F.finish()
 
 
@@ -1035,6 +1078,94 @@ def sheep():
 @model("lamb", "animal", "A lamb: white wool, pink face")
 def lamb():
     return sheep_like("lamb", "#f6f1e6", "#e8cfc0", "#d8c4b4", False)
+
+
+def goat_like(name, coat, patch, legc, facec, big, mottle=False):
+    """A goat on the sheep's rig: slimmer and longer-legged than the ewe, a short smooth coat, a saddle (or mottling)
+    in a second colour, ears out sideways, a beard, an upright tail; the adult has back-curving horns."""
+    A = Vox(name)
+    rng = random.Random(name)
+    if big:
+        bx, by, bz, lh, lw = (-3, 2), (7, 12), (-7, 5), 7, 2
+        hx, hy, hz = (-2, 1), (11, 16), (6, 9)
+        lx, lz = (-3, 1), (4, -7)
+    else:
+        bx, by, bz, lh, lw = (-2, 1), (5, 9), (-5, 3), 5, 1
+        hx, hy, hz = (-2, 1), (7, 11), (4, 6)
+        lx, lz = (-2, 1), (2, -5)
+    for x in range(bx[0], bx[1] + 1):
+        for y in range(by[0], by[1] + 1):
+            for z in range(bz[0], bz[1] + 1):
+                c = coat
+                saddle = y >= by[1] - 1 and bz[0] + 3 <= z <= bz[1] - 3
+                if mottle:
+                    c = patch if rng.random() < 0.38 else coat
+                elif saddle:
+                    c = patch
+                A.put3(x, y, z, c if rng.random() > 0.12 else shade(c, -0.06), "body")
+    for x in range(hx[0], hx[1] + 1):                        # a head with a narrower muzzle
+        for y in range(hy[0], hy[1] + 1):
+            for z in range(hz[0], hz[1] + 1):
+                if z >= hz[1] - 1 and x in (hx[0], hx[1]):
+                    continue
+                A.put3(x, y, z, facec if z >= hz[1] - 1 else coat, "head")
+    for z in range(bz[1], hz[0]):                            # the neck, up from the shoulders to the head
+        for x in (-1, 0):
+            for y in range(by[0] + 1, hy[1] - 1):
+                A.put3(x, y, z, coat, "head" if z >= hz[0] - 1 else "body")
+    for x in (hx[0] - 2, hx[1] + 2):                         # ears stick out sideways
+        A.put3(x, hy[1] - 2, hz[0] + 1, facec, "head")
+        A.put3(x + (1 if x < 0 else -1), hy[1] - 2, hz[0] + 1, facec, "head")
+    A.put3(-1, hy[1] - 1, hz[1], "#f1ece2" if big else INK, "head")   # the eyes (a pale iris and slit on the adult)
+    A.put3(0, hy[1] - 1, hz[1], "#f1ece2" if big else INK, "head")
+    A.put3(hx[0], hy[1] - 1, hz[1] - 2, INK, "head")
+    A.put3(hx[1], hy[1] - 1, hz[1] - 2, INK, "head")
+    A.put3(-1, hy[0], hz[1], INK, "head")                    # nostrils at the tip
+    A.put3(0, hy[0], hz[1], INK, "head")
+    A.put3(0, hy[0] - 1, hz[1] - 1, shade(patch, -0.1), "head")   # beard
+    A.put3(-1, hy[0] - 1, hz[1] - 1, shade(patch, -0.1), "head")
+    if big:
+        A.put3(0, hy[0] - 2, hz[1] - 1, shade(patch, -0.1), "head")
+        for x in (hx[0], hx[1]):                             # horns: up, then curving back
+            A.put3(x, hy[1] + 1, hz[0] + 1, "#c8bba0", "head")
+            A.put3(x, hy[1] + 2, hz[0], "#b0a286", "head")
+            A.put3(x, hy[1] + 2, hz[0] - 1, "#b0a286", "head")
+            A.put3(x, hy[1] + 1, hz[0] - 2, "#8f8268", "head")
+    legs = {}
+    for nm, x0, z0 in (("leg_FL", lx[1], lz[0]), ("leg_FR", lx[0], lz[0]), ("leg_BL", lx[1], lz[1]), ("leg_BR", lx[0], lz[1])):
+        A.box3(x0, 0, z0, x0 + lw - 1, lh - 1, z0 + lw - 1, legc, nm)
+        A.box3(x0, 0, z0, x0 + lw - 1, 0, z0 + lw - 1, "#3b2e24", nm)   # hooves
+        legs[nm] = (x0 + lw / 2, lh, z0 + lw / 2)
+    tz = bz[0] - 1                                           # the tail stands up
+    A.box3(0, by[1] - 1, tz, 0, by[1] + 1, tz, coat if not big else shade(coat, -0.08), "tail")
+    A.put3(0, by[1] + 1, tz, patch, "tail")
+    rig = quad_rig(name, (0, (by[0] + by[1]) / 2, 0), (0, hy[0] + 1, hz[0] - 1), legs, tail=(0, by[1] - 1, tz + 0.5))
+    A.build(rig)
+    rig.anim("idle", [(1, {}), (25, {"head": (4, 10, 0), "tail": (0, 0, 12)}), (49, {"head": (0, -8, 0), "tail": (0, 0, -8)}), (73, {})])
+    quad_walk(rig, legs, amp=24 if big else 30)
+    gz = lambda yaw: {"head": (22, yaw, 0), "body": {"r": (4, 0, 0), "t": (0, -0.015, 0)}}
+    rig.anim("graze", [(1, gz(0)), (9, gz(7)), (17, gz(-7)), (25, gz(0))])
+    return rig
+
+
+@model("goat", "animal", "A nanny goat: cream coat with a brown-grey saddle, small back-curving horns, beard, upright tail, ears out sideways")
+def goat():
+    return goat_like("goat", "#ece3d0", "#85705c", "#d9cdb4", "#d9c6a8", True)
+
+
+@model("goat_brown", "animal", "A goat in a mottled brown-and-white coat, horned (a second colour for the herd)")
+def goat_brown():
+    return goat_like("goat_brown", "#f1ebdd", "#8a5a38", "#6e4a30", "#a9825e", True, mottle=True)
+
+
+@model("goat_kid", "animal", "A goat kid: small, cream with a grey-brown saddle, no horns")
+def goat_kid():
+    return goat_like("goat_kid", "#f1e9d6", "#9a8470", "#e0d4bc", "#e6c9ae", False)
+
+
+@model("goat_kid_brown", "animal", "A goat kid in a brown-and-white mottle, no horns (a second colour for the herd)")
+def goat_kid_brown():
+    return goat_like("goat_kid_brown", "#f3ede0", "#8f5f3c", "#8a6240", "#c9a07a", False, mottle=True)
 
 
 @model("hen", "animal", "A white hen: red comb and wattle, yellow beak and legs")
