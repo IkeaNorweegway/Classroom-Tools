@@ -136,10 +136,24 @@ static func worked_example(T) -> void:
 
 
 # ── Order cards on the frost line, least to greatest ──
-## o = { key, label, title, kicker, prompt, items: [strings], lo, hi, den, hint?, hint_btn?, why?, who? }
+## o = { key, label, title, kicker, prompt, items: [strings], lo, hi, den, hint?, hint_btn?, why?, who?,
+##       vals?: { item: float } and texts?: { item: text } (items that are not fractions, like √20: Chapter 3) }
 static func order_line(T, o: Dictionary) -> String:
 	var items: Array = o.items
-	var answer: Array = Ch1.sorted(items)
+	var by_val: bool = o.has("vals")
+	var answer: Array = items.duplicate() if by_val else Ch1.sorted(items)
+	if by_val:
+		answer.sort_custom(func(a, b): return float(o.vals[a]) < float(o.vals[b]))
+	var txt := func(s) -> String: return str(o.texts.get(s, s)) if by_val else Frac.text(Ch1.F(s))
+	var lt := func(a, b) -> bool: return float(o.vals[a]) < float(o.vals[b]) if by_val else Frac.lt(Ch1.F(a), Ch1.F(b))
+	var same := func(a, b) -> bool: return a == b if by_val else Frac.eq(Ch1.F(a), Ch1.F(b))
+	var ptsf := func(list: Array) -> Array:
+		if not by_val:
+			return pts(list)
+		var out := []
+		for s in list:
+			out.append({"v": float(o.vals[s]), "label": txt.call(s)})
+		return out
 	var max_tries := 3 if T.mode() == "gentle" else 2
 	var st := {"picked": [], "tries": 0, "tier": "", "shown": false}
 	var shuffled := items.duplicate()
@@ -160,7 +174,7 @@ static func order_line(T, o: Dictionary) -> String:
 		# the line shows quarters at most, so ordering is the student's own work.
 		var helped := func() -> bool: return st.tier != "" or (T.mode() == "gentle" and st.tries > 0)
 		var line := sketch(100, func(c): draw_line(c, ui.font, float(o.lo), float(o.hi), int(o.get("den", 4)) if helped.call() else mini(int(o.get("den", 4)), 4),
-			pv.p if st.tier != "" else (pts(st.picked) if helped.call() else []), 1.0))
+			pv.p if st.tier != "" else (ptsf.call(st.picked) if helped.call() else []), 1.0))
 		body.add_child(line)
 		body.add_child(ui.label("Your order, least to greatest:", "Muted"))
 		var mine: Label = ui.label("(tap the cards)", "Strong")
@@ -186,7 +200,7 @@ static func order_line(T, o: Dictionary) -> String:
 		var redraw := func():
 			var bits := []
 			for s in st.picked:
-				bits.append(Frac.text(Ch1.F(s)))
+				bits.append(txt.call(s))
 			mine.text = "  <  ".join(bits) if bits.size() else "(tap the cards)"
 			for s in cards:
 				cards[s].disabled = st.picked.has(s) or st.tier != ""
@@ -194,7 +208,7 @@ static func order_line(T, o: Dictionary) -> String:
 			again.disabled = st.picked.is_empty() or st.tier != ""
 			line.queue_redraw()
 		for s in shuffled:
-			var b: Button = ui.button(Frac.text(Ch1.F(s)))
+			var b: Button = ui.button(txt.call(s))
 			b.custom_minimum_size = Vector2(76, 50)
 			var sv: String = s
 			b.pressed.connect(func():
@@ -213,7 +227,7 @@ static func order_line(T, o: Dictionary) -> String:
 		var finish := func(t: String):
 			st.tier = t
 			T.record(o.key, o.label, t)
-			pv.p = pts(answer)
+			pv.p = ptsf.call(answer)
 			hint_b.visible = false
 			cont.visible = true
 			cont.call_deferred("grab_focus")
@@ -223,23 +237,23 @@ static func order_line(T, o: Dictionary) -> String:
 				return
 			var ok := true
 			for i in answer.size():
-				if not Frac.eq(Ch1.F(st.picked[i]), Ch1.F(answer[i])):
+				if not same.call(st.picked[i], answer[i]):
 					ok = false
 			if ok:
-				_feedback(T, fb, "Right: " + "  <  ".join(st.picked.map(func(s): return Frac.text(Ch1.F(s)))) + ".", true)
+				_feedback(T, fb, "Right: " + "  <  ".join(st.picked.map(func(s): return txt.call(s))) + ".", true)
 				finish.call(["first", "second", "third"][mini(st.tries, 2)])
 				return
 			st.tries += 1
 			if st.tries >= max_tries:
-				var right := "  <  ".join(answer.map(func(s): return Frac.text(Ch1.F(s))))
+				var right := "  <  ".join(answer.map(func(s): return txt.call(s)))
 				_feedback(T, fb, "Not quite. The order is " + right + "." + ("\n" + str(o.why) if o.has("why") else ""), false)
 				finish.call("later")
 				return
 			var msg := "Not yet."
 			if T.mode() == "gentle":   # name the first pair that is out of order
 				for i in st.picked.size() - 1:
-					if not Frac.lt(Ch1.F(st.picked[i]), Ch1.F(st.picked[i + 1])):
-						msg = "Not yet. Look again at %s and %s: which one sits further right on the frost line?" % [Frac.text(Ch1.F(st.picked[i])), Frac.text(Ch1.F(st.picked[i + 1]))]
+					if not lt.call(st.picked[i], st.picked[i + 1]):
+						msg = "Not yet. Look again at %s and %s: which one sits further right on the frost line?" % [txt.call(st.picked[i]), txt.call(st.picked[i + 1])]
 						break
 				hint_b.visible = o.has("hint") and not hint_l.visible
 			else:
@@ -890,3 +904,529 @@ static func name_box(T, title: String, default_name: String) -> String:
 		f.call_deferred("select_all")
 		refs.fin = fin, func(_how): refs.fin.call())
 	return str(v)
+
+
+# ════ Chapter 3 panels ════
+#   root_box(T, o)       a length that may be irrational: √n / sqrt n / sqrt(n) (compared as n), a decimal to a tenth, or an exact
+#                        value; named errors first, then a neighbouring tenth ("Close. Check the next digit.", not a try)
+#   squeeze(T, o)        the radicand on a ladder of perfect squares: the two squares, the two roots (steps), then the estimate
+#   square_tiles(T, o)   patch: a square of stones, step by step (the lesson); triangle: a right triangle with a square on each
+#                        side and boxes for each square, the sum and the root (rune Stage 2); option cables: the two cables
+#   tri_sketch(…)        a right triangle with its sides labelled (the ladder in Gentle, the Bridgecraft spots); deck_sketch(…)
+const STONE_COL := Color("#b9ad98")
+const COPPER := Color("#d9843b")
+const INK := Color("#2c2925")
+
+
+static func _ch3():
+	return load("res://games/realm/ch3.gd")
+
+
+## The root box's input, feedback and hint, added to body and foot. o: { answer (a length spec), traps, judge?, tries?, lose?,
+## hint?, hint_btn?, why?, reveal?, record?, key, label, unit?, on_wrong? }. on_end(tier) when the check is over.
+static func _root_entry(T, o: Dictionary, body: VBoxContainer, foot: Control, on_end: Callable) -> Dictionary:
+	var Ch3 = _ch3()
+	var ui = T.ui
+	var max_tries := int(o.get("tries", 3 if T.mode() == "gentle" else 2))
+	var st := {"tries": 0, "tier": "", "typed": []}
+	var row: HBoxContainer = ui.hbox(8)
+	var field := LineEdit.new()
+	field.placeholder_text = "like √84 or 9.2"
+	field.custom_minimum_size = Vector2(200, 48)
+	row.add_child(field)
+	if o.has("unit"):
+		row.add_child(ui.label(str(o.unit), "Strong", false))
+	var check: Button = ui.button("Check", true)
+	row.add_child(check)
+	body.add_child(row)
+	body.add_child(ui.label(Ch3.ROOT_HELP, "Muted"))
+	var fb: Label = ui.label("", "Strong")
+	body.add_child(fb)
+	var hint_l: Label = ui.label("", "Muted")
+	hint_l.visible = false
+	body.add_child(hint_l)
+	var hint_b: Button = ui.button(o.get("hint_btn", "Ask Hesper"))
+	hint_b.visible = false
+	hint_b.pressed.connect(func():
+		hint_l.text = T.fill(str(o.get("hint", "")))
+		hint_l.visible = true
+		hint_b.visible = false)
+	foot.add_child(hint_b)
+	var ans: String = str(o.answer)
+	var ans_text: String = Ch3.length_text(ans)
+	var bad := func(t: String):
+		fb.text = T.fill(t)
+		fb.add_theme_color_override("font_color", UIScript.BAD)
+	var do_check := func():
+		if st.tier != "":
+			return
+		var r: Dictionary = Ch3.root_check(field.text, ans, o.get("traps", []), o.get("judge"))
+		if r.state == "empty":
+			bad.call(Ch3.ROOT_HELP)
+			return
+		st.typed.append(field.text)
+		if r.state == "close":
+			bad.call(Ch3.CLOSE_LINE)
+			return
+		if r.state == "right":
+			st.tier = ["first", "second", "third"][mini(st.tries, 2)]
+			fb.text = "Right: %s." % ans_text
+			fb.add_theme_color_override("font_color", UIScript.GOOD)
+		else:
+			st.tries += 1
+			var extra: String = str(r.line)
+			if o.has("on_wrong"):
+				o.on_wrong.call(r)
+			if st.tries >= max_tries:
+				hint_b.visible = false
+				if o.get("lose", false):
+					st.tier = "lost"
+					bad.call(("Not quite. " + extra).strip_edges())
+				else:
+					st.tier = "later"
+					var tail := ("\n" + str(o.reveal)) if o.has("reveal") else ("\nThe answer is %s." % ans_text + ("\n" + str(o.why) if o.has("why") else ""))
+					bad.call(("Not quite. " + extra).strip_edges() + tail)
+			else:
+				bad.call(("Not yet. " + extra).strip_edges() + ("" if T.mode() == "gentle" else " Try again."))
+				hint_b.visible = T.mode() == "gentle" and o.has("hint") and not hint_l.visible
+		if st.tier != "":
+			if o.get("record", true) and o.has("key"):
+				T.record(o.key, o.label, "later" if st.tier == "lost" else st.tier, {"typed": st.typed, "answer": ans_text})
+			check.disabled = true
+			field.editable = false
+			on_end.call(st.tier)
+	check.pressed.connect(do_check)
+	field.text_submitted.connect(func(_t): do_check.call())
+	return {"field": field, "check": do_check, "st": st}
+
+
+## What the test player types: the answer (a root as √n; "second" types the tenth), or the named wrong value first.
+static func _root_bot(o: Dictionary, how: String, st: Dictionary) -> String:
+	var Ch3 = _ch3()
+	var ans: String = str(o.answer)
+	if how == "right" or (how == "second" and st.tries >= 1):
+		if how == "second" and Ch3.irrational(ans):
+			return Ch3._tenth_text(Ch3.radicand(ans))
+		return Ch3.spec_typed(ans)
+	if o.has("bot_wrong"):
+		return str(o.bot_wrong)
+	if o.get("traps", []).size():
+		return Ch3.spec_typed(str(o.traps[0][0]))
+	return "%.1f" % (Ch3.spec_value(ans) + 1.5)
+
+
+## A length check in the root box. o as _root_entry, plus title, kicker, prompt, show?: Callable(body), bot_wrong?.
+## → "first" | "second" | "third" | "later" (| "lost").
+static func root_box(T, o: Dictionary) -> String:
+	var refs := {}
+	var tier = await T.box("root", o.get("title", "Find the length"), func(p, done):
+		var body: VBoxContainer = p.body
+		if o.has("show"):
+			o.show.call(body)
+		body.add_child(T.ui.rich(T.fill(str(o.prompt))))
+		var cont: Button = T.ui.button("Continue", true)
+		cont.visible = false
+		var e := _root_entry(T, o, body, p.foot, func(_t):
+			cont.visible = true
+			cont.call_deferred("grab_focus"))
+		p.foot.add_child(cont)
+		cont.pressed.connect(func(): done.call(e.st.tier))
+		e.field.call_deferred("grab_focus")
+		refs.e = e
+		refs.cont = cont, func(how):
+			if refs.cont.visible:
+				refs.cont.pressed.emit()
+				return
+			refs.e.field.text = _root_bot(o, how, refs.e.st)
+			refs.e.check.call(), o.get("kicker", ""), true)
+	return str(tier)
+
+
+## The squeeze (design §6.2): n on a ladder of perfect squares. Steps (not recorded): the two perfect squares either side, then
+## their roots; then the estimate to a tenth in the root box (recorded under o.key). o: { key, label, title, kicker, prompt, n,
+## traps, hint?, hint_btn?, why?, steps: [3 labels] }. → the estimate's tier.
+static func squeeze(T, o: Dictionary) -> String:
+	var Ch3 = _ch3()
+	var ui = T.ui
+	var n := int(o.n)
+	var lo: int = Ch3._isqrt(n)
+	var e_o: Dictionary = o.duplicate()
+	e_o.answer = "√%d" % n
+	var st := {"step": 0, "tried": {}}
+	var refs := {}
+	var tier = await T.box("squeeze", o.get("title", "Between two squares"), func(p, done):
+		var body: VBoxContainer = p.body
+		body.add_child(ui.rich(T.fill(str(o.prompt))))
+		var wrap: HBoxContainer = ui.hbox(18)
+		body.add_child(wrap)
+		var ladder := sketch(230, func(c): _draw_squeeze(c, ui.font, n, lo, int(st.step)))
+		ladder.custom_minimum_size = Vector2(190, 230)
+		ladder.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		wrap.add_child(ladder)
+		var col: VBoxContainer = ui.vbox(8)
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		wrap.add_child(col)
+		var rows := []
+		for i in 2:
+			var lab: Label = ui.label(str(o.steps[i]), "Strong")
+			col.add_child(lab)
+			var row: HBoxContainer = ui.hbox(8)
+			var f1 := LineEdit.new()
+			var f2 := LineEdit.new()
+			for f in [f1, f2]:
+				f.custom_minimum_size = Vector2(90, 44)
+				f.placeholder_text = "?"
+				f.editable = i == 0
+			var b: Button = ui.button("Check", true)
+			b.disabled = i != 0
+			row.add_child(f1)
+			row.add_child(ui.label("and", "", false))
+			row.add_child(f2)
+			row.add_child(b)
+			col.add_child(row)
+			rows.append({"a": f1, "b": f2, "btn": b, "want": [lo * lo, (lo + 1) * (lo + 1)] if i == 0 else [lo, lo + 1]})
+		var fb: Label = ui.label("", "Strong")
+		col.add_child(fb)
+		var est_lab: Label = ui.label(str(o.steps[2]), "Strong")
+		est_lab.visible = false
+		body.add_child(est_lab)
+		var est_box: VBoxContainer = ui.vbox(6)
+		est_box.visible = false
+		body.add_child(est_box)
+		var cont: Button = ui.button("Continue", true)
+		cont.visible = false
+		var e := _root_entry(T, e_o, est_box, p.foot, func(_t):
+			cont.visible = true
+			cont.call_deferred("grab_focus"))
+		p.foot.add_child(cont)
+		var hint_b: Button = ui.button(o.get("hint_btn", "Ask Hesper"))
+		hint_b.visible = false
+		p.foot.add_child(hint_b)
+		hint_b.pressed.connect(func():
+			fb.text = T.fill(str(o.get("hint", "")))
+			fb.add_theme_color_override("font_color", Color("#6b665d"))
+			hint_b.visible = false)
+		for i in 2:
+			var r: Dictionary = rows[i]
+			var ii: int = i
+			var go := func():
+				if int(st.step) != ii:
+					return
+				var x = Frac.parse(r.a.text)
+				var y = Frac.parse(r.b.text)
+				if x == null or y == null:
+					fb.text = "Type a whole number in each box."
+					fb.add_theme_color_override("font_color", UIScript.BAD)
+					return
+				st.tried[ii] = true
+				var got := [Frac.to_float(x), Frac.to_float(y)]
+				got.sort()
+				if is_equal_approx(got[0], float(r.want[0])) and is_equal_approx(got[1], float(r.want[1])):
+					r.a.text = str(r.want[0])
+					r.b.text = str(r.want[1])
+					for f in [r.a, r.b]:
+						f.editable = false
+					r.btn.disabled = true
+					fb.text = "Right."
+					fb.add_theme_color_override("font_color", UIScript.GOOD)
+					hint_b.visible = false
+					st.step = ii + 1
+					ladder.queue_redraw()
+					if ii == 0:
+						for f in [rows[1].a, rows[1].b]:
+							f.editable = true
+						rows[1].btn.disabled = false
+						rows[1].a.call_deferred("grab_focus")
+					else:
+						est_lab.visible = true
+						est_box.visible = true
+						e.field.call_deferred("grab_focus")
+				else:
+					fb.text = "Not yet." + ("" if T.mode() == "gentle" else " Try again.")
+					fb.add_theme_color_override("font_color", UIScript.BAD)
+					hint_b.visible = T.mode() == "gentle" and o.has("hint")
+			r.btn.pressed.connect(go)
+			r.a.text_submitted.connect(func(_t): go.call())
+			r.b.text_submitted.connect(func(_t): go.call())
+		rows[0].a.call_deferred("grab_focus")
+		cont.pressed.connect(func(): done.call(e.st.tier))
+		refs.rows = rows
+		refs.e = e
+		refs.cont = cont, func(how):
+			if refs.cont.visible:
+				refs.cont.pressed.emit()
+				return
+			var s := int(st.step)
+			if s < 2:
+				var r: Dictionary = refs.rows[s]
+				var wrong: bool = how == "wrong" and not st.tried.has(s)
+				r.a.text = str(int(r.want[0]) - (1 if wrong else 0))
+				r.b.text = str(r.want[1])
+				r.btn.pressed.emit()
+				return
+			refs.e.field.text = _root_bot(e_o, how, refs.e.st)
+			refs.e.check.call(), o.get("kicker", ""), true)
+	return str(tier)
+
+
+## The squeeze's ladder: perfect squares as rungs on a scale, n marked between its two; after step 1 the two are gold, after
+## step 2 their roots show beside them.
+static func _draw_squeeze(c: Control, font: Font, n: int, lo: int, step: int) -> void:
+	var w := c.size.x
+	var h := c.size.y
+	c.draw_rect(Rect2(0, 0, w, h), Color("#f3ead8"))
+	var k0 := maxi(1, lo - 2)
+	var k1 := lo + 3
+	var v0 := float(k0 * k0)
+	var v1 := float(k1 * k1)
+	var Y := func(v: float) -> float: return h - 14.0 - (v - v0) / (v1 - v0) * (h - 28.0)
+	var x := 70.0
+	c.draw_line(Vector2(x, 10), Vector2(x, h - 10), Color("#6b5a40"), 3.0)
+	for k in range(k0, k1 + 1):
+		var y: float = Y.call(float(k * k))
+		var hit := step >= 1 and (k == lo or k == lo + 1)
+		var col := GOLD if hit else Color("#6b5a40")
+		c.draw_line(Vector2(x - 22, y), Vector2(x + 22, y), col, 3.0 if hit else 2.0)
+		c.draw_string(font, Vector2(4, y + 5), str(k * k), HORIZONTAL_ALIGNMENT_RIGHT, 38, 15, col.darkened(0.2))
+		if step >= 2 and hit:
+			c.draw_string(font, Vector2(x + 28, y + 5), "%d²" % k, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, col.darkened(0.2))
+	var yn: float = Y.call(float(n))
+	c.draw_circle(Vector2(x, yn), 7.0, COPPER)
+	c.draw_string(font, Vector2(x + 28 + (34 if step >= 2 else 0), yn + 5), str(n), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, COPPER.darkened(0.25))
+
+
+## Square stones (patch) or a right triangle with a square on each side (triangle). See the section header.
+## o (patch): { title, kicker, steps: [[side, caption]] }. o (triangle): { title, kicker, prompt, a, b, boxes: [[label, value]],
+## cables? (draw the two cables instead: a taut c and the sagging a + b), bot_wrong?: { box index: value } }. → true.
+static func square_tiles(T, o: Dictionary) -> bool:
+	if o.has("steps"):
+		return await _stone_patch(T, o)
+	var ui = T.ui
+	var boxes: Array = o.boxes
+	var st := {"filled": {}, "tried": {}}
+	var refs := {}
+	await T.box("tiles", o.get("title", "Squares on the sides"), func(p, done):
+		var body: VBoxContainer = p.body
+		body.add_child(ui.rich(T.fill(str(o.get("prompt", "")))))
+		var a := float(o.a)
+		var b := float(o.b)
+		var pic: Control
+		if o.get("cables", false):
+			pic = sketch(210, func(c): _draw_cables(c, ui.font, a, b, st.filled.size() >= boxes.size()))
+		else:
+			pic = sketch(250, func(c):
+				var fills := ["?", "?", "?"]
+				for i in 3:
+					if st.filled.has(i):
+						fills[i] = str(boxes[i][1])
+				var lab := [_num_text(a), _num_text(b), str(boxes[3][1]) if st.filled.has(3) else "?"]
+				_draw_tri(c, ui.font, a, b, lab, true, fills))
+		body.add_child(pic)
+		var cells := []
+		for i in boxes.size():
+			var row: HBoxContainer = ui.hbox(10)
+			var l: Label = ui.label(str(boxes[i][0]), "Strong", false)
+			l.custom_minimum_size = Vector2(300, 0)
+			row.add_child(l)
+			var f := LineEdit.new()
+			f.custom_minimum_size = Vector2(96, 42)
+			f.placeholder_text = "?"
+			f.editable = false
+			row.add_child(f)
+			var btn: Button = ui.button("Check", true)
+			btn.disabled = true
+			row.add_child(btn)
+			body.add_child(row)
+			cells.append({"field": f, "btn": btn})
+		var fb: Label = ui.label("", "Strong")
+		body.add_child(fb)
+		var cont: Button = ui.button("Continue", true)
+		cont.visible = false
+		p.foot.add_child(cont)
+		var open_next := func():
+			for i in boxes.size():
+				if not st.filled.has(i):
+					cells[i].field.editable = true
+					cells[i].btn.disabled = false
+					cells[i].field.call_deferred("grab_focus")
+					return
+			cont.visible = true
+			cont.call_deferred("grab_focus")
+		for i in boxes.size():
+			var ii: int = i
+			var go := func():
+				if st.filled.has(ii) or not cells[ii].field.editable:
+					return
+				var v = Frac.parse(cells[ii].field.text)
+				if v == null:
+					fb.text = "Type a number."
+					fb.add_theme_color_override("font_color", UIScript.BAD)
+					return
+				st.tried[ii] = true
+				if Frac.eq(v, [int(boxes[ii][1]), 1]):
+					st.filled[ii] = true
+					cells[ii].field.editable = false
+					cells[ii].btn.disabled = true
+					fb.text = "Right: %s." % str(boxes[ii][1])
+					fb.add_theme_color_override("font_color", UIScript.GOOD)
+					pic.queue_redraw()
+					open_next.call()
+				else:
+					fb.text = "Not yet." + ("" if T.mode() == "gentle" else " Try again.")
+					fb.add_theme_color_override("font_color", UIScript.BAD)
+			cells[ii].btn.pressed.connect(go)
+			cells[ii].field.text_submitted.connect(func(_t): go.call())
+		cont.pressed.connect(func(): done.call(true))
+		open_next.call()
+		refs.cells = cells
+		refs.cont = cont, func(how):
+			if refs.cont.visible:
+				refs.cont.pressed.emit()
+				return
+			for i in boxes.size():
+				if st.filled.has(i):
+					continue
+				var right := int(boxes[i][1])
+				var wrong := right + 1
+				if o.has("bot_wrong") and o.bot_wrong.has(i):
+					wrong = int(o.bot_wrong[i])
+				refs.cells[i].field.text = str(wrong if how == "wrong" and not st.tried.has(i) else right)
+				refs.cells[i].btn.pressed.emit()
+				return, o.get("kicker", ""), true)
+	return true
+
+
+static func _num_text(v: float) -> String:
+	return str(int(v)) if is_equal_approx(v, roundf(v)) else "%.1f" % v
+
+
+## The lesson's worked example: a square patch of stones per step, with its caption.
+static func _stone_patch(T, o: Dictionary) -> bool:
+	var steps: Array = o.steps
+	var st := {"i": 0}
+	await T.box("stone_example", o.get("title", "Square stones"), func(p, done):
+		var body: VBoxContainer = p.body
+		var top: RichTextLabel = _sized(T.ui.rich(""), 24)
+		body.add_child(top)
+		var pv := {"side": 0}
+		var pic := sketch(250, func(c):
+			var w: float = c.size.x
+			var h: float = c.size.y
+			c.draw_rect(Rect2(0, 0, w, h), Color("#e4dccb"))
+			var s := int(pv.side)
+			var cell := minf(24.0, (h - 40.0) / maxf(1.0, s))
+			var x0 := w / 2.0 - cell * s / 2.0
+			var y0 := 14.0
+			for j in s:
+				for i in s:
+					c.draw_rect(Rect2(x0 + i * cell + 1, y0 + j * cell + 1, cell - 2, cell - 2), STONE_COL.darkened(0.08 * ((i + j) % 2)))
+			c.draw_string(T.ui.font, Vector2(x0, y0 + s * cell + 20), "%d along" % s, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, INK)
+			c.draw_string(T.ui.font, Vector2(x0 + s * cell + 8, y0 + s * cell / 2.0), "%d down" % s, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, INK))
+		body.add_child(pic)
+		var nxt: Button = T.ui.button("Next", true)
+		p.foot.add_child(nxt)
+		var show := func():
+			var s: Array = steps[st.i]
+			pv.side = int(s[0])
+			top.text = str(s[1])
+			nxt.text = "Next" if st.i < steps.size() - 1 else "Got it"
+			pic.queue_redraw()
+		nxt.pressed.connect(func():
+			if st.i < steps.size() - 1:
+				st.i += 1
+				show.call()
+			else:
+				done.call(true))
+		show.call()
+		nxt.call_deferred("grab_focus"), func(_how):
+			for b in T.ui.modal_layer.find_children("*", "Button", true, false):
+				if (b as Button).text in ["Next", "Got it"]:
+					(b as Button).pressed.emit()
+					return, o.get("kicker", ""), true)
+	return true
+
+
+## A right triangle: the vertical leg a (up), the base b (across), right angle bottom left. labels: [a, b, c] beside the sides.
+## squares: a square drawn on each side, with fills [on a, on b, on c] written inside.
+static func _draw_tri(c: Control, font: Font, a: float, b: float, labels: Array, squares := false, fills := []) -> void:
+	var w := c.size.x
+	var h := c.size.y
+	c.draw_rect(Rect2(0, 0, w, h), Color("#f3ead8"))
+	# extents in units: with squares, x from −a to b + a and y from −(a + b) to b (y down, the right angle at 0, 0)
+	var minx := -a if squares else -0.25 * b
+	var maxx := b + a if squares else b * 1.25
+	var miny := -(a + b) if squares else -a * 1.1
+	var maxy := b if squares else a * 0.15
+	var k := minf((w - 40.0) / (maxx - minx), (h - 30.0) / (maxy - miny))
+	var off := Vector2(w / 2.0 - (minx + maxx) / 2.0 * k, h / 2.0 - (miny + maxy) / 2.0 * k)
+	var R: Vector2 = off
+	var Tp: Vector2 = off + Vector2(0.0, -a) * k
+	var B: Vector2 = off + Vector2(b, 0.0) * k
+	if squares:
+		var sqs := [[R, Tp, off + Vector2(-a, -a) * k, off + Vector2(-a, 0.0) * k], [R, B, off + Vector2(b, b) * k, off + Vector2(0.0, b) * k],
+			[Tp, B, off + Vector2(b + a, -b) * k, off + Vector2(a, -a - b) * k]]
+		var cols := [Color("#c7d8e6"), Color("#d9e6c7"), Color("#f1d5b0")]
+		for i in 3:
+			var poly := PackedVector2Array(sqs[i])
+			c.draw_colored_polygon(poly, cols[i])
+			poly.append(sqs[i][0])
+			c.draw_polyline(poly, Color("#6b5a40"), 1.5, true)
+			var ctr: Vector2 = (sqs[i][0] + sqs[i][2]) / 2.0
+			if i < fills.size():
+				c.draw_string(font, ctr + Vector2(-40, 7), str(fills[i]), HORIZONTAL_ALIGNMENT_CENTER, 80, 20, INK)
+	c.draw_colored_polygon(PackedVector2Array([R, Tp, B]), Color("#efe2c6"))
+	c.draw_polyline(PackedVector2Array([R, Tp, B, R]), INK, 3.0, true)
+	var m := 12.0
+	c.draw_polyline(PackedVector2Array([R + Vector2(m, 0), R + Vector2(m, -m), R + Vector2(0, -m)]), INK, 1.5)
+	if squares:
+		c.draw_string(font, (R + Tp) / 2.0 + Vector2(8, 5), str(labels[0]), HORIZONTAL_ALIGNMENT_LEFT, 60, 17, INK)
+		c.draw_string(font, (R + B) / 2.0 + Vector2(-30, -8), str(labels[1]), HORIZONTAL_ALIGNMENT_CENTER, 60, 17, INK)
+		c.draw_string(font, (Tp + B) / 2.0 + Vector2(-60, -6), str(labels[2]), HORIZONTAL_ALIGNMENT_CENTER, 60, 18, COPPER.darkened(0.3))
+	else:
+		c.draw_string(font, (R + Tp) / 2.0 + Vector2(-86, 5), str(labels[0]), HORIZONTAL_ALIGNMENT_RIGHT, 80, 17, INK)
+		c.draw_string(font, (R + B) / 2.0 + Vector2(-40, 22), str(labels[1]), HORIZONTAL_ALIGNMENT_CENTER, 80, 17, INK)
+		c.draw_string(font, (Tp + B) / 2.0 + Vector2(8, -6), str(labels[2]), HORIZONTAL_ALIGNMENT_LEFT, 90, 18, COPPER.darkened(0.3))
+
+
+## The rune's two cables side by side: the post (a), the deck run (b), the taut cable and the plate's, sagging into the gorge.
+static func _draw_cables(c: Control, font: Font, a: float, b: float, show_sag: bool) -> void:
+	var w := c.size.x
+	var h := c.size.y
+	c.draw_rect(Rect2(0, 0, w, h), Color("#e9eef1"))
+	var k := minf((w - 140.0) / b, (h - 60.0) / (a * 1.9))
+	var base := Vector2(70.0, 20.0 + a * k)
+	var top := base + Vector2(0, -a * k)
+	var end := base + Vector2(b * k, 0)
+	c.draw_rect(Rect2(base.x - 4, top.y, 8, a * k), Color("#6b5a40"))
+	c.draw_line(base + Vector2(-40, 0), end + Vector2(20, 0), Color("#8a7a5a"), 6.0)
+	c.draw_line(top, end, Color("#5d7891"), 3.0, true)
+	c.draw_string(font, (top + end) / 2.0 + Vector2(10, -10), "%s m" % _num_text(sqrt(a * a + b * b)), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#5d7891"))
+	if show_sag:
+		var pts2 := PackedVector2Array()
+		for i in 25:
+			var t := i / 24.0
+			pts2.append(top.lerp(end, t) + Vector2(0, sin(t * PI) * (a * 0.8) * k))
+		c.draw_polyline(pts2, STONE, 3.0, true)
+		c.draw_string(font, top.lerp(end, 0.5) + Vector2(-20, a * 0.8 * k + 4), "%s m" % _num_text(a + b), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, STONE.darkened(0.3))
+	c.draw_string(font, Vector2(base.x - 64, (top.y + base.y) / 2.0), "%s m" % _num_text(a), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, INK)
+	c.draw_string(font, Vector2((base.x + end.x) / 2.0 - 20, base.y - 10), "%s m" % _num_text(b), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, INK)
+
+
+## A right triangle with its sides labelled ("12 m", "5 m", "?"), for a box's show: Callable(body).
+static func tri_sketch(T, a: float, b: float, labels: Array) -> Callable:
+	return func(body: VBoxContainer):
+		body.add_child(sketch(170, func(c): _draw_tri(c, T.ui.font, a, b, labels, false)))
+
+
+## A square landing with its area written in it (a Bridgecraft Deck), for a box's show.
+static func deck_sketch(T, area_text: String) -> Callable:
+	return func(body: VBoxContainer):
+		body.add_child(sketch(150, func(c):
+			var w: float = c.size.x
+			c.draw_rect(Rect2(0, 0, w, 150), Color("#f3ead8"))
+			var s := 110.0
+			var r := Rect2(w / 2.0 - s / 2.0, 20, s, s)
+			c.draw_rect(r, Color("#f1d5b0"))
+			c.draw_rect(r, Color("#6b5a40"), false, 2.0)
+			c.draw_string(T.ui.font, r.position + Vector2(0, s / 2.0 + 6), area_text + " m²", HORIZONTAL_ALIGNMENT_CENTER, s, 17, INK)
+			c.draw_string(T.ui.font, r.position + Vector2(0, s + 16), "?", HORIZONTAL_ALIGNMENT_CENTER, s, 16, COPPER.darkened(0.3))))

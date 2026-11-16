@@ -482,7 +482,7 @@ func _chapter2() -> int:
 	ok(G.bubble("bram", C2) == "" and G.where("bram", C2) == null, "ch2 Bram not on the map before the boulder")
 	# the title: Chapter 2 once Chapter 1 is done; with no save, a choice of where to start
 	var t0: Array = G.title_buttons(null, [])
-	ok(t0.size() == 2 and t0[1][1] == "game:ch2new", "title with no save offers Chapter 2")
+	ok(t0.size() == 3 and t0[1][1] == "game:ch2new" and t0[2][1] == "game:ch3new", "title with no save offers Chapters 2 and 3")
 	var g1 := {"done": true, "S": {"flags": {}}}
 	ok(G.title_buttons(g1, [["Continue", "continue", true], ["New game", "new"]])[1][1] == "game:ch2", "title after Chapter 1 offers Chapter 2")
 	var g2 := {"done": false, "S": {"flags": {}}}

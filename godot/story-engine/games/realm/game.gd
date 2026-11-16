@@ -20,10 +20,21 @@
 # recap, the Balance sigil lent (flag balance_lent: no Balance pips, the cellar stays shut). Test options: chapter=2 (a new game
 # starts at Chapter 2; with resume=1 a finished Chapter 1 save goes on to Chapter 2), rune_stop=1|2|3|3b at the vault too,
 # spots=1 (every Growth spot once at the chapter end), looks=… and looks_unlock=… as Chapter 1.
+#
+# Chapter 3, "The Bridge" (Square roots and the Pythagorean theorem, SR1–SR4; design math9-realm-ch3-design-v1.md, script
+# math9-realm-ch3-script-v1.md): the steps are at the end of this file (ch3_recap … chapter_end3), the numbers in
+# games/realm/ch3.gd, the root box, squeeze and square-tiles panels in panels.gd. State in S.sr (S.chapter = 3, flag ch3; the
+# ch2 flag stays on, so the world is as Chapter 2 left it). The title offers Chapter 3 once Chapter 2 is done ("Go on to
+# Chapter 3", with the download-your-report box), and with no save "Start at Chapter 3": Hesper's four-line recap, the cat
+# named, Balance and Growth lent (flags balance_lent, growth_lent: no pips from them). Bridgecraft is the third sigil kind
+# (Span, Drop, Deck at copper-gold marks). After chapter_end3 the Emberdale hat can be swapped at Hesper's hat peg. Test
+# options: chapter=3 (with resume=1 a finished Chapter 2 save goes on), rune_stop=1|2|3|3b at the bridge, spots=1 (every
+# Bridgecraft spot once at the chapter end), looks=… and looks_unlock=… as before.
 extends RefCounted
 
 const Ch1 = preload("res://games/realm/ch1.gd")
 const Ch2 = preload("res://games/realm/ch2.gd")
+const Ch3 = preload("res://games/realm/ch3.gd")
 const Maps = preload("res://games/realm/maps.gd")
 const Pn = preload("res://games/realm/panels.gd")
 const Frac = preload("res://engine/core/frac.gd")
@@ -54,6 +65,10 @@ const CH1_LABEL := "Math 9 · Chapter 1: The Spark · Rational numbers (RN1–RN
 const CH1_I_CAN := "I can compare, add, subtract, multiply and divide rational numbers, use the order of operations, and explain why my answer makes sense."
 const CH2_LABEL := "Math 9 · Chapter 2: The Blight · Powers and exponents (PE1–PE7)"
 const CH2_I_CAN := "I can write and evaluate powers, use the exponent laws and explain why each one works, and say what a zero or a negative exponent means."
+const CH3_LABEL := "Math 9 · Chapter 3: The Bridge · Square roots and the Pythagorean theorem (SR1–SR4)"
+const CH3_I_CAN := "I can find square roots, estimate the ones that aren't whole, use the Pythagorean theorem to find a missing side, and explain why √(a + b) is not √a + √b."
+const TOPIC3 := {2: ["non-perfect squares and irrational numbers", "Section 2"], 3: ["the Pythagorean theorem", "Section 3"],
+	4: ["square roots of rational numbers", "Section 4"]}
 const TOPIC2 := {2: ["the zero exponent", "Section 2"], 3: ["product of powers", "Section 3"], 4: ["quotient of powers", "Section 4"],
 	5: ["power of a power", "Section 5"], 6: ["power of a product and quotient", "Section 6"], 7: ["negative exponents", "Section 7"]}
 
@@ -67,6 +82,11 @@ func maps() -> Dictionary:
 
 
 func maps_for(S: Dictionary) -> Dictionary:
+	if S.flags.get("ch3", false):
+		var f3: Dictionary = S.flags.duplicate()
+		f3["_pips_full"] = S.has("answers") and S.has("pe") and Ch2.pips(S) >= Ch2.PIPS
+		f3["_pips3_full"] = S.has("answers") and S.has("sr") and Ch3.pips(S) >= Ch3.PIPS   # the gorge wall's mark lights with all five pips
+		return Maps.build(f3)
 	if not S.flags.get("ch2", false):
 		return Maps.build(S.flags)
 	var f: Dictionary = S.flags.duplicate()
@@ -76,9 +96,11 @@ func maps_for(S: Dictionary) -> Dictionary:
 
 # ── People ──
 ## You, drawn with the rigged hero model in your chosen colours and hair.
-func my_look(_S: Dictionary, look: Dictionary) -> Dictionary:
+func my_look(S: Dictionary, look: Dictionary) -> Dictionary:
 	var out := look.duplicate()
 	out.model = HERO
+	if S.has("flags") and str(S.flags.get("hat", "")) != "":   # Chapter 3's end: the hat on the peg you chose
+		out.wear = {"hat": str(S.flags.hat)}
 	return out
 
 
@@ -101,6 +123,7 @@ func people() -> Dictionary:
 		"vil2": {"name": "Nell", "role": "a Brindle Ford villager", "look": {"model": HERO, "skin": 5, "hair": 0, "hair_style": 2, "shirt": 4, "pants": 1}},
 
 		"bram": {"name": "Bram Ostler", "role": "a carter", "look": {"model": "realm/voxpeople/bram"}},
+		"mags": {"name": "Mags Carrow", "role": "bridgewright of Highstead", "look": {"model": "realm/voxpeople/mags"}},
 	}
 
 
@@ -109,6 +132,8 @@ func new_game(S: Dictionary) -> void:
 		"rings_right": 0, "looks": {}}
 	if _want_chapter == 2:
 		S.want_ch = 2
+	elif _want_chapter == 3:
+		S.want_ch = 3
 
 
 func on_begin(T) -> void:
@@ -116,17 +141,24 @@ func on_begin(T) -> void:
 	var S: Dictionary = T.S
 	if T.args.get("chapter", "") == "2" and int(S.get("chapter", 1)) != 2:
 		S.want_ch = 2
+	if T.args.get("chapter", "") == "3" and int(S.get("chapter", 1)) != 3:
+		S.want_ch = 3
 	if int(S.get("want_ch", 1)) == 2 and int(S.get("chapter", 1)) != 2:
 		if T.G.get("done", false):
 			_start_ch2(T, false)          # Chapter 1 finished: go on with the same apprentice
 		elif int(T.G.si) == 0:
 			_start_ch2(T, true)           # a new game that starts here: Hesper's recap and a lent sigil
+	elif int(S.get("want_ch", 1)) == 3 and int(S.get("chapter", 1)) != 3:
+		if T.G.get("done", false) and int(S.get("chapter", 1)) == 2:
+			_start_ch3(T, false)          # Chapter 2 finished: go on with the same apprentice
+		elif int(T.G.si) == 0:
+			_start_ch3(T, true)           # a new game that starts here: the recap, Balance and Growth lent
 	S.erase("want_ch")
 	_chapter = int(S.get("chapter", 1))
-	unit_label = CH2_LABEL if _chapter == 2 else CH1_LABEL
-	i_can = CH2_I_CAN if _chapter == 2 else CH1_I_CAN
-	report_file = "realm-ch2" if _chapter == 2 else "realm-ch1"
-	done_goal = "Open the Menu and download your report for your teacher." if _chapter == 2 else "Chapter 1 is done. Use the Balance sigil at the gold rings, or open the Menu for your report."
+	unit_label = CH3_LABEL if _chapter == 3 else (CH2_LABEL if _chapter == 2 else CH1_LABEL)
+	i_can = CH3_I_CAN if _chapter == 3 else (CH2_I_CAN if _chapter == 2 else CH1_I_CAN)
+	report_file = "realm-ch3" if _chapter == 3 else ("realm-ch2" if _chapter == 2 else "realm-ch1")
+	done_goal = "Open the Menu and download your report for your teacher." if _chapter >= 2 else "Chapter 1 is done. Use the Balance sigil at the gold rings, or open the Menu for your report."
 
 
 ## Chapter 2 begins on this save. lent: no Chapter 1 save, so the world is set as Chapter 1 left it and Balance is lent.
@@ -146,13 +178,16 @@ func _start_ch2(T, lent: bool) -> void:
 	T.G.done = false
 
 
-## The title's chapter choices: Chapter 2 once Chapter 1 is done; with no save, a choice of where to start.
+## The title's chapter choices: the next chapter once one is done; with no save, a choice of where to start.
 func title_buttons(saved, btns: Array) -> Array:
 	if saved == null:
-		return [["Start at Chapter 1", "new", true], ["Start at Chapter 2", "game:ch2new"]]
+		return [["Start at Chapter 1", "new", true], ["Start at Chapter 2", "game:ch2new"], ["Start at Chapter 3", "game:ch3new"]]
 	var gS: Dictionary = saved.S
-	if int(gS.get("chapter", 1)) != 2 and saved.get("done", false):
+	var ch := int(gS.get("chapter", 1))
+	if ch == 1 and saved.get("done", false):
 		return [["Continue", "continue", true], ["Go on to Chapter 2", "game:ch2"], ["New game", "new"]]
+	if ch == 2 and saved.get("done", false):
+		return [["Continue", "continue", true], ["Go on to Chapter 3", "game:ch3"], ["New game", "new"]]
 	return btns
 
 
@@ -167,11 +202,22 @@ func title_pick(v: String, saved, confirm := true):
 				return "back"
 		saved.S.want_ch = 2
 		return saved
-	_want_chapter = 2
+	if v == "ch3" and saved != null:   # Chapter 3 after Chapter 2 (script, "Report reminder")
+		if confirm and Town.auto == "":
+			var go3 = await Town.panel("Go on to Chapter 3", func(b): b.add_child(Town.ui.label("From here your report shows Chapter 3 only. If your teacher wants your Chapter 2 report, download it first.")),
+				[["Go on to Chapter 3", true, true], ["Back", false]])
+			if not go3:
+				return "back"
+		saved.S.want_ch = 3
+		return saved
+	_want_chapter = 3 if v == "ch3new" else 2
 	return null
 
 
 func steps() -> Array:
+	if _chapter == 3:
+		return ["ch3_recap", "ch3_open", "lesson3", "floor3", "gate3:2", "raft", "gate3:3", "ladder", "footings", "gate3:4", "pens",
+			"bridge", "sigil3", "under", "chapter_end3"]
 	if _chapter == 2:
 		return ["ch2_recap", "ch2_open", "lesson2", "gate2:2", "tally", "gate2:3", "cure", "gate2:4", "moths", "gate2:5", "nests", "gate2:6",
 			"jar", "gate2:7", "boulder", "vault", "sigil2", "vine", "chapter_end2"]
@@ -195,7 +241,8 @@ func _look_key(pid: String) -> String:
 
 func validate(S: Dictionary) -> bool:
 	return S.has("rn") and S.rn is Dictionary and S.rn.has("rune_stage") and S.rn.has("spot_visits") \
-		and (int(S.get("chapter", 1)) != 2 or (S.get("pe") is Dictionary and S.pe.has("rune_stage")))
+		and (int(S.get("chapter", 1)) != 2 or (S.get("pe") is Dictionary and S.pe.has("rune_stage"))) \
+		and (int(S.get("chapter", 1)) != 3 or (S.get("sr") is Dictionary and S.sr.has("rune_stage") and S.get("pe") is Dictionary))
 
 
 ## The quest Pell is waiting at (he tags along to each one).
@@ -205,6 +252,10 @@ func _quest(S: Dictionary) -> String:
 
 func where(pid: String, S: Dictionary) -> Variant:
 	var f: Dictionary = S.flags
+	if f.get("ch3", false):
+		var w3 = _where3(pid, S)
+		if not (w3 is String):   # "" falls back to Chapters 2 and 1
+			return w3
 	if f.get("ch2", false) and pid in ["hesper", "orrin", "pell", "odile", "gale", "sefa", "bram", "runner"]:
 		return _where2(pid, S)
 	if pid == "bram":
@@ -289,7 +340,7 @@ func nav_states() -> Array:
 		var S2 := base.duplicate(true)
 		S2.flags = fl
 		out.append(S2)
-	return out + nav_states2()
+	return out + nav_states2() + nav_states3()
 
 
 ## Chapter 2's states: each quest, the boulder in place and shrunk, the vault shut and open, the Growth spots unsolved and solved.
@@ -313,12 +364,17 @@ func nav_states2() -> Array:
 ## Flags the nav test also turns on together (every sigil solved, the lambs in).
 func nav_flags() -> Array:
 	return ["sigil", "sigil_pond", "sigil_wheel", "sigil_gate", "sigil_cellar", "lambs_in", "bridge_fell", "rune_broken",
-		"ch2", "sigil2", "boulder_here", "boulder_done", "rune2_broken", "growth_ledge", "growth_hedge", "growth_vault", "growth_window", "cat"]
+		"ch2", "sigil2", "boulder_here", "boulder_done", "rune2_broken", "growth_ledge", "growth_hedge", "growth_vault", "growth_window", "cat",
+		"ch3", "floor_done", "raft_started", "raft_done", "ladder_up", "ladder_done", "footings_started", "footings_done", "pens_done", "rune3_broken",
+		"sigil3", "bridge_lookout", "bridge_race", "bridge_vault", "bridge_wall", "hat_emberdale", "_pips3_full"]
 
 
 func bubble(pid: String, S: Dictionary) -> String:
 	if _free_roam and pid == "hesper":
 		return "talk"
+	if S.flags.get("ch3", false):
+		var k3 := _look_key3(pid)
+		return "q_gold" if k3 != "" and Ch3.look_open(S, k3, today()) else ""
 	if S.flags.get("ch2", false):
 		var k2 := _look_key2(pid)
 		return "q_gold" if k2 != "" and Ch2.look_open(S, k2, today()) else ""
@@ -337,10 +393,14 @@ func items() -> Dictionary:
 		"growth": {"name": "The Growth sigil", "about": "At a green-gold star: choose the exponent. Positive grows, negative shrinks, 0 changes nothing."},
 		"slingshot": {"name": "Pell's slingshot", "about": "Lost last winter. It was in Hesper's root cellar, of all places."},
 		"page": {"name": "A page of Orrin's old notebook", "about": "In faded ink: \"M. asks why we bother with why. I had no good answer today.\""},
+		"bridgecraft": {"name": "The Bridgecraft sigil", "about": "Span any gap with a beam or rope of exact length."},
+		"chip3": {"name": "A chip of the bridge carving", "about": "Orrin kept it from the night the bridge fell. Three stones now, all cut by the same hand: Morvane's, he says."},
 	}
 
 
 func hud(S: Dictionary) -> Array:
+	if S.flags.get("ch3", false):
+		return _hud3(S)
 	if S.flags.get("ch2", false):
 		return _hud2(S)
 	var out := [{"label": "Chapter 1", "value": "The Spark"}]
@@ -355,6 +415,8 @@ func hud(S: Dictionary) -> Array:
 
 
 func journal(S: Dictionary) -> Array:
+	if S.flags.get("ch3", false):
+		return _journal3(S)
 	if S.flags.get("ch2", false):
 		return _journal2(S)
 	var out := []
@@ -961,7 +1023,9 @@ func _spot(T, sid: String, story: bool) -> void:
 		if Ch1.pips(S) < 5 and not T.flag("balance_lent", false):   # a lent sigil charges nothing (Ch 2 design §2)
 			S.rn.spot_pips = int(S.rn.spot_pips) + 1
 	S.rn.spots_used[sid] = int(S.rn.spots_used.get(sid, 0)) + 1
-	if S.has("pe") and S.flags.get("ch2", false):   # Balance spots used in Chapter 2, for its report
+	if S.has("sr") and S.flags.get("ch3", false):   # Balance spots used in Chapter 3, for its report
+		S.sr.balance_used[sid] = int(S.sr.balance_used.get(sid, 0)) + 1
+	elif S.has("pe") and S.flags.get("ch2", false):   # Balance spots used in Chapter 2, for its report
 		S.pe.balance_used[sid] = int(S.pe.balance_used.get(sid, 0)) + 1
 	if not solved:
 		T.set_flag(sp.flag, true)
@@ -981,6 +1045,9 @@ func _spot(T, sid: String, story: bool) -> void:
 # ── Free talk and things ──
 func talk(pid: String, T) -> void:
 	var f: Dictionary = T.S.flags
+	if f.get("ch3", false):
+		await _talk3(pid, T)
+		return
 	if f.get("ch2", false):
 		await _talk2(pid, T)
 		return
@@ -1058,6 +1125,15 @@ func use(thing: String, T) -> void:
 			await _spot(T, thing, false)
 		"growth_ledge", "growth_hedge", "growth_vault", "growth_window":
 			await _gspot(T, thing, false)
+		"bridge_lookout", "bridge_race", "bridge_vault", "bridge_wall":
+			await _bspot(T, thing, false)
+		"cable_plate":
+			if f.get("rune3_broken", false):
+				await T.say("", "The bridge plate said √(9² + 12²) = 9 + 12 = 21 m. True: √225 = 15 m. The root of a sum is not the sum of the roots.")
+			else:
+				await T.say("", "Post 9 m. Deck run 12 m. Cable √(9² + 12²) = √9² + √12² = 9 + 12 = 21 m.")
+		"hat_peg":
+			await _hat_peg(T)
 
 
 # ── Report and the test player ──
@@ -1070,6 +1146,8 @@ func _row_name(label: String, key: String) -> String:
 
 
 func report(S: Dictionary) -> Array:
+	if S.flags.get("ch3", false):
+		return _report3(S)
 	if S.flags.get("ch2", false):
 		return _report2(S)
 	var rows := []
@@ -1115,6 +1193,8 @@ func report(S: Dictionary) -> Array:
 
 
 func summary(S: Dictionary) -> Dictionary:
+	if S.flags.get("ch3", false):
+		return _summary3(S)
 	if S.flags.get("ch2", false):
 		return _summary2(S)
 	var firsts := 0
@@ -1145,7 +1225,10 @@ const STEP_NAME := {"prologue": "The night the bridge fell", "meet_hesper": "Mee
 	"well": "The frozen well", "ledger": "The miller's ledger", "cold_snap": "The cold snap", "harvest": "Sharing the harvest",
 	"recipe": "The frost recipe", "low_road": "The runner from Highstead", "rune": "The false rune", "sigil": "The Balance sigil",
 	"mill_wheel": "The mill wheel", "chapter_end": "End of Chapter 1",
-	"ch2_recap": "Hesper's recap", "ch2_open": "Opening", "sigil2": "The Growth sigil", "vine": "The first vine", "chapter_end2": "End of Chapter 2"}
+	"ch2_recap": "Hesper's recap", "ch2_open": "Opening", "sigil2": "The Growth sigil", "vine": "The first vine", "chapter_end2": "End of Chapter 2",
+	"ch3_recap": "Hesper's recap", "ch3_open": "Opening", "lesson3": "The square stones", "floor3": "The threshing floor", "raft": "Rope for the ferry",
+	"ladder": "The tower rescue", "footings": "The bridge footings", "pens": "The goat pens", "bridge": "The gorge bridge", "sigil3": "The Bridgecraft sigil",
+	"under": "Under the bridge", "chapter_end3": "End of Chapter 3"}
 
 
 ## The engine's hook: the scene in play names the log line ("" → the engine's "Part N").
@@ -1169,12 +1252,23 @@ func _look_key2(pid: String) -> String:
 
 ## The cat walks behind you once it has come down the first vine.
 func follower(S: Dictionary) -> Dictionary:
+	if S.flags.get("ch3", false) and str(S.flags.get("quest", "")) == "ladder" and not S.flags.get("ladder_down", false):
+		return {}   # Chapter 3: the cat is up the grain tower until the ladder rescue
 	return {"model": "realm/voxpeople/cat"} if S.flags.get("cat", false) else {}
 
 
 ## The engine's report lists only the chapter in play (answers, typed and log lines). Chapter 2's typed answers are in its own
 ## "In my own words" rows, so the engine's copy is left out.
 func report_keep(S: Dictionary, kind: String, k) -> bool:
+	if S.flags.get("ch3", false):   # Chapter 3 only: its answers and log lines; its typed answers are in its own rows
+		match kind:
+			"answer":
+				return Ch3.keys().has(str(k))
+			"typed":
+				return false
+			"log":
+				return int(k) >= int(S.get("sr", {}).get("log_from", 0))
+		return true
 	var ch2: bool = S.flags.get("ch2", false)
 	var from := int(S.get("pe", {}).get("log_from", 0)) if S.has("pe") else 1 << 30
 	match kind:
@@ -1326,6 +1420,8 @@ func _journal2(S: Dictionary) -> Array:
 		out.append(["SECOND LOOKS", "Missed a pip? A gold ? over someone you helped means a second look: the same skill, new numbers. Right first time wins the pip back."])
 	if S.flags.get("balance_lent", false):
 		out.append(["THE BALANCE SIGIL", "Lent by Hesper. Balance freezes and thaws by adding and taking away."])
+	if S.flags.get("ch2_done", false):
+		out.append(["YOUR REPORT", "Chapter 2 is done. Download your report before you go on to Chapter 3."])
 	return out
 
 
@@ -1795,7 +1891,7 @@ func chapter_end2(T) -> void:
 
 ## A Growth spot (design §8): a base, where things stand, what is needed; the student types the exponent on a power card.
 ## story: the vine step's first use (fixed numbers: 1 hand doubling to 32). Three tries, then Hesper says it and it works anyway.
-func _gspot(T, sid: String, story: bool) -> void:
+func _gspot(T, sid: String, story: bool, quiet := false) -> void:
 	var S: Dictionary = T.S
 	var R: Dictionary = S.pe
 	var sp: Dictionary = Ch2.SPOTS[sid]
@@ -1819,13 +1915,15 @@ func _gspot(T, sid: String, story: bool) -> void:
 		R.rings_right = int(R.get("rings_right", 0)) + 1
 	if tier == "first":
 		R.spot_first = int(R.get("spot_first", 0)) + 1
-		if Ch2.pips(S) < Ch2.PIPS:
+		if Ch2.pips(S) < Ch2.PIPS and not T.flag("growth_lent", false):   # a lent sigil charges nothing (Ch 3 design §2)
 			R.spot_pips = int(R.spot_pips) + 1
 	R.spots_used[sid] = int(R.spots_used.get(sid, 0)) + 1
+	if S.has("sr") and S.flags.get("ch3", false):   # Growth spots used in Chapter 3, for its report
+		S.sr.growth_used[sid] = int(S.sr.get("growth_used", {}).get(sid, 0)) + 1
 	if not solved:
 		T.set_flag(sp.flag, true)
 		T.rebuild_maps()
-		match sid:
+		match "" if quiet else sid:
 			"growth_hedge":
 				await T.say("", "You come out by the Low Road, the size of yourself again, with a leaf in your hair.")
 				if T.world.map.id == "brindle":
@@ -2013,3 +2111,948 @@ func _summary2(S: Dictionary) -> Dictionary:
 		"rune_losses": int(R.rune_losses), "rune_broken": S.flags.get("rune2_broken", false), "firsts": firsts, "lent": S.flags.get("balance_lent", false),
 		"growth": [S.flags.get("growth_ledge", false), S.flags.get("growth_hedge", false), S.flags.get("growth_vault", false), S.flags.get("growth_window", false)],
 		"cat": str(S.flags.get("cat_name", "")), "sefa": str(S.flags.get("sefa_ch2", "")), "painting": S.flags.get("orrin_painting", false), "items": S.inv.keys()}
+
+
+# ════════ Chapter 3: "The Bridge" (Square roots and the Pythagorean theorem, SR1–SR4) ════════
+# Lines are the script's (math9-realm-ch3-script-v1.md), checks and their words the design's (math9-realm-ch3-design-v1.md).
+# A check's prompt is the script line that sets it, or its numbers written as the maths (as Chapter 2).
+const CH3_LENT_FLAGS := ["bridge_fell", "met_orrin", "met_hesper", "lesson_done", "rune_broken", "rune_over", "sefa_gone", "runner_done", "met_at_arch",
+	"sigil", "sigil_wheel", "wheel_done", "wheel_scene", "lambs_in", "balance_lent", "ch1_done",
+	"ch2", "ch2_opened", "lesson2_done", "tally_done", "cure_done", "moths_done", "nests_done", "jar_done", "boulder_here", "boulder_done", "at_vault",
+	"vault_told", "rune2_broken", "rune2_logged", "sefa2_gone", "sigil2", "sigil_gate", "sigil_pond", "vine_told", "growth_ledge", "ch2_done", "growth_lent"]
+
+
+## Chapter 3 begins on this save. lent: no Chapter 2 save, so the world is set as Chapter 2 left it, Balance and Growth lent.
+func _start_ch3(T, lent: bool) -> void:
+	var S: Dictionary = T.S
+	S.chapter = 3
+	S.sr = {"gate_wait": -1, "rune_stage": 1, "rune_losses": 0, "spot_visits": {}, "spot_pips": 0, "spot_first": 0, "spots_used": {},
+		"rings_right": 0, "looks": {}, "balance_used": {}, "growth_used": {}, "log_from": S.log.size()}
+	S.flags.ch3 = true
+	S.flags.quest = ""
+	if lent:
+		for k in CH3_LENT_FLAGS:
+			S.flags[k] = true
+		for it in ["sigil", "growth", "chip", "chip2"]:
+			S.inv[it] = 1
+	if not S.has("pe"):
+		S.pe = {"gate_wait": -1, "rune_stage": 1, "rune_losses": 0, "spot_visits": {}, "spot_pips": 0, "spot_first": 0, "spots_used": {},
+			"rings_right": 0, "looks": {}, "balance_used": {}, "log_from": S.log.size()}
+	T.G.si = 0
+	T.G.done = false
+
+
+func _look_key3(pid: String) -> String:
+	for k in Ch3.LOOK_GIVER:
+		if Ch3.LOOK_GIVER[k] == pid:
+			return k
+	return ""
+
+
+## Where Chapter 3's people stand; "" for anyone it leaves to Chapters 2 and 1.
+func _where3(pid: String, S: Dictionary) -> Variant:
+	var f: Dictionary = S.flags
+	var q := str(f.get("quest", ""))
+	match pid:
+		"hesper":
+			if q == "lesson3":   # on her garden path, by the square stones
+				return {"map": "brindle", "x": 16, "y": 39, "dir": "left"}
+			return {"map": "cottage", "x": 4, "y": 3, "dir": "down"}
+		"orrin":
+			match q:
+				"open3":
+					return {"map": "highstead", "x": 47, "y": 7, "dir": "left"}
+				"raft":
+					return {"map": "highstead", "x": 17, "y": 33, "dir": "up"}
+				"ladder":
+					return {"map": "highstead", "x": 41, "y": 9, "dir": "left"}
+				"footings", "bridge", "sigil3":
+					return {"map": "brindle", "x": 44, "y": 30, "dir": "right"}
+				"under":
+					return {"map": "brindle", "x": 51, "y": 31, "dir": "left"}
+				"end3":
+					return {"map": "cottage", "x": 6, "y": 3, "dir": "left"}
+			if not f.get("ch3_opened", false):
+				return {"map": "highstead", "x": 47, "y": 7, "dir": "left"}
+			if f.get("ch3_done", false):
+				return {"map": "cottage", "x": 6, "y": 3, "dir": "left"}
+			return null
+		"pell":
+			match q:
+				"open3":
+					return {"map": "highstead", "x": 44, "y": 9, "dir": "up"}
+				"lesson3":
+					return {"map": "brindle", "x": 15, "y": 40, "dir": "up"}
+				"floor":
+					return {"map": "brindle", "x": 43, "y": 35, "dir": "left"}
+				"raft":
+					return {"map": "highstead", "x": 21, "y": 32, "dir": "up"}
+				"ladder":
+					if not f.get("ladder_down", false):   # up the grain tower, drawn at the hatch
+						return null
+					return {"map": "highstead", "x": 39, "y": 9, "dir": "up"}
+				"footings", "bridge", "sigil3":
+					return {"map": "brindle", "x": 43, "y": 29, "dir": "right"}
+				"pens":
+					return {"map": "brindle", "x": 31, "y": 9, "dir": "down"}
+				"end3":
+					return {"map": "cottage", "x": 2, "y": 3, "dir": "down"}
+			return {"map": "brindle", "x": 19, "y": 29, "dir": "down"}
+		"odile":
+			return {"map": "brindle", "x": 42, "y": 36, "dir": "left"}
+		"bram":
+			if f.get("raft_started", false) or f.get("raft_done", false):
+				return {"map": "highstead", "x": 20, "y": 32, "dir": "up"}
+			return null
+		"gale":
+			return {"map": "highstead", "x": 40, "y": 9, "dir": "left"}
+		"rowan":
+			if q == "pens" or f.get("pens_done", false):
+				return {"map": "brindle", "x": 30, "y": 9, "dir": "up"}
+			return ""
+		"mags":
+			if f.get("footings_started", false) or f.get("footings_done", false):
+				return {"map": "brindle", "x": 46, "y": 30, "dir": "right"}
+			return null
+		"sefa":
+			if f.get("at_bridge3", false) and not f.get("sefa3_gone", false):
+				return {"map": "brindle", "x": 55, "y": 26, "dir": "left"}
+			return null
+		"runner":
+			return null
+	return ""
+
+
+## Chapter 3's states for the nav test: each quest, the rune with and without the test cables, the bridge built, the ledge,
+## the spots unsolved and solved, the chapter's end.
+func nav_states3() -> Array:
+	var out := []
+	var after2 := {"bridge_fell": true, "met_orrin": true, "met_hesper": true, "rune_broken": true, "rune_over": true, "sigil": true, "sigil_wheel": true,
+		"wheel_scene": true, "lambs_in": true, "ch2": true, "cure_done": true, "moths_done": true, "nests_done": true, "jar_done": true, "boulder_here": true,
+		"boulder_done": true, "at_vault": true, "rune2_broken": true, "sefa2_gone": true, "sigil2": true, "sigil_gate": true, "sigil_pond": true, "cat": true,
+		"growth_ledge": true, "ch2_done": true, "ch3": true}
+	for extra in [{"quest": "open3"}, {"quest": "open3", "growth_vault": true}, {"quest": "lesson3", "ch3_opened": true, "growth_vault": true},
+			{"quest": "floor", "ch3_opened": true}, {"quest": "raft", "raft_started": true, "floor_done": true},
+			{"quest": "ladder", "raft_done": true}, {"quest": "ladder", "raft_done": true, "ladder_up": true, "ladder_down": true},
+			{"quest": "footings", "ladder_done": true, "footings_started": true}, {"quest": "pens", "footings_done": true, "footings_started": true},
+			{"quest": "bridge", "pens_done": true, "footings_done": true, "at_bridge3": true},
+			{"quest": "bridge", "pens_done": true, "footings_done": true, "at_bridge3": true, "rune3_test": true},
+			{"quest": "sigil3", "footings_done": true, "at_bridge3": true, "rune3_broken": true},
+			{"quest": "under", "footings_done": true, "rune3_broken": true, "sigil3": true, "sefa3_gone": true, "at_bridge3": true},
+			{"quest": "end3", "footings_done": true, "rune3_broken": true, "sigil3": true, "sefa3_gone": true, "ch3_done": true, "hat_emberdale": true,
+				"bridge_lookout": true, "bridge_race": true, "bridge_vault": true, "bridge_wall": true, "_pips3_full": true}]:
+		var f := after2.duplicate()
+		f.merge(extra, true)
+		out.append({"day": 1, "flags": f, "mem": {}, "shop": null, "days": [], "cash": 0, "rn": {}})
+	return out
+
+
+func _hud3(S: Dictionary) -> Array:
+	var out := [{"label": "Chapter 3", "value": "The Bridge"}]
+	var done := 0
+	for k in ["floor_done", "raft_done", "ladder_done", "footings_done", "pens_done"]:
+		if S.flags.get(k, false):
+			done += 1
+	out.append({"label": "Quests", "value": "%d of 5" % done})
+	if S.flags.get("sigil3", false):
+		out.append({"label": "Bridgecraft", "value": Ch3.pip_text(Ch3.pips(S))})
+	return out
+
+
+func _journal3(S: Dictionary) -> Array:
+	var out := []
+	if S.flags.get("sigil3", false):
+		var n := Ch3.pips(S)
+		out.append(["THE BRIDGECRAFT SIGIL", "Charge %s (%d of 5). First-try answers charge it; so does each copper-gold mark solved on the first try. %s" % [
+			Ch3.pip_text(n), n, "All five pips span the gap to the gorge wall." if not S.flags.get("bridge_wall", false) else "You have been into the hollow in the gorge wall."]])
+		out.append(["SECOND LOOKS", "Missed a pip? A gold ? over someone you helped means a second look: the same skill, new numbers. Right first time wins the pip back."])
+	if S.flags.get("growth_lent", false):
+		out.append(["THE LENT SIGILS", "Hesper lent me Balance and Growth. Balance freezes and thaws by adding and taking away. Growth multiplies by powers."])
+	if S.flags.get("hat_emberdale", false):
+		out.append(["THE EMBERDALE HAT", "Hesper gave me the Emberdale hat. I can swap hats at home or at her cottage."])
+	return out
+
+
+## The first praise, then each quest's own line (script, "Hesper's praise by quest").
+func _praise3(T, tier: String, quest: String) -> void:
+	if tier == "first":
+		var line := Ch3.PRAISE_FIRST
+		if T.flag("praised3", false):
+			line = str(Ch3.PRAISE[quest])
+		T.set_flag("praised3", true)
+		if T.world.map.id == "cottage" or (T.world.map.id == "brindle" and quest == "lesson3"):
+			await T.say("hesper", line)
+		else:
+			await _voice(T, line)
+
+
+## A typed exact value (T.frac) in Chapter 3: its label, named errors and the quest's hint from ch3.gd. extra.no_hint: no hint.
+func _f3(T, key: String, quest: String, prompt: String, answer: Array, extra := {}) -> String:
+	var q: Array = Ch3.QUEST[quest]
+	var o := {"key": key, "label": Ch3.label(key), "title": q[0], "kicker": q[1], "prompt": prompt, "answer": answer, "hint_btn": _hint(),
+		"traps": Ch3.TRAPS.get(key, [])}
+	var hint := Ch3.HINT_LESSON if quest == "lesson3" else str(Ch3.HINT.get(quest, ""))
+	if hint != "" and not extra.get("no_hint", false):
+		o.hint = hint
+	if Ch3.TRAPS.has(key):
+		o.bot_wrong = str(Ch3.TRAPS[key][0][0]).replace("−", "-")
+	o.merge(extra, true)
+	return await T.frac(o)
+
+
+## A length in the root box in Chapter 3 (answer: a length spec, "13" or "√84").
+func _r3(T, key: String, quest: String, prompt: String, answer: String, extra := {}) -> String:
+	var q: Array = Ch3.QUEST[quest]
+	var o := {"key": key, "label": Ch3.label(key), "title": q[0], "kicker": q[1], "prompt": prompt, "answer": answer, "hint_btn": _hint(),
+		"traps": Ch3.TRAPS.get(key, []), "unit": "m"}
+	var hint := str(Ch3.HINT.get(quest, ""))
+	if hint != "" and not extra.get("no_hint", false):
+		o.hint = hint
+	o.merge(extra, true)
+	return await Pn.root_box(T, o)
+
+
+func gate3(T, n: String) -> void:
+	await _gate(T, n, TOPIC3, "Chapter 3", T.S.sr)
+
+
+# ── 0. Starting here with no Chapter 2 save ──
+func ch3_recap(T) -> void:
+	if not T.flag("growth_lent", false) or T.flag("recap3_done", false):
+		return
+	await T.say("", "Brindle Ford, the first frost. You are {name}, apprentice to the hedge-witch Hesper Marrow.")
+	await T.say("hesper", ["Four lines, since you slept through the last two parts.",
+		"The old magic is coming undone. You can see its gold lines, and you've mended two false runes: the grain-share stone and the seed vault.",
+		"Orrin Vael, a Warden, says the same hand carved both. You carry a chip of each.",
+		"I've lent you Balance and Growth until you earn your own. And that cat has decided it's yours."])
+	var nm := await Pn.name_box(T, "Name the cat", "Soot")
+	T.set_flag("cat_name", nm)
+	T.set_flag("cat", true)
+	T.rebuild_maps()
+	T.refresh()
+	await T.say("", _c(T, "{cat} sits on your boots, as if this had always been the plan."))
+	T.remember("hesper", "She took you on as her apprentice.", 2)
+	T.log_line("Hesper lent me Balance and Growth. Balance freezes and thaws by adding and taking away. Growth multiplies by powers.")
+	T.set_flag("recap3_done", true)
+
+
+# ── 1. Opening: the far end ──
+func ch3_open(T) -> void:
+	if T.flag("ch3_opened", false):
+		return
+	T.set_flag("quest", "open3")
+	T.refresh()
+	T.banner("Chapter 3", "The Bridge")
+	await T.say("", "A week after the vault. First frost on the stubble.")
+	var goal := "Orrin Vael is waiting at the top of the bank above the seed vault, in Highstead."
+	if not T.flag("growth_vault", false):   # the vault vine was not grown in Chapter 2: grow it now (Top up)
+		await T.goal(goal, "thing:growth_vault")
+		await T.say("", "The bank is too steep to climb. There's a green-gold star at its foot.")
+		await _gspot(T, "growth_vault", true, true)
+	await T.goal(goal, "person:orrin")
+	await T.say("", ["From the top of the bank you can see the far end of the broken bridge.", "Its cables hang down into the gorge. Gold lines still crawl along them."])
+	await T.say("orrin", "Before the snow, that bridge goes back up. The village can't live on the Low Road all winter.")
+	await T.say("pell", "Who's going to build it? Nobody's built a bridge here since my gran.")
+	await T.say("orrin", ["Mags Carrow will build it. But a bridge is lengths, and lengths are squares and their roots.", "Go to Hesper first."])
+	await T.say("", "Orrin keeps one hand in his coat pocket the whole time. He does not take it out.")
+	T.log_line("Orrin says the gorge bridge goes back up before the snow. Mags Carrow will build it. First, squares and roots.")
+	T.set_flag("ch3_opened", true)
+	T.set_flag("quest", "")
+	T.refresh()
+
+
+# ── 2. The lesson: Hesper's square stones (SR1) ──
+func lesson3(T) -> void:
+	if T.flag("lesson3_done", false):
+		return
+	T.set_flag("quest", "lesson3")
+	T.refresh()
+	await T.goal("Go to Hesper's cottage. She is laying stones on the garden path.", "person:hesper")
+	await T.say("hesper", "Square stones, laid in square patches. Watch.")
+	await Pn.square_tiles(T, {"title": "Hesper's square stones", "kicker": "The lesson · SR1", "steps": Ch3.STONE_STEPS})
+	await T.say("hesper", ["Seven along, seven down. 7² is 49.", "Going back the other way, from the patch to its side, is the [b]square root[/b]: √49 = 7.",
+		"And 9² is 81, so √81 is 9. Squaring and rooting undo each other.", "A number like 49, the square of a whole number, is a [b]perfect square[/b]."])
+	await T.say("pell", "√49. Half of forty-nine. Twenty-four and a half.")
+	await T.say("hesper", "{name}? Is he right?")
+	await T.ask("hesper", Ch3.ASK_LESSON, "sr1_lesson", Ch3.label("sr1_lesson"))
+	var t := await _f3(T, "sr1_stones", "lesson3", "My big patch, by the door, is 121 stones. How many along a side?", Ch3.stones(), {"why": Ch3.WHY_LESSON.sr1_stones})
+	await _praise3(T, t, "lesson3")
+	await _f3(T, "sr1_back", "lesson3", "Now the other way. A patch with 12 stones on a side. How many stones?", Ch3.back(), {"why": Ch3.WHY_LESSON.sr1_back})
+	await T.say("", ["Hesper tips out a bucket: twenty stones.", "She lays them 4 by 4, with 4 left over. Then she tries 5 by 5, and it is 5 short."])
+	await T.say("hesper", ["So the side of 20 is between 4 and 5. Not a whole number at all.", "We'll come back to that."])
+	await T.say("hesper", "Pell still thinks the root sign means halve. Tell him what it means.")
+	if not T.S.typed.has("sr1_pell"):
+		await T.typed({"id": "sr1_pell", "title": "Explain it to Pell", "kicker": "In your own words", "min": 30,
+			"prompt": "Tell Pell, in your own words, what √ means, so he stops halving.",
+			"bot": "Test player: √ means the side of a square with that area. √49 is 7 because 7 × 7 = 49, not half of 49."})
+	await T.say("hesper", ["Square and root, root and square. That's the whole of it.", "Odile has a floor to lay at the common barn. Start there, when your notes are ready."])
+	T.log_line("√ means the side of a square with that area. √49 = 7 because 7 × 7 = 49. It is not half.")
+	T.set_flag("lesson3_done", true)
+	T.set_flag("quest", "")
+	T.refresh()
+
+
+# ── 4. The threshing floor (SR1) ──
+func floor3(T) -> void:
+	if T.flag("floor_done", false):
+		return
+	T.set_flag("quest", "floor")
+	T.refresh()
+	await T.goal("Find Reeve Odile at the threshing floor, by the common barn.", "person:odile")
+	await T.say("", "The old threshing floor is split in a dozen places. The frost got under it.")
+	await T.say("odile", ["{name}. Good. This has to be relaid before spring, or there's no threshing.", "I have 144 new flags. The floor has to be square, and every flag used.",
+		"How many along each side?"])
+	await T.say("pell", "Twelve. Or minus twelve. Both of them square to a hundred and forty-four. Hesper said so.")
+	await T.say("odile", "Minus twelve flags. I'd like to see that.")
+	var t := await _f3(T, "sr1_floor", "floor", "I have 144 new flags. The floor has to be square, and every flag used. How many along each side?", Ch3.floor_side(),
+		{"why": Ch3.WHY.floor})
+	await T.say("odile", "Pell's still muttering. Settle it.")
+	await T.ask("odile", Ch3.ASK_PLUSMINUS, "sr1_plusminus", Ch3.label("sr1_plusminus"))
+	await T.say("", "Odile's tally board has two sums chalked on it, in Pell's hand: −√25 and √(−25).")
+	await _f3(T, "sr1_negs", "floor", "One of those has a value and one doesn't. Give me the one that does: [b]−√25[/b].", Ch3.negs(), {"no_hint": true})
+	await T.ask("odile", Ch3.ASK_NEG_ROOT)   # not recorded (design §11)
+	await T.ask("odile", Ch3.ASK_WHICH, "sr1_which", Ch3.label("sr1_which"))
+	await T.say("", "Odile chalks the floor out in a 12-by-12 grid. The village relays it in an afternoon.")
+	T.set_flag("floor_done", true)
+	T.rebuild_maps()
+	await T.say("odile", "Twelve and twelve. I'll have it carved on the barn door so nobody argues.")
+	await _praise3(T, t, "floor")
+	T.remember("odile", "", 2)
+	T.log_line("√144 = 12, not ±12. The √ sign means the positive root. If you want both, you write ±√144.")
+	T.set_flag("quest", "")
+
+
+# ── 5. Rope for the ferry (SR2) ──
+func raft(T) -> void:
+	if T.flag("raft_done", false):
+		return
+	T.set_flag("quest", "raft")
+	if not T.flag("raft_started", false):
+		T.set_flag("raft_started", true)
+		T.rebuild_maps()
+	T.refresh()
+	await T.goal("Bram Ostler is at the Highstead ford with his cart. The ford is running high.", "person:bram")
+	await T.say("", "The autumn rain has the ford running fast and deep. Bram's cart stands on the bank.")
+	await T.say("bram", ["Can't drive her through. Water's up to the axles.", "So I've built a raft. Square, fifty square metres of deck. I'll ferry her over on a rope.",
+		"But she has to go between those two old ford posts, and they're seven metres apart.", "Fifty square. Will she go between the posts or won't she?"])
+	await T.say("pell", "√50… that's about 7. So it fits. Just.")
+	var q: Array = Ch3.QUEST.raft
+	var t := await Pn.squeeze(T, {"key": "sr2_raft", "label": Ch3.label("sr2_raft"), "title": q[0], "kicker": q[1],
+		"prompt": "Fifty square. Will she go between the posts or won't she?\nThe raft's side: [b]√50[/b] m.", "n": Ch3.RAFT, "traps": Ch3.TRAPS.sr2_raft,
+		"steps": Ch3.SQUEEZE_STEPS, "hint_btn": _hint(), "hint": Ch3.HINT.raft, "why": Ch3.WHY.raft, "unit": "m"})
+	await T.say("bram", "So does she fit?")
+	await T.ask("bram", Ch3.ASK_FIT, "sr2_fit", Ch3.label("sr2_fit"))
+	await T.say("bram", "Then I'll measure her exact and write it on the raft.")
+	await T.say("", "Orrin has come down to the ford. He leans on the near post.")
+	await T.ask("orrin", Ch3.ASK_IRRATIONAL, "sr2_irrational", Ch3.label("sr2_irrational"))
+	var vals := {}
+	for s in Ch3.RAFT_LINE:
+		vals[s] = Ch3.spec_value(s)
+	await Pn.order_line(T, {"key": "sr2_line", "label": Ch3.label("sr2_line"), "title": q[0], "kicker": q[1],
+		"prompt": "I've four other rafts, by side: √20, 4, √10, 3.5 and √15. Put them in order for me, smallest first.",
+		"items": Ch3.RAFT_LINE, "vals": vals, "texts": {}, "lo": 3, "hi": 5, "den": 10, "hint_btn": _hint()})
+	await T.say("", "You and Bram saw the far post out and reset it a hand further over.")
+	T.set_flag("raft_done", true)
+	T.rebuild_maps()
+	await T.say("", "The raft goes through with a hand to spare.")
+	await T.say("bram", "A hand's a lot, on a ford.")
+	await _praise3(T, t, "raft")
+	T.remember("bram", "", 2)
+	T.log_line("√50 is between 7 and 8, and just past 7, because 50 is just past 49. It never ends and never repeats: the exact length is √50.")
+	T.set_flag("quest", "")
+
+
+# ── 6. The tower rescue (SR3) ──
+func ladder(T) -> void:
+	if T.flag("ladder_done", false):
+		return
+	T.set_flag("quest", "ladder")
+	T.rebuild_maps()   # Pell and the cat at the hatch
+	T.refresh()
+	await T.goal("Gale Harrow is shouting in the tower yard at Highstead.", "person:gale")
+	await T.say("", _c(T, "{cat} is on the roof of a grain tower. Pell is at the top hatch, beside it."))
+	await T.say("gale", ["Your cat went up my inside stair and out of the hatch. This one went after it.", "The rotten top of the stair gave way behind him. They're twelve metres up.",
+		"My long ladders are all in pieces from harvest. The yard ditch runs round the tower, so the foot can't go closer than five metres out.",
+		"How long a ladder do I build?"])
+	await T.say("pell", "Twelve and five! Seventeen! Bring seventeen!")
+	var ex := {"why": Ch3.WHY.ladder}
+	if T.mode() == "gentle":   # the tower, the ground and the ladder drawn (design §12: Pythagoras shown in the ladder quest)
+		ex.show = Pn.tri_sketch(T, 12.0, 5.0, ["12 m", "5 m", "?"])
+	var t := await _r3(T, "sr3_ladder", "ladder", "They're twelve metres up. The yard ditch runs round the tower, so the foot can't go closer than five metres out. How long a ladder do I build?",
+		Ch3.ladder(), ex)
+	await T.ask("orrin", Ch3.ASK_WHYROOT, "sr3_whyroot", Ch3.label("sr3_whyroot"))
+	await T.ask("gale", Ch3.ASK_BEAMS, "sr3_which", Ch3.label("sr3_which"))
+	T.set_flag("ladder_up", true)
+	T.rebuild_maps()
+	await T.say("", "Gale's thirteen-metre ladder reaches the hatch with a rung to spare.")
+	await T.say("", _c(T, "{cat} comes down first, on Gale's shoulder. Pell comes down slowly."))
+	T.set_flag("ladder_down", true)
+	T.rebuild_maps()
+	T.refresh()
+	await T.say("gale", "Seventeen, and you'd have had it in the ditch.")
+	await T.say("pell", "I'm not going up anything again. Ever.")
+	await _praise3(T, t, "ladder")
+	T.remember("gale", "", 2)
+	T.log_line("The ladder is the longest side, across from the right angle. 12² + 5² = 169, so the ladder is √169 = 13 m, not 17.")
+	T.set_flag("ladder_done", true)
+	T.set_flag("quest", "")
+	T.refresh()
+
+
+# ── 7. The bridge footings (SR3) ──
+func footings(T) -> void:
+	if T.flag("footings_done", false):
+		return
+	T.set_flag("quest", "footings")
+	if not T.flag("footings_started", false):
+		T.set_flag("footings_started", true)
+		T.rebuild_maps()
+	T.refresh()
+	await T.goal("Mags Carrow, the bridgewright, is at the north end of the broken bridge.", "person:mags")
+	await T.say("", "A tall woman in a leather apron is driving stakes at the gorge edge. A knotted rope hangs coiled at her hip.")
+	await T.say("mags", ["Mags Carrow. You'll be the one Orrin talks about.",
+		"A footing has to meet the cliff at a true right angle, or the posts lean. I square my corners with a knotted rope."])
+	await T.say("pell", "Three knots, four knots, six knots. Near enough. Then use the squares rule on it.")
+	await T.ask("orrin", Ch3.ASK_PREDICT, "sr3_predict", Ch3.label("sr3_predict"))
+	await T.say("", "Mags lays out a longer rope: 7 knots, 24 knots, 25 knots.")
+	await T.ask("mags", Ch3.ASK_TRIPLE, "sr3_triple", Ch3.label("sr3_triple"))
+	await T.say("mags", "Good. First post. A fifteen-metre brace runs from its top to a stake nine metres out along the ground.")
+	var ex := {"why": Ch3.WHY.footings}
+	if T.mode() == "gentle":
+		ex.show = Pn.tri_sketch(T, 12.0, 9.0, ["?", "9 m", "15 m"])
+	var t := await _r3(T, "sr3_post", "footings", "A fifteen-metre brace runs from its top to a stake nine metres out along the ground. How tall is the post?", Ch3.post(), ex)
+	var ex2 := {}
+	if T.mode() == "gentle":
+		ex2.show = Pn.tri_sketch(T, Ch3.spec_value(Ch3.leg2()), 4.0, ["?", "4 m", "10 m"])
+	await _r3(T, "sr3_leg", "footings", "The second post leans out over the drop. Ten-metre brace, stake four metres out. How tall?", Ch3.leg2(), ex2)
+	await T.ask("orrin", Ch3.ASK_WHYSUB, "sr3_whysub", Ch3.label("sr3_whysub"))
+	await T.say("", "Mags drives the first stake.")
+	await T.say("mags", "Twelve metres, true as a plumb line.")
+	T.set_flag("footings_done", true)
+	T.rebuild_maps()
+	await T.say("", "Orrin is looking at the cables hanging into the gorge.")
+	await T.say("orrin", "Now the cables.")
+	await _praise3(T, t, "footings")
+	T.remember("mags", "", 2)
+	T.log_line("To find a leg: c is across from the right angle. Take the leg's square from c², then root. √(15² − 9²) = √144 = 12.")
+	T.set_flag("quest", "")
+
+
+# ── 8. The goat pens (SR4) ──
+func pens(T) -> void:
+	if T.flag("pens_done", false):
+		return
+	T.set_flag("quest", "pens")
+	T.refresh()
+	await T.goal("Rowan Tull is moving the goats onto the common field.", "person:rowan")
+	await T.say("rowan", ["With the blight gone, the goats winter on the common field. Square pens.",
+		"The council's given me 0.36 of a field-square for the young ones, and 9⁄16 of a field-square for the nannies.", "I stake the corners in field-lengths. So I need the sides."])
+	await T.say("pell", "Root of 0.36. Root of 36 is 6. So 0.06.")
+	var t := await _f3(T, "sr4_pen", "pens", "0.36 of a field-square for the young ones. [b]√0.36[/b] = ?", Ch3.pen(), {"why": Ch3.WHY.pens, "as_dec": true, "unit": "field-lengths"})
+	await _f3(T, "sr4_frac", "pens", "And the nannies' pen, 9⁄16? [b]√(9⁄16)[/b] = ?", Ch3.pen_frac(), {"no_hint": true, "unit": "field-lengths"})
+	await T.say("rowan", "One more. I've two old pens, 9 square paces and 16 square paces. I want one square pen as big as both.")
+	await T.say("pell", "3 paces and 4 paces. So a side of 7.")
+	await T.ask("rowan", Ch3.ASK_SUM, "sr4_sum", Ch3.label("sr4_sum"))
+	await _voice(T, "Something to carry home from the powers.")
+	await T.ask("hesper", Ch3.ASK_HALF)   # not a pip, not recorded (Q10)
+	await T.say("", "Rowan paces out the young goats' pen, 0.6 of a field each way.")
+	T.set_flag("pens_done", true)
+	T.rebuild_maps()
+	await T.say("rowan", "Same as I'd have guessed. But now I can say why.")
+	await _praise3(T, t, "pens")
+	T.remember("rowan", "", 2)
+	T.log_line("√0.36 = √(36⁄100) = 6⁄10 = 0.6. Root the top, root the bottom. And √(9 + 16) is 5, not √9 + √16 = 7.")
+	T.set_flag("quest", "")
+
+
+# ── 9. The gorge bridge: the false rune (SR3 + SR4) ──
+func bridge(T) -> void:
+	if T.flag("rune3_broken", false):
+		return
+	var R: Dictionary = T.S.sr
+	T.set_flag("quest", "bridge")
+	T.set_flag("at_bridge3", true)
+	T.refresh()
+	await T.goal("Mags has the deck timbers ready at the north end of the bridge. Only the cables are left.", "thing:cable_plate")
+	if not T.flag("bridge_told", false):
+		await T.say("", ["The north bridge post still stands. On it is a carved plate, grey lines crawling over it.",
+			"Post 9 m. Deck run 12 m. Cable √(9² + 12²) = √9² + √12² = 9 + 12 = 21 m."])
+		await T.say("mags", ["That's the old table. Cut by this, every cable was twenty-one metres.", "I'd have cut mine the same."])
+		await T.say("orrin", "That's what it's for.")
+		await T.say("", "On the far bank, a grey-cloaked figure is watching.")
+		T.set_flag("bridge_told", true)
+	while not T.flag("rune3_broken", false):
+		var stage := int(R.rune_stage)
+		if _test_stop3(T, "%d%s" % [stage, "b" if int(R.rune_losses) > 0 else ""]):
+			await T.get_tree().create_timer(3600).timeout   # never returns before the program quits
+		if stage == 1:
+			await T.ask("orrin", Ch3.ASK_RUNE_PREDICT, "rune3_predict", Ch3.label("rune3_predict"))
+			R.rune_stage = 2
+			T.save()
+		elif stage == 2:
+			await _rune3_test(T)
+			R.rune_stage = 3
+			T.save()
+		else:
+			if await _rune3_fix(T):
+				break
+			R.rune_losses = int(R.rune_losses) + 1
+			T.save()
+			await T.say("", "The grey lines thicken. A deck timber slides off the end and drops into the gorge.")
+			if int(R.rune_losses) >= 2:
+				await _rune3_worked(T)
+				break
+			await T.say("orrin", "Where do the squares go: on the sides, or on the roots?")
+	await _rune3_breaks(T)
+
+
+## Test option rune_stop=1|2|3|3b at the bridge (as the other runes): save and quit at that stage.
+func _test_stop3(T, at: String) -> bool:
+	if T.args.get("rune_stop", "") != at:
+		return false
+	T.save()
+	print("STOPPED-AT rune3:%s losses=%d" % [at, int(T.S.sr.rune_losses)])
+	T.get_tree().quit()
+	return true
+
+
+## Stage 2: squares on the bridge triangle (steps, not recorded), then what the plate did; the two cables hang side by side.
+func _rune3_test(T) -> void:
+	var q: Array = Ch3.QUEST.bridge
+	await T.say("orrin", "Now test it. Draw the squares.")
+	await Pn.square_tiles(T, {"title": q[0], "kicker": "The gorge bridge · Stage 2", "prompt": "Post 9 m. Deck run 12 m.", "a": Ch3.PLATE[0], "b": Ch3.PLATE[1],
+		"boxes": Ch3.tile_boxes(), "bot_wrong": {3: Ch3.plate_says()}})
+	await T.say("orrin", "And what did the plate do?")
+	await Pn.square_tiles(T, {"title": q[0], "kicker": "The gorge bridge · Stage 2", "prompt": "Post 9 m. Deck run 12 m.", "a": Ch3.PLATE[0], "b": Ch3.PLATE[1],
+		"boxes": [Ch3.plate_box()], "cables": true})
+	T.set_flag("rune3_test", true)
+	T.rebuild_maps()
+	await T.say("", "Two cables hang side by side: fifteen metres, taut, and twenty-one, sagging into the gorge.")
+
+
+## Stage 3: explain, the plain words for Mags, then the two cables. True when both are cut right.
+func _rune3_fix(T) -> bool:
+	await T.ask("orrin", Ch3.ASK_RUNE_EXPLAIN, "rune3_explain", Ch3.label("rune3_explain"))
+	if not T.S.typed.has("rune3_why"):
+		await T.say("mags", "I'll want it in plain words on the new plate. Why is the cable fifteen metres and not twenty-one?")
+		await T.typed({"id": "rune3_why", "title": "For the new plate", "kicker": "In your own words", "min": 40,
+			"prompt": "Mags wants it in plain words on the new plate. Why is the cable [b]15 m[/b] and not [b]21 m[/b]?",
+			"bot": "Test player: 9² + 12² = 225 and √225 = 15. The plate rooted each square on its own and added 9 + 12 = 21."})
+	await T.say("orrin", "Now cut the true length.")
+	var fx := Ch3.fixes()
+	for k in ["sr3_rune_fix", "sr4_rune_fix2"]:
+		if k == "sr4_rune_fix2":
+			await T.say("", "Mags turns over the far post's plate. Same hand: Post 8 m. Deck run 15 m. Cable 8 + 15 = 23 m.")
+			await T.say("mags", "The far cable, then?")
+		var nums: Array = Ch3.PLATE if k == "sr3_rune_fix" else Ch3.PLATE2
+		var t: String = await Pn.root_box(T, {"key": k, "label": Ch3.label(k), "title": Ch3.QUEST.bridge[0], "kicker": "The gorge bridge · Fix", "lose": true,
+			"prompt": "Post %d m · Deck run %d m · Cable [b]?[/b] m" % [nums[0], nums[1]], "answer": fx[k], "traps": Ch3.FIX_TRAPS[k], "unit": "m",
+			"hint_btn": _hint(), "hint": Ch3.FIX_HINT, "why": Ch3.FIX_WHY[k]})
+		if t == "lost":
+			return false
+	return true
+
+
+## After a second flare: Hesper's worked triangle, and the fixes recorded as shown.
+func _rune3_worked(T) -> void:
+	await _voice(T, "Slowly, with me. Square the post: 81. Square the run: 144. Add: 225. Then one root, of the whole: 15.")
+	await T.say("", "The lines come right under your hand as she says them.")
+	for k in Ch3.fixes():
+		T.record(k, Ch3.label(k), "later")
+
+
+func _rune3_breaks(T) -> void:
+	var R: Dictionary = T.S.sr
+	if not T.flag("rune3_broken", false):
+		T.set_flag("rune3_broken", true)
+		R.rune_result = "first attempt" if int(R.rune_losses) == 0 else ("after %d flare%s" % [R.rune_losses, "" if int(R.rune_losses) == 1 else "s"])
+		T.set_flag("rune3_test", false)
+		T.rebuild_maps()
+		T.ui.confetti(70)
+		T.banner("The false rune breaks", "√225 = 15")
+	await T.say("", "The carving cracks with a gold flash and cuts itself again: √(9² + 12²) = √225 = 15 m.")
+	await T.say("", "Mags cuts the cables, fifteen metres and seventeen. You hold your palm to the first one.")
+	T.set_flag("quest", "sigil3")
+	T.refresh()
+
+
+# ── 10. The Bridgecraft sigil (inside the rune scene), then the end of the bridge scene ──
+func sigil3(T) -> void:
+	if T.flag("sigil3", false):
+		return
+	T.set_flag("quest", "sigil3")
+	T.refresh()
+	await T.say("", ["Copper-gold light runs from your palm along the new cable, then the next.", "The deck timbers rise off the bank and settle into place across the gorge."])
+	T.set_flag("sigil3", true)
+	T.give("bridgecraft")
+	T.rebuild_maps()
+	T.banner("The Bridgecraft sigil", "Span any gap with a beam or rope of exact length.")
+	T.confetti()
+	await T.say("orrin", ["Bridgecraft. Find the right angle, and a beam or rope will go exactly where the squares say.",
+		"Too short and it drops. Too long and it sags. There are copper-gold marks where it's wanted."])
+	T.log_line("I have the Bridgecraft sigil. At a copper-gold mark: find the right triangle, then the length. Square, add or take away, then one root.")
+	await T.say("orrin", "Your Bridgecraft is charged %s. There are copper-gold marks at the pond ledge, by the mill race and on the vault bank, if you want the practice." % Ch3.pip_text(Ch3.pips(T.S)))
+	if Ch3.first_pips(T.S) < Ch3.PIPS:
+		await T.say("orrin", ["Missed a pip? Look for a gold ? over anyone you helped.", "That's a second look: the same skill with new numbers. Right first time wins the pip back."])
+	await T.say("mags", "Fifteen. Six metres less rope, and it holds.")
+	await T.say("orrin", "Less, done right, usually is.")
+	var waved := str(T.flag("sefa_ch2", "")) in ["call", "chip"]
+	if not T.flag("sefa3_gone", false):
+		await T.say("", "The figure on the far bank watches the deck lift. They do not move until it is level.")
+		if waved:
+			await T.say("", "For a moment they lift a hand, as if to wave.")
+		await T.say("", "Then they are gone.")
+		T.set_flag("sefa3_gone", true)
+		T.set_flag("sefa_ch3_seen", true)
+		T.remember("sefa", "")
+		T.refresh()
+	if not T.flag("rune3_logged", false):
+		T.set_flag("rune3_logged", true)
+		T.log_line("The bridge plate said √(9² + 12²) = 9 + 12 = 21 m. True: √225 = 15 m. The root of a sum is not the sum of the roots.", "The gorge bridge")
+		if waved:
+			T.log_line("The grey-cloak almost waved.", "The gorge bridge")
+	T.remember("mags", "", 2)
+	T.remember("orrin", "", 2)
+	T.set_flag("quest", "")
+
+
+# ── 11. Under the bridge ──
+func under(T) -> void:
+	if T.flag("under_done", false):
+		return
+	if not T.flag("under_told", false):
+		await T.say("orrin", "Come with me. There are steps.")
+		T.set_flag("under_told", true)
+	T.set_flag("quest", "under")
+	T.refresh()
+	await T.goal("Follow Orrin down the cut steps under the north end of the bridge.", "person:orrin")
+	await T.say("", ["Steps cut in the rock lead down to a ledge under the deck. The river is loud below.",
+		"On the old cable stub, under the new cable, there is a carving. It is cracked now."])
+	await T.say("orrin", "I saw this on the night the bridge fell. I took a chip of it.")
+	await T.say("", "He takes his hand out of his coat at last. He lays a chip of stone beside your two.")
+	await T.say("orrin", ["Three stones. Same hand.", "Someone is doing this on purpose.", "His name is Morvane. He was a student once."])
+	var opts := []
+	var keys := []
+	if T.flag("orrin_painting", false):
+		opts.append("The painting in your tower…")
+		keys.append("painting")
+	if T.flag("orrin_initials", false):
+		opts.append("The initials in the wall…")
+		keys.append("initials")
+	if opts.size():
+		opts.append("Say nothing.")
+		keys.append("")
+		var i: int = await T.choose("", "", opts)
+		if keys[i] != "":
+			T.set_flag("asked_orrin_morvane", keys[i])
+			await T.say("orrin", "Another time.")
+	await T.say("", "Orrin puts the three chips in your hand and closes your fingers over them.")
+	if not T.has("chip3"):
+		T.give("chip3")
+	T.remember("orrin", "", 1)
+	T.log_line("Under the bridge: the third carving. Orrin says the same hand cut all three. His name is Morvane, and he was a student once.")
+	T.set_flag("under_done", true)
+	T.set_flag("quest", "")
+	T.refresh()
+
+
+# ── 12. Chapter end: the Emberdale hat, Pell stays, the village crosses ──
+func chapter_end3(T) -> void:
+	if T.args.has("spots"):   # test option: use every Bridgecraft spot once
+		for sid in ["bridge_lookout", "bridge_race", "bridge_vault", "bridge_wall"]:
+			await _bspot(T, sid, false)
+	if T.flag("ch3_done", false):
+		return
+	T.set_flag("quest", "end3")
+	T.refresh()
+	await T.goal("Walk home to Hesper's cottage.", "map:cottage")
+	await T.say("hesper", ["A bridge, a floor, a raft, a ladder and two goat pens. And none of it halved.",
+		"Every bit of Emberdale's maths you've learned, you've used for someone. That's what this is for."])
+	await T.say("", "She takes a hat down from the peg: canola-gold band, a sprig of wheat, a frost-blue tip.")
+	_wear_hat(T, "emberdale")
+	T.set_flag("hat_emberdale", true)
+	T.rebuild_maps()
+	T.banner("The Emberdale hat", "Earned by finishing Emberdale.")
+	await T.say("hesper", "Wear it or don't. It's yours either way. The old one's on the peg if you want it back.")
+	T.log_line("Hesper gave me the Emberdale hat. I can swap hats at home or at her cottage.")
+	await T.say("hesper", ["Pell. Come here.", "I'll need an apprentice of my own, now this one's going."])
+	await T.say("pell", "Me? I halve square roots.")
+	await T.say("hesper", "You did. You don't now.")
+	await T.say("", ["The next morning, the whole village crosses the new bridge to Highstead.", "It is the first time since harvest night. This time it is daylight."])
+	await T.say("orrin", ["Riverholm next. Taddeus Quill keeps the Great Scales there, and the river is rising.", "We leave when you're ready."])
+	T.set_flag("ch3_done", true)
+	T.set_flag("quest", "")
+	T.refresh()
+	T.banner("Chapter 3 complete", "The Bridge")
+	T.confetti()
+	await T.say("", "End of Chapter 3: The Bridge. End of Act I.")
+	await T.say("", "Open the Menu and download your report for your teacher.")
+	if T.auto != "" and str(T.args.get("looks", "")) != "0":
+		await _auto_looks3(T)
+
+
+## Put a hat on: kept in the save (S.flags.hat) and in the profile's look (look.wear.hat, which Pack.dress shows).
+func _wear_hat(T, id: String) -> void:
+	T.set_flag("hat", id)
+	var look: Dictionary = T.P.look
+	look["wear"] = {"hat": id}
+	T.P["hats"] = ["novice", "emberdale"]
+	T.refresh_look()
+
+
+## The hat peg in Hesper's cottage (script, "Hat swap").
+func _hat_peg(T) -> void:
+	if not T.flag("hat_emberdale", false):
+		return
+	var names := ["Novice hat", "Emberdale hat"]
+	var i: int = await T.choose("", "Change hat", names)
+	_wear_hat(T, ["novice", "emberdale"][i])
+	await T.say("", "You put on the %s." % names[i])
+
+
+## A Bridgecraft spot (design §8): a right triangle (or a square landing); the student types the length in the root box.
+## Too short or too long says so; after 3 wrong tries Orrin's voice gives it and the spot works anyway.
+func _bspot(T, sid: String, story: bool) -> void:
+	var S: Dictionary = T.S
+	var R: Dictionary = S.sr
+	var sp: Dictionary = Ch3.SPOTS[sid]
+	var solved := bool(T.flag(sp.flag, false))
+	if sid == "bridge_wall" and not solved and Ch3.pips(S) < Ch3.PIPS:
+		await T.say("", "A copper-gold mark, faint, across the gap to a hollow in the gorge wall. Your Bridgecraft isn't charged enough to span it.")
+		return
+	if solved and not story and T.auto == "":
+		if await T.choose("", "%s already holds. Practise Bridgecraft here anyway?" % sp.what, ["Practise", "Leave it"]) != 0:
+			return
+	var visit := int(R.spot_visits.get(sid, 0))
+	R.spot_visits[sid] = visit + 1
+	var nums := Ch3.spot_numbers(sid, visit, int(S.seed))
+	var ans := str(nums.answer)
+	var show: Callable
+	match str(nums.kind):
+		"span":
+			show = Pn.tri_sketch(T, float(nums.a), float(nums.b), ["%d m" % nums.a, "%d m" % nums.b, "?"])
+		"drop":
+			show = Pn.tri_sketch(T, Ch3.spec_value(ans), float(nums.a), ["?", "%d m" % nums.a, "%d m" % nums.c])
+		_:
+			show = Pn.deck_sketch(T, Frac.dec_text(nums.area))
+	var tier: String = await Pn.root_box(T, {"record": false, "tries": 3, "title": "Bridgecraft", "kicker": sp.what, "prompt": Ch3.spot_prompt(nums),
+		"answer": ans, "traps": [], "unit": "m", "judge": func(inp): return Ch3.spot_judge(nums, inp), "reveal": Ch3.spot_reveal(nums),
+		"bot_wrong": Ch3.spot_bot_wrong(nums), "show": show})
+	if tier != "later":   # right at any try: opens a second look locked by a miss
+		R.rings_right = int(R.get("rings_right", 0)) + 1
+	if tier == "first":
+		R.spot_first = int(R.get("spot_first", 0)) + 1
+		if Ch3.pips(S) < Ch3.PIPS:
+			R.spot_pips = int(R.spot_pips) + 1
+	R.spots_used[sid] = int(R.spots_used.get(sid, 0)) + 1
+	if not solved:
+		T.set_flag(sp.flag, true)
+		T.rebuild_maps()
+		match sid:
+			"bridge_lookout":
+				await T.say("", ["From the rock spur you can see down the whole gorge to where the river bends west.", "Somewhere past that bend is Riverholm."])
+			"bridge_race":
+				await T.say("", "The plank lands across the mill race. A short cut to the north field.")
+			"bridge_vault":
+				await T.say("", "The rope drops down the bank to the old quarry path. A short cut to the Highstead end of the bridge.")
+			"bridge_wall":
+				await T.say("", ["The beam lands in the mouth of a hollow in the rock.",
+					"Two sets of initials are cut side by side in the wall: O.V. and M. Between them, a Warden's mark, a square in a circle.",
+					"Under them, a tally of squares, faded: 1, 4, 9, 16, 25. It stops there."])
+				T.set_flag("orrin_initials", true)
+				T.remember("orrin", "In the gorge wall: O.V. and M., carved side by side, a long time ago.")
+				T.log_line("In the gorge wall: O.V. and M., carved side by side, a long time ago.", "The gorge wall")
+	else:
+		await T.say("", "The sigil hums. %s holds." % sp.what)
+	T.save()
+
+
+## A second look with this giver (design §8.1): the pip check again with the next variant's numbers.
+func _second_look3(T, key: String, offer := true) -> void:
+	var S: Dictionary = T.S
+	var giver: String = Ch3.LOOK_GIVER[key]
+	var v := Ch3.look_variant(S, key)
+	if offer and await T.choose(giver, "Back again, {name}? I've another one like it, with new numbers. A second look?", ["Yes, a second look", "Not now"]) != 0:
+		return
+	var traps := Ch3.look_traps(key, v)
+	var ans := Ch3.look_answer(key, v)
+	var quest: String = Ch3.LOOK_QUEST[key]
+	var o := {"key": "look_" + key, "record": false, "title": "Second look", "kicker": "%s · %s · variant %s" % [Ch3.LOOK_NAME[key], Ch3.code_of(key), v],
+		"prompt": Ch3.LOOK_PROMPT[key + v], "traps": traps, "hint_btn": _hint(), "hint": Ch3.HINT[quest], "why": Ch3.look_why(key, v)}
+	var tier: String
+	if Ch3.LOOK_ROOT.has(key):
+		o.answer = ans
+		o.unit = "m"
+		tier = await Pn.root_box(T, o)
+	else:
+		o.answer = Ch3.F(ans)
+		o.as_dec = true
+		o.bot_wrong = str(traps[0][0]).replace("−", "-")
+		tier = await T.frac(o)
+	Ch3.look_result(S, key, v, tier, today())
+	T.save()
+	if tier == "first":
+		T.confetti()
+		await T.say("", "The Bridgecraft sigil on your hand glows. One pip back: %s." % Ch3.pip_text(Ch3.pips(S)))
+		await T.say("pell", "See? Same skill, new numbers, and you nailed it.")
+		T.log_line("Second look with %s (variant %s): right the first time. A pip back." % [T.people_def[giver].name, v], "Second look")
+	else:
+		await T.say(giver, "Come back after you've worked a gold ring, or tomorrow.")
+	T.refresh()
+
+
+## The test player's second looks in Chapter 3 (as Chapter 1's; a lock opens with a Bridgecraft spot or a later day).
+func _auto_looks3(T) -> void:
+	var S: Dictionary = T.S
+	var plan: PackedStringArray = str(T.args.get("looks", "wrong,right")).split(",")
+	var keep: String = T.auto
+	var unlocks := 0
+	for _round in 8:
+		var any := false
+		for key in Ch3.PIP_KEYS:
+			if not Ch3.look_missed(S, key) or Ch3.look_passed(S, key):
+				continue
+			any = true
+			if not Ch3.look_open(S, key, today()):
+				var how: String = str(T.args.get("looks_unlock", "ring" if unlocks % 2 == 0 else "day"))
+				unlocks += 1
+				if how == "ring":
+					T.auto = "second"
+					await _bspot(T, "bridge_lookout", false)
+					T.auto = keep
+				else:
+					_day_offset += 1
+				T.refresh()
+				if not Ch3.look_open(S, key, today()):
+					print("LOOK-PROBLEM %s still locked after a %s" % [key, how])
+					continue
+			var n: int = (S.sr.get("looks", {}).get(key, {}).get("tries", []) as Array).size()
+			await T.goal("A gold ? over %s: a second look." % T.people_def[Ch3.LOOK_GIVER[key]].name, "person:" + Ch3.LOOK_GIVER[key])
+			T.auto = plan[mini(n, plan.size() - 1)].strip_edges()
+			await _second_look3(T, key, false)
+			T.auto = keep
+			if not Ch3.look_passed(S, key) and Ch3.look_open(S, key, today()):
+				print("LOOK-PROBLEM %s open again straight after a miss" % key)
+		if not any:
+			break
+	if T.args.has("spots") and not T.flag("bridge_wall", false):   # with every pip back, the gorge wall should open now
+		await _bspot(T, "bridge_wall", false)
+	T.set_goal_text(str(done_goal))
+
+
+func _talk3(pid: String, T) -> void:
+	var f: Dictionary = T.S.flags
+	var lk := _look_key3(pid)
+	if lk != "" and Ch3.look_open(T.S, lk, today()):
+		await _second_look3(T, lk)
+		return
+	match pid:   # each person's own line from the script, by where the chapter is
+		"hesper":
+			await T.say("hesper", "Draw the square. What is its side?")
+		"mags":
+			if f.get("rune3_broken", false):
+				await T.say("mags", "Fifteen. Six metres less rope, and it holds.")
+			elif f.get("footings_done", false):
+				await T.say("mags", "Twelve metres, true as a plumb line.")
+			else:
+				await T.say("mags", "A footing has to meet the cliff at a true right angle, or the posts lean. I square my corners with a knotted rope.")
+		"bram":
+			await T.say("bram", "A hand's a lot, on a ford." if f.get("raft_done", false) else "Fifty square. Will she go between the posts or won't she?")
+		"odile":
+			if f.get("floor_done", false):
+				await T.say("odile", "Twelve and twelve. I'll have it carved on the barn door so nobody argues.")
+			else:
+				await _talk_lines(pid, T)
+		"gale":
+			if f.get("ladder_done", false):
+				await T.say("gale", "Seventeen, and you'd have had it in the ditch.")
+			else:
+				await _talk_lines(pid, T)
+		"rowan":
+			if f.get("pens_done", false):
+				await T.say("rowan", "Same as I'd have guessed. But now I can say why.")
+			else:
+				await _talk_lines(pid, T)
+		_:
+			await _talk_lines(pid, T)
+
+
+func _report3(S: Dictionary) -> Array:
+	var word := {"first": "first try", "second": "second try", "third": "third try", "later": "shown the answer"}
+	var rows := []
+	for c in Ch3.CODES:
+		var bits := []
+		var firsts := 0
+		var seen := 0
+		for k in c[2]:
+			if S.answers.has(k):
+				seen += 1
+				if S.answers[k].tier == "first":
+					firsts += 1
+				bits.append("%s: %s" % [Ch3.LABEL[k], word.get(S.answers[k].tier, "")])
+		rows.append(["%s %s" % [c[0], c[1]], ("%d of %d first try. " % [firsts, seen] + "; ".join(bits)) if seen > 0 else "Not reached yet."])
+	var out := [{"title": "First tries by outcome (notes section)", "rows": rows}]
+	var own := []
+	for k in Ch3.TYPED_LABEL:
+		if S.typed.has(k):
+			own.append([Ch3.TYPED_LABEL[k], str(S.typed[k].text)])
+	if own.size():
+		out.append({"title": "In my own words", "rows": own})
+	var R: Dictionary = S.get("sr", {})
+	var rune := []
+	for k in ["rune3_predict", "rune3_explain", "sr3_rune_fix", "sr4_rune_fix2"]:
+		if S.answers.has(k):
+			rune.append([Ch3.LABEL[k], word.get(S.answers[k].tier, "")])
+	if S.flags.get("rune3_broken", false):
+		rune.append(["Broke the rune", str(R.get("rune_result", ""))])
+	elif S.flags.get("at_bridge3", false):
+		rune.append(["Broke the rune", "Not yet (%d flares so far)" % int(R.get("rune_losses", 0))])
+	if rune.size():
+		out.append({"title": "The false rune", "rows": rune})
+	if S.flags.get("sigil3", false):
+		var used := []
+		for sid in R.get("spots_used", {}):
+			used.append("%s ×%d" % [Ch3.SPOTS[sid].what, int(R.spots_used[sid])])
+		var looks := []
+		var tried := 0
+		for k in Ch3.PIP_KEYS:
+			var t := Ch3.look_text(S, k)
+			if t != "":
+				tried += (R.looks[k].tries as Array).size()
+				looks.append("%s: %s" % [Ch3.LOOK_NAME[k], t])
+		var n := Ch3.pips(S)
+		out.append({"title": "The Bridgecraft sigil", "rows": [["Bridgecraft charge: %d of 5" % n, Ch3.pip_text(n)],
+			["Where the pips came from", "%d from first tries, %d from copper-gold marks, %d from second looks" % [Ch3.first_pips(S), int(R.get("spot_pips", 0)), Ch3.look_pips(S)]],
+			["Bridgecraft spots used", ", ".join(used) if used.size() else "none yet"], ["Solved on the first try", str(int(R.get("spot_first", 0)))],
+			["Second looks", ("%d tried, %d passed. " % [tried, Ch3.look_pips(S)] + "; ".join(looks)) if looks.size() else "none yet"]]})
+	var bal := []
+	for sid in R.get("balance_used", {}):
+		bal.append("%s ×%d" % [Ch1.SPOTS[sid].what, int(R.balance_used[sid])])
+	var grow := []
+	for sid in R.get("growth_used", {}):
+		grow.append("%s ×%d" % [Ch2.SPOTS[sid].what, int(R.growth_used[sid])])
+	out.append({"title": "Balance and Growth", "rows": [["Balance spots solved in this chapter", ", ".join(bal) if bal.size() else "none yet"],
+		["Growth spots solved in this chapter", ", ".join(grow) if grow.size() else "none yet"]]})
+	return out
+
+
+func _summary3(S: Dictionary) -> Dictionary:
+	var firsts := 0
+	var ans := 0
+	for k in S.answers:
+		if Ch3.keys().has(k):
+			ans += 1
+			if S.answers[k].tier == "first":
+				firsts += 1
+	var R: Dictionary = S.sr
+	var looks := {}
+	for k in R.get("looks", {}):
+		var tl := []
+		for t in R.looks[k].tries:
+			tl.append("%s:%s" % [t.v, t.tier])
+		looks[k] = ",".join(tl)
+	return {"chapter": 3, "ch3_answers": ans, "pips": Ch3.pips(S), "pips_from": [Ch3.first_pips(S), int(R.get("spot_pips", 0)), Ch3.look_pips(S)], "looks": looks,
+		"rune_losses": int(R.rune_losses), "rune_broken": S.flags.get("rune3_broken", false), "firsts": firsts, "lent": S.flags.get("growth_lent", false),
+		"bridgecraft": [S.flags.get("bridge_lookout", false), S.flags.get("bridge_race", false), S.flags.get("bridge_vault", false), S.flags.get("bridge_wall", false)],
+		"cat": str(S.flags.get("cat_name", "")), "hat": str(S.flags.get("hat", "")), "initials": S.flags.get("orrin_initials", false),
+		"asked": str(S.flags.get("asked_orrin_morvane", "")), "items": S.inv.keys()}

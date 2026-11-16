@@ -26,6 +26,8 @@ const HEIGHT := {"road": 0.0, "line": 0.0, "dash_s": 0.0, "dash_e": 0.0, "bike":
 	# "r_" kinds: ground drawn by Blender pack terrain tiles (a map's "pack" draws), so _tile draws nothing for them
 	"r_grass": 0.05, "r_stubble": 0.05, "r_path": 0.07, "r_ford": -0.18, "r_square": 0.155, "r_far": 0.05, "r_water": -0.25,
 	"r_gorge": 0.05, "r_floor": -3.92, "r_canola": 0.05, "r_ice": -0.1,
+	# Realm Chapter 3: the cut steps down the gorge wall (upper and lower step) and the ledge under the bridge
+	"r_steps_a": -0.5, "r_steps_b": -1.1, "r_ledge": -1.5,
 	# chamber floors (engine/chamber.gd): rough cave, laid flagstones, frosted ice, a vault's dressed stone, and a sunk channel
 	"c_rock": 0.0, "c_flag": 0.0, "c_ice": 0.0, "c_vault": 0.0, "c_pit": -0.6}
 const PERSON_SCALE := 0.9

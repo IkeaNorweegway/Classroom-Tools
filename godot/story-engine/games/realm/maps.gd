@@ -25,6 +25,22 @@
 #     sits on the road just south of the Highstead ford (18–19, 32–33), the only way from the Low Road into Highstead, so there is
 #     no way round; Bram's cart, the horse, Bram and Orrin stand beside it. After boulder_done a small rock sits on the verge.
 #   - The mill room: smoke pots along the back wall after moths_done.
+#
+# Chapter 3 (design math9-realm-ch3-design-v1.md §8 and §10; only when the flag "ch3" is on, so Chapters 1 and 2 are unchanged):
+#   - Brindle Ford: the gorge bridge (tiles 48–53 × 26–27) stays broken and blocked until rune3_broken, then a walkable deck
+#     (bridge_deck_end, bridge_deck, bridge_deck_end), two posts at each end and two taut cables; during the rune test
+#     (rune3_test) the plate's sagging cable hangs beside the true one; cable glow is hidden until sigil3. The north post and
+#     its plate stand from the start (the plate cracked after the rune); Mags's second post after footings_done.
+#   - The cut steps ('S', row 15 cell 24: a grass lip, then r_steps_a and r_steps_b) and the ledge ('L', cell 25, r_ledge
+#     at −1.5) replace the west wall and the gorge floor after rune3_broken; the hollow sits in the east wall across from it.
+#   - The threshing floor (36–41 × 34–39, by the common barn's door): floor_cracked, floor_flags after floor_done; Bram's
+#     Chapter 2 cart is not at the barn. Hesper's garden path: stone_patch (14, 38), stone_loose (16, 38). The footings: the
+#     knotted rope, three stakes and a coil (45–47 × 28–29). Goat pens (32–35 and 38–41 × 4–7) after pens_done.
+#   - Bridgecraft spots (copper-gold, after sigil3): the pond lookout (46, 22) by the falls, the race crossing (36, 22: a plank
+#     over the river at 36–37 × 20–21, walkable once solved), the gorge wall (50, 30) on the ledge (lit with all five pips).
+#   - Highstead: the ford posts and Bram's raft and cart; tower1 is grain_tower_hatch (Pell and the cat at the hatch during
+#     the rescue, the ladder after); the vault bank spot (51, 8) in the tower yard, whose rope opens the east fence (53, 8–9).
+#     The yard's sack pile moves to (52, 4).
 # A model missing from the pack falls back to an existing one (_m).
 extends RefCounted
 
@@ -88,12 +104,13 @@ const HS := [
 
 const KIND := {".": "r_grass", ":": "r_stubble", "=": "r_path", "-": "r_path", "~": "r_water", "p": "r_water", "f": "r_ford",
 	"W": "r_gorge", "E": "r_gorge", "G": "r_floor", "v": "r_gorge", "N": "r_gorge", "a": "r_gorge", "b": "r_gorge", "V": "r_gorge",
-	",": "r_far", "q": "r_square"}
+	",": "r_far", "q": "r_square", "S": "r_gorge", "L": "r_ledge"}
 
 const DECO := {".": "t_grass", ":": "t_stubble", "=": "t_path", "~": "t_water", "p": "t_water", "f": "t_ford", "G": "t_gorge_floor",
 	",": "t_far_bank", "q": "t_square"}
 const TURN := {"W": ["t_gorge_edge", 90], "E": ["t_gorge_edge", -90], "N": ["t_gorge_edge", 0], "v": ["t_waterfall", 90],
-	"V": ["t_waterfall", 0], "a": ["t_gorge_corner_out", 0], "b": ["t_gorge_corner_out", -90]}
+	"V": ["t_waterfall", 0], "a": ["t_gorge_corner_out", 0], "b": ["t_gorge_corner_out", -90],
+	"S": ["t_gorge_steps", 90], "L": ["gorge_ledge", 90]}   # Chapter 3: the cut steps (on a west wall) and the ledge east of them
 # Footpaths: ten winding variants (all join edge to edge) chosen by cell hash, so a path never repeats a tile;
 # corners are rounded turns. The corner model joins its south and east edges, so yaw turns it to the other three.
 const FOOTPATHS := ["t_footpath", "t_footpath_2", "t_footpath_3", "t_footpath_4", "t_footpath_5",
@@ -132,6 +149,11 @@ static func _terrain(sk: Array, frozen: bool) -> Dictionary:
 			for dy in 2:
 				for dx in 2:
 					ground[(cy * 2 + dy) * W + cx * 2 + dx] = k
+			if ch == "S":   # the steps (yaw 90): the lip on the west column, then down the east column from south to north
+				ground[(cy * 2) * W + cx * 2] = "r_grass"
+				ground[(cy * 2 + 1) * W + cx * 2] = "r_grass"
+				ground[(cy * 2 + 1) * W + cx * 2 + 1] = "r_steps_a"
+				ground[(cy * 2) * W + cx * 2 + 1] = "r_steps_b"
 			var name := ""
 			var yaw := 0.0
 			if TURN.has(ch):
@@ -224,7 +246,7 @@ static func build(f: Dictionary) -> Dictionary:
 	return {
 		"brindle": _brindle(f, sig),
 		"highstead": _highstead(f, sig),
-		"cottage": _cottage(),
+		"cottage": _cottage(f),
 		"mill": _mill_room(f),
 		"barn": _barn(),
 		"abel_house": _abel_house(),
@@ -232,7 +254,9 @@ static func build(f: Dictionary) -> Dictionary:
 
 
 static func _brindle(f: Dictionary, sig: bool) -> Dictionary:
-	var t := _terrain(BF, bool(f.get("sigil_pond", false)))
+	var ch3 := bool(f.get("ch3", false))
+	var built := ch3 and bool(f.get("rune3_broken", false))   # Chapter 3: the new bridge, the cut steps and the ledge
+	var t := _terrain(_bf(built), bool(f.get("sigil_pond", false)))
 	var draws: Array = t.draws
 	var fallen := bool(f.get("bridge_fell", false))
 	var home := bool(f.get("met_orrin", false))
@@ -266,7 +290,7 @@ static func _brindle(f: Dictionary, sig: bool) -> Dictionary:
 	]
 	if home:   # the crystal on the roof breathes once Orrin is back
 		b[-1].pulse = "Crystal_glow"
-	if fallen:
+	if fallen and not built:
 		b.append({"id": "bridge_w", "pack": P + "bridge_broken", "x": 48, "y": 26, "w": 2, "h": 2, "yaw": 90, "ox": 0.6})
 		b.append({"id": "bridge_e", "pack": P + "bridge_broken", "x": 52, "y": 26, "w": 2, "h": 2, "yaw": -90, "ox": -0.6})
 	var props := [
@@ -302,10 +326,13 @@ static func _brindle(f: Dictionary, sig: bool) -> Dictionary:
 	props.append(_beast("lamb", lb[0], lb[1], "idle", _h(lb[0], lb[1]) * 360.0))
 	props.append(_beast("dog", 9, 14, "sit", 200.0))
 	# the prologue crowd's spot, the sigil spots
-	props.append({"k": "none", "x": 47, "y": 27, "solid": false, "id": "bridge", "label": "The gorge bridge"})
+	if not built:
+		props.append({"k": "none", "x": 47, "y": 27, "solid": false, "id": "bridge", "label": "The gorge bridge"})
 	props.append({"k": "none", "x": 43, "y": 18, "solid": false, "id": "tower_door", "label": "Orrin's tower"})
 	if f.get("ch2", false):
 		_brindle_ch2(f, props, draws)
+	if ch3:
+		_brindle_ch3(f, t, props, draws)
 	if sig:
 		props.append(_spot("spot_pond", "The mill pond", 10, 24, not f.get("sigil_pond", false)))
 		props.append(_spot("spot_wheel", "The mill wheel", 36, 18, not f.get("sigil_wheel", false)))
@@ -353,7 +380,7 @@ static func _brindle_ch2(f: Dictionary, props: Array, draws: Array) -> void:
 		props.append(_vine(8, 16, 0.4, {"ox": -0.45}))
 	if f.get("growth_window", false):
 		props.append(_vine(41, 15, 1.0, {"ox": 0.45}))
-	if f.get("boulder_done", false):   # Bram stands by his cart outside the common barn
+	if f.get("boulder_done", false) and not f.get("ch3", false):   # Bram stands by his cart outside the common barn (Chapter 3: at the Highstead ford)
 		props.append(_prop("cart_farm", 40, 36, 2, 1))
 		props.append(_beast("horse", 42, 36, "idle", 90.0))
 	if f.get("sigil2", false):
@@ -362,13 +389,150 @@ static func _brindle_ch2(f: Dictionary, props: Array, draws: Array) -> void:
 		props.append(_gspot("growth_window", "Orrin's window", 40, 15, not f.get("growth_window", false) and f.get("_pips_full", false)))
 
 
+## Brindle Ford's sketch: Chapter 3's cut steps (row 15, cell 24) and the ledge east of them (cell 25), once the bridge is built.
+static func _bf(built: bool) -> Array:
+	if not built:
+		return BF
+	var sk: Array = BF.duplicate()
+	var row: String = sk[15]
+	sk[15] = row.substr(0, 24) + "SL" + row.substr(26)
+	return sk
+
+
+## A Bridgecraft spot: a copper-gold right triangle on the ground (walkable). lit: pulsing; otherwise dimmed.
+static func _bspot(id: String, label: String, x: int, y: int, lit: bool) -> Dictionary:
+	var d := {"k": "pack", "pack": P + "bridgecraft_marker", "x": x, "y": y, "w": 2, "h": 2, "solid": false, "id": id, "label": label}
+	if lit:
+		d.pulse = "bridgecraft_marker_glow"
+	else:
+		d.tint = {"bridgecraft_marker_glow": "#7a6a5a"}
+	return d
+
+
+## A Bridgecraft beam (plank_span, 1 long along z) scaled to a span; yaw 90 lays it east-west.
+static func _plank(x: int, y: int, w: int, h: int, span: float, yaw := 0.0, extra := {}) -> Dictionary:
+	var d := _prop("plank_span", x, y, w, h, {"solid": false, "yaw": yaw, "parts": {"plank_span": {"scale": [1.0, 1.0, span]}}})
+	d.merge(extra, true)
+	return d
+
+
+## Chapter 3's things in Brindle Ford (design §10): the threshing floor, Hesper's garden path, the footings, the bridge (broken,
+## then built, with its posts, plate and cables), the cut steps and the ledge, the goat pens and the Bridgecraft spots.
+## Bridge: tiles 48–53 × 26–27 (cells 24–26, row 13), crossing east-west; posts sit at x ± 0.95 of the deck's centre line (y 27).
+static func _brindle_ch3(f: Dictionary, t: Dictionary, props: Array, draws: Array) -> void:
+	var built := bool(f.get("rune3_broken", false))
+	var cast := bool(f.get("sigil3", false))
+	# the threshing floor (3 × 3 tiles of 2 × 2 by the common barn's door): cracked, then a 12 × 12 grid of new flags
+	for j in 3:
+		for i in 3:
+			draws.append({"kind": "pack", "pack": P + ("floor_flags" if f.get("floor_done", false) else "floor_cracked"), "x": 36 + i * 2, "y": 34 + j * 2, "w": 2, "h": 2})
+	for y in range(34, 40):
+		for x in range(36, 42):
+			t.ground[y * t.w + x] = KIND["-"]
+	# Hesper's garden path: a square patch of stones and a loose pile
+	props.append(_prop("stone_patch", 14, 38, 2, 2, {"solid": false}))
+	props.append(_prop("stone_loose", 16, 38, 1, 1, {"solid": false}))
+	# the footings: Mags's knotted rope on three stakes, and a coil, beside the bridge's north (village) end
+	if f.get("footings_started", false) or f.get("footings_done", false):
+		props.append(_prop("knotted_rope", 45, 28, 3, 2, {"solid": false}))
+		props.append(_prop("stake", 45, 29, 1, 1, {"solid": false, "oz": 0.25}))
+		props.append(_prop("stake", 47, 29, 1, 1, {"solid": false, "oz": 0.25}))
+		props.append(_prop("stake", 45, 28, 1, 1, {"solid": false, "oz": -0.25}))
+		props.append(_prop("rope_coil", 44, 29, 1, 1, {"solid": false}))
+	# the north post with the old cable plate (cracked once the rune breaks); Mags's second post after the footings
+	var glow := {"hide": true}
+	props.append(_prop("bridge_post", 48, 26, 1, 1, {"solid": false, "ox": -0.25, "oz": -0.45, "yaw": 90.0}))
+	if built:
+		var plate := _prop("cable_plate_cracked", 48, 26, 1, 1, {"solid": false, "ox": -0.45, "oz": -0.45, "yaw": -90.0})
+		if cast:
+			plate.pulse = "cable_plate_cracked_glow"
+		else:
+			plate.parts = {"cable_plate_cracked_glow": glow}
+		props.append(plate)
+	else:
+		props.append(_prop("cable_plate", 48, 26, 1, 1, {"solid": false, "ox": -0.45, "oz": -0.45, "yaw": -90.0}))
+	props.append({"k": "none", "x": 47, "y": 26, "solid": false, "id": "cable_plate", "label": "The old cable plate"})
+	if f.get("footings_done", false):
+		props.append(_prop("bridge_post", 48, 27, 1, 1, {"solid": false, "ox": -0.25, "oz": 0.45, "yaw": 90.0}))
+	if built:   # the new deck (walkable), two posts at the far end, the true cables (gold once Bridgecraft is cast)
+		for y in [26, 27]:
+			for x in range(48, 54):
+				t.ground[y * t.w + x] = KIND["-"]
+		draws.append({"kind": "pack", "pack": P + "bridge_deck_end", "x": 48, "y": 26, "w": 2, "h": 2, "yaw": 90.0})
+		draws.append({"kind": "pack", "pack": P + "bridge_deck", "x": 50, "y": 26, "w": 2, "h": 2, "yaw": 90.0})
+		draws.append({"kind": "pack", "pack": P + "bridge_deck_end", "x": 52, "y": 26, "w": 2, "h": 2, "yaw": -90.0})
+		props.append(_prop("bridge_post", 53, 26, 1, 1, {"solid": false, "ox": 0.25, "oz": -0.45, "yaw": -90.0}))
+		props.append(_prop("bridge_post", 53, 27, 1, 1, {"solid": false, "ox": 0.25, "oz": 0.45, "yaw": -90.0}))
+		for side in [[26, -0.45], [27, 0.45]]:
+			var c := _prop("cable_taut", 48, side[0], 1, 1, {"solid": false, "ox": -0.25, "oz": side[1], "yaw": 90.0})
+			if cast:
+				c.pulse = "cable_taut_glow"
+			else:
+				c.parts = {"cable_taut_glow": glow}
+			props.append(c)
+		# the cut steps lead down to the ledge (in the sketch); the hollow in the east wall across from it
+		props.append(_prop("gorge_hollow", 52, 30, 1, 2, {"solid": false, "yaw": -90.0, "oy": -1.55, "ox": 0.1}))
+	elif f.get("rune3_test", false):   # the rune's test: the true cable and the plate's sagging one, side by side
+		props.append(_prop("cable_taut", 48, 26, 1, 1, {"solid": false, "ox": -0.25, "oz": -0.45, "yaw": 90.0, "parts": {"cable_taut_glow": glow}}))
+		props.append(_prop("cable_sag", 48, 26, 1, 1, {"solid": false, "ox": -0.25, "oz": -0.30, "yaw": 90.0, "parts": {"cable_sag_glow": glow}}))
+	# the goat pens on the common field: two square pens of hurdles (each a 4 × 4 block you walk round), a mixed herd inside
+	if f.get("pens_done", false):
+		for x0 in [32, 38]:
+			props.append({"k": "none", "x": x0, "y": 4, "w": 4, "h": 4, "solid": true})
+			for i in 2:
+				props.append(_prop("hurdle", x0 + i * 2, 4, 2, 1, {"solid": false, "oz": -0.5}))
+				props.append(_prop("hurdle", x0 + i * 2, 7, 2, 1, {"solid": false, "oz": 0.5}))
+				props.append(_prop("hurdle", x0 - 1, 4 + i * 2, 1, 2, {"solid": false, "ox": 0.5, "yaw": 90.0}))
+				props.append(_prop("hurdle", x0 + 3, 4 + i * 2, 1, 2, {"solid": false, "ox": 0.5, "yaw": 90.0}))
+		for g in [["goat_kid", 33, 5, "graze"], ["goat_kid_brown", 34, 6, "idle"], ["goat_kid", 32, 6, "idle"],
+				["goat", 39, 5, "graze"], ["goat_brown", 40, 6, "idle"], ["goat", 38, 6, "graze"], ["goat_brown", 41, 5, "graze"]]:
+			props.append(_beast(g[0], g[1], g[2], g[3], _h(g[1], g[2]) * 360.0))
+	# Bridgecraft (after sigil3): the pond lookout by the falls, the race crossing, the gorge wall on the ledge (all five pips)
+	if f.get("bridge_lookout", false):
+		props.append(_plank(48, 22, 2, 1, 2.0, 90.0))
+	if f.get("bridge_race", false):   # a plank over the river by the wheel: a short cut from the village to the mill side
+		for y in [20, 21]:
+			for x in [36, 37]:
+				t.ground[y * t.w + x] = KIND["-"]
+		props.append(_plank(36, 20, 1, 2, 3.0, 0.0, {"ox": 0.25}))
+		props.append(_plank(37, 20, 1, 2, 3.0, 0.0, {"ox": -0.25}))
+	if f.get("bridge_wall", false):
+		props.append(_plank(51, 30, 1, 2, 1.2, 90.0, {"ox": 0.4}))
+	if cast:
+		props.append(_bspot("bridge_lookout", "The pond lookout", 46, 22, not f.get("bridge_lookout", false)))
+		props.append(_bspot("bridge_race", "The race crossing", 36, 22, not f.get("bridge_race", false)))
+		props.append(_bspot("bridge_wall", "The gorge wall", 50, 30, not f.get("bridge_wall", false) and f.get("_pips3_full", false)))
+
+
+## Chapter 3's things in Highstead: the ford posts and Bram's raft and cart, the grain tower's hatch (Pell and the cat on it
+## during the rescue, the 13 m ladder after), and the vault bank's Bridgecraft spot (its rope goes over the east fence).
+static func _highstead_ch3(f: Dictionary, props: Array) -> void:
+	var raft := bool(f.get("raft_started", false)) or bool(f.get("raft_done", false))
+	var moved := bool(f.get("raft_done", false))
+	# the two old ford posts, 3.5 tiles (7 m) apart across the ford; the far one reset a hand further over after the raft
+	props.append(_prop("ford_post", 17, 30, 1, 1, {"solid": false, "ox": -0.25, "oz": 0.5}))
+	props.append(_prop("ford_post", 20, 30, 1, 1, {"solid": false, "ox": 0.5 if moved else 0.25, "oz": 0.5}))
+	if raft:
+		props.append(_prop("raft_square", 14 if moved else 22, 30, 2, 2, {"solid": false}))
+		props.append(_prop("cart_farm", 21, 33, 2, 1))
+	if str(f.get("quest", "")) == "ladder" and not f.get("ladder_down", false):   # Pell and the cat at the top hatch
+		props.append({"k": "pack", "pack": A + "pell", "x": 37, "y": 7, "w": 1, "h": 1, "solid": false, "anim": "idle", "yaw": 0.0, "oy": 4.25, "ox": 0.65, "oz": -0.1})
+		props.append({"k": "pack", "pack": A + "cat", "x": 37, "y": 7, "w": 1, "h": 1, "solid": false, "anim": "sit", "yaw": 20.0, "oy": 4.3, "ox": 0.05, "oz": -0.15})
+	if f.get("ladder_up", false) or f.get("ladder_done", false):
+		props.append(_prop("ladder_long", 37, 7, 2, 1, {"solid": false, "oz": -0.2}))
+	if f.get("bridge_vault", false):
+		props.append(_prop("rope_span", 53, 8, 1, 2, {"solid": false, "yaw": 90.0, "parts": {"rope_span": {"scale": [1.0, 1.0, 1.6]}}}))
+	if f.get("sigil3", false):
+		props.append(_bspot("bridge_vault", "The vault bank", 51, 8, not f.get("bridge_vault", false)))
+
+
 static func _highstead(f: Dictionary, sig: bool) -> Dictionary:
 	var t := _terrain(HS, false)
 	var broken := bool(f.get("rune_broken", false))
 	var b := [
 		{"id": "rune_stone", "pack": P + "rune_stone", "x": 30, "y": 20, "w": 2, "h": 2, "door": 30,
 			"tint": {"Rune_glow": "#f2c84b" if broken else "#8b8e96"}},
-		{"id": "tower1", "pack": P + "grain_tower", "x": 36, "y": 4, "w": 4, "h": 4},
+		{"id": "tower1", "pack": P + ("grain_tower_hatch" if f.get("ch3", false) else "grain_tower"), "x": 36, "y": 4, "w": 4, "h": 4},
 		{"id": "tower2", "pack": P + "grain_tower", "x": 42, "y": 4, "w": 4, "h": 4},
 		{"id": "tower3", "pack": P + "grain_tower", "x": 48, "y": 4, "w": 4, "h": 4},
 		{"id": "hs_house1", "pack": P + "house_a", "x": 24, "y": 4, "w": 4, "h": 4, "door": 25},
@@ -398,10 +562,11 @@ static func _highstead(f: Dictionary, sig: bool) -> Dictionary:
 			props.append(_prop("fence_rail", x, 10, 2, 1))
 	for y in range(4, 10, 2):
 		props.append(_prop("fence_rail", 34, y, 1, 2, {"yaw": 90}))
-		props.append(_prop("fence_rail", 53, y, 1, 2, {"yaw": 90}))
+		if not (y == 8 and f.get("ch3", false) and f.get("bridge_vault", false)):   # Chapter 3: the vault bank's rope goes over here
+			props.append(_prop("fence_rail", 53, y, 1, 2, {"yaw": 90}))
 	var ch2 := bool(f.get("ch2", false))
 	if ch2:   # the yard cart and a sack pile move east, clear of the vault door and the vault vine
-		props.append_array([_prop("sack_pile", 52, 9), _prop("cart", 49, 9, 2, 1)])
+		props.append_array([_prop("sack_pile", 52, 4 if f.get("ch3", false) else 9), _prop("cart", 49, 9, 2, 1)])   # Ch 3: clear of the vault bank mark
 		var open := bool(f.get("rune2_broken", false))
 		props.append(_prop("vault_door", 41, 8, 5, 1, {"parts": {"Door": {"turn": [0.0, -100.0, 0.0]} if open else {}, "Pan": {"turn": [0.0, 0.0, 6.0]} if open else {}}}))
 		props.append(_vine(46, 7, 1.0 if f.get("growth_vault", false) else 0.05))
@@ -418,6 +583,8 @@ static func _highstead(f: Dictionary, sig: bool) -> Dictionary:
 	if not f.get("sigil_gate", false):
 		props.append(_prop("fence_gate", 38, 10, 2, 1, {"id": "yard_gate", "label": "The tower-yard gate (frozen shut)"}))
 	props.append({"k": "none", "x": 29, "y": 22, "solid": false, "id": "stone_front", "label": "The grain-share stone"})
+	if f.get("ch3", false):
+		_highstead_ch3(f, props)
 	if sig:
 		props.append(_spot("spot_gate", "The tower-yard gate", 38, 12, not f.get("sigil_gate", false)))
 	return {
@@ -436,13 +603,15 @@ static func _highstead(f: Dictionary, sig: bool) -> Dictionary:
 
 
 # ── Rooms (9 × 7): rows 0–1 back wall, row 6 front wall with the exit at column 4; people stand on row 3 ──
-static func _cottage() -> Dictionary:
-	return {"name": "Hesper's cottage", "w": 9, "h": 7, "room": {"floor": "wood", "wall": "#e9dcc4", "exit": 4, "windows": [6]},
-		"props": [
-			{"k": "hearth", "x": 1, "y": 2, "w": 2, "color": "#8c8173", "solid": true}, {"k": "board", "x": 6, "y": 2, "id": "frost_window", "label": "The frost window"},
-			{"k": "shelf", "x": 7, "y": 2}, {"k": "table", "x": 6, "y": 4}, {"k": "rug", "x": 3, "y": 4, "w": 3, "h": 1, "color": "#7a4a5a"},
-			_prop("barrel", 1, 5), _prop("sack", 7, 3), {"k": "plant", "x": 1, "y": 3},
-		]}
+static func _cottage(f := {}) -> Dictionary:
+	var props := [
+		{"k": "hearth", "x": 1, "y": 2, "w": 2, "color": "#8c8173", "solid": true}, {"k": "board", "x": 6, "y": 2, "id": "frost_window", "label": "The frost window"},
+		{"k": "shelf", "x": 7, "y": 2}, {"k": "table", "x": 6, "y": 4}, {"k": "rug", "x": 3, "y": 4, "w": 3, "h": 1, "color": "#7a4a5a"},
+		_prop("barrel", 1, 5), _prop("sack", 7, 3), {"k": "plant", "x": 1, "y": 3},
+	]
+	if f.get("ch3", false) and f.get("hat_emberdale", false):   # Chapter 3's end: the hat peg, to change hats
+		props.append({"k": "shelf", "x": 3, "y": 2, "id": "hat_peg", "label": "The hat peg"})
+	return {"name": "Hesper's cottage", "w": 9, "h": 7, "room": {"floor": "wood", "wall": "#e9dcc4", "exit": 4, "windows": [6]}, "props": props}
 
 
 static func _mill_room(f := {}) -> Dictionary:
