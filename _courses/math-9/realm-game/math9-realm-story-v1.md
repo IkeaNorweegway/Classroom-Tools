@@ -130,19 +130,21 @@ Orrin keeps one thing from the apprentice: he saw a strange carving on the broke
 - **False rune:** on the **seed vault** door at Highstead: *3⁰ = 0* and *3⁻¹ = −3*. The vault holds next year's seed and won't open. The hero walks the dividing pattern down (3 ÷ 3 = 1, then ⅓, 1⁄9), checks it with 3³ ÷ 3³, and opens it. Orrin matches a chip of this stone to the Chapter 1 chip ("Same hand") and gives it to the apprentice, who now carries both.
 - **Sigil opens:** shrink to fit through small gaps; grow vines to climb. The first vine rescues a small black cat, the familiar (moved here from Chapter 1).
 
-### Chapter 3 — Square roots & the Pythagorean theorem · Sigil: **Bridgecraft**
+### Chapter 3 — Square roots & the Pythagorean theorem · "The Bridge" · Sigil: **Bridgecraft**
 *Span any gap with a beam or rope of exact length.*
 **Codes:** SR1–SR4.
 
-- **Lesson:** Hesper lays out square stones: area 49 means a side of 7. Some areas (like 20) have no whole-number side, and the side is an irrational number between two whole numbers.
-- **Help quests:**
-  - **The tower rescue** (SR3): a ladder for a window 12 m up, with the foot 5 m out.
-  - **Rope for the ferry** (SR2): a square raft of area 50 m²; estimate the side to a tenth.
-  - **The goat pen** (SR1, SR4): two square pens, one 0.36 km² and one 9⁄16 of a field-square; what are their sides? (0.6 and ¾)
-- **False rune (the Act I trial):** the **gorge bridge** from the prologue. Its cables were cut using *√(a + b) = √a + √b*: the span needed √(9² + 12²) = 15 m, but the rune made it 9 + 12 = 21 m of slack cable, so the bridge sagged and fell. The hero predicts the right length, shows √(81 + 144) ≠ √81 + √144, and rebuilds the bridge with Bridgecraft.
-- **Sigil opens:** bridges across gaps anywhere a right triangle can be found.
+- **Lesson** (SR1): Hesper lays out square stones: area 49 means a side of 7, not half of 49. Some areas (like 20) have no whole-number side, and the side is an irrational number between two whole numbers.
+- **Help quests** (one per notes section, SR3 split in two; full design in `math9-realm-ch3-design-v1.md`):
+  - **The threshing floor** (SR1): 144 flags in a square floor. 12 along a side, not ±12: the √ sign means the positive root.
+  - **Rope for the ferry** (SR2): a square raft of 50 m² must pass between ford posts 7 m apart. √50 is just over 7, about 7.1: it doesn't fit. And √50 can't be written exactly as a decimal.
+  - **The tower rescue** (SR3): Pell and the cat are 12 m up a grain tower; the ladder foot must stand 5 m out. 13 m, not 17.
+  - **The bridge footings** (SR3): Mags Carrow, the bridgewright, squares her corners with a knotted rope. Is 3, 4, 6 a right angle? A post under a 15 m brace with the stake 9 m out (12 m), and one under a 10 m brace, 4 m out (√84 ≈ 9.2 m).
+  - **The goat pens** (SR4): square pens of 0.36 and 9⁄16 of a field-square; their sides are 0.6 and ¾ of a field-length. And one pen as big as 9 and 16 square paces has a side of 5, not 7.
+- **False rune (the Act I trial):** the **gorge bridge** from the prologue. Its cables were cut using *√(a + b) = √a + √b*: the span needed √(9² + 12²) = 15 m, but the rune made it 9 + 12 = 21 m of slack cable, so the bridge sagged and fell. The hero predicts the right length, shows √(81 + 144) ≠ √81 + √144, fixes the far cable too (8 m and 15 m: 17 m, not 23), and rebuilds the bridge with Bridgecraft, cast for the first time. Sefa watches from the far bank.
+- **Sigil opens:** bridges across gaps anywhere a right triangle can be found. Five pips; all five span the gorge wall to a hollow with the initials *O.V.* and *M.* carved side by side.
 
-**Act I ending:** Under the bridge, Orrin shows the apprentice the carving he saw: a false rune. "Someone is doing this on purpose." He names Morvane, says only that Morvane "was a student once", and they leave for Riverholm. Pell stays behind with Hesper (and becomes her apprentice).
+**Act I ending:** Under the bridge, Orrin shows the apprentice the carving he saw on the night it fell, and lays the chip he kept beside the apprentice's two: "Three stones. Same hand. Someone is doing this on purpose." He names Morvane and says only that Morvane "was a student once" ("Another time," if asked more). Hesper gives the apprentice the Emberdale hat, and Pell stays behind as her apprentice. The village crosses the new bridge, and Orrin says Riverholm is next. The road out opens Chapter 4.
 
 ---
 
