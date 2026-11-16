@@ -100,6 +100,7 @@ func start(def) -> void:
 	move_child(world, 0)
 	reduce_motion = _reduced_motion()
 	ui.reduce_motion = reduce_motion
+	ui.model_portraits = "model_portraits" in D and D.model_portraits
 	world.reduce_motion = reduce_motion
 	world.life_on = not debug or args.has("life")
 	world.interacted.connect(_on_interact)
