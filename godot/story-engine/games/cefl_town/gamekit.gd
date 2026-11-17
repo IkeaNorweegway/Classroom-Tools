@@ -3,6 +3,15 @@
 # templates (sortRush, spotRush, quickPick). Each panel's data solve is "right"|"second"|"wrong"
 # and each returns first|second|later (or "" when the game is leaveable and left).
 # Time is in milliseconds, as in v1.
+#
+# CFG SHAPES (all optional except where noted):
+#   GameKit.quick_pick(T, { seed, name, seconds, think, th, scoreWord, how, leave,
+#                           make: Callable(r: Dictionary, real: bool) -> { q, opts: Array, ans: int, why } })
+#   GameKit.sort_rush(T,   { seed, name, seconds, think, th, win: [ms, ms], how, leave,
+#                           bins: [{ id, label }], items: [{ t, bin, why }] })
+#   GameKit.spot_rush(T,   { seed, name, seconds, think, th, every: [ms, ms], life: [ms, ms], pBad, how, leave,
+#                           cards: [{ t, bad, why, fine }] })
+# The games do not record answers: the mission stores the returned tier itself (as these two missions do in m.blitzes / m.sprints).
 extends RefCounted
 
 const UI = preload("res://engine/ui/ui.gd")
