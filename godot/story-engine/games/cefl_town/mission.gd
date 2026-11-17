@@ -37,6 +37,8 @@ func maps() -> Dictionary:
 	return m
 
 
+var last_floor := {}
+
 ## The mission's game on its own floor (engine/live_shift.gd): the intro card (Start or Skip), the floor, the end card.
 ## o = { title, stakes (what great / ok / poor means), back: [map, x, y]? } → "great" | "ok" | "poor" | "skip".
 ## The job model picks its floor from the twist in setup(); call J.prepare(p) first if the intro needs the place.
@@ -65,6 +67,7 @@ func play_floor(T, J, p: int, who: String, o: Dictionary) -> String:
 	var st: Dictionary = await T.live_shift(J, {"seed": int(T.S.seed) * 10 + p + 100 * int(o.get("n", 0)), "real": T.mode() == "real", "p": p,
 		"boss": {"id": who, "look": T.people_def[who].look}, "boss_at": J.boss_at, "hour": J.hour})
 	var t: String = J.tier(st)
+	last_floor = st   # the finished shift (good, bad, lost and the model's own counts), for a mission that reports more than the tier
 	T.go(str(back[0]), int(back[1]), int(back[2]), "up")
 	await T.box("shift_end", "%s: %s" % [J.name, {"great": "Great", "ok": "Steady", "poor": "Rough"}[t]], func(bx, done):
 		hold.done = done
