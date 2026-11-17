@@ -243,7 +243,7 @@ static func _vine(x: int, y: int, h: float, extra := {}) -> Dictionary:
 
 static func build(f: Dictionary) -> Dictionary:
 	var sig := bool(f.get("sigil", false))
-	return {
+	var out := {
 		"brindle": _brindle(f, sig),
 		"highstead": _highstead(f, sig),
 		"cottage": _cottage(f),
@@ -251,6 +251,16 @@ static func build(f: Dictionary) -> Dictionary:
 		"barn": _barn(),
 		"abel_house": _abel_house(),
 	}
+	if f.get("ch4", false):   # Chapter 4: Riverholm and The Three Mouths, and their three rooms
+		# the North Road leaves Highstead's north edge (design Q8), with its sign beside it; only when Riverholm exists
+		out.highstead.links.append({"x": 20, "y": 0, "w": 4, "to": "riverholm", "at": [2, 42], "dir": "down"})
+		out.highstead.props.append(_prop("signpost", 19, 1, 1, 1, {"id": "hs_north_road", "label": "The North Road sign"}))
+		out.riverholm = _riverholm(f)
+		out.threemouths = _threemouths(f)
+		out.scalehall = _scalehall(f)
+		out.cistern = _cistern_room(f)
+		out.lockhouse = _lockhouse(f)
+	return out
 
 
 static func _brindle(f: Dictionary, sig: bool) -> Dictionary:
@@ -639,4 +649,119 @@ static func _abel_house() -> Dictionary:
 			{"k": "hearth", "x": 1, "y": 2, "w": 2, "color": "#8c8173", "solid": true}, {"k": "table", "x": 5, "y": 2}, {"k": "chair", "x": 6, "y": 2, "solid": true},
 			{"k": "bed", "x": 7, "y": 2}, {"k": "rug", "x": 3, "y": 4, "w": 2, "h": 1, "color": "#4a6a5a"}, {"k": "plant", "x": 1, "y": 5},
 			{"k": "shelf", "x": 1, "y": 4, "id": "abel_shelf", "label": "Abel's shelf"},
+		]}
+
+
+# ── Chapter 4: Riverholm and The Three Mouths (two 60 × 46 areas) and their three rooms ──
+## Riverholm (the city): the gate arch and the North Road to the west; the high street; the Low Market quays; the Ashwater
+## canal to the east; the Scale-Hall's front, the cistern-house and the ferry landing. The Low Market floods after market_done.
+static func _riverholm(f: Dictionary) -> Dictionary:
+	var sk := []
+	for y in 23:
+		var row := ""
+		for x in 30:
+			var ch := "."
+			if x <= 1 or y == 11 or x == 13:
+				ch = "="
+			if x >= 20 and x <= 23 and y >= 9 and y <= 14:
+				ch = "q"
+			if x >= 27:
+				ch = "~"
+			row += ch
+		sk.append(row)
+	var t := _terrain(sk, false)
+	# The flood: the Low Market quay tiles go under after the market quest, until the rune is fixed.
+	if f.get("market_done", false) and not f.get("rune4_broken", false):
+		for y in range(22, 28):
+			for x in range(40, 54):
+				if t.ground[y * t.w + x] != "r_water":
+					t.ground[y * t.w + x] = "r_water"
+	var b := [
+		{"id": "scalehall", "pack": P + _m("house_b"), "x": 24, "y": 28, "w": 10, "h": 6, "door": 28, "to": "scalehall", "sign": "The Scale-Hall"},
+		{"id": "cistern_house", "pack": P + _m("house_small"), "x": 40, "y": 14, "w": 8, "h": 6, "door": 43, "to": "cistern", "sign": "The cistern-house"},
+		{"id": "house_r1", "pack": P + _m("house_a"), "x": 8, "y": 26, "w": 6, "h": 6, "door": 10},
+		{"id": "house_r2", "pack": P + _m("house_b"), "x": 34, "y": 40, "w": 6, "h": 6, "door": 36},
+	]
+	var props := [
+		_prop("signpost", 2, 44, 1, 1, {"id": "riverholm_gate", "label": "The Riverholm gate"}), _prop("signpost", 6, 42, 1, 1, {"id": "north_road", "label": "The North Road sign"}),
+		_prop("lantern_post", 24, 22), _prop("lantern_post", 44, 22), _prop("signpost", 48, 42, 1, 1, {"id": "ferry_sign", "label": "The ferry sign"}),
+		{"k": "none", "x": 50, "y": 40, "solid": false, "id": "path_barge", "label": "The drifting barge"},
+	]
+	return {
+		"name": "Riverholm", "w": t.w, "h": t.h, "base": "r_grass", "ground": t.ground, "draws": t.draws, "buildings": b, "props": props,
+		"districts": [
+			{"name": "The Low Market", "x": 40, "y": 18, "w": 16, "h": 12}, {"name": "The Scale-Hall", "x": 22, "y": 26, "w": 14, "h": 12},
+			{"name": "The ferry landing", "x": 40, "y": 36, "w": 14, "h": 10}, {"name": "The Ashwater", "x": 54, "y": 0, "w": 6, "h": 46},
+			{"name": "Riverholm", "x": 0, "y": 0, "w": 60, "h": 46},
+		],
+		"links": [
+			{"x": 0, "y": 44, "w": 4, "to": "highstead", "at": [21, 1], "dir": "down"},
+			{"x": 28, "y": 0, "w": 4, "to": "threemouths", "at": [28, 42], "dir": "down"},
+		],
+	}
+
+
+## The Three Mouths (upstream): the Three-Mouth lock and Nell's lock-house, the flood-gauge tower on the Greyrush, the
+## Greyrush floodgate, the Millbourne towpath and the mist path.
+static func _threemouths(f: Dictionary) -> Dictionary:
+	var sk := []
+	for y in 23:
+		var row := ""
+		for x in 30:
+			var ch := "."
+			if y == 10 or x == 6:
+				ch = "="
+			if x >= 24:
+				ch = "~"
+			row += ch
+		sk.append(row)
+	var t := _terrain(sk, false)
+	var b := [
+		{"id": "lockhouse", "pack": P + _m("house_small"), "x": 10, "y": 34, "w": 8, "h": 6, "door": 13, "to": "lockhouse", "sign": "Nell's lock-house"},
+		{"id": "gauge_tower", "pack": P + _m("wizard_tower"), "x": 30, "y": 8, "w": 8, "h": 8, "door": 33, "sign": "The flood-gauge tower"},
+	]
+	var props := [
+		_prop("barrel", 14, 38), _prop("lantern_post", 12, 30),
+		{"k": "none", "x": 12, "y": 20, "solid": false, "id": "path_locks", "label": "The drowned lock steps"},
+		{"k": "none", "x": 20, "y": 14, "solid": false, "id": "path_mist", "label": "The mist path"},
+		{"k": "none", "x": 40, "y": 24, "solid": false, "id": "path_gate", "label": "The floodgate steps"},
+		{"k": "none", "x": 34, "y": 16, "solid": false, "id": "warning_plate", "label": "The warning plate"},
+		{"k": "none", "x": 36, "y": 18, "solid": false, "id": "sefa_mark", "label": "A scratched question mark"},
+	]
+	return {
+		"name": "The Three Mouths", "w": t.w, "h": t.h, "base": "r_grass", "ground": t.ground, "draws": t.draws, "buildings": b, "props": props,
+		"districts": [
+			{"name": "The Three-Mouth lock", "x": 8, "y": 30, "w": 16, "h": 16}, {"name": "The flood-gauge tower", "x": 26, "y": 4, "w": 16, "h": 16},
+			{"name": "The Greyrush", "x": 48, "y": 0, "w": 12, "h": 46}, {"name": "The Three Mouths", "x": 0, "y": 0, "w": 60, "h": 46},
+		],
+		"links": [
+			{"x": 28, "y": 44, "w": 4, "to": "riverholm", "at": [28, 0], "dir": "up"},
+		],
+	}
+
+
+static func _scalehall(f := {}) -> Dictionary:
+	return {"name": "The Scale-Hall", "w": 9, "h": 7, "room": {"floor": "wood", "wall": "#c8bca6", "exit": 4},
+		"props": [
+			{"k": "table", "x": 2, "y": 2, "id": "test_basin", "label": "The test basin", "solid": true},
+			{"k": "none", "x": 6, "y": 2, "solid": false, "id": "great_scales", "label": "The Great Scales"},
+			{"k": "board", "x": 3, "y": 2, "id": "gauge_staff", "label": "The gauge staff"},
+			_prop("lantern_post", 7, 5),
+		]}
+
+
+static func _cistern_room(f := {}) -> Dictionary:
+	return {"name": "The cistern", "w": 9, "h": 7, "room": {"floor": "wood", "wall": "#9aa7ad", "exit": 4},
+		"props": [
+			{"k": "none", "x": 3, "y": 2, "solid": false, "id": "cistern_pump", "label": "The pump"},
+			{"k": "board", "x": 6, "y": 2, "id": "depth_staff", "label": "The depth staff"},
+			_prop("barrel", 1, 5), _prop("barrel", 2, 5),
+		]}
+
+
+static func _lockhouse(f := {}) -> Dictionary:
+	return {"name": "Nell's lock-house", "w": 9, "h": 7, "room": {"floor": "wood", "wall": "#cbbfa6", "exit": 4},
+		"props": [
+			{"k": "board", "x": 3, "y": 2, "id": "nell_log", "label": "Nell's log"},
+			{"k": "table", "x": 6, "y": 4}, _prop("barrel", 1, 5),
 		]}

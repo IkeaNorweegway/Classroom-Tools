@@ -579,9 +579,11 @@ static func power_card(T, o: Dictionary) -> Dictionary:
 			o.show.call(body)
 		body.add_child(ui.rich(T.fill(str(o.prompt))))
 		var fields := []
+		var rows_col: VBoxContainer = ui.vbox(6)   # rows end-aligned, so the "=" and the bases line up whatever the left side is
+		rows_col.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		for c in cards:
 			var row: HBoxContainer = ui.hbox(10)
-			row.alignment = BoxContainer.ALIGNMENT_CENTER
+			row.alignment = BoxContainer.ALIGNMENT_END
 			if str(c.get("expr", "")) != "":
 				var ex: Label = _sized(ui.label(str(c.expr), "Strong", false), 30)
 				ex.size_flags_vertical = Control.SIZE_SHRINK_END
@@ -591,26 +593,34 @@ static func power_card(T, o: Dictionary) -> Dictionary:
 				cf = LineEdit.new()
 				cf.custom_minimum_size = Vector2(76, 58)
 				cf.placeholder_text = "?"
+				cf.add_theme_color_override("font_placeholder_color", Color("#6b665d"))
 				cf.alignment = HORIZONTAL_ALIGNMENT_CENTER
 				_sized(cf, 26)
 				cf.size_flags_vertical = Control.SIZE_SHRINK_END
 				row.add_child(cf)
+			# base with its exponent seated just up and to the right of it, like a superscript
+			var pw := HBoxContainer.new()
+			pw.add_theme_constant_override("separation", 2)
 			var bl: Label = _sized(ui.label(str(c.base), "Strong", false), 48)
 			bl.size_flags_vertical = Control.SIZE_SHRINK_END
-			row.add_child(bl)
+			pw.add_child(bl)
 			var up: VBoxContainer = ui.vbox(0)
+			up.size_flags_vertical = Control.SIZE_SHRINK_END
 			var ef := LineEdit.new()
-			ef.custom_minimum_size = Vector2(68, 42)
+			ef.custom_minimum_size = Vector2(60, 40)
 			ef.placeholder_text = "?"
+			ef.add_theme_color_override("font_placeholder_color", Color("#6b665d"))
 			ef.alignment = HORIZONTAL_ALIGNMENT_CENTER
 			_sized(ef, 20)
 			up.add_child(ef)
 			var sp := Control.new()
-			sp.custom_minimum_size = Vector2(0, 30)
+			sp.custom_minimum_size = Vector2(0, 31)
 			up.add_child(sp)
-			row.add_child(up)
-			body.add_child(row)
+			pw.add_child(up)
+			row.add_child(pw)
+			rows_col.add_child(row)
 			fields.append({"exp": ef, "coef": cf})
+		body.add_child(rows_col)
 		var fb: Label = ui.label("", "Strong")
 		body.add_child(fb)
 		var hint_l: Label = ui.label("", "Muted")
@@ -1431,3 +1441,553 @@ static func deck_sketch(T, area_text: String) -> Callable:
 			c.draw_rect(r, Color("#6b5a40"), false, 2.0)
 			c.draw_string(T.ui.font, r.position + Vector2(0, s / 2.0 + 6), area_text + " m²", HORIZONTAL_ALIGNMENT_CENTER, s, 17, INK)
 			c.draw_string(T.ui.font, r.position + Vector2(0, s + 16), "?", HORIZONTAL_ALIGNMENT_CENTER, s, 16, COPPER.darkened(0.3))))
+
+
+# ════ Chapter 4 panels ════
+#   equation_box(T, o)   a rule typed into two slots, y = [ ]x + [ ] (slope, then start); named errors are (slope, start) pairs
+#   graph_panel(T, o)    plot a table's points (they snap), the line draws, pick two points; in Real type the rise, the
+#                        run and the slope (in Gentle the step labels them and only the slope is typed)
+#   rule_of_four(T, o)   the lesson: the four corners of h = 4t + 10 filled in turn
+const RIVER := Color("#5d7891")
+const WATER_BG := Color("#e9f3f5")
+
+
+const Ch4 = preload("res://games/realm/ch4.gd")
+
+
+## The equation box's two slots, feedback and hint, added to body and foot. o: { letters: [y, x], answer: [m, b], traps,
+## tries?, lose?, hint?, hint_btn?, why?, reveal?, record?, key, label, on_end? }. on_end(tier) when the check is over.
+static func _eq_entry(T: Object, o: Dictionary, body: VBoxContainer, foot: Control, on_end: Callable) -> Dictionary:
+	var ui = T.ui
+	var max_tries := int(o.get("tries", 3 if T.mode() == "gentle" else 2))
+	var st := {"tries": 0, "tier": "", "typed": []}
+	var row: HBoxContainer = ui.hbox(8)
+	row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var ylab: Label = _sized(ui.label(str(o.letters[0]) + " =", "Strong", false), 30)
+	ylab.size_flags_vertical = Control.SIZE_SHRINK_END
+	row.add_child(ylab)
+	var mf := LineEdit.new()
+	mf.custom_minimum_size = Vector2(92, 50)
+	mf.placeholder_text = "?"
+	mf.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_sized(mf, 24)
+	mf.size_flags_vertical = Control.SIZE_SHRINK_END
+	row.add_child(mf)
+	var xlab: Label = _sized(ui.label(str(o.letters[1]) + " +", "Strong", false), 30)
+	xlab.size_flags_vertical = Control.SIZE_SHRINK_END
+	row.add_child(xlab)
+	var bf := LineEdit.new()
+	bf.custom_minimum_size = Vector2(92, 50)
+	bf.placeholder_text = "?"
+	bf.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_sized(bf, 24)
+	bf.size_flags_vertical = Control.SIZE_SHRINK_END
+	row.add_child(bf)
+	var check: Button = ui.button("Check", true)
+	check.size_flags_vertical = Control.SIZE_SHRINK_END
+	row.add_child(check)
+	body.add_child(row)
+	body.add_child(ui.label(Ch4.EQ_HELP, "Muted"))
+	var fb: Label = ui.label("", "Strong")
+	body.add_child(fb)
+	var hint_l: Label = ui.label("", "Muted")
+	hint_l.visible = false
+	body.add_child(hint_l)
+	var hint_b: Button = ui.button(o.get("hint_btn", "Ask Taddeus"))
+	hint_b.visible = false
+	hint_b.pressed.connect(func():
+		hint_l.text = T.fill(str(o.get("hint", "")))
+		hint_l.visible = true
+		hint_b.visible = false)
+	foot.add_child(hint_b)
+	var good := func(t: String):
+		fb.text = T.fill(t)
+		fb.add_theme_color_override("font_color", UIScript.GOOD)
+	var bad := func(t: String):
+		fb.text = T.fill(t)
+		fb.add_theme_color_override("font_color", UIScript.BAD)
+	var do_check := func():
+		if st.tier != "":
+			return
+		var r: Dictionary = Ch4.eq_check(mf.text, bf.text, o.answer, o.get("traps", []))
+		if r.state == "empty":
+			bad.call(Ch4.EQ_HELP)
+			return
+		st.typed.append([mf.text, bf.text])
+		if r.state == "right":
+			st.tier = ["first", "second", "third"][mini(st.tries, 2)]
+			good.call("Right: " + Ch4.pair_text(o.answer, o.letters) + ".")
+		else:
+			st.tries += 1
+			var extra: String = str(r.line)
+			if st.tries >= max_tries:
+				hint_b.visible = false
+				if o.get("lose", false):
+					st.tier = "lost"
+					bad.call(("Not quite. " + extra).strip_edges())
+				else:
+					st.tier = "later"
+					var tail := ("\n" + str(o.reveal)) if o.has("reveal") else ("\nThe answer is " + Ch4.pair_text(o.answer, o.letters) + "." + ("\n" + str(o.why) if o.has("why") else ""))
+					bad.call(("Not quite. " + extra).strip_edges() + tail)
+			else:
+				bad.call(("Not yet. " + extra).strip_edges() + ("" if T.mode() == "gentle" else " Try again."))
+				hint_b.visible = T.mode() == "gentle" and o.has("hint") and not hint_l.visible
+		if st.tier != "":
+			if o.get("record", true) and o.has("key"):
+				T.record(o.key, Ch4.label(o.key), "later" if st.tier == "lost" else st.tier, {"typed": st.typed, "answer": Ch4.pair_text(o.answer, o.letters)})
+			check.disabled = true
+			mf.editable = false
+			bf.editable = false
+			on_end.call(st.tier)
+	check.pressed.connect(do_check)
+	mf.text_submitted.connect(func(_t): do_check.call())
+	bf.text_submitted.connect(func(_t): do_check.call())
+	return {"fields": [mf, bf], "check": do_check, "st": st}
+
+
+## A rule check in the equation box. o as _eq_entry, plus title, kicker, prompt, show?: Callable(body), bot_wrong?: [m, b].
+## → "first" | "second" | "third" | "later" (| "lost").
+static func equation_box(T, o: Dictionary) -> String:
+	var refs := {}
+	var tier = await T.box("eq", o.get("title", "Write the rule"), func(p, done):
+		var body: VBoxContainer = p.body
+		if o.has("show"):
+			o.show.call(body)
+		body.add_child(T.ui.rich(T.fill(str(o.prompt))))
+		var cont: Button = T.ui.button("Continue", true)
+		cont.visible = false
+		var e := _eq_entry(T, o, body, p.foot, func(_t):
+			cont.visible = true
+			cont.call_deferred("grab_focus"))
+		p.foot.add_child(cont)
+		cont.pressed.connect(func(): done.call(e.st.tier))
+		e.fields[0].call_deferred("grab_focus")
+		refs.e = e
+		refs.cont = cont, func(how):
+			if refs.cont.visible:
+				refs.cont.pressed.emit()
+				return
+			var right: bool = how == "right" or (how == "second" and refs.e.st.tries >= 1)
+			if right:
+				refs.e.fields[0].text = Frac.dec_text(o.answer[0]).replace("−", "-")
+				refs.e.fields[1].text = Frac.dec_text(o.answer[1]).replace("−", "-")
+			else:
+				var traps: Array = o.get("traps", [])
+				if o.has("bot_wrong"):
+					refs.e.fields[0].text = str(o.bot_wrong[0])
+					refs.e.fields[1].text = str(o.bot_wrong[1])
+				elif traps.size():
+					refs.e.fields[0].text = str(traps[0][0][0])
+					refs.e.fields[1].text = str(traps[0][0][1])
+				else:
+					refs.e.fields[0].text = Frac.dec_text(o.answer[0]).replace("−", "-")
+					refs.e.fields[1].text = Frac.dec_text(Frac.add(o.answer[1], [1, 1])).replace("−", "-")
+			refs.e.check.call(), o.get("kicker", ""), true)
+	return str(tier)
+
+
+## Axes, gridlines and labels for a graph grid: one drawing for the Rule of Four's lesson graph and the Chapter 4 panel.
+## xstep and ystep are Frac steps between gridlines; mark_y are y values (Frac) that always get a label (the table's readings).
+static func _draw_graph_axes(c: Control, font: Font, g: Dictionary, xlabel: String, ylabel: String, xmax: float, ymax: float, ystep: Array, xstep: Array = [1, 1], mark_y: Array = []) -> void:
+	c.draw_rect(Rect2(0, 0, g.w, g.h), WATER_BG)
+	var nx: int = int(floor(xmax / Frac.to_float(xstep) + 1e-6))
+	var ny: int = int(floor(ymax / Frac.to_float(ystep) + 1e-6))
+	var grid_col := Color("#b9cbd3")
+	for i in range(1, nx + 1):
+		var gx: float = g.x0 + i * Frac.to_float(xstep) / xmax * (g.x1 - g.x0)
+		c.draw_line(Vector2(gx, g.y0), Vector2(gx, g.y1), grid_col, 1.0)
+	for j in range(1, ny + 1):
+		var gy: float = g.y0 - j * Frac.to_float(ystep) / ymax * (g.y0 - g.y1)
+		c.draw_line(Vector2(g.x0, gy), Vector2(g.x1, gy), grid_col, 1.0)
+	c.draw_line(Vector2(g.x0, g.y0), Vector2(g.x1, g.y0), INK, 2.0)
+	c.draw_line(Vector2(g.x0, g.y0), Vector2(g.x0, g.y1), INK, 2.0)
+	var xpx: float = Frac.to_float(xstep) / xmax * (g.x1 - g.x0)
+	var xevery: int = maxi(1, int(ceil(26.0 / maxf(xpx, 1.0))))
+	for i in nx + 1:
+		var tx: float = g.x0 + i * Frac.to_float(xstep) / xmax * (g.x1 - g.x0)
+		c.draw_line(Vector2(tx, g.y0 - 3), Vector2(tx, g.y0 + 3), INK, 1.0)
+		if i % xevery == 0:
+			c.draw_string(font, Vector2(tx - 14, g.y0 + 16), Frac.dec_text(Frac.mul([i, 1], xstep)), HORIZONTAL_ALIGNMENT_CENTER, 28, 12, INK)
+	var ypx: float = Frac.to_float(ystep) / ymax * (g.y0 - g.y1)
+	var yevery: int = maxi(1, int(ceil(13.0 / maxf(ypx, 1.0))))
+	var marked := {}   # grid rows the table's readings sit on: always labelled
+	for m in mark_y:
+		var q: Array = Frac.div(m, ystep)
+		if q[1] == 1:
+			marked[q[0]] = true
+	for j in ny + 1:
+		var val: Array = Frac.mul([j, 1], ystep)
+		var ty: float = g.y0 - j * ypx
+		c.draw_line(Vector2(g.x0 - 3, ty), Vector2(g.x0 + 4, ty), Color("#8b9db0"), 1.0)
+		# even labels only: a label on each reading's row would show the student where to click (review 2026-11-17)
+		var show: bool = j % yevery == 0
+		if show:
+			c.draw_string(font, Vector2(g.x0 - 42, ty + 4), Frac.dec_text(val), HORIZONTAL_ALIGNMENT_RIGHT, 38, 11, INK)
+	c.draw_string(font, Vector2(g.x0, g.y0 + 32), xlabel, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, INK.darkened(0.4))
+	c.draw_string(font, Vector2(g.x0 + 60, g.y1 - 6), ylabel, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, INK.darkened(0.4))
+
+
+## The grid intersection nearest a click (indices of the xstep / ystep lines), clamped to the grid.
+static func graph_snap(pos: Vector2, g: Dictionary, xmax: float, ymax: float, xstep: Array, ystep: Array) -> Vector2i:
+	var nx: int = int(floor(xmax / Frac.to_float(xstep) + 1e-6))
+	var ny: int = int(floor(ymax / Frac.to_float(ystep) + 1e-6))
+	var xpx: float = Frac.to_float(xstep) / xmax * (g.x1 - g.x0)
+	var ypx: float = Frac.to_float(ystep) / ymax * (g.y0 - g.y1)
+	return Vector2i(clampi(int(round((pos.x - g.x0) / xpx)), 0, nx), clampi(int(round((g.y0 - pos.y) / ypx)), 0, ny))
+
+
+## The index of the table point sitting exactly on grid intersection (ix, iy), or -1. Exact fractions.
+static func graph_hit(points: Array, ix: int, iy: int, xstep: Array, ystep: Array) -> int:
+	var fx: Array = Frac.mul([ix, 1], xstep)
+	var fy: Array = Frac.mul([iy, 1], ystep)
+	for i in points.size():
+		if Frac.eq(Frac.parse(str(points[i][0]).replace("−", "-")), fx) and Frac.eq(Frac.parse(str(points[i][1]).replace("−", "-")), fy):
+			return i
+	return -1
+
+
+## The pixel position of a grid intersection (for the test player and the drawing).
+static func graph_px(ix: int, iy: int, g: Dictionary, xmax: float, ymax: float, xstep: Array, ystep: Array) -> Vector2:
+	return Vector2(g.x0 + ix * Frac.to_float(xstep) / xmax * (g.x1 - g.x0), g.y0 - iy * Frac.to_float(ystep) / ymax * (g.y0 - g.y1))
+
+
+## The lesson's graph: the shared axes, the basin's points, then the line through them (x up to xmax, y up to ymax).
+static func _graph_axes(c: Control, font: Font, pts: Array, xlabel: String, ylabel: String, xmax: float, ymax: float) -> void:
+	var w := c.size.x
+	var h := c.size.y
+	var g := {"x0": 44.0, "x1": w - 14.0, "y0": h - 30.0, "y1": 16.0, "w": w, "h": h}
+	_draw_graph_axes(c, font, g, xlabel, ylabel, xmax, ymax, [5, 1])
+	var X := func(v: float) -> float: return g.x0 + v / xmax * (g.x1 - g.x0)
+	var Y := func(v: float) -> float: return g.y0 - v / ymax * (g.y0 - g.y1)
+	var last: Vector2 = Vector2.ZERO
+	for i in pts.size():
+		var p := Vector2(X.call(float(pts[i][0])), Y.call(float(pts[i][1])))
+		if i > 0:
+			c.draw_line(last, p, COPPER, 2.0, true)
+		c.draw_circle(p, 4.0, COPPER)
+		last = p
+
+
+## The lesson's Rule-of-Four panel: four corners (words, table, equation, graph) filled in turn by the "Next" button.
+static func rule_of_four(T, o: Dictionary) -> void:
+	var start: int = int(Ch4.F(str(Ch4.RULE_OF_FOUR.start))[0])
+	var step: int = int(Ch4.F(str(Ch4.RULE_OF_FOUR.step))[0])
+	var pts := []
+	for t in 5:
+		pts.append([t, start + step * t])
+	var ui = T.ui
+	var st := {"i": 0}
+	await T.box("rule4", "The Rule of Four", func(p, done):
+		var body: VBoxContainer = p.body
+		body.add_child(ui.rich("Taddeus fills the four corners in turn: [b]words[/b], [b]table[/b], [b]equation[/b], [b]graph[/b]. Four ways of saying one thing."))
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.add_theme_constant_override("h_separation", 14)
+		grid.add_theme_constant_override("v_separation", 8)
+		body.add_child(grid)
+		var corners := []
+		for i in 4:
+			var v: VBoxContainer = ui.vbox(4)
+			v.custom_minimum_size = Vector2(330, 132)
+			v.add_child(ui.label(["Words", "Table", "Equation", "Graph"][i], "Muted", false))
+			grid.add_child(v)
+			corners.append(v)
+		corners[0].add_child(ui.label("It starts at %d cm and rises %d cm every turn." % [start, step], "Strong"))
+		for t in pts:
+			corners[1].add_child(ui.label("%d turns → %d cm" % [t[0], t[1]], "Strong"))
+		corners[2].add_child(_sized(ui.label("h = %dt + %d" % [step, start], "Strong", false), 28))
+		corners[3].add_child(sketch(112, func(c): _graph_axes(c, ui.font, pts, "turns", "cm", 5.0, 30.0)))
+		var nxt: Button = ui.button("Next", true)
+		p.foot.add_child(nxt)
+		var show := func():
+			for i in 4:
+				var c: Control = corners[i]
+				c.modulate.a = 1.0 if i <= st.i else 0.32
+			nxt.text = "Next" if st.i < 3 else "Got it"
+		nxt.pressed.connect(func():
+			if st.i < 3:
+				st.i += 1
+				show.call()
+			else:
+				done.call(true))
+		show.call()
+		nxt.call_deferred("grab_focus"), func(_how):
+			for b in T.ui.modal_layer.find_children("*", "Button", true, false):
+				if (b as Button).text in ["Next", "Got it"]:
+					(b as Button).pressed.emit()
+					return, "The lesson · LR1", true)
+
+
+## A grid the student clicks: fn draws it; on_click takes the mouse position. draw is the chart's own _draw.
+class PlotGrid extends Control:
+	var fn: Callable
+	var on_click: Callable
+	func _draw() -> void:
+		if fn.is_valid():
+			fn.call(self)
+	func _gui_input(ev: InputEvent) -> void:
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT and on_click.is_valid():
+			on_click.call(ev.position)
+
+
+## The graph panel: plot a table's points (they snap), the line draws, pick two points, the rise-over-run step draws; in
+## Gentle the step's rise and run are labelled, in Real the student types the rise and the run too. Then type the slope.
+## The slope is the recorded value (named errors under o.traps). o: { key, label, title, kicker, prompt, xlabel, ylabel,
+## xmax, ymax, xstep?, ystep? (gridline spacing, default 1; the readings lie on gridlines), points: [[x,y],…], answer (slope), traps, tries?, hint?, hint_btn?, why?, unit?, show? }. → the slope's tier.
+static func graph_panel(T: Object, o: Dictionary) -> String:
+	var Ch4r = Ch4
+	var ui = T.ui
+	var points: Array = o.points
+	var xmax: float = float(o.xmax)
+	var ymax: float = float(o.ymax)
+	var xlabel: String = str(o.get("xlabel", ""))
+	var ylabel: String = str(o.get("ylabel", ""))
+	var xstep: Array = Frac.parse(str(o.get("xstep", 1)))   # gridline spacing; the readings lie on the intersections
+	var ystep: Array = Frac.parse(str(o.get("ystep", 1)))
+	var mark_y := []
+	for pt in points:
+		mark_y.append(Frac.parse(str(pt[1]).replace("−", "-")))
+	var step_typed: bool = T.mode() == "real"
+	var max_tries := int(o.get("tries", 3 if T.mode() == "gentle" else 2))
+	var st := {"plotted": [], "picked": [], "tries": 0, "tier": "", "typed": [], "miss": null}
+	var refs := {}
+	var tier = await T.box("graph", o.get("title", "Plot the points"), func(p, done):
+		var body: VBoxContainer = p.body
+		if o.has("show"):
+			o.show.call(body)
+		body.add_child(ui.rich(T.fill(str(o.prompt))))
+		body.add_child(ui.label("Plot the points from the table. They snap to the grid.", "Muted"))
+		var grid := PlotGrid.new()
+		grid.custom_minimum_size = Vector2(0, 240)
+		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		body.add_child(grid)
+		var geo := func(c: Control) -> Dictionary:
+			var w := c.size.x
+			var h := c.size.y
+			return {"x0": 44.0, "x1": w - 14.0, "y0": h - 30.0, "y1": 16.0, "w": w, "h": h}
+		var X := func(c: Control, v: float) -> float:
+			var g: Dictionary = geo.call(c)
+			return g.x0 + v / xmax * (g.x1 - g.x0)
+		var Y := func(c: Control, v: float) -> float:
+			var g: Dictionary = geo.call(c)
+			return g.y0 - v / ymax * (g.y0 - g.y1)
+		var step_of := func() -> Array:                        # the rise and the run between the two picked points
+			var a: Array = points[st.picked[0]]
+			var b: Array = points[st.picked[1]]
+			var r1: Array = Frac.sub(Ch4r.F(str(b[1]).replace("−", "-")), Ch4r.F(str(a[1]).replace("−", "-")))
+			var r2: Array = Frac.sub(Ch4r.F(str(b[0])), Ch4r.F(str(a[0])))
+			return [r1, r2]
+		var render := func(c: Control):
+			var g: Dictionary = geo.call(c)
+			_draw_graph_axes(c, T.ui.font, g, xlabel, ylabel, xmax, ymax, ystep, xstep, mark_y)
+			if st.miss != null:
+				var mp: Vector2 = graph_px(st.miss.x, st.miss.y, g, xmax, ymax, xstep, ystep)
+				c.draw_arc(mp, 6.0, 0.0, TAU, 20, UIScript.BAD, 2.0, true)
+			var plotted_pts := []
+			for i in st.plotted:
+				var pt: Array = points[i]
+				plotted_pts.append(Vector2(X.call(c, float(pt[0])), Y.call(c, float(pt[1]))))
+			for pp in plotted_pts:
+				c.draw_circle(pp, 5.0, GOLD)
+				c.draw_circle(pp, 5.0, INK, false, 1.5, true)
+			if plotted_pts.size() >= 2:
+				var last: Vector2 = plotted_pts[0]
+				for k in range(1, plotted_pts.size()):
+					c.draw_line(last, plotted_pts[k], COPPER, 2.0, true)
+					last = plotted_pts[k]
+			if st.picked.size() == 2:
+				var a: Vector2 = Vector2(X.call(c, float(points[st.picked[0]][0])), Y.call(c, float(points[st.picked[0]][1])))
+				var b: Vector2 = Vector2(X.call(c, float(points[st.picked[1]][0])), Y.call(c, float(points[st.picked[1]][1])))
+				c.draw_circle(a, 6.0, Color("#2c2925"))
+				c.draw_circle(b, 6.0, Color("#2c2925"))
+				var rr: Array = step_of.call()
+				var corner := Vector2(b.x, a.y)
+				c.draw_line(a, corner, GROW, 2.5, true)
+				c.draw_line(corner, b, GROW, 2.5, true)
+				if not step_typed:
+					# the a → corner leg is horizontal (the run); corner → b is vertical (the rise)
+					var run_y := a.y + (16.0 if b.y <= a.y else -8.0)   # under the run when the line climbs, over it when it falls
+					c.draw_string(T.ui.font, Vector2((a.x + corner.x) / 2.0 - 30, run_y), "run " + Frac.dec_text(rr[1]).replace("−", "-"), HORIZONTAL_ALIGNMENT_CENTER, 60, 12, GROW)
+					c.draw_string(T.ui.font, Vector2(corner.x + 6, (corner.y + b.y) / 2.0 + 4), "rise " + Frac.dec_text(rr[0]).replace("−", "-"), HORIZONTAL_ALIGNMENT_LEFT, 70, 12, GROW)
+		grid.fn = render
+		var fb: Label = ui.label("", "Strong")
+		body.add_child(fb)
+		var hint_l: Label = ui.label("", "Muted")
+		hint_l.visible = false
+		body.add_child(hint_l)
+		var hint_b: Button = ui.button(o.get("hint_btn", "Ask Taddeus"))
+		hint_b.visible = false
+		hint_b.pressed.connect(func():
+			hint_l.text = T.fill(str(o.get("hint", "")))
+			hint_l.visible = true
+			hint_b.visible = false)
+		var slope_row: HBoxContainer = ui.hbox(8)
+		var step_row: HBoxContainer = ui.hbox(8)
+		var rise_f := LineEdit.new()
+		rise_f.custom_minimum_size = Vector2(90, 44)
+		rise_f.placeholder_text = "rise"
+		var run_f := LineEdit.new()
+		run_f.custom_minimum_size = Vector2(90, 44)
+		run_f.placeholder_text = "run"
+		step_row.add_child(ui.label("rise", "Strong", false))
+		step_row.add_child(rise_f)
+		step_row.add_child(ui.label("run", "Strong", false))
+		step_row.add_child(run_f)
+		step_row.visible = false
+		body.add_child(step_row)
+		var slope_f := LineEdit.new()
+		slope_f.custom_minimum_size = Vector2(120, 44)
+		slope_f.placeholder_text = "slope"
+		slope_row.add_child(slope_f)
+		if o.has("unit"):
+			slope_row.add_child(ui.label(str(o.unit), "Strong", false))
+		var check: Button = ui.button("Check", true)
+		slope_row.add_child(check)
+		slope_row.visible = false
+		body.add_child(slope_row)
+		var cont: Button = ui.button("Continue", true)
+		cont.visible = false
+		for b in [hint_b, cont]:
+			p.foot.add_child(b)
+		var bad := func(t: String):
+			fb.text = T.fill(t)
+			fb.add_theme_color_override("font_color", UIScript.BAD)
+		var good := func(t: String):
+			fb.text = T.fill(t)
+			fb.add_theme_color_override("font_color", UIScript.GOOD)
+		var nearest := func(pos: Vector2) -> int:
+			var best := -1
+			var bd := 1e9
+			for i in points.size():
+				var pp := Vector2(X.call(grid, float(points[i][0])), Y.call(grid, float(points[i][1])))
+				var d := pp.distance_to(pos)
+				if d < bd:
+					bd = d
+					best = i
+			return best
+		grid.on_click = func(pos: Vector2):
+			if st.picked.size() == 2 or st.tier != "":
+				return
+			var i: int = int(nearest.call(pos))
+			if i < 0:
+				return
+			if st.plotted.size() < points.size():
+				var g: Dictionary = geo.call(grid)
+				var cellp: Vector2i = graph_snap(pos, g, xmax, ymax, xstep, ystep)   # the nearest grid intersection, not the nearest reading
+				var hit: int = graph_hit(points, cellp.x, cellp.y, xstep, ystep)
+				if hit < 0:
+					st.miss = cellp
+					grid.queue_redraw()
+					grid.get_tree().create_timer(0.9).timeout.connect(func():
+						if is_instance_valid(grid):
+							st.miss = null
+							grid.queue_redraw())
+					fb.text = "That point isn't in the table."
+					fb.add_theme_color_override("font_color", UIScript.BAD)
+					return
+				i = hit
+				if st.plotted.has(i):
+					fb.text = "That point's already on the grid."
+					fb.add_theme_color_override("font_color", UIScript.BAD)
+					return
+				st.plotted.append(i)
+				fb.text = "Plotted (%s, %s)." % [Frac.dec_text(Ch4r.F(str(points[i][0]))).replace("−", "-"), Frac.dec_text(Ch4r.F(str(points[i][1]))).replace("−", "-")]
+				fb.add_theme_color_override("font_color", Color("#5f8f3a"))
+				if st.plotted.size() == points.size():
+					fb.text = "The line draws through them. Now pick two points on the line."
+					fb.add_theme_color_override("font_color", Color("#2c2925"))
+			else:
+				if st.picked.has(i):
+					return
+				st.picked.append(i)
+				if st.picked.size() == 2:
+					step_row.visible = step_typed
+					slope_row.visible = true
+					(rise_f if step_typed else slope_f).call_deferred("grab_focus")
+			grid.queue_redraw()
+		var do_check := func():
+			if st.tier != "":
+				return
+			if step_typed and st.picked.size() == 2 and (Frac.parse(rise_f.text) == null or Frac.parse(run_f.text) == null):
+				bad.call("Type the rise and the run for the step.")
+				return
+			var c := Frac.check(slope_f.text, o.answer)
+			if c.empty:
+				bad.call("Type a number, like 3 or 0.15.")
+				return
+			var step_ok := true
+			if step_typed and st.picked.size() == 2:
+				var rr: Array = step_of.call()
+				var vr = Frac.parse(rise_f.text)
+				var vn = Frac.parse(run_f.text)
+				step_ok = (Frac.eq(vr, rr[0]) and Frac.eq(vn, rr[1])) or (Frac.eq(vr, Frac.neg(rr[0])) and Frac.eq(vn, Frac.neg(rr[1])))
+			st.typed.append(slope_f.text)
+			if c.close:
+				bad.call("Close, but that decimal is rounded. Give it as a fraction.")
+				return
+			if c.ok and step_ok:
+				st.tier = ["first", "second", "third"][mini(st.tries, 2)]
+				good.call("Right: the slope is %s." % Frac.dec_text(o.answer))
+			else:
+				st.tries += 1
+				var extra := ""
+				if c.ok and not step_ok:
+					extra = "The slope's right; check the step's rise and run."
+				else:
+					for tr in o.get("traps", []):
+						if Frac.eq(c.value, Frac.parse(str(tr[0]))):
+							extra = str(tr[1])
+				if st.tries >= max_tries:
+					st.tier = "later"
+					bad.call(("Not quite. " + extra).strip_edges() + "\nThe slope is " + Frac.dec_text(o.answer) + "." + ("\n" + str(o.why) if o.has("why") else ""))
+				else:
+					bad.call(("Not yet. " + extra).strip_edges() + ("" if T.mode() == "gentle" else " Try again."))
+					hint_b.visible = T.mode() == "gentle" and o.has("hint") and not hint_l.visible
+			if st.tier != "":
+				if o.get("record", true) and o.has("key"):
+					T.record(o.key, Ch4r.label(o.key), "later" if st.tier == "lost" else st.tier, {"typed": st.typed, "answer": Frac.dec_text(o.answer)})
+				check.disabled = true
+				slope_f.editable = false
+				cont.visible = true
+				cont.call_deferred("grab_focus")
+		check.pressed.connect(do_check)
+		slope_f.text_submitted.connect(func(_t): do_check.call())
+		cont.pressed.connect(func(): done.call(st.tier))
+		refs.st = st
+		refs.grid = grid
+		refs.geo = geo
+		refs.on_click = grid.on_click
+		refs.check = do_check
+		refs.slope_f = slope_f
+		refs.step_row = step_row
+		refs.rise_f = rise_f
+		refs.run_f = run_f
+		refs.cont = cont, func(how):
+			if refs.cont.visible:
+				refs.cont.pressed.emit()
+				return
+			var gg: Dictionary = refs.geo.call(refs.grid)
+			for i in points.size():   # the test player clicks each reading's exact grid intersection
+				if not refs.st.plotted.has(i):
+					var qx: Array = Frac.div(Frac.parse(str(points[i][0]).replace("−", "-")), xstep)
+					var qy: Array = Frac.div(Frac.parse(str(points[i][1]).replace("−", "-")), ystep)
+					refs.on_click.call(graph_px(int(qx[0]), int(qy[0]), gg, xmax, ymax, xstep, ystep))
+				if not refs.st.plotted.has(i):   # a reading off the grid: still plot it so self-play goes on
+					refs.st.plotted.append(i)
+			refs.st.picked = [0, points.size() - 1]
+			refs.grid.queue_redraw()
+			var right: bool = how == "right" or (how == "second" and refs.st.tries >= 1)
+			if right:
+				refs.slope_f.text = Frac.dec_text(o.answer).replace("−", "-")
+			else:
+				var traps: Array = o.get("traps", [])
+				refs.slope_f.text = str(traps[0][0]).replace("−", "-") if traps.size() else Frac.dec_text(Frac.add(o.answer, [1, 1])).replace("−", "-")
+			if step_typed and refs.st.picked.size() == 2:
+				var pa: Array = points[refs.st.picked[0]]
+				var pb: Array = points[refs.st.picked[1]]
+				var sr: Array = Frac.sub(Ch4r.F(str(pb[1]).replace("−", "-")), Ch4r.F(str(pa[1]).replace("−", "-")))
+				var sn: Array = Frac.sub(Ch4r.F(str(pb[0])), Ch4r.F(str(pa[0])))
+				refs.rise_f.text = Frac.dec_text(sr).replace("−", "-")
+				refs.run_f.text = Frac.dec_text(sn).replace("−", "-")
+			refs.check.call(), o.get("kicker", ""), true)
+	return str(tier)

@@ -156,14 +156,15 @@ Orrin keeps one thing from the apprentice: he saw a strange carving on the broke
 *See a steady change as a glowing line, and see where it goes next.*
 **Codes:** LR1–LR4.
 
-- **Lesson:** Taddeus shows the flood gauge: the same pattern as a table, a graph, an equation and in words (the Rule of Four).
-- **Help quests:**
-  - **When does the water reach the market?** (LR2, LR3): the river is 1.2 m and rising 0.15 m an hour; the market floods at 2.4 m.
-  - **Two ferries** (LR4): one charges 2 coppers a crossing; the other 5 coppers to board plus 1 a crossing. Direct versus partial variation; which is cheaper for how many crossings?
-  - **The lock-keeper's table** (LR1): find the pattern and the rule from a table of water levels.
-  - **The draining cistern** (LR2): a negative rate of change; where does the line hit zero?
-- **False rune:** on the **flood-gauge tower**: *the slope is where the line starts*. The watch reads the starting level as the rate and thinks they have days, not hours. The hero shows slope as rise over run and saves the warning.
-- **Sigil opens:** see hidden paths (moving platforms, tides) and predict where they'll be.
+- **Lesson** (LR1): Taddeus's glass test basin in the Scale-Hall: it starts at 10 cm and rises 4 cm a turn, shown as words, a table, an equation (h = 4t + 10) and a graph — the Rule of Four, one change said four ways.
+- **Help quests** (one per notes section, LR2 split in two; full design in `math9-realm-ch4-design-v1.md`):
+  - **The lock-keeper's table** (LR1): Nell Brannock's log of the lock filling (0 → 1.5 m, then 0.5 m a minute). The rule is d = 0.5t + 1.5; full at minute 9. A leaking upper lock that doubles is no line.
+  - **The market steps** (LR2): the river is 1.2 m at dawn and 1.8 m at hour 4; the Low Market floods at 2.4 m. The rate is 0.15 m an hour, and the market goes under at hour 8.
+  - **The towpath ramps** (LR2, new): Bram's loaded cart must come off the quay by a ramp the horse can take (no steeper than ½). The cart ramp rises 3 m over 12 m (¼); the ferry ramp drops 6 m over 8 m (−¾); steepness is the size of the slope, and a minus only says down. The sluice stair (undefined) and the flat towpath (0) complete the set.
+  - **The draining cistern** (LR3): Hollis's pump-rule d = −1.5t + 6. Empty at 4 hours — the x-intercept — against the y-intercept, 6 m.
+  - **Two ferries** (LR4): Dace charges 2 coppers a crossing; Perrin a 5-copper week token then 1 a crossing. Direct (C = 2n) versus partial (C = n + 5); where they cost the same (5 crossings) is read from the table or the graph, not solved.
+- **False rune (the Act II trial):** on the **flood-gauge tower**, the watch's plate reads the start as the rate: *h = 0.1t + 0.4* where the river truly rises *h = 0.4t + 0.1*. The plate's 37 hours to the 4.1 m floodwall against the true 10. The hero plots the morning's readings, finds the slope 0.4, fixes the plate (and the Ashwater's, true h = 0.3t + 0.2), and Roan rings the bell in time. A small question mark scratched beside the rune is Sefa's trace.
+- **Sigil opens:** see a steady change as a glowing line and see where it goes next — a drifting barge, a draining lock, a line of marks in the mist. Five pips; all five light drowned steps down the Greyrush floodgate to the pier, where old flood-marks climb to *O.V.* and, beside it, *held*.
 
 ### Chapter 5 — Linear equations & inequalities · Sigils: **the Scales** and **Wards**
 *The Scales unlock by balancing. Wards raise walls that hold any amount in a safe range.*

@@ -282,8 +282,13 @@ func _load(path: String) -> Variant:
 
 
 func _valid_game(g) -> bool:
-	return g is Dictionary and int(g.get("v", 0)) == 1 and g.get("mode") in ["gentle", "real"] and g.has("si") and g.has("x") \
-		and maps.has(g.get("map", "")) and Story.validate(g.get("S")) and (not D.has_method("validate") or D.validate(g.S))
+	if not (g is Dictionary and int(g.get("v", 0)) == 1 and g.get("mode") in ["gentle", "real"] and g.has("si") and g.has("x") \
+			and g.get("S") is Dictionary):
+		return false
+	var allowed: Dictionary = maps   # a game whose maps change with the story validates against its own map set
+	if D.has_method("maps_for"):
+		allowed = D.maps_for(g.S)
+	return allowed.has(g.get("map", "")) and Story.validate(g.get("S")) and (not D.has_method("validate") or D.validate(g.S))
 
 
 func save() -> void:
@@ -422,6 +427,9 @@ func go(id: String, x: int, y: int, dir := "down") -> void:
 
 
 func _on_link(l: Dictionary) -> void:
+	if not maps.has(l.to):
+		push_warning("link to a map that does not exist here: %s" % l.to)
+		return
 	var m: MapData = maps[l.to]
 	if l.at == null:
 		_enter(l.to, m.arrive, "up")

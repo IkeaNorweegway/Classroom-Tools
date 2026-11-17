@@ -874,6 +874,120 @@ def roan():
     return F.finish(hold="R")
 
 
+@model("nell", "person", "Nell Brannock, lock-keeper of the Three Mouths: stocky and weathered, grey hair under a knitted cap, navy oilskin coat over a cream jumper, high boots, a long iron lock-key (windlass) in the right hand")
+def nell():
+    skin, navy, knit, cream, iron = "#b5794f", "#2e3a4e", "#5a6470", "#e9dfcb", "#6a6e74"
+    F = person("nell", skin, {"bw": 10})
+    n, h = F.neck, F.hip
+    trousers(F, navy, "#3b2a22", boot_rows=5, skirt=navy, skirt_rows=6)
+    F.box(F.X0, h, F.X1, n - 1, navy)
+    sleeves(F, navy, cuff="#222c3c")
+    F.box(-2, n - 3, 1, n - 1, cream, 0)                     # jumper at the throat
+    F.box(F.X0, h, F.X1, h, "#3b2a22")                       # belt
+    F.box(-1, h, 0, h, iron, 0)
+    for a, b in F.arms():                                    # oilskin shoulders
+        F.box(a, n - 1, b, n - 1, shade(navy, -0.12))
+    hair(F, "short", "#b9b4ac")
+    y = n + 5                                                # knitted cap with a folded brim
+    F.box(-6, y, 6, y, knit, (-1, 0, 1, 2), "head")
+    F.box(-5, y + 1, 5, y + 1, knit)
+    F.box(-4, y + 2, 4, y + 2, knit)
+    F.box(-3, y + 3, 3, y + 3, shade(knit, -0.1))
+    F.box(-6, y, 6, y, shade(knit, -0.22), -1, "head")
+    x = F.X0 - F.aw - 1                                      # the windlass: shaft, T-handle, grip and key bit
+    F.box(x, F.wrist - 4, x, F.wrist + 9, iron, 0, "spine")
+    F.box(x - 1, F.wrist + 9, x, F.wrist + 9, iron, 0, "spine")
+    F.box(x, F.wrist, x, F.wrist + 2, "#4b3a2c", 0, "spine")
+    F.box(x + 1, F.wrist - 4, x + 2, F.wrist - 4, iron, 0, "spine")
+    F.box(x + 1, F.wrist - 3, x + 1, F.wrist - 3, iron, 0, "spine")
+    return F.finish(lg=0.6, hold="R")
+
+
+@model("hollis", "person", "Hollis Fen, cistern-warden: thin and tidy, pale, round spectacles, flat dark hair, slate-grey waistcoat over a white shirt with gartered sleeves, a ring of keys at the belt, a ledger in the left hand")
+def hollis():
+    skin, vest, shirt, hair_c = "#f0d0b4", "#4b525b", "#f1ece2", "#2b2622"
+    F = person("hollis", skin)
+    n, h = F.neck, F.hip
+    trousers(F, "#3b3a40", "#3b2a22")
+    F.box(F.X0, h, F.X1, n - 1, shirt)
+    sleeves(F, shirt, cuff="#c9ccd0")
+    for a, b in F.arms():
+        F.box(a, F.elbow, b, F.elbow, "#8a8f96")              # garter at the elbow
+    F.box(F.X0, h, F.X1, n - 2, vest)                        # waistcoat, front and back
+    F.box(-1, h + 1, 0, n - 2, shirt, 0)                     # open front
+    F.box(-1, n - 1, 0, n - 1, shirt, 0)
+    for y in range(h + 2, n - 2, 2):
+        F.front(-1, y, "#8c9298")                            # buttons
+    F.box(F.X0, h, F.X1, h, "#3b2a22")                       # belt
+    for y in (h - 1, h - 2):                                 # the ring of keys
+        F.put(2, y, "#b8a24a", -1, "spine")
+        F.put(3, y, "#b8a24a", -1, "spine")
+    F.put(1, h, GOLD, -1, "spine")
+    hair(F, "short", hair_c)
+    glasses(F, "#c9d0d8", t=0.12)
+    F.box(F.X1 + 1, F.wrist, F.X1 + 3, F.wrist + 3, "#3b4a5a", -1, "fore_L")   # ledger
+    F.box(F.X1 + 1, F.wrist + 3, F.X1 + 3, F.wrist + 3, "#e9dfcb", -1, "fore_L")
+    return F.finish(hold="L")
+
+
+@model("tamsin", "person", "Tamsin Reed, baker at the ferry landing: young, brown skin, black hair under a rust-red scarf, a flour-dusted apron over a mustard dress, a basket of loaves on the right arm")
+def tamsin():
+    skin, dr, ap, sc, loaf = "#8d5a3b", "#b8893a", "#e9dfcb", "#a0432e", "#c9a24a"
+    F = person("tamsin", skin)
+    n, h = F.neck, F.hip
+    robe(F, dr, trim=shade(dr, -0.2), boots="#4b3a2c", flare=2)
+    sleeves(F, dr, cuff=shade(dr, -0.2))
+    F.box(-3, 2, 2, h + 2, ap, 0)                            # apron and bib
+    F.box(-2, h + 3, 1, n - 2, ap, 0)
+    F.box(F.X0, h + 2, F.X1, h + 2, shade(ap, -0.15), 1)
+    for x, y in ((-3, 4), (0, 6), (2, 3), (-1, 8)):           # flour dust
+        F.front(x, y, "#f6f1e6")
+    hair(F, "short", "#1d1814")
+    for i in (5, 6, 7):                                      # scarf over the crown
+        F.box(HEAD[i][0], n + i, HEAD[i][1], n + i, sc)
+    F.box(-5, n + 5, 5, n + 5, shade(sc, -0.2))
+    F.box(-1, n + 3, 1, n + 5, sc, 2, "head")                # the knot behind
+    x0 = F.X0 - F.aw - 1                                     # basket on the right forearm
+    F.box(x0, F.wrist - 1, x0 + 1, F.wrist + 2, "#8a6a4a", (-1, 0), "fore_R")
+    F.box(x0, F.wrist + 2, x0 + 1, F.wrist + 2, "#6e5038", (-1, 0), "fore_R")
+    for x, y in ((x0, F.wrist + 3), (x0 + 1, F.wrist + 3), (x0 + 1, F.wrist + 4)):
+        F.put(x, y, loaf, (-1, 0), "fore_R")
+    return F.finish(lg=0.55, hold="R")
+
+
+def ferry_keeper(name, coat):
+    """One ferry-keeper model, coloured twice: Dace in faded red, Perrin in green (design §3)."""
+    skin, cap, pole = "#c98d5f", "#4a3324", "#8a6a4a"
+    F = person(name, skin, {"bw": 10})
+    n, h = F.neck, F.hip
+    trousers(F, "#6e5038", "#3b2a22")
+    F.box(F.X0, h, F.X1, n - 1, coat)
+    sleeves(F, coat, cuff=shade(coat, -0.2), skin=skin, roll=True)
+    F.box(F.X0, h, F.X1, h, "#4b3a2c")                       # belt
+    for a, b in F.arms():
+        F.box(a, n - 1, b, n - 1, shade(coat, -0.15))
+    hair(F, "short", "#5a3d28")
+    beard(F, "#5a3d28")
+    F.box(-2, n - 1, 1, n - 1, "#5a3d28", -1, "head")       # the chin of the beard
+    y = n + 5                                                # flat cap with a peak
+    F.box(-5, y, 5, y, cap, (-1, 0, 1, 2), "head")
+    F.box(-4, y + 1, 4, y + 1, cap)
+    F.box(-3, y + 2, 3, y + 2, shade(cap, -0.1))
+    F.box(-5, y, 5, y, shade(cap, -0.15), -1, "head")
+    staff(F, pole, y1=n + 6)                                 # the ferry pole
+    return F.finish(hold="R")
+
+
+@model("dace", "person", "Dace, ferryman: broad, bearded, rolled sleeves, flat cap, a ferry pole; faded red coat (one model, Perrin's green is the second colouring)")
+def dace():
+    return ferry_keeper("dace", "#8f4a3f")
+
+
+@model("perrin", "person", "Perrin, ferryman: broad, bearded, rolled sleeves, flat cap, a ferry pole; green coat (the second colouring of Dace's model)")
+def perrin():
+    return ferry_keeper("perrin", "#4a6a45")
+
+
 # ─────────────────────────────── the tinted hero and the chosen heroes ───────────────────────────────
 
 def hero_base(F):
