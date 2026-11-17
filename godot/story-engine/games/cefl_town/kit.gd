@@ -550,7 +550,7 @@ static func _num(T, o: Dictionary, f: Dictionary, i: int) -> String:
 			st.cont.pressed.emit()
 			return
 		if how == "right" or (how == "second" and st.tries >= 1):
-			st.field.text = shown
+			st.field.text = str(float(ans) / 100.0)
 		else:
 			st.field.text = str(float(ans) / 100.0 + 111.0)
 		st.check.pressed.emit()
