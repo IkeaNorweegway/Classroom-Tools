@@ -577,9 +577,16 @@ static func _parse_unit(t) -> Variant:
 
 static func _unit_text(c: int, unit: String) -> String:
 	var v := float(c) / 100.0
-	var s := str(int(c) if c % 100 == 0 else c / 100.0)
-	if c % 100 != 0:
-		s = String.num(v, 2).trim_suffix("0").trim_suffix(".")
+	var s: String
+	var r := roundf(v)
+	if absf(v - r) < 0.0001:
+		s = str(int(r))
+	else:
+		s = String.num(v, 2)
+		while s.ends_with("0"):
+			s = s.substr(0, s.length() - 1)
+		if s.ends_with("."):
+			s = s.substr(0, s.length() - 1)
 	return "%s %s%s" % [s, unit, "" if is_equal_approx(v, 1.0) else "s"]
 
 
