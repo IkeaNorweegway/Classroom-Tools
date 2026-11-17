@@ -585,6 +585,8 @@ static func check(T, o: Dictionary) -> String:
 		body.add_child(T.ui.rich(T.fill(str(o.get("intro", "")))))
 		if o.has("show"):
 			o.show.call(body)
+		if o.has("head"):
+			body.add_child(T.ui.label(str(o.head), "Strong"))
 		var grid: VBoxContainer = T.ui.vbox(6)
 		body.add_child(grid)
 		for r in rows:

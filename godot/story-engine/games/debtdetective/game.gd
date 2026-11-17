@@ -717,6 +717,7 @@ func proof(T) -> void:
 	await Kit.check(T, {"title": "Rosa’s Quick Cash receipt", "kind": "receipt", "key": "story-receipt", "label": "Rosa’s receipt: the fast-cash fee",
 		"intro": "The rule: the total cost of a payday loan can be at most $14 per $100, fees included. Dispute the line that breaks it, or sign if it’s all fine.",
 		"show": func(body): _tools_card(T, body),
+		"head": "QUICK CASH · Loan receipt  ·  Rosa · due in 2 weeks",
 		"rows": [
 			{"k": "amt", "name": "Borrowed", "val": Money.fmt_w(int(ROSA.amt))},
 			{"k": "fee", "name": "Fee: $14 per $100", "val": Money.fmt(payday_max(int(ROSA.amt)))},
