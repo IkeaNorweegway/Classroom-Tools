@@ -38,7 +38,7 @@
 #     knotted rope, three stakes and a coil (45–47 × 28–29). Goat pens (32–35 and 38–41 × 4–7) after pens_done.
 #   - Bridgecraft spots (copper-gold, after sigil3): the pond lookout (46, 22) by the falls, the race crossing (36, 22: a plank
 #     over the river at 36–37 × 20–21, walkable once solved), the gorge wall (50, 30) on the ledge (lit with all five pips).
-#   - Highstead: the ford posts and Bram's raft and cart; tower1 is grain_tower_hatch (Pell and the cat at the hatch during
+#   - Highstead: the ford posts, Bram's raft and his cart (21–22, 34); tower1 is grain_tower_hatch (Pell and the cat at the hatch during
 #     the rescue, the ladder after); the vault bank spot (51, 8) in the tower yard, whose rope opens the east fence (53, 8–9).
 #     The yard's sack pile moves to (52, 4).
 # A model missing from the pack falls back to an existing one (_m).
@@ -514,7 +514,7 @@ static func _highstead_ch3(f: Dictionary, props: Array) -> void:
 	props.append(_prop("ford_post", 20, 30, 1, 1, {"solid": false, "ox": 0.5 if moved else 0.25, "oz": 0.5}))
 	if raft:
 		props.append(_prop("raft_square", 14 if moved else 22, 30, 2, 2, {"solid": false}))
-		props.append(_prop("cart_farm", 21, 33, 2, 1))
+		props.append(_prop("cart_farm", 21, 34, 2, 1))
 	if str(f.get("quest", "")) == "ladder" and not f.get("ladder_down", false):   # Pell and the cat at the top hatch
 		props.append({"k": "pack", "pack": A + "pell", "x": 37, "y": 7, "w": 1, "h": 1, "solid": false, "anim": "idle", "yaw": 0.0, "oy": 4.25, "ox": 0.65, "oz": -0.1})
 		props.append({"k": "pack", "pack": A + "cat", "x": 37, "y": 7, "w": 1, "h": 1, "solid": false, "anim": "sit", "yaw": 20.0, "oy": 4.3, "ox": 0.05, "oz": -0.15})

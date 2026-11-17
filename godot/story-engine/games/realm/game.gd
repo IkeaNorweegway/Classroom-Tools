@@ -2165,9 +2165,9 @@ func _where3(pid: String, S: Dictionary) -> Variant:
 				"raft":
 					return {"map": "highstead", "x": 17, "y": 33, "dir": "up"}
 				"ladder":
-					return {"map": "highstead", "x": 41, "y": 9, "dir": "left"}
+					return {"map": "highstead", "x": 36, "y": 9, "dir": "up"}
 				"footings", "bridge", "sigil3":
-					return {"map": "brindle", "x": 44, "y": 30, "dir": "right"}
+					return {"map": "brindle", "x": 44, "y": 31, "dir": "right"}
 				"under":
 					return {"map": "brindle", "x": 51, "y": 31, "dir": "left"}
 				"end3":
@@ -2180,17 +2180,17 @@ func _where3(pid: String, S: Dictionary) -> Variant:
 		"pell":
 			match q:
 				"open3":
-					return {"map": "highstead", "x": 44, "y": 9, "dir": "up"}
+					return {"map": "highstead", "x": 36, "y": 9, "dir": "up"}
 				"lesson3":
 					return {"map": "brindle", "x": 15, "y": 40, "dir": "up"}
 				"floor":
 					return {"map": "brindle", "x": 43, "y": 35, "dir": "left"}
 				"raft":
-					return {"map": "highstead", "x": 21, "y": 32, "dir": "up"}
+					return {"map": "highstead", "x": 17, "y": 32, "dir": "up"}
 				"ladder":
 					if not f.get("ladder_down", false):   # up the grain tower, drawn at the hatch
 						return null
-					return {"map": "highstead", "x": 39, "y": 9, "dir": "up"}
+					return {"map": "highstead", "x": 35, "y": 8, "dir": "right"}
 				"footings", "bridge", "sigil3":
 					return {"map": "brindle", "x": 43, "y": 29, "dir": "right"}
 				"pens":
@@ -2204,8 +2204,8 @@ func _where3(pid: String, S: Dictionary) -> Variant:
 			if f.get("raft_started", false) or f.get("raft_done", false):
 				return {"map": "highstead", "x": 20, "y": 32, "dir": "up"}
 			return null
-		"gale":
-			return {"map": "highstead", "x": 40, "y": 9, "dir": "left"}
+		"gale":   # beside her tower (not in the one-tile strip south of the vault door)
+			return {"map": "highstead", "x": 39, "y": 8, "dir": "up"}
 		"rowan":
 			if q == "pens" or f.get("pens_done", false):
 				return {"map": "brindle", "x": 30, "y": 9, "dir": "up"}
