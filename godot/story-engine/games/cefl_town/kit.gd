@@ -57,6 +57,9 @@ static func sort(T, o: Dictionary) -> String:
 	var build := func(p: Dictionary, done: Callable) -> void:
 		var body: VBoxContainer = p.body
 		body.add_child(T.ui.rich(T.fill(str(o.intro))))
+		if o.has("ref"):
+			body.add_child(T.ui.label(str(o.get("refLabel", "Show the facts")), "Strong"))
+			body.add_child(T.ui.rich(T.fill(str(o.ref))))
 		var head: Label = T.ui.label("Bins: " + " · ".join(bins.map(func(b): return str(b.label))), "Muted")
 		body.add_child(head)
 		for it in o.items:
@@ -458,6 +461,8 @@ static func calc2(T, o: Dictionary) -> String:
 			"prompt": "%s\n[b]%s[/b]%s" % [str(o.get("intro", "")), f.name, ("\n" + str(f.sub)) if f.has("sub") else ""]}
 		if o.has("show"):
 			c.show = o.show
+		if f.has("fmt"):
+			c.fmt = f.fmt
 		tiers.append(await T.calc(c))
 	return worst(tiers)
 
