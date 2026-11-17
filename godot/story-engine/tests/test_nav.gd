@@ -4,7 +4,7 @@
 extends SceneTree
 
 const MapData = preload("res://engine/world/map_data.gd")
-const GAMES := {"town": "res://games/cefl_town/game.gd", "demo": "res://games/demo_cafe/game.gd", "payday": "res://games/payday/game.gd", "careerday": "res://games/careerday/game.gd", "realm": "res://games/realm/game.gd"}
+const GAMES := {"town": "res://games/cefl_town/game.gd", "demo": "res://games/demo_cafe/game.gd", "payday": "res://games/payday/game.gd", "careerday": "res://games/careerday/game.gd", "tax8": "res://games/tax8/game.gd", "money8": "res://games/money8/game.gd", "realm": "res://games/realm/game.gd"}
 
 var fails := []
 

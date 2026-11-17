@@ -4,7 +4,9 @@
 # about one move in five at random) lands in the middle; both are reported so the middle of the scale can be read.
 #   godot --headless --path godot/story-engine -s res://tests/test_jobs.gd -- [job=grocer] [n=40] [v=1]
 # The CEFL missions' own floors (games/<mission>/*.gd on the same job base) are in MISSION_JOBS: job=shadow runs one,
-# job=missions runs them all; each is tested on every twist it has.
+# job=missions runs them all; each is tested on every twist it has. Grade 8 income-tax (tax8) and money-management (money8)
+# have no live-shift floor: their one-minute games are T.box panels in games/cefl_town/gamekit.gd, covered by the auto and
+# gate=1 playthroughs instead.
 extends SceneTree
 
 const JOBS := ["grocer", "busser", "sports", "warehouse", "bikeshop", "phones", "office", "apprentice", "furniture"]
