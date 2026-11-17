@@ -1121,3 +1121,65 @@ static func hero(T, o: Dictionary) -> void:
 	T.toast("Added to your Bag: " + str(o.medal))
 	if o.has("reply"):
 		await T.say(str(o.get("reply_who", o.who)), o.reply)
+
+
+
+## A question asked with T.ask → the pay rule's grade.
+static func askGrade(r: Dictionary) -> String:
+	if bool(r.get("first", false)):
+		return "first"
+	return "second" if int(r.get("picks", 0)) == 2 else "later"
+
+
+## A small document: a bordered box with a head and rows [name, sub, amount, tone ("ded"|"net")].
+static func doc(T, body: Control, head: String, lines: Array, foot := "") -> void:
+	var box := PanelContainer.new()
+	var v: VBoxContainer = T.ui.vbox(2)
+	box.add_child(v)
+	if head != "":
+		v.add_child(T.ui.label(head, "Strong"))
+	for l in lines:
+		var h: HBoxContainer = T.ui.hbox(6)
+		var sub := ("  ·  " + str(l[1])) if l.size() > 1 and str(l[1]) != "" else ""
+		var what: Label = T.ui.label(str(l[0]) + sub)
+		what.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(what)
+		var amt: Label = T.ui.label(str(l[2]) if l.size() > 2 else "", "Strong", false)
+		if l.size() > 3 and str(l[3]) != "":
+			col(amt, UI.BAD if str(l[3]) == "ded" else (UI.GOOD if str(l[3]) == "net" else UI.MUTED))
+		h.add_child(amt)
+		v.add_child(h)
+	if foot != "":
+		v.add_child(T.ui.label(foot, "Muted"))
+	body.add_child(box)
+
+
+## A small table: rows of cells, with an optional head row.
+static func table(T, body: Control, rows: Array, head := []) -> void:
+	var g := GridContainer.new()
+	g.columns = head.size() if head.size() else (rows[0].size() if rows.size() else 1)
+	g.add_theme_constant_override("h_separation", 14)
+	g.add_theme_constant_override("v_separation", 6)
+	for h in head:
+		g.add_child(T.ui.label(str(h), "Strong", false))
+	for r in rows:
+		for c in r:
+			g.add_child(T.ui.label(str(c), "", false))
+	body.add_child(g)
+
+
+## A numbered list for a Bag note.
+static func notes(T, body: Control, list: Array) -> void:
+	var v: VBoxContainer = T.ui.vbox(4)
+	if list.is_empty():
+		v.add_child(T.ui.label("No notes yet.", "Muted"))
+	else:
+		for i in list.size():
+			v.add_child(T.ui.label("%d. %s" % [i + 1, str(list[i])]))
+	body.add_child(v)
+
+
+# ── Small builders shared by the document verbs ──
+static func _clear(n: Node) -> void:
+	for c in n.get_children():
+		c.queue_free()

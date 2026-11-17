@@ -12,7 +12,7 @@
 # Between lessons (v1's HELP, GOSSIP and mail): townspeople's own job-search questions, an extra Résumé Rush, and Town Mail.
 extends "res://games/cefl_town/mission.gd"
 
-const GameKit = preload("res://games/cefl_town/gamekit.gd")
+const GameKit = preload("res://games/cefl_town/panelgames/g9lab.gd")
 
 # ── Model (v1's MODEL block). Money in cents; game time in seconds. ──
 const POSTINGS := {

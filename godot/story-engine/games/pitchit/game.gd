@@ -13,7 +13,7 @@
 # Data: about 18% of Canadians can hold a conversation in English and French (2021 Census); Alberta's Registered Apprenticeship Program.
 extends "res://games/cefl_town/mission.gd"
 
-const GameKit = preload("res://games/cefl_town/gamekit.gd")
+const GameKit = preload("res://games/cefl_town/panelgames/g9lab.gd")
 
 # ── Model (v1's MODEL block). Money in cents. ──
 const VENTURES := {

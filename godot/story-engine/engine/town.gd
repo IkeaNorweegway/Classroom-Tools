@@ -626,7 +626,9 @@ func calc(o: Dictionary) -> String:
 	body.add_child(ui.rich(fill(o.prompt)))
 	var row: HBoxContainer = ui.hbox(8)
 	var field := LineEdit.new()
-	field.placeholder_text = "$0.00"
+	var fmtc: Callable = o.get("fmt", Callable())
+	var show := func(v): return str(fmtc.call(v)) if fmtc.is_valid() else Money.fmt(v)
+	field.placeholder_text = "Type a number" if fmtc.is_valid() else "$0.00"
 	field.custom_minimum_size = Vector2(180, 48)
 	row.add_child(field)
 	var check: Button = ui.button("Check", true)
@@ -645,18 +647,18 @@ func calc(o: Dictionary) -> String:
 			return
 		var got = Money.parse(field.text)
 		if got == null:
-			fb.text = "Type an amount, like 12.50."
+			fb.text = "Type a number, like 65.5." if fmtc.is_valid() else "Type an amount, like 12.50."
 			fb.add_theme_color_override("font_color", UIScript.BAD)
 			return
 		if Money.close(got, answer):
 			st.tier = ["first", "second", "later"][mini(st.tries, 2)]
-			fb.text = "Right: %s." % Money.fmt(answer)
+			fb.text = "Right: %s." % show.call(answer)
 			fb.add_theme_color_override("font_color", UIScript.GOOD)
 		else:
 			st.tries += 1
 			if st.tries >= max_tries:
 				st.tier = "later"
-				fb.text = "Not quite. The answer is %s." % Money.fmt(answer) + ("\n" + o.why if o.has("why") else "")
+				fb.text = "Not quite. The answer is %s." % show.call(answer) + ("\n" + o.why if o.has("why") else "")
 				fb.add_theme_color_override("font_color", UIScript.BAD)
 			else:
 				fb.text = "Not yet. " + (o.get("hint", "Check each line again.") if G.mode == "gentle" else "Try again.")

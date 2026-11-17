@@ -12,7 +12,7 @@
 # Kira switches to a polytechnic program with co-op and a student loan, and the counsellor's check is named after you (Ch 4).
 extends "res://games/cefl_town/mission.gd"
 
-const GameKit = preload("res://games/cefl_town/gamekit.gd")
+const GameKit = preload("res://games/cefl_town/panelgames/g9lab.gd")
 
 # ── Model (v1's MODEL block). Money in cents. ──
 const LOST := 240000        # lost earnings a month in school
