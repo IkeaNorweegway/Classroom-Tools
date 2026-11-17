@@ -77,10 +77,10 @@ static func _courses_of(p: Dictionary) -> Array:
 	var sci: Dictionary = p.get("sci", {})
 	for x in SCIENCES:
 		var lv := int(sci.get(x[0], 0))
-		if lv >= 30:
-			c.append("%s 30" % x[1])
 		if lv >= 20:
 			c.append("%s 20" % x[1])
+		if lv >= 30:
+			c.append("%s 30" % x[1])
 	return c
 
 
