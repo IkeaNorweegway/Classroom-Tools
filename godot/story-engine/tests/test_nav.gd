@@ -4,7 +4,7 @@
 extends SceneTree
 
 const MapData = preload("res://engine/world/map_data.gd")
-const GAMES := {"town": "res://games/cefl_town/game.gd", "demo": "res://games/demo_cafe/game.gd", "payday": "res://games/payday/game.gd", "careerday": "res://games/careerday/game.gd", "tax8": "res://games/tax8/game.gd", "money8": "res://games/money8/game.gd", "realm": "res://games/realm/game.gd"}
+const GAMES := {"town": "res://games/cefl_town/game.gd", "demo": "res://games/demo_cafe/game.gd", "payday": "res://games/payday/game.gd", "careerday": "res://games/careerday/game.gd", "two-roads": "res://games/two_roads/game.gd", "garden-crew": "res://games/garden_crew/game.gd", "futureproof": "res://games/futureproof/game.gd", "coursemap": "res://games/coursemap/game.gd", "opendoors": "res://games/opendoors/game.gd", "tax8": "res://games/tax8/game.gd", "money8": "res://games/money8/game.gd", "taxclinic": "res://games/taxclinic/game.gd", "debtdetective": "res://games/debtdetective/game.gd", "9-labour-market": "res://games/cefl_town/missions/labour_market.gd", "9-post-secondary": "res://games/cefl_town/missions/post_secondary.gd", "9-experiences": "res://games/cefl_town/missions/experiences.gd", "realm": "res://games/realm/game.gd"}
 
 var fails := []
 

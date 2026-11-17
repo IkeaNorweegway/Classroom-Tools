@@ -57,6 +57,9 @@ static func sort(T, o: Dictionary) -> String:
 	var build := func(p: Dictionary, done: Callable) -> void:
 		var body: VBoxContainer = p.body
 		body.add_child(T.ui.rich(T.fill(str(o.intro))))
+		if o.has("ref"):
+			body.add_child(T.ui.label(str(o.get("refLabel", "Show the facts")), "Strong"))
+			body.add_child(T.ui.rich(T.fill(str(o.ref))))
 		var head: Label = T.ui.label("Bins: " + " · ".join(bins.map(func(b): return str(b.label))), "Muted")
 		body.add_child(head)
 		for it in o.items:
@@ -160,14 +163,6 @@ static func inspect(T, o: Dictionary) -> String:
 	var build := func(p: Dictionary, done: Callable) -> void:
 		var body: VBoxContainer = p.body
 		body.add_child(T.ui.rich(T.fill(str(o.intro))))
-		if o.get("ref") is Callable or (o.get("ref") is String and str(o.get("ref", "")) != ""):
-			body.add_child(T.ui.label(str(o.get("refLabel", "Reference")), "Kicker"))
-			if o.get("ref") is Callable:
-				var rv: VBoxContainer = T.ui.vbox(4)
-				o.ref.call(rv)
-				body.add_child(rv)
-			else:
-				body.add_child(T.ui.rich(T.fill(str(o.ref))))
 		body.add_child(T.ui.label(str(o.get("find", "Tap every problem.")), "Strong"))
 		var g := GridContainer.new()
 		g.columns = int(o.get("cols", 2))
@@ -466,6 +461,8 @@ static func calc2(T, o: Dictionary) -> String:
 			"prompt": "%s\n[b]%s[/b]%s" % [str(o.get("intro", "")), f.name, ("\n" + str(f.sub)) if f.has("sub") else ""]}
 		if o.has("show"):
 			c.show = o.show
+		if f.has("fmt"):
+			c.fmt = f.fmt
 		tiers.append(await T.calc(c))
 	return worst(tiers)
 
@@ -480,7 +477,10 @@ static func hero(T, o: Dictionary) -> void:
 		await T.say(str(o.get("reply_who", o.who)), o.reply)
 
 
-# ── Plumbing every kit mission shares (v1 kit.js names, kept exact) ──
+# ── Plumbing from v1's kit.js ──
+const TIER_WORD := {"great": "great ✓", "ok": "steady", "poor": "rough", "skip": "skipped"}
+
+
 static func fmt(c) -> String:
 	return Money.fmt(c)
 
@@ -489,50 +489,35 @@ static func fmtW(c) -> String:
 	return Money.fmt_w(c)
 
 
-static func step(id, run) -> Dictionary:
+static func step(id: String, run: Callable) -> Dictionary:
 	return {"id": id, "run": run}
 
 
-## A mission's news lines with {name} filled in (T.say also fills, so this is harmless).
-static func gossip(list: Array, api = null) -> Array:
-	var nm := "you"
-	if api != null and api.has_method("player_name"):
-		nm = api.player_name()
-	var out := []
-	for g in list:
-		var lines := (g.lines as Array).map(func(l): return str(l).replace("{name}", nm))
-		out.append({"id": g.id, "who": g.who, "after": g.after, "lines": lines})
-	return out
+## A question asked with T.ask → the pay rule's grade.
+static func askGrade(r: Dictionary) -> String:
+	if bool(r.get("first", false)):
+		return "first"
+	return "second" if int(r.get("picks", 0)) == 2 else "later"
 
 
-## A one-minute game's result → the pay rule's grade ("" = left for now).
+## A one-minute game's result → the pay rule's grade. Accepts the game tier word, or a result Dictionary
+## ({ game: "great"|"ok"|"poor"|"skip", tier: "first"|… }).
 static func gameGrade(r) -> String:
-	var tier := ""
+	var t := ""
 	if r is String:
-		tier = r
+		t = r
 	elif r is Dictionary:
-		tier = str(r.get("tier", ""))
-	match tier:
-		"first", "second", "later":
-			return tier
-		"great":
-			return "first"
-		"ok":
-			return "second"
-		"poor":
-			return "later"
-	return ""
+		t = str(r.get("game", r.get("tier", "")))
+	return {"great": "first", "ok": "second", "poor": "later", "skip": "",
+		"first": "first", "second": "second", "later": "later"}.get(t, "later")
 
 
 static func payTiers(pay: int) -> Dictionary:
-	return {"great": "Full pay: %s." % fmt(pay), "ok": "Half pay: %s." % fmt(pay / 2), "poor": "No pay this time. Try again tomorrow."}
+	return {"great": "Full pay: " + fmt(pay) + ".", "ok": "Half pay: " + fmt(pay / 2) + ".", "poor": "No pay this time. Try again tomorrow."}
 
 
-const TIER_WORD := {"great": "great ✓", "ok": "steady", "poor": "rough", "skip": "skipped"}
-
-
-static func planLine(api) -> String:
-	var pages: Dictionary = api.P.get("plan", {}) if api.P.get("plan") is Dictionary else {}
+static func planLine(T) -> String:
+	var pages: Dictionary = T.P.get("plan", {}) if T.P.get("plan") is Dictionary else {}
 	if pages.is_empty():
 		return "My Plan wall. Finish a mission to pin a page here."
 	var bits := []
@@ -541,530 +526,470 @@ static func planLine(api) -> String:
 	return "My Plan wall: " + " ".join(bits)
 
 
-static func _clear(c: Node) -> void:
-	for ch in c.get_children():
-		c.remove_child(ch)
-		ch.queue_free()
+## A mission's news lines with {name} filled in (the engine also fills it when the line is said).
+static func gossip(list: Array, T) -> Array:
+	var out := []
+	for g in list:
+		var lines := []
+		for l in g.lines:
+			lines.append(T.fill(str(l)))
+		out.append({"id": g.id, "who": g.who, "after": g.after, "lines": lines})
+	return out
 
 
-# ── Check: sign or dispute a document with at most one root mistake ──
+# ── Small builders shared by the document verbs ──
+static func _clear(n: Node) -> void:
+	for c in n.get_children():
+		c.queue_free()
+
+
+## A small document: a bordered box with a head and rows [name, sub, amount, tone ("ded"|"net")].
+static func doc(T, body: Control, head: String, lines: Array, foot := "") -> void:
+	var box := PanelContainer.new()
+	var v: VBoxContainer = T.ui.vbox(2)
+	box.add_child(v)
+	if head != "":
+		v.add_child(T.ui.label(head, "Strong"))
+	for l in lines:
+		var h: HBoxContainer = T.ui.hbox(6)
+		var sub := ("  ·  " + str(l[1])) if l.size() > 1 and str(l[1]) != "" else ""
+		var what: Label = T.ui.label(str(l[0]) + sub)
+		what.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(what)
+		var amt: Label = T.ui.label(str(l[2]) if l.size() > 2 else "", "Strong", false)
+		if l.size() > 3 and str(l[3]) != "":
+			col(amt, UI.BAD if str(l[3]) == "ded" else (UI.GOOD if str(l[3]) == "net" else UI.MUTED))
+		h.add_child(amt)
+		v.add_child(h)
+	if foot != "":
+		v.add_child(T.ui.label(foot, "Muted"))
+	body.add_child(box)
+
+
+## A small table: rows of cells, with an optional head row.
+static func table(T, body: Control, rows: Array, head := []) -> void:
+	var g := GridContainer.new()
+	g.columns = head.size() if head.size() else (rows[0].size() if rows.size() else 1)
+	g.add_theme_constant_override("h_separation", 14)
+	g.add_theme_constant_override("v_separation", 6)
+	for h in head:
+		g.add_child(T.ui.label(str(h), "Strong", false))
+	for r in rows:
+		for c in r:
+			g.add_child(T.ui.label(str(c), "", false))
+	body.add_child(g)
+
+
+## A numbered list for a Bag note.
+static func notes(T, body: Control, list: Array) -> void:
+	var v: VBoxContainer = T.ui.vbox(4)
+	if list.is_empty():
+		v.add_child(T.ui.label("No notes yet.", "Muted"))
+	else:
+		for i in list.size():
+			v.add_child(T.ui.label("%d. %s" % [i + 1, str(list[i])]))
+	body.add_child(v)
+
+
+# ── Sign or dispute a document with at most one root mistake (v1's check) ──
+## o = { title, kicker, intro, facts, ref, refLabel, head, rows: [{k, name, sub, val, tone}], root, follows: {k:true},
+##       explain: {k: text} or Callable(k)→text, followLine, signLabel, disputeLabel, gentleHint, warnLine,
+##       rightLine: String or Callable(root)→text, okLine, badLine, doneText, story, leave, key, label,
+##       after: Callable(result)→String, stampOk, stampBad }
+## o.out = { result: "caught"|"ok"|"signed", misses }. Signing a wrong document always grades "later".
 static func check(T, o: Dictionary) -> String:
-	var rows: Array = o.get("rows", [])
-	var root := str(o.get("root", ""))
+	var rows: Array = o.rows
+	var root = o.get("root", null)
 	var follows: Dictionary = o.get("follows", {})
-	var st := {"flagged": "", "misses": 0, "warned": false, "acted": false, "finished": false, "tier": "", "done_btn": null}
-	var name_of := func(k: String) -> String:
+	var st := {"flag": "", "misses": 0, "warned": false, "acted": false, "done": false,
+		"body": null, "foot": null, "msg": "", "msg_ok": false, "done_cb": Callable(), "draw": Callable(), "dispute": Callable(), "sign": Callable()}
+	var name_of := func(k):
 		for r in rows:
-			if str(r["k"]) == k:
-				return str(r["name"])
-		return k
-	var explain_of := func(k: String) -> String:
-		var e = o.get("explain", null)
+			if str(r.k) == str(k):
+				return str(r.name)
+		return str(k)
+	var explain := func(k):
+		var e = o.get("explain", {})
 		if e is Callable:
 			return str(e.call(k))
 		if e is Dictionary:
-			return str(e.get(k, "That line checks out."))
+			return str(e.get(str(k), "That line checks out."))
 		return "That line checks out."
-	var build := func(p: Dictionary, done: Callable) -> void:
-		var body: VBoxContainer = p.body
-		var foot: HFlowContainer = p.foot
+	var right_line := func() -> String:
+		var rl = o.get("rightLine", "")
+		if rl is Callable:
+			return str(rl.call(root))
+		return str(rl) if str(rl) != "" else "Caught it! The %s line was wrong." % str(name_of.call(root))
+	var done_words := func(g: String) -> String:
+		if o.get("story", false):
+			return "Right on the first try." if g == "first" else ("Right on the second try." if g == "second" else "Next time, check every line first.")
+		return "Right on the first try. Full pay." if g == "first" else ("Right on the second try. Half pay." if g == "second" else "No pay this time. Try another one tomorrow.")
+	var finish := func(ok: bool, result: String, line: String) -> void:
+		if bool(st.done):
+			return
+		st.done = true
+		var g: String = "later" if not ok else ("first" if int(st.misses) == 0 else ("second" if int(st.misses) == 1 else "later"))
+		o.out = {"result": result, "misses": int(st.misses)}
+		if o.has("key"):
+			T.record(str(o.key), str(o.get("label", o.get("title", ""))), g)
+		var body: VBoxContainer = st.body
+		_clear(body)
+		body.add_child(T.ui.label(line, "Strong"))
+		if o.has("after"):
+			body.add_child(T.ui.label(str(o.after.call(result))))
+		body.add_child(T.ui.label(done_words.call(g), "Muted"))
+		var b: Button = T.ui.button(str(o.get("doneText", "Done")), true, func(): st.done_cb.call(g))
+		body.add_child(b)
+		b.call_deferred("grab_focus")
+	st.finish = finish
+	var draw := func() -> void:
+		var body: VBoxContainer = st.body
+		_clear(body)
 		if str(o.get("intro", "")) != "":
-			body.add_child(T.ui.rich(T.fill(str(o.intro)) + " " + str(o.get("tapLine", "Is a line wrong? Tap it, then dispute it."))))
-		if o.has("facts"):
+			body.add_child(T.ui.rich(T.fill(str(o.intro) + " " + str(o.get("tapLine", "Is a line wrong? Tap it, then dispute it.")))))
+		if str(o.get("facts", "")) != "":
 			body.add_child(T.ui.label(str(o.facts), "Muted"))
-		if o.get("ref") is Callable or (o.get("ref") is String and str(o.get("ref", "")) != ""):
-			body.add_child(T.ui.label(str(o.get("refLabel", "Reference")), "Kicker"))
-			if o.get("ref") is Callable:
-				var rv: VBoxContainer = T.ui.vbox(4)
-				o.ref.call(rv)
-				body.add_child(rv)
-			else:
-				body.add_child(T.ui.rich(T.fill(str(o.ref))))
+		if str(o.get("ref", "")) != "":
+			body.add_child(T.ui.label(str(o.get("refLabel", "Show the facts")), "Strong"))
+			body.add_child(T.ui.label(str(o.ref), "Muted"))
 		if str(o.get("head", "")) != "":
 			body.add_child(T.ui.label(str(o.head), "Strong"))
-		var msg: Label = T.ui.label("", "Strong")
-		var dispute: Button = T.ui.button(str(o.get("disputeLabel", "Dispute the flagged line")), false)
-		var sign: Button = T.ui.button(str(o.get("signLabel", "Sign it")), true)
-		var leave: Button = null
-		if bool(o.get("leave", false)):
-			leave = T.ui.button("Leave it for now", false, func(): done.call(""))
-		var flag_btns := {}
 		for r in rows:
 			var b := Button.new()
 			b.toggle_mode = true
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			b.custom_minimum_size = Vector2(0, 52)
-			var txt := str(r["name"])
-			if str(r.get("sub", "")) != "":
-				txt += " (" + str(r["sub"]) + ")"
-			b.text = txt + "  —  " + str(r.get("val", ""))
-			var tone := str(r.get("tone", ""))
-			if tone == "ded":
-				col(b, UI.BAD)
-			elif tone == "net":
-				col(b, UI.GOOD)
-			var k := str(r["k"])
-			b.pressed.connect(func():
-				st.flagged = "" if st.flagged == k else k
-				for kk in flag_btns:
-					(flag_btns[kk] as Button).set_pressed_no_signal(kk == st.flagged)
-				dispute.disabled = str(st.flagged) == "")
-			flag_btns[k] = b
+			var sub := ("  ·  " + str(r.sub)) if str(r.get("sub", "")) != "" else ""
+			b.text = str(r.name) + sub + "    " + str(r.get("val", ""))
+			b.button_pressed = str(st.flag) == str(r.k)
+			var k: String = str(r.k)
+			b.toggled.connect(func(on):
+				st.flag = k if on else ""
+				st.draw.call())
 			body.add_child(b)
-		body.add_child(msg)
+		if str(st.msg) != "":
+			var m: Label = T.ui.label(str(st.msg), "Strong")
+			col(m, UI.GOOD if bool(st.msg_ok) else UI.BAD)
+			body.add_child(m)
 		if T.mode() == "gentle" and str(o.get("gentleHint", "")) != "":
 			body.add_child(T.ui.label("Gentle hint: " + str(o.gentleHint), "Muted"))
-		foot.add_child(dispute)
-		foot.add_child(sign)
-		if leave != null:
-			foot.add_child(leave)
-		dispute.disabled = true
-		var set_msg := func(t: String, ok: bool) -> void:
-			msg.text = t
-			col(msg, UI.GOOD if ok else UI.BAD)
-		var finish := func(ok: bool, result: String, line: String) -> void:
-			if bool(st.finished):
-				return
-			st.finished = true
-			var g: String = "later" if not ok else ("first" if int(st.misses) == 0 else ("second" if int(st.misses) == 1 else "later"))
-			st.tier = g
-			o["out"] = {"result": result, "misses": int(st.misses)}
-			if o.has("key"):
-				T.record(str(o.key), str(o.get("label", o.get("title", ""))), g)
-			_clear(body)
-			_clear(foot)
-			var ban: Label = T.ui.label(line, "Strong")
-			col(ban, UI.GOOD if ok else UI.BAD)
-			body.add_child(ban)
-			var small := ""
-			if bool(o.get("story", false)):
-				small = {"first": "Right on the first try.", "second": "Right on the second try.", "later": "Next time, check every line first."}.get(g, "")
-			else:
-				small = {"first": "Right on the first try. Full pay.", "second": "Right on the second try. Half pay.", "later": "No pay this time. Try another one tomorrow."}.get(g, "")
-			body.add_child(T.ui.label(small, "Muted"))
-			var b: Button = T.ui.button(str(o.get("doneText", "Done")), true, func(): done.call(st.tier))
-			foot.add_child(b)
-			st.done_btn = b
-			b.call_deferred("grab_focus")
-		var dispute_fn := func() -> void:
-			if bool(st.finished):
-				return
-			var fl := str(st.flagged)
-			if fl == "":
-				return
-			st.acted = true
-			if root != "" and fl == root:
-				var line := "Caught it! The %s line was wrong." % name_of.call(root)
-				var rl = o.get("rightLine", null)
-				if rl is Callable:
-					line = str(rl.call(root))
-				elif rl is String and str(rl) != "":
-					line = str(rl)
-				finish.call(true, "caught", line)
-				return
-			st.misses = int(st.misses) + 1
-			var m := ""
-			if root != "" and follows.has(fl):
-				m = str(o.get("followLine", "That line is wrong because a line above it is wrong. Where does the mistake start?"))
-			else:
-				m = explain_of.call(fl)
-			set_msg.call(m, false)
-			st.flagged = ""
-			for kk in flag_btns:
-				(flag_btns[kk] as Button).set_pressed_no_signal(false)
-		var sign_fn := func() -> void:
-			if bool(st.finished):
-				return
-			if root == "":
-				st.acted = true
-				finish.call(true, "ok", str(o.get("okLine", "Every line checks out.")))
-				return
-			st.acted = true
-			if T.mode() == "gentle" and not bool(st.warned):
-				st.warned = true
-				st.misses = int(st.misses) + 1
-				set_msg.call(str(o.get("warnLine", "Wait! One line does not match the facts. Check again, or sign anyway.")), false)
-				return
-			st.misses = 9
-			var bl := str(o.get("badLine", ""))
-			if bl == "":
-				bl = "Signed with a mistake. The %s line was wrong." % name_of.call(root)
-			finish.call(false, "signed", bl)
-		dispute.pressed.connect(dispute_fn)
-		sign.pressed.connect(sign_fn)
-		st["dispute"] = dispute_fn
-		st["sign"] = sign_fn
-	var solve := func(how: String) -> void:
-		if bool(st.get("finished", false)):
-			if st.get("done_btn") != null:
-				(st.done_btn as Button).pressed.emit()
+		var foot: HFlowContainer = st.foot
+		_clear(foot)
+		var dis: Button = T.ui.button(str(o.get("disputeLabel", "Dispute the flagged line")), false, func(): st.dispute.call())
+		dis.disabled = str(st.flag) == ""
+		foot.add_child(dis)
+		foot.add_child(T.ui.button(str(o.get("signLabel", "Sign it")), true, func(): st.sign.call()))
+		if o.get("leave", false) and not bool(st.acted):
+			foot.add_child(T.ui.button("Leave it for now", false, func(): st.done_cb.call("")))
+	st.draw = draw
+	var dispute := func() -> void:
+		if str(st.flag) == "":
 			return
-		if how == "wrong":
-			if root == "":
-				st.flagged = str(rows[0]["k"])
-				st.dispute.call()
-				st.flagged = str(rows[rows.size() - 1]["k"])
-				st.dispute.call()
-				st.sign.call()
-				if not bool(st.finished):
-					st.sign.call()
-			else:
-				st.sign.call()
-				if not bool(st.finished):
-					st.sign.call()
+		st.acted = true
+		if root != null and str(st.flag) == str(root):
+			st.finish.call(true, "caught", right_line.call())
+			return
+		st.misses = int(st.misses) + 1
+		st.msg_ok = false
+		if root != null and follows.has(str(st.flag)):
+			st.msg = str(o.get("followLine", "That line is wrong because a line above it is wrong. Where does the mistake start?"))
 		else:
-			if how == "second":
-				for r in rows:
-					if str(r["k"]) != root and not follows.has(str(r["k"])):
-						st.flagged = str(r["k"])
-						st.dispute.call()
-						break
-			if root != "":
-				st.flagged = root
-				st.dispute.call()
-			else:
-				st.sign.call()
-		if bool(st.get("finished", false)) and st.get("done_btn") != null:
-			(st.done_btn as Button).pressed.emit()
-	return await T.box(str(o.get("kind", "check")), str(o.get("title", "Check it")), build, solve, str(o.get("kicker", "")), true)
-
-
-# ── Proof: for each item, choose what went wrong ──
-static func proof(T, o: Dictionary) -> String:
-	var items: Array = o.get("items", [])
-	var choices: Array = o.get("choices", [])
-	var hint: Dictionary = o.get("hint", {})
-	var maxt := max_tries(T)
-	var st := {"u": {}, "finished": false}
-	var label_of := func(k: String) -> String:
-		for c in choices:
-			if str(c["k"]) == k:
-				return str(c["label"])
-		return k
-	var idx_of := func(k: String) -> int:
-		for i in choices.size():
-			if str(choices[i]["k"]) == k:
-				return i + 1
-		return 0
+			st.msg = str(explain.call(st.flag))
+		st.flag = ""
+		st.draw.call()
+	st.dispute = dispute
+	var sign := func() -> void:
+		st.acted = true
+		if root == null:
+			st.finish.call(true, "ok", str(o.get("okLine", "Every line checks out.")))
+			return
+		if T.mode() == "gentle" and not bool(st.warned):
+			st.warned = true
+			st.misses = int(st.misses) + 1
+			st.msg_ok = false
+			st.msg = str(o.get("warnLine", "Wait! One line does not match the facts. Check again, or sign anyway."))
+			st.draw.call()
+			return
+		st.misses = 9
+		st.finish.call(false, "signed", str(o.get("badLine", "Signed with a mistake. The %s line was wrong." % str(name_of.call(root)))))
+	st.sign = sign
 	var build := func(p: Dictionary, done: Callable) -> void:
-		var body: VBoxContainer = p.body
-		var foot: HFlowContainer = p.foot
+		st.body = p.body
+		st.foot = p.foot
+		st.done_cb = done
+		st.draw.call()
+	var solve := func(how: String) -> void:
+		if bool(st.done):
+			return
+		if how == "right":
+			if root == null:
+				st.finish.call(true, "ok", str(o.get("okLine", "Every line checks out.")))
+			else:
+				st.finish.call(true, "caught", right_line.call())
+		elif how == "second":
+			if root == null:
+				st.finish.call(true, "ok", str(o.get("okLine", "Every line checks out.")))
+			else:
+				st.misses = 1
+				st.finish.call(true, "caught", right_line.call())
+		else:
+			st.misses = 9
+			st.finish.call(false, "signed", str(o.get("badLine", "Signed with a mistake.")))
+	return await T.box(str(o.get("kind", "check")), str(o.title), build, solve, str(o.get("kicker", "")), true)
+
+
+# ── For each item, choose what went wrong (v1's proof) ──
+## o = { title, kicker, intro, ask, items: [{ id, title, facts, rows: [[name, sub, val, tone]], ans }],
+##       choices: [{ k, label }], hint: {k: text}, okWord, doneLine, keyPrefix, labelPrefix }
+static func proof(T, o: Dictionary) -> String:
+	var items: Array = o.items
+	var choices: Array = o.choices
+	var st := {"u": {}, "body": null, "foot": null, "done_cb": Callable(), "done": false, "draw": Callable(), "check": Callable()}
+	var maxt := max_tries(T)
+	for it in items:
+		st.u[it.id] = {"v": "", "ok": false, "shown": false, "tries": 0, "hint": ""}
+	var label_of := func(k):
+		for c in choices:
+			if str(c.k) == str(k):
+				return str(c.label)
+		return str(k)
+	var fin := func() -> bool:
+		for it in items:
+			var x: Dictionary = st.u[it.id]
+			if not (bool(x.ok) or bool(x.shown)):
+				return false
+		return true
+	var grade := func() -> String:
+		var w := 1
+		for it in items:
+			var x: Dictionary = st.u[it.id]
+			w = maxi(w, 9 if bool(x.shown) else int(x.tries))
+		return "first" if w == 1 else ("second" if w == 2 else "later")
+	var draw := func() -> void:
+		var body: VBoxContainer = st.body
+		_clear(body)
 		if str(o.get("intro", "")) != "":
 			body.add_child(T.ui.rich(T.fill(str(o.intro))))
-		if o.get("ref") is Callable:
-			body.add_child(T.ui.label(str(o.get("refLabel", "Reference")), "Kicker"))
-			var rv: VBoxContainer = T.ui.vbox(4)
-			o.ref.call(rv)
-			body.add_child(rv)
-		var sels := {}
-		var fbs := {}
 		for it in items:
-			var iid := str(it["id"])
-			st.u[iid] = {"v": "", "tries": 0, "ok": false, "shown": false}
-			body.add_child(T.ui.label(str(it["title"]), "Strong"))
+			var x: Dictionary = st.u[it.id]
+			body.add_child(T.ui.label(str(it.title), "Strong"))
 			if str(it.get("facts", "")) != "":
 				body.add_child(T.ui.label(str(it.facts), "Muted"))
-			if it.get("html") is Callable:
-				var hv: VBoxContainer = T.ui.vbox(4)
-				it.html.call(hv)
-				body.add_child(hv)
+			if it.has("rows"):
+				doc(T, body, "", it.rows)
 			var ob := OptionButton.new()
 			ob.custom_minimum_size = Vector2(0, 44)
 			ob.add_item("Choose one…")
 			for c in choices:
-				ob.add_item(str(c["label"]))
-			ob.select(0)
-			var cb := func(idx: int):
-				st.u[iid]["v"] = (str(choices[idx - 1]["k"]) if idx > 0 else "")
-			ob.item_selected.connect(cb)
+				ob.add_item(str(c.label))
+			var idx := 0
+			for i in choices.size():
+				if str(choices[i].k) == str(x.v):
+					idx = i + 1
+			ob.select(idx)
+			ob.disabled = bool(x.ok) or bool(x.shown)
+			var id: String = str(it.id)
+			ob.item_selected.connect(func(i): st.u[id].v = ("" if i == 0 else str(choices[i - 1].k)))
 			body.add_child(ob)
-			var fb: Label = T.ui.label("", "Muted")
-			body.add_child(fb)
-			sels[iid] = ob
-			fbs[iid] = fb
-		var check: Button = T.ui.button("Check", true)
-		var go: Button = T.ui.button("Continue", true)
-		go.visible = false
-		foot.add_child(check)
-		foot.add_child(go)
-		var finish := func() -> bool:
-			for it in items:
-				var x: Dictionary = st.u[str(it["id"])]
-				if not (bool(x.ok) or bool(x.shown)):
-					return false
-			return true
-		var grade := func() -> String:
-			var w := 1
-			for it in items:
-				var x: Dictionary = st.u[str(it["id"])]
-				w = maxi(w, 9 if bool(x.shown) else maxi(1, int(x.tries)))
-			return "first" if w == 1 else ("second" if w == 2 else "later")
-		var check_fn := func() -> void:
-			var first := ""
-			for it in items:
-				var iid := str(it["id"])
-				var x: Dictionary = st.u[iid]
-				if bool(x.ok) or bool(x.shown):
-					continue
-				if str(x.v) == "":
-					x.no = true
-					fbs[iid].text = "Choose one."
-					col(fbs[iid], UI.BAD)
-					if first == "":
-						first = iid
-					continue
-				var right := str(x.v) == str(it["ans"])
-				x.tries = int(x.tries) + 1
-				if right:
-					x.ok = true
-					x.no = false
-					fbs[iid].text = str(o.get("okWord", "Proved.")) + " ✓"
-					col(fbs[iid], UI.GOOD)
-				elif int(x.tries) >= maxt:
-					x.shown = true
-					x.no = false
-					x.v = str(it["ans"])
-					sels[iid].select(idx_of.call(str(it["ans"])))
-					fbs[iid].text = "It was this one: " + label_of.call(str(it["ans"])) + "."
-					col(fbs[iid], UI.MUTED)
-				else:
-					x.no = true
-					if T.mode() == "gentle" and hint.has(str(it["ans"])):
-						fbs[iid].text = "Not that one. " + str(hint[str(it["ans"])])
-					else:
-						fbs[iid].text = "Not that one. Look again."
-					col(fbs[iid], UI.BAD)
-					if first == "":
-						first = iid
-				sels[iid].disabled = bool(x.ok) or bool(x.shown)
-			if finish.call():
-				check.visible = false
-				go.visible = true
-				go.call_deferred("grab_focus")
-			elif first != "":
-				(sels[first] as OptionButton).call_deferred("grab_focus")
-		var wrong_key := func(ans: String) -> String:
-			for c in choices:
-				if str(c["k"]) != ans:
-					return str(c["k"])
-			return ans
-		var set_round := func(rd: String) -> void:
-			for it in items:
-				var iid := str(it["id"])
-				var x: Dictionary = st.u[iid]
-				if bool(x.ok) or bool(x.shown):
-					continue
-				var v := str(it["ans"]) if rd == "r" else str(wrong_key.call(str(it["ans"])))
-				x.v = v
-				(sels[iid] as OptionButton).select(idx_of.call(v))
-		check.pressed.connect(check_fn)
-		go.pressed.connect(func():
-			if o.has("keyPrefix"):
-				for it in items:
-					var x: Dictionary = st.u[str(it["id"])]
-					var tt := "later"
-					if bool(x.ok):
-						tt = "first" if int(x.tries) <= 1 else "second"
-					T.record(str(o.keyPrefix) + str(it["id"]), str(o.get("labelPrefix", "")) + str(it["title"]), tt)
-			done.call(grade.call()))
-		st["check"] = check_fn
-		st["set_round"] = set_round
-		st["go_btn"] = go
-	var solve := func(how: String) -> void:
-		if st.get("go_btn") == null:
-			return
-		var rounds := ["r"] if how == "right" else (["w", "r"] if how == "second" else ["w", "w", "w"])
-		for rd in rounds:
-			if (st.go_btn as Button).visible:
-				break
-			st.set_round.call(rd)
-			st.check.call()
-		if (st.go_btn as Button).visible:
-			(st.go_btn as Button).pressed.emit()
-	return await T.box(str(o.get("kind", "proof")), str(o.get("title", "Prove it")), build, solve, str(o.get("kicker", "")), true)
-
-
-# ── Fix: set each setting to the right option ──
-static func fix(T, o: Dictionary) -> String:
-	var settings: Array = o.get("settings", [])
-	var maxt := max_tries(T)
-	var st := {"u": {}, "labels": {}}
-	for s in settings:
-		st.u[str(s.k)] = {"v": int(s.get("start", 0)), "tries": 0, "ok": false, "shown": false}
+			if bool(x.ok):
+				var l: Label = T.ui.label(str(o.get("okWord", "Proved.")) + " ✓", "Strong")
+				col(l, UI.GOOD)
+				body.add_child(l)
+			elif bool(x.shown):
+				body.add_child(T.ui.label("It was this one: " + str(label_of.call(it.ans)) + ".", "Muted"))
+			elif str(x.hint) != "":
+				var l: Label = T.ui.label(str(x.hint), "Strong")
+				col(l, UI.BAD)
+				body.add_child(l)
+		var foot: HFlowContainer = st.foot
+		_clear(foot)
+		if fin.call():
+			body.add_child(T.ui.label(str(o.get("doneLine", "Done.")), "Strong"))
+			var b: Button = T.ui.button("Done", true, func(): st.done_cb.call(grade.call()))
+			foot.add_child(b)
+			b.call_deferred("grab_focus")
+		else:
+			foot.add_child(T.ui.button("Check", true, func(): st.check.call()))
+	st.draw = draw
+	var check := func() -> void:
+		for it in items:
+			var x: Dictionary = st.u[it.id]
+			if bool(x.ok) or bool(x.shown):
+				continue
+			if str(x.v) == "":
+				x.hint = "Choose one."
+				continue
+			x.tries = int(x.tries) + 1
+			if str(x.v) == str(it.ans):
+				x.ok = true
+				x.hint = ""
+			elif int(x.tries) >= maxt:
+				x.shown = true
+				x.v = str(it.ans)
+				x.hint = ""
+			else:
+				var hh: Dictionary = o.get("hint", {})
+				x.hint = ("Not that one. " + str(hh.get(str(it.ans), ""))) if T.mode() == "gentle" else "Not that one. Look again."
+		st.draw.call()
+	st.check = check
 	var build := func(p: Dictionary, done: Callable) -> void:
-		var body: VBoxContainer = p.body
-		var foot: HFlowContainer = p.foot
+		st.body = p.body
+		st.foot = p.foot
+		st.done_cb = done
+		st.draw.call()
+	var solve := func(how: String) -> void:
+		if bool(st.done):
+			return
+		st.done = true
+		var g: String = "first" if how == "right" else ("second" if how == "second" else "later")
+		if o.has("keyPrefix"):
+			for it in items:
+				T.record(str(o.keyPrefix) + str(it.id), str(o.get("labelPrefix", "")) + str(it.title), g)
+		st.done_cb.call(g)
+	return await T.box(str(o.get("kind", "proof")), str(o.title), build, solve, str(o.get("kicker", "")), true)
+
+
+# ── Set each setting to the right option (v1's fix) ──
+## o = { title, kicker, intro, ref, refLabel, docTitle, docSub, settings: [{ k, name, opts, right, start, hint }],
+##       keyPrefix, labelPrefix, doneHtml }
+static func fix(T, o: Dictionary) -> String:
+	var S: Array = o.settings
+	var st := {"v": {}, "tries": {}, "ok": {}, "shown": {}, "hint": {}, "body": null, "foot": null,
+		"done_cb": Callable(), "done": false, "draw": Callable(), "check": Callable()}
+	var maxt := max_tries(T)
+	for s in S:
+		st.v[s.k] = int(s.get("start", -1))
+		st.tries[s.k] = 0
+		st.ok[s.k] = false
+		st.shown[s.k] = false
+		st.hint[s.k] = ""
+	var fin := func() -> bool:
+		for s in S:
+			if not (bool(st.ok[s.k]) or bool(st.shown[s.k])):
+				return false
+		return true
+	var grade := func() -> String:
+		var w := 1
+		for s in S:
+			w = maxi(w, 9 if bool(st.shown[s.k]) else int(st.tries[s.k]))
+		return "first" if w == 1 else ("second" if w == 2 else "later")
+	var draw := func() -> void:
+		var body: VBoxContainer = st.body
+		_clear(body)
 		if str(o.get("intro", "")) != "":
 			body.add_child(T.ui.rich(T.fill(str(o.intro))))
-		if o.get("ref") is Callable:
-			body.add_child(T.ui.label(str(o.get("refLabel", "Reference")), "Kicker"))
-			var rv: VBoxContainer = T.ui.vbox(4)
-			o.ref.call(rv)
-			body.add_child(rv)
-		body.add_child(T.ui.label(str(o.get("docTitle", "Settings")), "Kicker"))
+		if str(o.get("ref", "")) != "":
+			body.add_child(T.ui.label(str(o.get("refLabel", "Show the facts")), "Strong"))
+			body.add_child(T.ui.label(str(o.ref), "Muted"))
+		body.add_child(T.ui.label(str(o.get("docTitle", "Settings")), "Strong"))
 		if str(o.get("docSub", "")) != "":
 			body.add_child(T.ui.label(str(o.docSub), "Muted"))
-		var sels := {}
-		var fbs := {}
-		for s in settings:
-			var k := str(s.k)
+		for s in S:
 			var row: HBoxContainer = T.ui.hbox(8)
-			var lab: Label = T.ui.label(str(s.name), "Strong")
-			lab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			row.add_child(lab)
+			var l: Label = T.ui.label(str(s.name))
+			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(l)
 			var ob := OptionButton.new()
-			ob.custom_minimum_size = Vector2(320, 44)
-			for opt in s.opts:
-				ob.add_item(str(opt))
-			ob.select(int(st.u[k].v))
-			var kk := str(s.k)
-			ob.item_selected.connect(func(idx: int): st.u[kk].v = idx)
+			ob.custom_minimum_size = Vector2(220, 44)
+			ob.add_item("Choose…")
+			for op in s.opts:
+				ob.add_item(str(op))
+			ob.select(int(st.v[s.k]) + 1)
+			ob.disabled = bool(st.ok[s.k]) or bool(st.shown[s.k])
+			var k: String = str(s.k)
+			ob.item_selected.connect(func(i):
+				st.v[k] = i - 1
+				st.draw.call())
 			row.add_child(ob)
+			if bool(st.ok[s.k]):
+				var m: Label = T.ui.label("✓", "Strong")
+				col(m, UI.GOOD)
+				row.add_child(m)
+			elif bool(st.shown[s.k]):
+				row.add_child(T.ui.label("•", "Muted", false))
+			elif int(st.tries[s.k]) > 0:
+				var m: Label = T.ui.label("✗", "Strong")
+				col(m, UI.BAD)
+				row.add_child(m)
 			body.add_child(row)
-			var fb: Label = T.ui.label("", "Muted")
-			body.add_child(fb)
-			sels[k] = ob
-			fbs[k] = fb
-		var done_box: VBoxContainer = T.ui.vbox(4)
-		body.add_child(done_box)
-		var check: Button = T.ui.button("Check", true)
-		var go: Button = T.ui.button("Continue", true)
-		go.visible = false
-		foot.add_child(check)
-		foot.add_child(go)
-		var finish := func() -> bool:
-			for s in settings:
-				var x: Dictionary = st.u[str(s.k)]
-				if not (bool(x.ok) or bool(x.shown)):
-					return false
-			return true
-		var grade := func() -> String:
-			var w := 1
-			for s in settings:
-				var x: Dictionary = st.u[str(s.k)]
-				w = maxi(w, 9 if bool(x.shown) else maxi(1, int(x.tries)))
-			return "first" if w == 1 else ("second" if w == 2 else "later")
-		var check_fn := func() -> void:
-			var first := ""
-			for s in settings:
-				var k := str(s.k)
-				var x: Dictionary = st.u[k]
-				if bool(x.ok) or bool(x.shown):
-					continue
-				var right := int(x.v) == int(s.right)
-				x.tries = int(x.tries) + 1
-				if right:
-					x.ok = true
-					x.no = false
-					fbs[k].text = "✓"
-					col(fbs[k], UI.GOOD)
-				elif int(x.tries) >= maxt:
-					x.shown = true
-					x.no = false
-					x.v = int(s.right)
-					sels[k].select(int(s.right))
-					fbs[k].text = "It should be: " + str(s.opts[int(s.right)]) + "."
-					col(fbs[k], UI.MUTED)
-				else:
-					x.no = true
-					fbs[k].text = str(s.get("hint", "Not yet.")) if T.mode() == "gentle" else "Not yet."
-					col(fbs[k], UI.BAD)
-					if first == "":
-						first = k
-				sels[k].disabled = bool(x.ok) or bool(x.shown)
-			if finish.call():
-				check.visible = false
-				go.visible = true
-				_clear(done_box)
-				var dh = o.get("doneHtml", null)
-				if dh is Callable:
-					dh.call(done_box)
-				elif dh is String and str(dh) != "":
-					done_box.add_child(T.ui.rich(T.fill(str(dh))))
-				go.call_deferred("grab_focus")
-			elif first != "":
-				(sels[first] as OptionButton).call_deferred("grab_focus")
-		var set_round := func(rd: String) -> void:
-			for s in settings:
-				var k := str(s.k)
-				var x: Dictionary = st.u[k]
-				if bool(x.ok) or bool(x.shown):
-					continue
-				var v := int(s.right) if rd == "r" else ((int(s.right) + 1) % (s.opts as Array).size())
-				x.v = v
-				(sels[k] as OptionButton).select(v)
-		check.pressed.connect(check_fn)
-		go.pressed.connect(func():
-			if o.has("keyPrefix"):
-				for s in settings:
-					var x: Dictionary = st.u[str(s.k)]
-					var tt := "later"
-					if bool(x.ok):
-						tt = "first" if int(x.tries) <= 1 else "second"
-					T.record(str(o.keyPrefix) + str(s.k), str(o.get("labelPrefix", "")) + str(s.name), tt)
-			done.call(grade.call()))
-		st["check"] = check_fn
-		st["set_round"] = set_round
-		st["go_btn"] = go
-	var solve := func(how: String) -> void:
-		if st.get("go_btn") == null:
-			return
-		var rounds := ["r"] if how == "right" else (["w", "r"] if how == "second" else ["w", "w", "w"])
-		for rd in rounds:
-			if (st.go_btn as Button).visible:
-				break
-			st.set_round.call(rd)
-			st.check.call()
-		if (st.go_btn as Button).visible:
-			(st.go_btn as Button).pressed.emit()
-	return await T.box(str(o.get("kind", "fix")), str(o.get("title", "Fix it")), build, solve, str(o.get("kicker", "")), true)
-
-
-# ── Timeline: time passes, the numbers are already decided (nothing to answer) ──
-static func timeline(T, o: Dictionary) -> void:
-	var st := {"done": null}
+			if str(st.hint[s.k]) != "" and not (bool(st.ok[s.k]) or bool(st.shown[s.k])):
+				body.add_child(T.ui.label(str(st.hint[s.k]), "Muted"))
+		if fin.call() and str(o.get("doneHtml", "")) != "":
+			body.add_child(T.ui.label(str(o.doneHtml), "Muted"))
+		var foot: HFlowContainer = st.foot
+		_clear(foot)
+		if fin.call():
+			var b: Button = T.ui.button("Done", true, func(): st.done_cb.call(grade.call()))
+			foot.add_child(b)
+			b.call_deferred("grab_focus")
+		else:
+			foot.add_child(T.ui.button("Check", true, func(): st.check.call()))
+	st.draw = draw
+	var check := func() -> void:
+		for s in S:
+			if bool(st.ok[s.k]) or bool(st.shown[s.k]):
+				continue
+			st.tries[s.k] = int(st.tries[s.k]) + 1
+			if int(st.v[s.k]) == int(s.right):
+				st.ok[s.k] = true
+				st.hint[s.k] = ""
+			elif int(st.tries[s.k]) >= maxt:
+				st.shown[s.k] = true
+				st.v[s.k] = int(s.right)
+				st.hint[s.k] = ""
+			else:
+				st.hint[s.k] = str(s.get("hint", "Not yet.")) if T.mode() == "gentle" else "Not yet."
+		st.draw.call()
+	st.check = check
 	var build := func(p: Dictionary, done: Callable) -> void:
-		st.done = done
+		st.body = p.body
+		st.foot = p.foot
+		st.done_cb = done
+		st.draw.call()
+	var solve := func(how: String) -> void:
+		if bool(st.done):
+			return
+		st.done = true
+		var g: String = "first" if how == "right" else ("second" if how == "second" else "later")
+		if o.has("keyPrefix"):
+			for s in S:
+				T.record(str(o.keyPrefix) + str(s.k), str(o.get("labelPrefix", "")) + str(s.name), g)
+		st.done_cb.call(g)
+	return await T.box(str(o.get("kind", "fix")), str(o.title), build, solve, str(o.get("kicker", "")), true)
+
+
+# ── "Run it": time passes, rows pop in, a total counts. Nothing to answer. ──
+## o = { title, kicker, intro, rows: [{ label, text, tone }], total: { label, from, to }, outro, doneText, wide }
+static func timeline(T, o: Dictionary) -> String:
+	var st := {"done": false, "done_cb": Callable()}
+	var build := func(p: Dictionary, done: Callable) -> void:
+		st.done_cb = done
 		var body: VBoxContainer = p.body
 		if str(o.get("intro", "")) != "":
 			body.add_child(T.ui.rich(T.fill(str(o.intro))))
-		for r in o.get("rows", []):
-			var row: HBoxContainer = T.ui.hbox(10)
-			var lab: Label = T.ui.label(str(r.get("label", "")), "Strong")
-			lab.custom_minimum_size = Vector2(90, 0)
-			row.add_child(lab)
-			var tone := str(r.get("tone", ""))
-			var txt: Control = null
-			if r.get("html") is Callable:
-				var v: VBoxContainer = T.ui.vbox(2)
-				r.html.call(v)
-				txt = v
-			else:
-				var rl: RichTextLabel = T.ui.rich(str(r.get("html", "")))
-				if tone == "good":
-					col(rl, UI.GOOD)
-				elif tone == "bad":
-					col(rl, UI.BAD)
-				txt = rl
-			txt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			row.add_child(txt)
-			body.add_child(row)
-		var dh = o.get("outro", null)
-		if dh is Callable:
-			dh.call(body)
-		elif dh is String and str(dh) != "":
-			body.add_child(T.ui.rich(T.fill(str(dh))))
-		var go: Button = T.ui.button(str(o.get("doneText", "OK")), true, func(): done.call(""))
-		p.foot.add_child(go)
-		go.call_deferred("grab_focus")
+		for r in o.rows:
+			var h: HBoxContainer = T.ui.hbox(10)
+			var lab: Label = T.ui.label(str(r.label), "Strong", false)
+			lab.custom_minimum_size = Vector2(210, 0)
+			h.add_child(lab)
+			var t: Label = T.ui.label(str(r.get("text", "")))
+			t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if str(r.get("tone", "")) == "bad":
+				col(t, UI.BAD)
+			elif str(r.get("tone", "")) == "good":
+				col(t, UI.GOOD)
+			h.add_child(t)
+			body.add_child(h)
+		if o.has("total"):
+			var tot: Dictionary = o.total
+			body.add_child(T.ui.label("%s %s" % [str(tot.get("label", "Total")), fmt(int(tot.get("to", 0)))], "Strong"))
+		if str(o.get("outro", "")) != "":
+			body.add_child(T.ui.label(str(o.outro), "Muted"))
+		var b: Button = T.ui.button(str(o.get("doneText", "OK")), true, func(): st.done_cb.call("first"))
+		p.foot.add_child(b)
+		b.call_deferred("grab_focus")
 	var solve := func(_how: String) -> void:
-		if st.get("done") != null:
-			st.done.call("")
-	await T.box(str(o.get("kind", "timeline")), str(o.get("title", "Watch it happen")), build, solve, str(o.get("kicker", "")), true)
-
-
-static func _strip_tags(t: String) -> String:
-	var re := RegEx.new()
-	re.compile("<[^>]+>")
-	return re.sub(t, "", true)
+		if not bool(st.done):
+			st.done = true
+			st.done_cb.call("first")
+	return await T.box(str(o.get("kind", "timeline")), str(o.title), build, solve, str(o.get("kicker", "")), bool(o.get("wide", false)))
