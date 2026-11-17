@@ -1,8 +1,8 @@
 # Starts the game. game=demo (command line `-- game=demo`, or ?game=demo on the web) runs the café demo;
-# game=payday runs Payday (CEFL 7 Income and Tax); otherwise CEFL Town. To make a new game, write games/<name>/game.gd and add it here.
+# game=payday runs Payday (CEFL 7 Income and Tax); game=careerday runs Career Day (CEFL 7 Labour Market); otherwise CEFL Town. To make a new game, write games/<name>/game.gd and add it here.
 extends Node
 
-const GAMES := {"town": "res://games/cefl_town/game.gd", "demo": "res://games/demo_cafe/game.gd", "payday": "res://games/payday/game.gd", "realm": "res://games/realm/game.gd"}
+const GAMES := {"town": "res://games/cefl_town/game.gd", "demo": "res://games/demo_cafe/game.gd", "payday": "res://games/payday/game.gd", "careerday": "res://games/careerday/game.gd", "realm": "res://games/realm/game.gd"}
 
 
 func _ready() -> void:

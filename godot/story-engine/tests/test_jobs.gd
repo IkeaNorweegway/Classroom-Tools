@@ -3,9 +3,12 @@
 # reaches ok, and a steady bot gets poor at most a quarter of the time. A steady bot (careful, 60% slower: a real student) should mostly reach great or ok, and a sloppy bot (slower,
 # about one move in five at random) lands in the middle; both are reported so the middle of the scale can be read.
 #   godot --headless --path godot/story-engine -s res://tests/test_jobs.gd -- [job=grocer] [n=40] [v=1]
+# The CEFL missions' own floors (games/<mission>/*.gd on the same job base) are in MISSION_JOBS: job=shadow runs one,
+# job=missions runs them all; each is tested on every twist it has.
 extends SceneTree
 
 const JOBS := ["grocer", "busser", "sports", "warehouse", "bikeshop", "phones", "office", "apprentice", "furniture"]
+const MISSION_JOBS := {"shadow": "res://games/careerday/shadow.gd"}
 
 
 func _init() -> void:
@@ -16,10 +19,11 @@ func _init() -> void:
 	var only: String = args.get("job", "")
 	var n := int(args.get("n", "40"))
 	var fails := 0
-	for jk in JOBS:
-		if only != "" and jk != only:
+	var all: Array = JOBS + MISSION_JOBS.keys()
+	for jk in all:
+		if only != "" and jk != only and not (only == "missions" and MISSION_JOBS.has(jk)):
 			continue
-		var path := "res://games/payday/jobs/%s.gd" % jk
+		var path: String = MISSION_JOBS.get(jk, "res://games/payday/jobs/%s.gd" % jk)
 		if not ResourceLoader.exists(path):
 			print("%-10s (not built yet)" % jk)
 			continue
@@ -30,7 +34,7 @@ func _init() -> void:
 			fails += 1
 		for real in [false, true]:
 			var line := "%-10s %-6s" % [jk, "real" if real else "gentle"]
-			for p in range(1, 9):
+			for p in range(1, J.twists().size() + 1):
 				var c := {"great": 0, "ok": 0, "poor": 0}
 				var sl := {"great": 0, "ok": 0, "poor": 0}
 				var sd := {"great": 0, "ok": 0, "poor": 0}

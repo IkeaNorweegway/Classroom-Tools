@@ -803,7 +803,8 @@ func typed(o: Dictionary) -> String:
 	var box := TextEdit.new()
 	box.custom_minimum_size = Vector2(0, 130)
 	box.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
-	box.text = str(S.typed.get(o.id, ""))
+	var prev = S.typed.get(o.id, "")
+	box.text = str(prev.get("text", "")) if prev is Dictionary else str(prev)
 	p.body.add_child(box)
 	var need := int(o.get("min", 30))
 	var hint: Label = ui.label("", "Muted")
