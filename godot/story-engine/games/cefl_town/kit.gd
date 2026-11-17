@@ -110,6 +110,8 @@ static func sort(T, o: Dictionary) -> String:
 	var build := func(p: Dictionary, done: Callable) -> void:
 		var body: VBoxContainer = p.body
 		body.add_child(T.ui.rich(T.fill(str(o.intro))))
+		if o.has("show"):
+			o.show.call(body)
 		var head: Label = T.ui.label("Bins: " + " · ".join(bins.map(func(b): return str(b.label))), "Muted")
 		body.add_child(head)
 		for it in o.items:
@@ -795,6 +797,10 @@ static func check(T, o: Dictionary) -> String:
 			body.add_child(T.ui.rich(T.fill(str(o.intro) + " " + str(o.get("tapLine", "Is a line wrong? Tap it, then dispute it.")))))
 		if o.has("facts"):
 			body.add_child(T.ui.rich(T.fill(str(o.facts))))
+		if o.has("show"):
+			o.show.call(body)
+		if o.has("head"):
+			body.add_child(T.ui.label(str(o.head), "Strong"))
 		var list: VBoxContainer = T.ui.vbox(6)
 		var fb: Label = T.ui.label("", "Strong")
 		var go: Button = T.ui.button(str(o.get("doneText", "Done")), true)
@@ -827,7 +833,7 @@ static func check(T, o: Dictionary) -> String:
 			b.toggle_mode = true
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			b.text = str(r.name) + ("\n" + str(r.sub) if str(r.get("sub", "")) != "" else "")
+			b.text = str(r.name) + (("    " + str(r.val)) if str(r.get("val", "")) != "" else "") + ("\n" + str(r.sub) if str(r.get("sub", "")) != "" else "")
 			b.custom_minimum_size = Vector2(0, 52)
 			var k: String = str(r.k)
 			b.toggled.connect(func(on):
@@ -1144,7 +1150,7 @@ static func hero(T, o: Dictionary) -> void:
 	T.confetti()
 	T.toast("Added to your Bag: " + str(o.medal))
 	if o.has("reply"):
-		await T.say(str(o.get("reply_who", o.who)), o.reply)
+		await T.say(str(o.get("reply_who", "you")), o.reply)   # v1: the reply is always yours
 
 
 
