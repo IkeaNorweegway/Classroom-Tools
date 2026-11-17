@@ -76,7 +76,7 @@ Chapter 1's gate, with these section names: 2 "Non-perfect squares and irrationa
 - bram: "Then I'll measure her exact and write it on the raft."
 - `""`: "Orrin has come down to the ford. He leans on the near post."
 - orrin: "Can he?" → `sr2_irrational`
-- bram: "I've four other rafts, by side: √20, 4, √10, 3.5 and √15. Put them in order for me, smallest first." → `sr2_line` (number line)
+- bram: "I've five other rafts, by side: √20, 4, √10, 3.5 and √15. Put them in order for me, smallest first." → `sr2_line` (number line)
 - Payoff. `""`: "You and Bram saw the far post out and reset it a hand further over." / `""`: "The raft goes through with a hand to spare." / bram: "A hand's a lot, on a ford."
 - Journal: "√50 is between 7 and 8, and just past 7, because 50 is just past 49. It never ends and never repeats: the exact length is √50."
 
@@ -174,7 +174,7 @@ The gorge-wall star is on this ledge (§ Bridgecraft spots). It stays faint unti
 - hesper: "A bridge, a floor, a raft, a ladder and two goat pens. And none of it halved." / "Every bit of Emberdale's maths you've learned, you've used for someone. That's what this is for."
 - `""`: "She takes a hat down from the peg: canola-gold band, a sprig of wheat, a frost-blue tip."
 - Banner: "The Emberdale hat" · under it: "Earned by finishing Emberdale."
-- hesper: "Wear it or don't. It's yours either way. The old one's on the peg if you want it back."
+- hesper: "Wear it or don't. It's yours either way. The peg by my door will hold it whenever you want it off."
 - Journal: "Hesper gave me the Emberdale hat. I can swap hats at home or at her cottage."
 - hesper: "Pell. Come here." / "I'll need an apprentice of my own, now this one's going."
 - pell: "Me? I halve square roots."
@@ -298,3 +298,17 @@ Where the quest giver is not Hesper, it is her voice, as in Chapters 1 and 2.
 - Squeeze panel steps: "50 is between which two perfect squares?" · "So √50 is between ? and ?" · "Nearer which? Now to a tenth:".
 - Square-tiles panel (rune Stage 2) box labels: "Square on the post" · "Square on the deck run" · "Both together" · "The cable: √ of that" · "What the plate did: √81 + √144".
 - Kickers as before: "Quest · SR1" and so on.
+
+## Lines added at the build (2026-11-16)
+
+Written in the main session for gaps the build found.
+- `sr1_negs` hint: Hesper: "Root first, then the minus outside it. And can anything times itself be negative?" · why: "√25 = 5, and the minus is outside, so −√25 = −5. √(−25) has no real value: nothing times itself is negative."
+- `sr3_leg` why: "4² + h² = 10², so h² = 100 − 16 = 84 and h = √84 ≈ 9.2 m."
+- `sr4_frac` hint: Hesper: "Root the top and root the bottom." · why: "√9 = 3 and √16 = 4, so √(9⁄16) = 3⁄4. Check: 3⁄4 × 3⁄4 = 9⁄16."
+- `sr2_line` hint: Hesper: "Square each one to compare them. √10 squared is 10, and 3.5 squared is 12.25." · why: "Squared: 10, 12.25, 15, 16, 20. So √10 < 3.5 < √15 < 4 < √20."
+- Root box, a decimal past a tenth that is within a tenth (9.17 for √84): "Nearly. Round it to a tenth: one digit after the point." Not a try.
+- Bridgecraft hints: Span: Hesper: "The beam is across from the right angle. Square the two sides, add, then one root." · Drop: Hesper: "The rope is the longest side. Square it, take away the other side's square, then one root." · Deck: Hesper: "A square's side, times itself, makes its area. What times itself makes that?" · Deck reveal: "A square's side is the root of its area."
+- Rune Stage 2 named errors: post² 18: "That's 9 × 2. The square on the post is 9 × 9." · run² 24: "That's 12 × 2. The square on the run is 12 × 12." · sum 21: "You added the sides. Add the squares: 81 + 144." · cable 225: "That's the square on the cable. Take its root." · cable 21: "That's what the plate says. Take the root of the sum, 225."
+- Hesper's everyday line (talking to her between quests): "Square and root, root and square. Somebody out there needs a length. Go and find them."
+- Accepted from the build: the ladder, the first post and both rune fixes use the root box; Orrin says the charge and "Missed a pip?" lines at the bridge; second-look why lines are the quest's why line with the variant's numbers, the raft's cut to its first sentence.
+- §13 test plan: one tenth either side of an irrational answer is "Close" (the Q2 rule), not too short or too long; the spot judges are tested at ±0.2 and ±1.

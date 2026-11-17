@@ -2409,7 +2409,7 @@ func floor3(T) -> void:
 	await T.say("odile", "Pell's still muttering. Settle it.")
 	await T.ask("odile", Ch3.ASK_PLUSMINUS, "sr1_plusminus", Ch3.label("sr1_plusminus"))
 	await T.say("", "Odile's tally board has two sums chalked on it, in Pell's hand: −√25 and √(−25).")
-	await _f3(T, "sr1_negs", "floor", "One of those has a value and one doesn't. Give me the one that does: [b]−√25[/b].", Ch3.negs(), {"no_hint": true})
+	await _f3(T, "sr1_negs", "floor", "One of those has a value and one doesn't. Give me the one that does: [b]−√25[/b].", Ch3.negs(), {"no_hint": true, "hint": Ch3.HINT_NEGS, "why": Ch3.WHY_NEGS})
 	await T.ask("odile", Ch3.ASK_NEG_ROOT)   # not recorded (design §11)
 	await T.ask("odile", Ch3.ASK_WHICH, "sr1_which", Ch3.label("sr1_which"))
 	await T.say("", "Odile chalks the floor out in a 12-by-12 grid. The village relays it in an afternoon.")
@@ -2449,8 +2449,9 @@ func raft(T) -> void:
 	for s in Ch3.RAFT_LINE:
 		vals[s] = Ch3.spec_value(s)
 	await Pn.order_line(T, {"key": "sr2_line", "label": Ch3.label("sr2_line"), "title": q[0], "kicker": q[1],
-		"prompt": "I've four other rafts, by side: √20, 4, √10, 3.5 and √15. Put them in order for me, smallest first.",
-		"items": Ch3.RAFT_LINE, "vals": vals, "texts": {}, "lo": 3, "hi": 5, "den": 10, "hint_btn": _hint()})
+		"prompt": "I've five other rafts, by side: √20, 4, √10, 3.5 and √15. Put them in order for me, smallest first.",
+		"items": Ch3.RAFT_LINE, "vals": vals, "texts": {}, "lo": 3, "hi": 5, "den": 10, "hint_btn": _hint(),
+		"hint": Ch3.HINT_LINE, "why": Ch3.WHY_LINE})
 	await T.say("", "You and Bram saw the far post out and reset it a hand further over.")
 	T.set_flag("raft_done", true)
 	T.rebuild_maps()
@@ -2521,7 +2522,7 @@ func footings(T) -> void:
 	if T.mode() == "gentle":
 		ex.show = Pn.tri_sketch(T, 12.0, 9.0, ["?", "9 m", "15 m"])
 	var t := await _r3(T, "sr3_post", "footings", "A fifteen-metre brace runs from its top to a stake nine metres out along the ground. How tall is the post?", Ch3.post(), ex)
-	var ex2 := {}
+	var ex2 := {"why": Ch3.WHY_LEG}
 	if T.mode() == "gentle":
 		ex2.show = Pn.tri_sketch(T, Ch3.spec_value(Ch3.leg2()), 4.0, ["?", "4 m", "10 m"])
 	await _r3(T, "sr3_leg", "footings", "The second post leans out over the drop. Ten-metre brace, stake four metres out. How tall?", Ch3.leg2(), ex2)
@@ -2549,7 +2550,7 @@ func pens(T) -> void:
 		"The council's given me 0.36 of a field-square for the young ones, and 9⁄16 of a field-square for the nannies.", "I stake the corners in field-lengths. So I need the sides."])
 	await T.say("pell", "Root of 0.36. Root of 36 is 6. So 0.06.")
 	var t := await _f3(T, "sr4_pen", "pens", "0.36 of a field-square for the young ones. [b]√0.36[/b] = ?", Ch3.pen(), {"why": Ch3.WHY.pens, "as_dec": true, "unit": "field-lengths"})
-	await _f3(T, "sr4_frac", "pens", "And the nannies' pen, 9⁄16? [b]√(9⁄16)[/b] = ?", Ch3.pen_frac(), {"no_hint": true, "unit": "field-lengths"})
+	await _f3(T, "sr4_frac", "pens", "And the nannies' pen, 9⁄16? [b]√(9⁄16)[/b] = ?", Ch3.pen_frac(), {"no_hint": true, "hint": Ch3.HINT_FRAC, "why": Ch3.WHY_FRAC, "unit": "field-lengths"})
 	await T.say("rowan", "One more. I've two old pens, 9 square paces and 16 square paces. I want one square pen as big as both.")
 	await T.say("pell", "3 paces and 4 paces. So a side of 7.")
 	await T.ask("rowan", Ch3.ASK_SUM, "sr4_sum", Ch3.label("sr4_sum"))
@@ -2621,7 +2622,7 @@ func _rune3_test(T) -> void:
 	var q: Array = Ch3.QUEST.bridge
 	await T.say("orrin", "Now test it. Draw the squares.")
 	await Pn.square_tiles(T, {"title": q[0], "kicker": "The gorge bridge · Stage 2", "prompt": "Post 9 m. Deck run 12 m.", "a": Ch3.PLATE[0], "b": Ch3.PLATE[1],
-		"boxes": Ch3.tile_boxes(), "bot_wrong": {3: Ch3.plate_says()}})
+		"boxes": Ch3.tile_boxes(), "bot_wrong": {3: Ch3.plate_says()}, "traps": Ch3.TILE_TRAPS})
 	await T.say("orrin", "And what did the plate do?")
 	await Pn.square_tiles(T, {"title": q[0], "kicker": "The gorge bridge · Stage 2", "prompt": "Post 9 m. Deck run 12 m.", "a": Ch3.PLATE[0], "b": Ch3.PLATE[1],
 		"boxes": [Ch3.plate_box()], "cables": true})
@@ -2773,7 +2774,7 @@ func chapter_end3(T) -> void:
 	T.set_flag("hat_emberdale", true)
 	T.rebuild_maps()
 	T.banner("The Emberdale hat", "Earned by finishing Emberdale.")
-	await T.say("hesper", "Wear it or don't. It's yours either way. The old one's on the peg if you want it back.")
+	await T.say("hesper", "Wear it or don't. It's yours either way. The peg by my door will hold it whenever you want it off.")
 	T.log_line("Hesper gave me the Emberdale hat. I can swap hats at home or at her cottage.")
 	await T.say("hesper", ["Pell. Come here.", "I'll need an apprentice of my own, now this one's going."])
 	await T.say("pell", "Me? I halve square roots.")
@@ -2837,7 +2838,7 @@ func _bspot(T, sid: String, story: bool) -> void:
 			show = Pn.deck_sketch(T, Frac.dec_text(nums.area))
 	var tier: String = await Pn.root_box(T, {"record": false, "tries": 3, "title": "Bridgecraft", "kicker": sp.what, "prompt": Ch3.spot_prompt(nums),
 		"answer": ans, "traps": [], "unit": "m", "judge": func(inp): return Ch3.spot_judge(nums, inp), "reveal": Ch3.spot_reveal(nums),
-		"bot_wrong": Ch3.spot_bot_wrong(nums), "show": show})
+		"bot_wrong": Ch3.spot_bot_wrong(nums), "show": show, "hint_btn": _hint(), "hint": Ch3.SPOT_HINT[str(nums.kind)]})
 	if tier != "later":   # right at any try: opens a second look locked by a miss
 		R.rings_right = int(R.get("rings_right", 0)) + 1
 	if tier == "first":
@@ -2948,7 +2949,7 @@ func _talk3(pid: String, T) -> void:
 		return
 	match pid:   # each person's own line from the script, by where the chapter is
 		"hesper":
-			await T.say("hesper", "Draw the square. What is its side?")
+			await T.say("hesper", "Square and root, root and square. Somebody out there needs a length. Go and find them.")
 		"mags":
 			if f.get("rune3_broken", false):
 				await T.say("mags", "Fifteen. Six metres less rope, and it holds.")

@@ -966,7 +966,7 @@ static func _root_entry(T, o: Dictionary, body: VBoxContainer, foot: Control, on
 			return
 		st.typed.append(field.text)
 		if r.state == "close":
-			bad.call(Ch3.CLOSE_LINE)
+			bad.call(str(r.line))
 			return
 		if r.state == "right":
 			st.tier = ["first", "second", "third"][mini(st.tries, 2)]
@@ -1272,7 +1272,11 @@ static func square_tiles(T, o: Dictionary) -> bool:
 					pic.queue_redraw()
 					open_next.call()
 				else:
-					fb.text = "Not yet." + ("" if T.mode() == "gentle" else " Try again.")
+					var named := ""
+					for tr in o.get("traps", {}).get(ii, []):
+						if Frac.eq(v, [int(tr[0]), 1]):
+							named = " " + str(tr[1])
+					fb.text = "Not yet." + named + ("" if T.mode() == "gentle" else " Try again.")
 					fb.add_theme_color_override("font_color", UIScript.BAD)
 			cells[ii].btn.pressed.connect(go)
 			cells[ii].field.text_submitted.connect(func(_t): go.call())

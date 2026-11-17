@@ -140,6 +140,7 @@ static func spec_typed(spec: String) -> String:
 
 
 const CLOSE_LINE := "Close. Check the next digit."
+const TENTH_LINE := "Nearly. Round it to a tenth: one digit after the point."
 const ROOT_HELP := "Type √84 or sqrt 84, or round to a tenth, like 9.2."
 
 
@@ -155,6 +156,9 @@ static func root_check(typed: String, answer: String, traps: Array, judge = null
 		if matches(inp, str(t[0])):
 			return {"state": "trap", "line": str(t[1]), "inp": inp}
 	if is_close(inp, answer):
+		var dot := typed.strip_edges().find(".")
+		if dot >= 0 and typed.strip_edges().length() - dot - 1 > 1:
+			return {"state": "close", "line": TENTH_LINE, "inp": inp}
 		return {"state": "close", "line": CLOSE_LINE, "inp": inp}
 	var extra := ""
 	if judge is Callable and (judge as Callable).is_valid():
@@ -355,6 +359,23 @@ const WHY := {
 	"ladder": "12² + 5² = 144 + 25 = 169, and √169 = 13. The ladder is 13 m, not 17.",
 	"footings": "9² + h² = 15², so h² = 225 − 81 = 144 and h = 12 m.",
 	"pens": "0.36 = 36⁄100, and √(36⁄100) = 6⁄10 = 0.6. Check: 0.6 × 0.6 = 0.36."}
+const HINT_NEGS := "Hesper: \"Root first, then the minus outside it. And can anything times itself be negative?\""
+const WHY_NEGS := "√25 = 5, and the minus is outside, so −√25 = −5. √(−25) has no real value: nothing times itself is negative."
+const WHY_LEG := "4² + h² = 10², so h² = 100 − 16 = 84 and h = √84 ≈ 9.2 m."
+const HINT_FRAC := "Hesper: \"Root the top and root the bottom.\""
+const WHY_FRAC := "√9 = 3 and √16 = 4, so √(9⁄16) = 3⁄4. Check: 3⁄4 × 3⁄4 = 9⁄16."
+const HINT_LINE := "Hesper: \"Square each one to compare them. √10 squared is 10, and 3.5 squared is 12.25.\""
+const WHY_LINE := "Squared: 10, 12.25, 15, 16, 20. So √10 < 3.5 < √15 < 4 < √20."
+const SPOT_HINT := {
+	"span": "Hesper: \"The beam is across from the right angle. Square the two sides, add, then one root.\"",
+	"drop": "Hesper: \"The rope is the longest side. Square it, take away the other side's square, then one root.\"",
+	"deck": "Hesper: \"A square's side, times itself, makes its area. What times itself makes that?\""}
+## Stage 2's boxes by index (post², run², sum, root): named errors.
+const TILE_TRAPS := {
+	0: [[18, "That's 9 × 2. The square on the post is 9 × 9."]],
+	1: [[24, "That's 12 × 2. The square on the run is 12 × 12."]],
+	2: [[21, "You added the sides. Add the squares: 81 + 144."]],
+	3: [[225, "That's the square on the cable. Take its root."], [21, "That's what the plate says. Take the root of the sum, 225."]]}
 const WHY_LESSON := {"sr1_stones": "11 × 11 = 121, so √121 = 11.", "sr1_back": "12 rows of 12: 12 × 12 = 144."}
 const PRAISE_FIRST := "Square and root, root and square. You undid it cleanly."
 const PRAISE := {"lesson3": "Side times itself makes the patch. You undid it.", "floor": "Positive root, because a floor is a length. Good.",
@@ -492,6 +513,8 @@ static func spot_judge(nums: Dictionary, inp: Dictionary) -> String:
 
 static func spot_reveal(nums: Dictionary) -> String:
 	var how := "Square, take away, then one root." if str(nums.kind) == "drop" else "Square, add, then one root."
+	if str(nums.kind) == "deck":
+		how = "A square's side is the root of its area."
 	return "Orrin's voice: \"%s. %s\"" % [length_text(str(nums.answer)), how]
 
 
