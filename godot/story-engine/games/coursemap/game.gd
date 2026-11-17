@@ -644,7 +644,7 @@ func credits(T) -> void:
 	await quest(T, "Ms. Haddad wants to talk about planning high school", "haddad")
 	await T.say("haddad", ["To graduate with an Alberta High School Diploma, you need 100 credits and some required courses.",
 		"Most courses are worth 3 or 5 credits."])
-	var g: String = await Kit.calc2(T, {"title": "Credits", "kicker": "Ms. Haddad", "leave": true,
+	var g: String = await Kit.calc2(T, {"title": "Credits", "kicker": "Ms. Haddad",
 		"intro": "Most core courses are worth [b]5 credits[/b].",
 		"fields": [{"name": "How many 5-credit courses make 100 credits?", "ans": 2000,
 			"fmt": func(c): return str(roundi(float(c) / 100.0)) + " courses", "hint": "100 ÷ 5."}]})
@@ -699,7 +699,7 @@ func noor(T) -> void:
 	await quest(T, "Ms. Haddad has a story about paying for school", "haddad")
 	await T.say("haddad", ["Noor earned the Alexander Rutherford Scholarship. It rewards Grade 10–12 marks, up to $2,500.",
 		"First-year tuition at the University of Alberta (2026–27) is 10 × $729.36 = $7,293.60."])
-	var g: String = await Kit.calc2(T, {"title": "Noor’s first year", "kicker": "Ms. Haddad", "leave": true,
+	var g: String = await Kit.calc2(T, {"title": "Noor’s first year", "kicker": "Ms. Haddad",
 		"intro": "Tuition: [b]$7,293.60[/b]. Rutherford Scholarship: [b]$2,500[/b].",
 		"fields": [{"name": "Tuition left to pay", "ans": UA_YEAR - RUTHERFORD, "hint": "$7,293.60 − $2,500."}]})
 	T.record("q-noor", "Tuition after the Rutherford Scholarship", "first" if g == "first" else "later")
@@ -724,7 +724,7 @@ func mycost(T) -> void:
 	var intro := "[b]%s[/b]: %s a year%s, %d years. [b]%s[/b]: %s a year%s, %d years." % [
 		str(A.name), Money.fmt(int(A.tuition)), " (sample)" if bool(A.sample) else "", int(A.years),
 		str(B.name), Money.fmt(int(B.tuition)), " (sample)" if bool(B.sample) else "", int(B.years)]
-	var g: String = await Kit.calc2(T, {"title": "Tuition for my two programs", "kicker": "Ms. Haddad", "leave": true, "intro": intro,
+	var g: String = await Kit.calc2(T, {"title": "Tuition for my two programs", "kicker": "Ms. Haddad", "intro": intro,
 		"fields": [
 			{"name": "Total tuition: " + str(A.name), "ans": int(A.tuition) * int(A.years), "hint": "%d × %s." % [int(A.years), Money.fmt(int(A.tuition))]},
 			{"name": "Total tuition: " + str(B.name), "ans": int(B.tuition) * int(B.years), "hint": "%d × %s." % [int(B.years), Money.fmt(int(B.tuition))]}]})

@@ -339,7 +339,7 @@ func meet(T) -> void:
 		["Women don’t like electricity.", 0, "The gap says something about the career’s welcome, not what people like."],
 		["It’s equitable. Close enough.", 0, "4.8% is far below 50%."]]},
 		"q-under", "Reading representation data")
-	var g: String = await Kit.calc2(T, {"title": "Engineers Canada’s goal", "kicker": "Mr. Osei", "leave": true, "show": func(body): _data_table(T, body),
+	var g: String = await Kit.calc2(T, {"title": "Engineers Canada’s goal", "kicker": "Mr. Osei", "show": func(body): _data_table(T, body),
 		"intro": "Engineers Canada set a goal: [b]30%[/b] of new engineers should be women by 2030. In 2018 it was [b]17.4%[/b].",
 		"fields": [{"name": "How far from the goal (percentage points)", "ans": roundi((ENG_GOAL - ENG_2018) * 100.0), "fmt": func(c): return _pct(int(c)), "hint": "30 − 17.4."}]})
 	T.record("q-enggoal", "How far from the 30 by 30 goal", "first" if g == "first" else "later")
@@ -391,7 +391,7 @@ func survey(T) -> void:
 	await T.say("you", ["Everyone: close your eyes and picture an electrician. Now a nurse.",
 		"Hands up if you pictured a man as the electrician..."])
 	await T.say("patel", ["Nine out of ten pictured a man as the electrician. Eight out of ten pictured a woman as the nurse."])
-	var g: String = await Kit.calc2(T, {"title": "Survey results", "kicker": "Ms. Patel", "leave": true,
+	var g: String = await Kit.calc2(T, {"title": "Survey results", "kicker": "Ms. Patel",
 		"intro": "10 Grade 6 students. [b]9[/b] pictured a man as the electrician. [b]8[/b] pictured a woman as the nurse.",
 		"fields": [
 			{"name": "Percent who pictured a man as the electrician", "ans": roundi(pct(SURVEY.elecMan, SURVEY.n) * 100.0), "fmt": func(c): return _pct(int(c)), "hint": "9 ÷ 10 × 100."},
@@ -492,7 +492,7 @@ func kai(T) -> void:
 	await quest(T, "Mr. Osei wants you to meet Kai, a young entrepreneur", "osei")
 	await T.say("osei", ["Running a campaign is a bit like running a business. Kai, 14, sells custom T-shirts.",
 		"A blank shirt costs $8. Printing costs $4. He sells them for $20. He’s thinking of buying 50."])
-	var g: String = await Kit.calc2(T, {"title": "Kai’s T-shirts", "kicker": "Mr. Osei", "leave": true,
+	var g: String = await Kit.calc2(T, {"title": "Kai’s T-shirts", "kicker": "Mr. Osei",
 		"intro": "Blank shirt [b]$8[/b], printing [b]$4[/b], price [b]$20[/b]. (Sample prices.)",
 		"fields": [
 			{"name": "Cost per shirt", "ans": kai_cost(), "hint": "$8 + $4."},
