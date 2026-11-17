@@ -43,6 +43,9 @@ Neither is linked from the site yet.
 | `games/cefl_town/kit.gd` | v1's kit panels on `T.box`: `sort`, `inspect`, `chips`, `order`, `pick`, `calc2`, `hero`. Graded ones return first / second / later; ungraded ones also write a readable line into `S.typed` for the report. Each has a test-player move. |
 | `games/careerday/game.gd` | Career Day (7-LM): the model (five ALIS 2023 careers, fit, the help generators), 29 steps in four chapters, the side story, idle talk, helps, news, mail, Bag, report. |
 | `games/careerday/shadow.gd` | Career Day's job shadow on the live-shift engine: two floors (ward, job site), three twists, bots. |
+| `games/<mission>/game.gd` | The other CEFL missions on the kit (`tworoads`, `gardencrew`, `futureproof`, `coursemap`, `opendoors`, `jobshowdown`, `growit`, `gethired`, `pathwaypitch`, `pitchit`, `taxclinic`, `debtdetective`); run with `game=<folder>`. |
+| `games/tworoads/fair.gd` | Two Roads' Campus Fair on the live-shift engine: visitors line up at the info table; walk each to the right booth. Not wired into the mission yet. |
+| `games/cefl_town/panelgames/*.gd` | v1's one-minute games as panels (sortRush, spotRush, quickPick), one copy per port branch. Temporary: each goes when its missions get floor games. |
 | `games/cefl_town/game.gd` | CEFL Town: where everyone stands, a welcome, then free roam. Greetings for everyone, signs to read. |
 | `tests/test_model.gd` | Bots play the demo model on 400 seeds. |
 | `tests/test_payday.gd` | Payday's model: the Pay Card matches its formula, every boss mistake is worth $5, and bots on 1,800 runs (a careful planner always wins, even with every shift poor; doing nothing never does; planning from gross pay never does at 19 or 24). `-- dump=FILE` writes the grid that `tests/payday/compare.sh` checks against v1 (`tests/payday/v1_ref.cjs` runs v1's own model in Node). |

@@ -321,7 +321,7 @@ func _market_day(T, n: int) -> void:
 			opts.append({"k": str(i), "title": "%s a %s" % [Kit.fmt(int(x.prices[i])), str(x.unit)], "icon": x.icon,
 				"lines": [["Customers (usual day)", str(int(x.demand[i]))], ["Profit each", Kit.fmt(profit_each(vk, i))],
 					["Break-even", "%d %ss" % [break_even(vk, i), str(x.unit)]]]})
-		var pick: Dictionary = await Kit.pick(T, {"id": "price%d" % n, "title": "Market Day %d: set your price" % n, "kind": "pickprice", "noReason": true, "bot": "1",
+		var pick: Dictionary = await Kit.pick(T, {"id": "price%d" % n, "title": "Market Day %d: set your price" % n, "kind": "pickprice", "noReason": true, "bot": "1", "botWrong": "2",
 			"intro": "A higher price earns more on each %s, but fewer people buy. Customers on a usual market day:" % str(x.unit), "options": opts})
 		var pi := int(str(pick.pick))
 		var g := await GameKit.quick_pick(T, rush_cfg(int(S.seed) * 83 + n, false))

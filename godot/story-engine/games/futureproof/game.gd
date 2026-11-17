@@ -892,4 +892,6 @@ func report_rows(S: Dictionary) -> Array:
 
 func summary(S: Dictionary) -> Dictionary:
 	var m := ms(S)
-	return {"career": str(m.get("career", "")), "future_day": int((m.get("day", {}) as Dictionary).get("got", 0)) if m.get("day") is Dictionary else 0, "win": bool(m.get("win", false))}
+	var out: Dictionary = super.summary(S)
+	out.merge({"career": str(m.get("career", "")), "future_day": int((m.get("day", {}) as Dictionary).get("got", 0)) if m.get("day") is Dictionary else 0, "win": bool(m.get("win", false))}, true)
+	return out

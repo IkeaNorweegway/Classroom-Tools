@@ -570,9 +570,9 @@ static func pick(T, o: Dictionary) -> Dictionary:
 		st.save = save
 		save.pressed.connect(func(): done.call({"pick": st.pick, "reason": st.reason.text.strip_edges() if st.reason != null else "", "tradeoff": st.trade.text.strip_edges() if st.trade != null else ""}))
 		upd.call()
-	var solve := func(_how: String) -> void:
-		if st.pick == "":
-			var first_k := str(o.get("bot", o.options[0].k))
+	var solve := func(how: String) -> void:
+		if st.pick == "":   # the test player: o.bot (or the first option); with auto=wrong, o.botWrong when the pick decides an outcome
+			var first_k := str(o.get("botWrong", o.get("bot", o.options[0].k)) if how == "wrong" else o.get("bot", o.options[0].k))
 			st.btn[first_k].pressed.emit()
 		if st.reason != null and st.reason.text == "":
 			st.reason.text = "Test player's reason"
