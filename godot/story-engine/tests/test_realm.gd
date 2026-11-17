@@ -11,6 +11,7 @@ extends SceneTree
 const Frac = preload("res://engine/core/frac.gd")
 const Ch1 = preload("res://games/realm/ch1.gd")
 const Ch2 = preload("res://games/realm/ch2.gd")
+const Ch3 = preload("res://games/realm/ch3.gd")
 
 var fails := []
 var checks := 0
@@ -241,8 +242,9 @@ func _initialize() -> void:
 	ok(G.summary(O2).pips == 0, "old save: summary builds")
 
 	var n_grow := await _chapter2()
+	var n_bc := await _chapter3()
 	_log_names()
-	print("REALM %d checks (%d spot draws, %d Growth draws), %d problems" % [checks, n_spots, n_grow, fails.size()])
+	print("REALM %d checks (%d spot draws, %d Growth draws, %d Bridgecraft draws), %d problems" % [checks, n_spots, n_grow, n_bc, fails.size()])
 	for f in fails:
 		print("  ✗ ", f)
 	quit(1 if fails.size() else 0)
@@ -492,6 +494,257 @@ func _chapter2() -> int:
 	return n_draws
 
 
+## Chapter 3 (math9-realm-ch3-design-v1.md). Returns the number of Bridgecraft spot draws.
+func _chapter3() -> int:
+	var rc := func(typed: String, ans: String, traps := []) -> Dictionary: return Ch3.root_check(typed, ans, traps)
+	# 1. Every answer is the design's (§5–§7), worked from the numbers.
+	var want := {"stones": [Ch3.stones(), "11"], "back": [Ch3.back(), "144"], "floor": [Ch3.floor_side(), "12"], "negs": [Ch3.negs(), "-5"],
+		"pen": [Ch3.pen(), "0.6"], "pen ⅗": [Ch3.pen(), "3/5"], "pen frac": [Ch3.pen_frac(), "3/4"], "one pen": [Ch3.pens_sum()[0], "5"], "pell's pen": [Ch3.pens_sum()[1], "7"],
+		"9^½": [Ch3.half_power(), "3"]}
+	for k in want:
+		ok(Frac.eq(want[k][0], _fq(want[k][1])), "ch3 %s is %s, design says %s" % [k, Frac.text(want[k][0]), want[k][1]])
+		ok(Frac.check(Frac.text(want[k][0]).replace("−", "-"), want[k][0]).ok, "ch3 %s: the answer reads back" % k)
+	ok(Ch3.square_stacks() == [64, 121], "ch3 the square stacks are 64 and 121")
+	ok(Ch3.raft_between() == [7, 8] and Frac.eq(Ch3.tenth([50, 1]), _fq("7.1")) and Ch3.root_float([50, 1]) > float(Ch3.RAFT_POSTS), "ch3 √50: between 7 and 8, 7.1, wider than the 7 m posts")
+	ok(Ch3.raft_order() == ["√10", "3.5", "√15", "4", "√20"], "ch3 the rafts in order: " + str(Ch3.raft_order()))
+	ok(Ch3.ladder() == "13" and Ch3.post() == "12" and Ch3.leg2() == "√84" and Frac.eq(Ch3.tenth([84, 1]), _fq("9.2")), "ch3 ladder 13, post 12, second post √84 ≈ 9.2")
+	ok(Ch3.right_angled(Ch3.BEAMS[0]) and not Ch3.right_angled(Ch3.BEAMS[1]) and Ch3.right_angled(Ch3.BEAMS[2]), "ch3 beams: 6-8-10 and 9-12-15 right, 5-7-9 not")
+	ok(not Ch3.right_angled([3, 4, 6]) and Ch3.right_angled([7, 24, 25]), "ch3 3-4-6 isn't right, 7-24-25 is")
+	ok(Ch3.cable() == "15" and Ch3.cable2() == "17" and Ch3.plate_says() == 21 and Ch3.plate2_says() == 23, "ch3 cables 15 and 17; the plates 21 and 23")
+	var tb := Ch3.tile_boxes()
+	ok(tb[0][1] == 81 and tb[1][1] == 144 and tb[2][1] == 225 and tb[3][1] == 15 and Ch3.plate_box()[1] == 21, "ch3 the square-tiles boxes: 81, 144, 225, 15; the plate 21")
+	ok(Ch3.STONE_STEPS[0][0] * Ch3.STONE_STEPS[0][0] == 49 and Ch3.STONE_STEPS[2][0] * Ch3.STONE_STEPS[2][0] == 81, "ch3 the lesson's patches: 7 and 9")
+
+	# 2. The root box: every way to write a root, the tenth, both neighbours "close", the rest wrong; whole answers as usual.
+	for t in ["√84", "sqrt 84", "sqrt(84)", "√(84)", "SQRT 84", "sqrt84", " √ 84 ", "9.2", "9.2 m", "√84 m"]:
+		ok(rc.call(t, "√84").state == "right", "ch3 root box: \"%s\" is right for √84" % t)
+	for t in ["9.1", "9.3", "9.17", "9.15"]:
+		ok(rc.call(t, "√84").state == "close", "ch3 root box: \"%s\" is close for √84 (not a try)" % t)
+	for t in ["9", "9.0", "9.4", "84", "√85", "42", "-9.2"]:
+		ok(rc.call(t, "√84").state == "wrong", "ch3 root box: \"%s\" is wrong for √84" % t)
+	for t in ["13", "√169", "13.0", "sqrt(169)"]:
+		ok(rc.call(t, "13").state == "right", "ch3 root box: \"%s\" is right for 13" % t)
+	for t in ["13.1", "12.9", "-13", "√170"]:
+		ok(rc.call(t, "13").state == "wrong", "ch3 root box: \"%s\" is wrong (not close) for 13" % t)
+	for t in ["", "abc", "√", "√(-4)", "sqrt(", "√x"]:
+		ok(rc.call(t, "√84").state == "empty", "ch3 root box: \"%s\" doesn't read" % t)
+	ok(rc.call("0.7", "0.7").state == "right" and rc.call("√0.49", "0.7").state == "right" and rc.call("7/10", "0.7").state == "right", "ch3 root box: 0.7, √0.49, 7/10")
+	ok(rc.call("5/6", "5/6").state == "right" and rc.call("√(25/36)", "5/6").state == "right", "ch3 root box: 5/6 and √(25/36)")
+	ok(Ch3.length_text("√84") == "√84 ≈ 9.2" and Ch3.length_text("13") == "13" and Ch3.length_text("0.7") == "0.7", "ch3 length text")
+
+	# 3. Named errors: never the answer; each typed (as n or as its tenth) gives its own line; a named error comes before "close".
+	var ans_of := {"sr1_stones": Ch3.stones(), "sr1_back": Ch3.back(), "sr1_floor": Ch3.floor_side(), "sr1_negs": Ch3.negs(), "sr4_pen": Ch3.pen(), "sr4_frac": Ch3.pen_frac()}
+	var root_ans := {"sr2_raft": "√50", "sr3_ladder": Ch3.ladder(), "sr3_post": Ch3.post(), "sr3_leg": Ch3.leg2(), "sr3_rune_fix": Ch3.cable(), "sr4_rune_fix2": Ch3.cable2()}
+	for k in Ch3.TRAPS:
+		ok(ans_of.has(k) or root_ans.has(k), "ch3 traps %s belong to a check" % k)
+		for t in Ch3.TRAPS[k]:
+			ok(str(t[1]) != "", "ch3 %s: named error %s has a line" % [k, t[0]])
+			if ans_of.has(k):
+				var c := Frac.check(str(t[0]), ans_of[k])
+				ok(not c.ok and not c.empty and not c.close, "ch3 %s: named error %s is judged wrong" % [k, t[0]])
+			else:
+				var r: Dictionary = rc.call(Ch3.spec_typed(str(t[0])), root_ans[k], Ch3.TRAPS[k])
+				ok(r.state == "trap" and r.line == str(t[1]), "ch3 %s: named error %s gives its own line (%s)" % [k, t[0], r.state])
+	for k in Ch3.FIX_TRAPS:
+		for t in Ch3.FIX_TRAPS[k]:
+			var r: Dictionary = rc.call(Ch3.spec_typed(str(t[0])), Ch3.fixes()[k], Ch3.FIX_TRAPS[k])
+			ok(r.state == "trap" and r.line == str(t[1]), "ch3 %s: named error %s gives its own line" % [k, t[0]])
+		ok(Ch3.FIX_WHY.has(k), "ch3 rune fix %s has a why line" % k)
+	for pair in [["10.9", "sr3_ladder"], ["17.5", "sr3_post"], ["10.8", "sr3_leg"]]:   # the design's tenths of the √ named errors
+		var r: Dictionary = rc.call(pair[0], root_ans[pair[1]], Ch3.TRAPS[pair[1]])
+		ok(r.state == "trap", "ch3 %s: %s is the named error's tenth" % [pair[1], pair[0]])
+	for pair in [["7.9", "sr3_rune_fix"], ["12.7", "sr4_rune_fix2"]]:
+		ok(rc.call(pair[0], Ch3.fixes()[pair[1]], Ch3.FIX_TRAPS[pair[1]]).state == "trap", "ch3 %s: %s is the difference rooted" % [pair[1], pair[0]])
+	var r7: Dictionary = rc.call("7", "√50", Ch3.TRAPS.sr2_raft)
+	ok(r7.state == "trap" and r7.line.begins_with("Between 7 and 8"), "ch3 √50: 7 is a neighbouring tenth but its named error comes first")
+	ok(rc.call("7.2", "√50", Ch3.TRAPS.sr2_raft).state == "close" and rc.call("7.07", "√50", Ch3.TRAPS.sr2_raft).state == "close", "ch3 √50: 7.2 and 7.07 are close")
+	ok(Frac.eq(_fq(Ch3.TRAPS.sr1_floor[0][0]), Frac.neg(Ch3.floor_side())), "ch3 the floor's −12 is the negative root")
+
+	# 4. Questions: one right option each, every wrong option explains itself; no wrong option's value is the answer.
+	for q in [Ch3.ASK_LESSON, Ch3.ASK_PLUSMINUS, Ch3.ASK_NEG_ROOT, Ch3.ASK_WHICH, Ch3.ASK_FIT, Ch3.ASK_IRRATIONAL, Ch3.ASK_WHYROOT, Ch3.ASK_BEAMS,
+			Ch3.ASK_PREDICT, Ch3.ASK_TRIPLE, Ch3.ASK_WHYSUB, Ch3.ASK_SUM, Ch3.ASK_HALF, Ch3.ASK_RUNE_PREDICT, Ch3.ASK_RUNE_EXPLAIN]:
+		var n := 0
+		for o in q.opts:
+			n += 1 if o[1] else 0
+			if not o[1]:
+				ok(str(o[2]) != "", "ch3 every wrong option explains itself: " + str(o[0]))
+		ok(n == 1, "ch3 exactly one right option: " + q.text)
+	var wv := {"lesson": 7.0, "plusminus": 12.0, "fit": sqrt(50.0), "whyroot": 13.0, "sum": 5.0, "half": 3.0, "rune_predict": 15.0, "rune_explain": 15.0, "whysub": sqrt(84.0)}
+	for k in wv:
+		for v in Ch3.WRONG_VALUES[k]:
+			ok(not is_equal_approx(Frac.to_float(_fq(v)), float(wv[k])), "ch3 %s wrong option value %s isn't the answer" % [k, v])
+	for k in ["floor", "raft", "ladder", "footings", "pens"]:
+		ok(Ch3.HINT.has(k) and Ch3.WHY.has(k) and Ch3.PRAISE.has(k), "ch3 %s has a hint, a why line and praise" % k)
+
+	# 5. Second looks (§8.1): every variant's answer and named errors from the design's table; none is the answer.
+	var table := {"sr1_floor": {"A": "13", "B": "15", "C": "20"}, "sr2_raft": {"A": "√20", "B": "√80", "C": "√30"}, "sr3_ladder": {"A": "10", "B": "41", "C": "17"},
+		"sr3_post": {"A": "12", "B": "24", "C": "8"}, "sr4_pen": {"A": "0.7", "B": "5/6", "C": "1.2"}}
+	var tenths := {"sr2_raft": {"A": "4.5", "B": "8.9", "C": "5.5"}}
+	var errs := {"sr1_floor": {"A": ["84.5", "-13"], "B": ["112.5", "-15"], "C": ["200", "-20"]},
+		"sr2_raft": {"A": ["10", "4", "5"], "B": ["40", "8", "9"], "C": ["15", "5", "6"]},
+		"sr3_ladder": {"A": ["14", "100"], "B": ["49", "1681"], "C": ["23", "289"]},
+		"sr3_post": {"A": ["8", "144", "√194"], "B": ["18", "576", "√674"], "C": ["4", "64", "√136"]},
+		"sr4_pen": {"A": ["0.07"], "B": ["5/36", "25/6"], "C": ["0.12"]}}
+	var err_tenths := {"sr3_post": {"A": "13.9", "B": "26.0", "C": "11.7"}}
+	for k in table:
+		ok(Ch3.LOOK_GIVER.has(k) and Ch3.LOOK_NAME.has(k) and Ch3.PIP_KEYS.has(k) and Ch3.LOOK_QUEST.has(k), "ch3 %s has a giver, a name, a pip and a quest" % k)
+		for v in Ch3.VARIANTS:
+			var a := Ch3.look_answer(k, v)
+			ok(Ch3.matches(Ch3.read(a), table[k][v]) and Ch3.matches(Ch3.read(table[k][v]), a), "ch3 %s %s is %s, design says %s" % [k, v, a, table[k][v]])
+			ok(str(Ch3.LOOK_PROMPT.get(k + v, "")) != "" and Ch3.look_why(k, v) != "", "ch3 %s %s has a prompt and a why line" % [k, v])
+			if tenths.has(k):
+				ok(Frac.eq(Ch3.tenth(Ch3.radicand(a)), _fq(tenths[k][v])) and rc.call(tenths[k][v], a).state == "right", "ch3 %s %s: the tenth %s" % [k, v, tenths[k][v]])
+			var tr := Ch3.look_traps(k, v)
+			ok(tr.size() == errs[k][v].size(), "ch3 %s %s: %d named errors" % [k, v, errs[k][v].size()])
+			for i in tr.size():
+				ok(Ch3.matches(Ch3.read(str(tr[i][0])), errs[k][v][i]), "ch3 %s %s: named error %s is %s" % [k, v, tr[i][0], errs[k][v][i]])
+				ok(not Ch3.matches(Ch3.read(str(tr[i][0])), a), "ch3 %s %s: named error %s isn't the answer" % [k, v, tr[i][0]])
+				ok(str(tr[i][1]) != "", "ch3 %s %s: named error has a line" % [k, v])
+				if Ch3.LOOK_ROOT.has(k):
+					var r: Dictionary = rc.call(Ch3.spec_typed(str(tr[i][0])), a, tr)
+					ok(r.state == "trap" and r.line == str(tr[i][1]), "ch3 %s %s: %s gives its own line (%s)" % [k, v, tr[i][0], r.state])
+				else:
+					var c := Frac.check(str(tr[i][0]), Ch3.F(a))
+					ok(not c.ok and not c.empty and not c.close, "ch3 %s %s: %s is judged wrong" % [k, v, tr[i][0]])
+			if err_tenths.has(k):
+				var r2: Dictionary = rc.call(err_tenths[k][v], a, tr)
+				ok(r2.state == "trap" and r2.line == Ch3.L_POST_ADD, "ch3 %s %s: %s (the added squares' tenth) is the named error" % [k, v, err_tenths[k][v]])
+	ok(rc.call("9", "√80", Ch3.look_traps("sr2_raft", "B")).line == Ch3.L_RAFT_HIGH, "ch3 raft B: 9 (also a neighbouring tenth) gets its named error")
+
+	# 6. Bridgecraft seeds: the answer fits; one unit (or, irrational, two tenths) either side is too short / too long;
+	#    the neighbouring tenths are close; a + b is too long with its own line; c² unrooted has its line.
+	var n_draws := 0
+	var irr_n := 0
+	var free_n := 0
+	var kinds := {}
+	for sid in Ch3.SPOTS:
+		for seed in 300:
+			var visit := seed % 6
+			var nums := Ch3.spot_numbers(sid, visit, seed)
+			n_draws += 1
+			var ans := str(nums.answer)
+			var val := Ch3.spec_value(ans)
+			kinds[nums.kind] = true
+			if visit == 0:
+				ok(nums.kind == Ch3.SPOTS[sid].kind, "%s: the first visit is the spot's kind" % sid)
+			if Ch3.SPOTS[sid].get("irr", false):
+				ok(Ch3.irrational(ans), "%s: always an irrational seed" % sid)
+			else:
+				free_n += 1
+				irr_n += 1 if Ch3.irrational(ans) else 0
+			ok(Ch3.irrational(ans) == bool(nums.irr), "%s: irr matches the answer (%s)" % [sid, ans])
+			var right: Dictionary = rc.call(Ch3.spec_typed(ans), ans)
+			ok(right.state == "right" and Ch3.spot_judge(nums, right.inp) == "" and Ch3.spot_side(nums, right.inp) == 0, "%s: the answer %s fits" % [sid, ans])
+			match str(nums.kind):
+				"span":
+					ok(Frac.eq(Ch3.radicand(ans), [nums.a * nums.a + nums.b * nums.b, 1]), "%s: span a² + b²" % sid)
+					var ab := Ch3.read(str(nums.a + nums.b))
+					ok(Ch3.spot_judge(nums, ab) == Ch3.L_CORNER and Ch3.spot_side(nums, ab) == 1, "%s: a + b is walking round the corner, too long" % sid)
+				"drop":
+					ok(Frac.eq(Ch3.radicand(ans), [nums.c * nums.c - nums.a * nums.a, 1]) and nums.a < nums.c, "%s: drop c² − a²" % sid)
+					ok(Ch3.spot_side(nums, Ch3.read(str(nums.c + nums.a))) == 1, "%s: the sides added are too long" % sid)
+				"deck":
+					ok(Frac.eq(Ch3.radicand(ans), nums.area), "%s: deck side² is the area" % sid)
+			if not nums.irr and str(nums.kind) != "deck":
+				ok(val <= 40.0 and is_equal_approx(val, roundf(val)), "%s: a triple's length, at most 40" % sid)
+			var step := 0.2 if Ch3.irrational(ans) else (0.1 if str(nums.kind) == "deck" else 1.0)
+			var tv := float(round(val * 10.0)) / 10.0 if Ch3.irrational(ans) else val
+			var lo := Ch3.read("%.2f" % (tv - step))
+			var hi := Ch3.read("%.2f" % (tv + step))
+			ok(Ch3.spot_side(nums, lo) == -1 and Ch3.spot_judge(nums, lo).contains("Too short"), "%s: %s is too short for %s" % [sid, "%.2f" % (tv - step), ans])
+			ok(Ch3.spot_side(nums, hi) == 1 and Ch3.spot_judge(nums, hi).contains("Too long"), "%s: %s is too long for %s" % [sid, "%.2f" % (tv + step), ans])
+			if Ch3.irrational(ans):
+				for d in [-0.1, 0.1]:
+					ok(rc.call("%.1f" % (tv + d), ans).state == "close", "%s: the neighbouring tenth %.1f is close" % [sid, tv + d])
+				ok(rc.call(_tenth_s(tv), ans).state == "right", "%s: the tenth %s fits" % [sid, _tenth_s(tv)])
+			var rad := Ch3.radicand(ans)
+			if not is_equal_approx(Frac.to_float(rad), val):
+				var j := Ch3.spot_judge(nums, Ch3.read(Frac.dec_text(rad).replace("−", "-")))
+				ok(j == Ch3.L_UNROOTED or j == Ch3.L_CORNER, "%s: c² left unrooted (%s)" % [sid, j])
+			var bw: Dictionary = Ch3.root_check(Ch3.spot_bot_wrong(nums), ans, [], func(inp): return Ch3.spot_judge(nums, inp))
+			ok(bw.state == "wrong" and str(bw.line) != "", "%s: the test player's wrong length is judged (%s for %s)" % [sid, Ch3.spot_bot_wrong(nums), ans])
+			ok(Ch3.spot_prompt(nums) != "" and Ch3.spot_reveal(nums).contains(Ch3.length_text(ans)), "%s: prompt and reveal" % sid)
+	ok(kinds.has("span") and kinds.has("drop") and kinds.has("deck"), "ch3 all three kinds are drawn")
+	var share := float(irr_n) / float(free_n)
+	ok(share > 0.22 and share < 0.45, "ch3 about one seed in three is irrational (%.2f)" % share)
+	var sp := {"kind": "span", "a": 6, "b": 8, "c": 0, "area": [0, 1], "irr": false, "answer": "10"}
+	ok(Ch3.spot_prompt(sp) == "The ledge is 6 m up and 8 m across. How long a beam?" and Ch3.spot_reveal(sp) == "Orrin's voice: \"10. Square, add, then one root.\"", "ch3 span words")
+	ok(Ch3.spot_judge(sp, Ch3.read("9")) == Ch3.L_SHORT and Ch3.spot_judge(sp, Ch3.read("11")) == Ch3.L_LONG_SPAN and Ch3.spot_judge(sp, Ch3.read("14")) == Ch3.L_CORNER
+		and Ch3.spot_judge(sp, Ch3.read("100")) == Ch3.L_UNROOTED, "ch3 span: 9 short, 11 overhangs, 14 round the corner, 100 unrooted")
+	var dp := {"kind": "drop", "a": 5, "b": 0, "c": 13, "area": [0, 1], "irr": false, "answer": "12"}
+	ok(Ch3.spot_judge(dp, Ch3.read("11")) == Ch3.L_SHORT_DROP and Ch3.spot_judge(dp, Ch3.read("13")) == Ch3.L_LONG and Ch3.spot_reveal(dp).ends_with("Square, take away, then one root.\""), "ch3 drop words")
+	var dk := {"kind": "deck", "a": 0, "b": 0, "c": 0, "area": [49, 100], "irr": false, "answer": "0.7"}
+	ok(Ch3.spot_prompt(dk) == "A square landing of 0.49 m² fits the gap. How long is its side?", "ch3 deck words")
+
+	# 7. The charge: five pips from first tries, marks and second looks, never above five; the lock; the gorge wall's five.
+	var S := {"answers": {}, "flags": {}, "sr": {"spot_pips": 0, "rings_right": 0, "looks": {}}}
+	ok(Ch3.pips(S) == 0 and Ch3.PIPS == 5 and Ch3.PIP_KEYS.size() == 5, "ch3 five pips, none yet")
+	for k in Ch3.PIP_KEYS:
+		S.answers[k] = {"tier": "first"}
+	ok(Ch3.pips(S) == 5 and Ch3.pip_text(5) == "●●●●●", "ch3 five first tries, five pips")
+	S.sr.spot_pips = 2
+	ok(Ch3.pips(S) == 5, "ch3 never above five")
+	S.answers.sr2_raft.tier = "second"
+	S.answers.sr4_pen.tier = "later"
+	S.sr.spot_pips = 1
+	ok(Ch3.pips(S) == 4 and Ch3.pip_text(4) == "●●●●○", "ch3 3 first tries + 1 mark = 4")
+	ok(not Ch3.look_open(S, "sr2_raft", "2026-11-15"), "ch3 no second looks before the bridge is built")
+	S.flags.rune3_broken = true
+	ok(Ch3.look_open(S, "sr2_raft", "2026-11-15") and not Ch3.look_open(S, "sr1_floor", "2026-11-15"), "ch3 a missed pip opens a look once the bridge is built")
+	Ch3.look_result(S, "sr2_raft", "A", "later", "2026-11-15")
+	ok(not Ch3.look_open(S, "sr2_raft", "2026-11-15") and Ch3.look_variant(S, "sr2_raft") == "B", "ch3 a miss locks; next is B")
+	S.sr.rings_right = 1
+	ok(Ch3.look_open(S, "sr2_raft", "2026-11-15"), "ch3 a Bridgecraft mark opens it")
+	Ch3.look_result(S, "sr2_raft", "B", "second", "2026-11-15")
+	ok(Ch3.look_open(S, "sr2_raft", "2026-11-16") and not Ch3.look_open(S, "sr2_raft", "2026-11-15"), "ch3 a later date opens it")
+	Ch3.look_result(S, "sr2_raft", "C", "first", "2026-11-16")
+	ok(Ch3.look_passed(S, "sr2_raft") and Ch3.look_pips(S) == 1 and Ch3.pips(S) == 5, "ch3 right first time: a pip back, five")
+	ok(S.answers.sr2_raft.tier == "second" and Ch3.look_text(S, "sr2_raft").ends_with("recharged on a second look (variant C, try 1)"), "ch3 the first try stays on the report")
+
+	# 8. The report, the save, the title.
+	for c in Ch3.CODES:
+		for k in c[2]:
+			ok(Ch3.LABEL.has(k), "ch3 %s has a report label" % k)
+	ok(Ch3.label("sr1_floor") == "SR1 · √144 on the floor" and Ch3.label("rune3_predict") == "Predicted the cable" and Ch3.label("sr4_rune_fix2") == "SR4 · The 8–15 cable", "ch3 labels")
+	ok(not Ch3.keys().has("sr4_half") and not Ch3.keys().has("pe3_cure"), "ch3 9^½ is not recorded")
+	var G = load("res://games/realm/game.gd").new()
+	var C3 := {"answers": {"sr1_floor": {"tier": "first", "label": "x"}, "sr3_ladder": {"tier": "second", "label": "x"}, "pe3_cure": {"tier": "first", "label": "x"},
+			"rune3_predict": {"tier": "first", "label": "x"}, "sr3_rune_fix": {"tier": "later", "label": "x"}},
+		"typed": {"sr1_pell": {"prompt": "p", "text": "t"}, "pe1_pell": {"prompt": "p", "text": "t"}}, "log": [{"day": 1, "text": "ch2"}, {"day": 1, "text": "ch3"}],
+		"rn": {"gate_wait": -1, "rune_stage": 1, "rune_losses": 0, "spot_visits": {}, "spot_pips": 0, "spot_first": 0, "spots_used": {}},
+		"pe": {"gate_wait": -1, "rune_stage": 1, "rune_losses": 0, "spot_visits": {}, "spot_pips": 0, "spot_first": 0, "spots_used": {}, "looks": {}},
+		"sr": {"gate_wait": -1, "rune_stage": 3, "rune_losses": 1, "spot_visits": {}, "spot_pips": 0, "spot_first": 0, "spots_used": {"bridge_race": 2},
+			"rings_right": 0, "looks": {}, "balance_used": {"spot_pond": 1}, "growth_used": {"growth_hedge": 1}, "log_from": 1}, "chapter": 3,
+		"flags": {"ch2": true, "ch3": true, "sigil3": true, "at_bridge3": true}, "inv": {}, "seed": 3}
+	ok(G.validate(C3), "ch3 save validates")
+	var C4 := C3.duplicate(true)
+	C4.erase("sr")
+	ok(not G.validate(C4), "ch3 save without S.sr does not validate")
+	ok(G.report_keep(C3, "answer", "sr1_floor") and not G.report_keep(C3, "answer", "pe3_cure"), "ch3 report: Chapter 3's answers only")
+	ok(not G.report_keep(C3, "log", 0) and G.report_keep(C3, "log", 1) and not G.report_keep(C3, "typed", "sr1_pell"), "ch3 report: log from Chapter 3; typed in its own rows")
+	var txt := JSON.stringify(G.report(C3))
+	ok(txt.contains("SR1 Perfect squares and principal square roots") and txt.contains("√144 on the floor: first try") and txt.contains("Bridgecraft charge: 1 of 5")
+		and txt.contains("What √ means, for Pell") and txt.contains("Not yet (1 flares so far)") and txt.contains("The race crossing ×2")
+		and txt.contains("the mill pond ×1") and txt.contains("The hedge gap ×1") and txt.contains("The 9–12 cable"), "ch3 report rows: " + txt.substr(0, 300))
+	ok(not txt.contains("pe3_cure") and not txt.contains("Product of powers"), "ch3 report leaves Chapter 2 out")
+	ok(G.summary(C3).chapter == 3 and G.hud(C3)[0].label == "Chapter 3" and G.hud(C3)[2].label == "Bridgecraft", "ch3 summary and hud")
+	ok(G.where("mags", C3) == null and G.where("bram", C3) == null, "ch3 Mags and Bram not on the map before their quests")
+	var g2 := {"done": true, "S": {"chapter": 2, "flags": {}}}
+	var tb3: Array = G.title_buttons(g2, [["Continue", "continue", true], ["New game", "new"]])
+	ok(tb3[1][1] == "game:ch3" and tb3[1][0] == "Go on to Chapter 3", "title after Chapter 2 offers Chapter 3")
+	ok(G.title_buttons({"done": true, "S": {"chapter": 3, "flags": {}}}, [1, 2]) == [1, 2], "title after Chapter 3: unchanged")
+	ok(G.title_buttons({"done": true, "S": {"flags": {}}}, [1, 2])[1][1] == "game:ch2", "title after Chapter 1 still offers Chapter 2")
+	ok((await G.title_pick("ch3", g2, false)) == g2 and int(g2.S.want_ch) == 3, "title pick: go on to Chapter 3 with the same save")
+	ok((await G.title_pick("ch3new", null, false)) == null and G._want_chapter == 3, "title pick: start at Chapter 3")
+	var look: Dictionary = G.my_look({"flags": {"hat": "emberdale"}}, {"skin": 1})
+	ok(look.wear.hat == "emberdale" and look.model == G.HERO and not G.my_look({"flags": {}}, {"skin": 1}).has("wear"), "ch3 the hat is worn once chosen")
+	return n_draws
+
+
+static func _tenth_s(v: float) -> String:
+	return "%.1f" % v
+
+
 ## The report's "What I decided" rows: each log line carries the name of the quest or scene it came from (T-043).
 func _log_names() -> void:
 	const Story = preload("res://engine/core/story.gd")
@@ -537,3 +790,26 @@ func _log_names() -> void:
 	for nm in names:
 		ok(not nm.begins_with("Part ") and known.has(nm), "log: row named \"%s\"" % nm)
 	DirAccess.remove_absolute(path)
+	# Chapter 3: every step has a name; an auto=second play with every Bridgecraft spot (second looks too) names every row
+	G._chapter = 3
+	for st in G.steps():
+		var n := str(st).split(":")[0]
+		ok(n.begins_with("gate") or G.STEP_NAME.has(n), "log: ch3 step %s has a name" % n)
+	var path3 := ProjectSettings.globalize_path("user://test_realm_ch3_report.html")
+	DirAccess.remove_absolute(path3)
+	var out3 := []
+	OS.execute(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--", "game=realm", "debug=1",
+		"chapter=3", "auto=second", "spots=1", "quit=1", "report=" + path3], out3, true)
+	var html3 := FileAccess.get_file_as_string(path3)
+	ok(html3 != "" and not str(out3).contains("SCRIPT ERROR"), "log: the Chapter 3 play ran and wrote its report")
+	ok(html3.contains("SR3 The Pythagorean theorem") and html3.contains("Why the cable is 15 m, for Mags") and html3.contains("Bridgecraft charge: 5 of 5")
+		and not html3.contains("PE3") and not html3.contains("RN2"), "log: the Chapter 3 report shows Chapter 3 only")
+	var at3 := html3.find("<h2>What I decided</h2>")
+	var names3 := []
+	for m in rx.search_all(html3.substr(maxi(at3, 0))):
+		names3.append(m.get_string(1).xml_unescape())
+	known.append("The gorge wall")
+	ok(at3 >= 0 and names3.size() >= 12, "log: the Chapter 3 play logged %d lines" % names3.size())
+	for nm in names3:
+		ok(not nm.begins_with("Part ") and known.has(nm), "log: ch3 row named \"%s\"" % nm)
+	DirAccess.remove_absolute(path3)
