@@ -213,6 +213,14 @@ static func inspect(T, o: Dictionary) -> String:
 	var build := func(p: Dictionary, done: Callable) -> void:
 		var body: VBoxContainer = p.body
 		body.add_child(T.ui.rich(T.fill(str(o.intro))))
+		if o.get("ref") is Callable or (o.get("ref") is String and str(o.get("ref", "")) != ""):
+			body.add_child(T.ui.label(str(o.get("refLabel", "Reference")), "Kicker"))
+			if o.get("ref") is Callable:
+				var rv: VBoxContainer = T.ui.vbox(4)
+				o.ref.call(rv)
+				body.add_child(rv)
+			else:
+				body.add_child(T.ui.rich(T.fill(str(o.ref))))
 		body.add_child(T.ui.label(str(o.get("find", "Tap every problem.")), "Strong"))
 		var g := GridContainer.new()
 		g.columns = int(o.get("cols", 2))
@@ -1183,3 +1191,10 @@ static func notes(T, body: Control, list: Array) -> void:
 static func _clear(n: Node) -> void:
 	for c in n.get_children():
 		c.queue_free()
+
+
+
+static func _strip_tags(t: String) -> String:
+	var re := RegEx.new()
+	re.compile("<[^>]+>")
+	return re.sub(t, "", true)

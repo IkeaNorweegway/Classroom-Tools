@@ -2,7 +2,7 @@
 # game=payday runs Payday (CEFL 7 Income and Tax); game=careerday runs Career Day (CEFL 7 Labour Market); otherwise CEFL Town. To make a new game, write games/<name>/game.gd and add it here.
 extends Node
 
-const GAMES := {"town": "res://games/cefl_town/game.gd", "demo": "res://games/demo_cafe/game.gd", "payday": "res://games/payday/game.gd", "careerday": "res://games/careerday/game.gd", "tworoads": "res://games/tworoads/game.gd", "gardencrew": "res://games/gardencrew/game.gd", "realm": "res://games/realm/game.gd", "gethired": "res://games/gethired/game.gd", "pathwaypitch": "res://games/pathwaypitch/game.gd", "pitchit": "res://games/pitchit/game.gd"}
+const GAMES := {"town": "res://games/cefl_town/game.gd", "demo": "res://games/demo_cafe/game.gd", "payday": "res://games/payday/game.gd", "careerday": "res://games/careerday/game.gd", "tworoads": "res://games/tworoads/game.gd", "gardencrew": "res://games/gardencrew/game.gd", "jobshowdown": "res://games/jobshowdown/game.gd", "growit": "res://games/growit/game.gd", "realm": "res://games/realm/game.gd", "gethired": "res://games/gethired/game.gd", "pathwaypitch": "res://games/pathwaypitch/game.gd", "pitchit": "res://games/pitchit/game.gd"}
 
 
 func _ready() -> void:
