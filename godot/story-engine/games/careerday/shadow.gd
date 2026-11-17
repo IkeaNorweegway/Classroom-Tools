@@ -85,6 +85,10 @@ func _floor(f: String) -> void:
 			"plans": {"stand": Vector2i(3, 5), "tile": Vector2i(3, 6)}, "owner": {"stand": Vector2i(9, 6), "tile": Vector2i(9, 7)}}
 
 
+func prepare(p: int) -> void:
+	_floor(str(twists()[clampi(p - 1, 0, 2)].floor))
+
+
 func setup(st: Dictionary) -> void:
 	_floor(str(tw(st, "floor", "ward")))
 	st.tasks = {}            # station id → { text, skill, t, left }

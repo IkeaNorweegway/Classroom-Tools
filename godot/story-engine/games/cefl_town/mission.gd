@@ -23,6 +23,67 @@ var _mail_btn = null
 var _mail_busy := false
 
 
+var _table_patched := false
+
+## Every mission plans at the kitchen table at home (v1's placeObjects).
+func maps() -> Dictionary:
+	var m: Dictionary = super.maps()
+	if not _table_patched:
+		_table_patched = true
+		for p in m.home.props:
+			if p.k == "desk":
+				p.id = "table"
+				p.label = "Kitchen table"
+	return m
+
+
+## The mission's game on its own floor (engine/live_shift.gd): the intro card (Start or Skip), the floor, the end card.
+## o = { title, stakes (what great / ok / poor means), back: [map, x, y]? } → "great" | "ok" | "poor" | "skip".
+## The job model picks its floor from the twist in setup(); call J.prepare(p) first if the intro needs the place.
+func play_floor(T, J, p: int, who: String, o: Dictionary) -> String:
+	if J.has_method("prepare"):
+		J.prepare(p)
+	var tw: Dictionary = J.twists()[p - 1]
+	var hold := {}
+	var go = await T.box("shift_intro", str(o.title), func(bx, done):
+		hold.done = done
+		var body: VBoxContainer = bx.body
+		body.add_child(T.ui.label(str(tw.name), "Kicker"))
+		body.add_child(T.ui.label(str(tw.line), "Strong"))
+		for l in J.controls:
+			body.add_child(T.ui.label("• " + str(l)))
+		body.add_child(T.ui.label("About %s. %s" % ["a minute and a half" if float(tw.get("len", 120.0)) < 100.0 else "two minutes", "In Gentle mode the clock slows while a work card is open, and a gold arrow shows what to do next." if T.mode() == "gentle" else "Real mode: full speed, no arrow."], "Muted"))
+		body.add_child(T.ui.label(str(o.stakes), "Muted"))
+		bx.foot.add_child(T.ui.button("Skip", false, func(): done.call("skip")))
+		var sb: Button = T.ui.button("Start", true, func(): done.call("start"))
+		bx.foot.add_child(sb)
+		sb.call_deferred("grab_focus"),
+		func(_how): hold.done.call("start"), J.place)
+	if go != "start":
+		return "skip"
+	var back: Array = o.get("back", [T.world.map.id, T.world.me.tile.x, T.world.me.tile.y])
+	var st: Dictionary = await T.live_shift(J, {"seed": int(T.S.seed) * 10 + p + 100 * int(o.get("n", 0)), "real": T.mode() == "real", "p": p,
+		"boss": {"id": who, "look": T.people_def[who].look}, "boss_at": J.boss_at, "hour": J.hour})
+	var t: String = J.tier(st)
+	T.go(str(back[0]), int(back[1]), int(back[2]), "up")
+	await T.box("shift_end", "%s: %s" % [J.name, {"great": "Great", "ok": "Steady", "poor": "Rough"}[t]], func(bx, done):
+		hold.done = done
+		var body: VBoxContainer = bx.body
+		body.add_child(T.ui.label("Done right: %d   ·   Mistakes: %d   ·   Missed: %d" % [int(st.good), int(st.bad), int(st.lost)], "Strong"))
+		body.add_child(T.ui.label(J.earn_line(st)))
+		var tip: String = J.tip_line(st)
+		if tip != "" and t != "great":
+			body.add_child(T.ui.label("Next time: " + tip, "Muted"))
+		var ok: Button = T.ui.button("Continue", true, func(): done.call(true))
+		bx.foot.add_child(ok)
+		ok.call_deferred("grab_focus"),
+		func(_how): hold.done.call(true), J.place)
+	return t
+
+
+const GAME_TIER := {"great": "first", "ok": "second", "poor": "later"}   # a help request's game, on the pay rule
+
+
 func chapters() -> Array: return []
 func init_state(_ms: Dictionary) -> void: pass
 func idle(_pid: String, _S: Dictionary, _T) -> Variant: return null

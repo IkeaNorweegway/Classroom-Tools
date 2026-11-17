@@ -236,10 +236,6 @@ func maps() -> Dictionary:
 	var m: Dictionary = super.maps()
 	if not _patched:
 		_patched = true
-		for p in m.home.props:
-			if p.k == "desk":
-				p.id = "table"
-				p.label = "Kitchen table"
 		m.library.props.append({"k": "board", "x": 5, "y": 1, "w": 1, "id": "pathwall", "label": "The Path Wall", "solid": true})
 		m.downtown.props.append({"k": "stall", "x": 53, "y": 28, "w": 2, "color": "#e8892a", "id": "quizbooth", "label": "Coach Max’s quiz booth", "solid": true})
 	return m
@@ -336,45 +332,9 @@ var _shadow_model = null
 func _shadow(T, p: int, who: String, help: bool) -> String:
 	if _shadow_model == null:
 		_shadow_model = Shadow.new()
-	var J = _shadow_model
-	var tw: Dictionary = J.twists()[p - 1]
-	J._floor(str(tw.floor))   # the place, the boss's spot and the floor before the intro card reads them
-	var nm: String = T.people_def[who].name
-	var hold := {}
-	var go = await T.box("shift_intro", "Job shadow: " + ("an extra hour with " if help else "a busy hour with ") + nm, func(bx, done):
-		hold.done = done
-		var body: VBoxContainer = bx.body
-		body.add_child(T.ui.label(str(tw.name), "Kicker"))
-		body.add_child(T.ui.label(str(tw.line), "Strong"))
-		for l in J.controls:
-			body.add_child(T.ui.label("• " + str(l)))
-		body.add_child(T.ui.label("About a minute and a half. %s" % ("In Gentle mode the clock slows while a work card is open, and a gold arrow shows the most urgent task." if T.mode() == "gentle" else "Real mode: full speed, no arrow."), "Muted"))
-		body.add_child(T.ui.label(("Great: full pay   Steady: half pay   Rough: thanks only" if help else "Great: a skill star for your growth plan. Skipping is okay: you just won’t earn a star."), "Muted"))
-		bx.foot.add_child(T.ui.button("Skip", false, func(): done.call("skip")))
-		var sb: Button = T.ui.button("Start", true, func(): done.call("start"))
-		bx.foot.add_child(sb)
-		sb.call_deferred("grab_focus"),
-		func(_how): hold.done.call("start"), J.place)
-	if go != "start":
-		return "skip"
-	var back: Dictionary = {"map": T.world.map.id, "x": T.world.me.tile.x, "y": T.world.me.tile.y}
-	var st: Dictionary = await T.live_shift(J, {"seed": int(T.S.seed) * 10 + p + (100 * int(ms(T.S).help_done.size()) if help else 0), "real": T.mode() == "real", "p": p,
-		"boss": {"id": who, "look": T.people_def[who].look}, "boss_at": J.boss_at, "hour": J.hour})
-	var t: String = J.tier(st)
-	T.go(back.map, int(back.x), int(back.y), "up")
-	await T.box("shift_end", "Job shadow: %s" % {"great": "Great", "ok": "Steady", "poor": "Rough"}[t], func(bx, done):
-		hold.done = done
-		var body: VBoxContainer = bx.body
-		body.add_child(T.ui.label("Skills named right: %d   ·   Wrong skill: %d   ·   Tasks missed: %d" % [int(st.good), int(st.bad), int(st.lost)], "Strong"))
-		body.add_child(T.ui.label(J.earn_line(st)))
-		var tip: String = J.tip_line(st)
-		if tip != "" and t != "great":
-			body.add_child(T.ui.label("Next time: " + tip, "Muted"))
-		var ok: Button = T.ui.button("Continue", true, func(): done.call(true))
-		bx.foot.add_child(ok)
-		ok.call_deferred("grab_focus"),
-		func(_how): hold.done.call(true), J.place)
-	return t
+	return await play_floor(T, _shadow_model, p, who, {"title": "Job shadow: " + ("an extra hour with " if help else "a busy hour with ") + str(T.people_def[who].name),
+		"stakes": "Great: full pay   Steady: half pay   Rough: thanks only" if help else "Great: a skill star for your growth plan. Skipping is okay: you just won’t earn a star.",
+		"n": ms(T.S).help_done.size() if help else 0})
 
 
 func solo_shadow(T) -> void:
@@ -794,7 +754,7 @@ func help(T, hid: String, seed: int) -> String:
 			return g
 		"lm-shadow":
 			var t := await _shadow(T, 3, "nurse", true)
-			return {"great": "first", "ok": "second", "poor": "later"}.get(t, "")
+			return GAME_TIER.get(t, "")
 		"lm-fit":
 			var f := fit_task(seed)
 			return str((await T.ask("dev", _fit_q("Dev’s cousin", f.me, f.opts, f.ans), "help-fit", "Help: check a career’s fit")).tier)
