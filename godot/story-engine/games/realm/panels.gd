@@ -1214,11 +1214,11 @@ static func square_tiles(T, o: Dictionary) -> bool:
 		if o.get("cables", false):
 			pic = sketch(210, func(c): _draw_cables(c, ui.font, a, b, st.filled.size() >= boxes.size()))
 		else:
-			pic = sketch(250, func(c):
-				var fills := ["?", "?", "?"]
+			pic = sketch(215, func(c):
+				var fills := ["%s² = ?" % _num_text(a), "%s² = ?" % _num_text(b), "?"]
 				for i in 3:
 					if st.filled.has(i):
-						fills[i] = str(boxes[i][1])
+						fills[i] = ("%s² = %s" % [_num_text(a) if i == 0 else _num_text(b), boxes[i][1]]) if i < 2 else str(boxes[i][1])
 				var lab := [_num_text(a), _num_text(b), str(boxes[3][1]) if st.filled.has(3) else "?"]
 				_draw_tri(c, ui.font, a, b, lab, true, fills))
 		body.add_child(pic)
@@ -1373,16 +1373,13 @@ static func _draw_tri(c: Control, font: Font, a: float, b: float, labels: Array,
 			c.draw_polyline(poly, Color("#6b5a40"), 1.5, true)
 			var ctr: Vector2 = (sqs[i][0] + sqs[i][2]) / 2.0
 			if i < fills.size():
-				c.draw_string(font, ctr + Vector2(-40, 7), str(fills[i]), HORIZONTAL_ALIGNMENT_CENTER, 80, 20, INK)
+				c.draw_string(font, ctr + Vector2(-50, 2), str(fills[i]), HORIZONTAL_ALIGNMENT_CENTER, 100, 17, INK)
+				c.draw_string(font, ctr + Vector2(-50, 22), "side " + str(labels[i]), HORIZONTAL_ALIGNMENT_CENTER, 100, 14, COPPER.darkened(0.3) if i == 2 else Color("#6b665d"))
 	c.draw_colored_polygon(PackedVector2Array([R, Tp, B]), Color("#efe2c6"))
 	c.draw_polyline(PackedVector2Array([R, Tp, B, R]), INK, 3.0, true)
 	var m := 12.0
 	c.draw_polyline(PackedVector2Array([R + Vector2(m, 0), R + Vector2(m, -m), R + Vector2(0, -m)]), INK, 1.5)
-	if squares:
-		c.draw_string(font, (R + Tp) / 2.0 + Vector2(8, 5), str(labels[0]), HORIZONTAL_ALIGNMENT_LEFT, 60, 17, INK)
-		c.draw_string(font, (R + B) / 2.0 + Vector2(-30, -8), str(labels[1]), HORIZONTAL_ALIGNMENT_CENTER, 60, 17, INK)
-		c.draw_string(font, (Tp + B) / 2.0 + Vector2(-60, -6), str(labels[2]), HORIZONTAL_ALIGNMENT_CENTER, 60, 18, COPPER.darkened(0.3))
-	else:
+	if not squares:   # (with squares, each side's length is written in its square)
 		c.draw_string(font, (R + Tp) / 2.0 + Vector2(-86, 5), str(labels[0]), HORIZONTAL_ALIGNMENT_RIGHT, 80, 17, INK)
 		c.draw_string(font, (R + B) / 2.0 + Vector2(-40, 22), str(labels[1]), HORIZONTAL_ALIGNMENT_CENTER, 80, 17, INK)
 		c.draw_string(font, (Tp + B) / 2.0 + Vector2(8, -6), str(labels[2]), HORIZONTAL_ALIGNMENT_LEFT, 90, 18, COPPER.darkened(0.3))
