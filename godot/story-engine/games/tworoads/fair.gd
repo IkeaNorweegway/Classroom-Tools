@@ -12,7 +12,7 @@ const WHY := {"university": "Degrees, theory and research happen at a university
 const ASKS := [   # v1's Campus Fair cards
 	["I want a 4-year degree", "university"], ["I want to study theory and do research", "university"], ["I want to become a teacher", "university"], ["I want to become a registered nurse", "university"], ["Lectures, essays and a bachelor’s degree, please", "university"], ["I want to be a pharmacist someday", "university"],
 	["I want a 2-year hands-on diploma", "college"], ["I want to be a vet tech", "college"], ["I want to be an early childhood educator", "college"], ["Small classes and labs, about 2 years", "college"], ["I want a 1-year certificate", "college"], ["I want a hands-on computing diploma", "college"],
-	["I want to get paid while I learn", "apprenticeship"], ["I want to be an electrician", "apprenticeship"], ["I want to be a plumber", "apprenticeship"], ["Work on job sites, plus some weeks of classes", "apprenticeship"], ["I want to be a certified journeyperson", "apprenticeship"], ["I want to learn a trade from a boss on the job", "apprenticeship"]]
+	["I want to get paid while I learn", "apprenticeship"], ["I want to be an electrician", "apprenticeship"], ["I want to be a plumber", "apprenticeship"], ["Work on job sites, plus a few weeks of classes a year", "apprenticeship"], ["I want to become a certified journeyperson", "apprenticeship"], ["I want to learn a trade from a boss on the job", "apprenticeship"]]
 const QUEUE := [Vector2i(3, 7), Vector2i(2, 7), Vector2i(1, 7), Vector2i(1, 6)]
 const QMAX := 4
 

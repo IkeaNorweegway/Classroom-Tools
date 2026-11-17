@@ -4,8 +4,8 @@
 # You advise one family whose teen has two roads, and present at Pathways Night.
 # Model (v1's MODEL block): three families, each with two roads; true cost = total tuition + lost earnings ($2,400 a month in
 # school full-time, the project's figure; an apprentice loses only the weeks in class). Goal: the family takes your advice,
-# meaning at least 3 of 4 first-try answers to their questions at Pathways Night. The Campus Fair game (kit sortRush) counts
-# the visitors you help; it never changes the goal.
+# meaning at least 3 of 4 first-try answers to their questions at Pathways Night. The Campus Fair is a live floor
+# (games/tworoads/fair.gd: the School gym, visitors walked to the right booth); it never changes the goal.
 # Side story, "The road Tyler didn't take": Mo's nephew Tyler quit his electrician apprenticeship for a university program he
 # dislikes. Mo's worry (Ch 1) → Tyler's true cost (Ch 2) → the electrician shortage, and who told Tyler "university is the
 # only real choice": Mo himself (Ch 3) → at Pathways Night you show both roads fairly; Tyler goes back to his apprenticeship,
@@ -17,7 +17,7 @@
 # the task says so. Not in v2 yet: the Campus hoodie for the closet.
 extends "res://games/cefl_town/mission.gd"
 
-const GameKit = preload("res://games/cefl_town/panelgames/g7.gd")
+const Fair = preload("res://games/tworoads/fair.gd")
 
 # ── Model (no nodes). Money in cents. ──
 const LOST_PER_MONTH := 240000          # full-time work at $15 an hour: 40 h × 4 weeks × $15 (the project's figure)
@@ -59,16 +59,6 @@ const MARKET := [   # shortage or surplus (workbook Moment 3)
 	["Builders wait months to hire an electrician", "shortage", "More jobs than workers."], ["80 graduates apply for 2 museum jobs", "surplus", "More workers than jobs."],
 	["Daycares close rooms because they can’t hire staff", "shortage", "More jobs than workers."], ["A store gets 200 résumés for one cashier job", "surplus", "More workers than jobs."],
 	["Farms can’t find enough truck drivers at harvest", "shortage", "More jobs than workers."], ["Every film school grad applies for the same 3 jobs", "surplus", "More workers than jobs."]]
-const FAIR_RAW := [
-	["I want a 4-year degree", "university"], ["I want to study theory and do research", "university"], ["I want to become a teacher", "university"],
-	["I want to become a registered nurse", "university"], ["Lectures, essays and a bachelor’s degree, please", "university"], ["I want to be a pharmacist someday", "university"],
-	["I want a 2-year hands-on diploma", "college"], ["I want to be a vet tech", "college"], ["I want to be an early childhood educator", "college"],
-	["Small classes and labs, about 2 years", "college"], ["I want a 1-year certificate", "college"], ["I want a hands-on computing diploma", "college"],
-	["I want to get paid while I learn", "apprenticeship"], ["I want to be an electrician", "apprenticeship"], ["I want to be a plumber", "apprenticeship"],
-	["Work on job sites, plus a few weeks of classes a year", "apprenticeship"], ["I want to become a certified journeyperson", "apprenticeship"], ["I want to learn a trade from a boss on the job", "apprenticeship"]]
-const FAIR_WHY := {"university": "Degrees, theory and research happen at a university.",
-	"college": "Diplomas and certificates, hands-on and shorter, happen at a college or polytechnic.",
-	"apprenticeship": "Trades are learned on the job, paid, with classes each year."}
 const MYTHS := [
 	{"id": "onlyuni", "label": "Is university the only real choice?", "text": "My neighbour says university is the only real choice. Everything else is second best. True?", "opts": [
 		["No. University, college, polytechnic and apprenticeship can all lead to a good career.", 1, "Right. Different roads, different ways to learn."],
@@ -208,15 +198,6 @@ static func _sort_items(list: Array) -> Array:
 	for i in list.size():
 		out.append({"id": "i%d" % i, "text": list[i][0], "bin": list[i][1], "why": list[i][2] if list[i].size() > 2 else ""})
 	return out
-
-
-static func fair_cfg(seed: int, leave: bool) -> Dictionary:
-	var items := []
-	for i in FAIR_RAW.size():
-		items.append({"t": "“" + str(FAIR_RAW[i][0]) + "”", "bin": str(FAIR_RAW[i][1]), "why": FAIR_WHY[str(FAIR_RAW[i][1])]})
-	return {"id": "fair", "name": "Campus Fair", "bins": BOOTHS, "items": items, "win": [7500, 5500], "think": 1500,
-		"th": [[15, 6], [15, 6]], "scoreWord": "Visitors helped", "seed": seed, "secs": 60, "leave": leave,
-		"how": "[b]Campus Fair.[/b] Visitors tell you what they want. Send each one to the right booth: [b]University[/b], [b]College or polytechnic[/b], or [b]Apprenticeship[/b]."}
 
 
 # ── The mission ──
@@ -409,11 +390,23 @@ func usual(T) -> void:
 		"intro": "Sort each career by its usual pathway.", "bins": BOOTHS, "items": _sort_items(USUAL.slice(0, 6))})
 
 
-func fair_shift(T, key: String, n: int) -> void:
+# ── The Campus Fair on its own floor (twists: 1 the first fair, 2 the fair is back, 3 an extra shift for Ms. Cho) ──
+var _fair_model = null
+
+func _fair(T, p: int, help: bool) -> String:
+	if _fair_model == null:
+		_fair_model = Fair.new()
+	return await play_floor(T, _fair_model, p, "cho" if help else "haddad", {"title": "Campus Fair: " + ("an extra shift" if help else "the info table"),
+		"stakes": "Great: full pay   Steady: half pay   Rough: thanks only" if help else "It never changes Pathways Night. Skipping is okay.",
+		"n": ms(T.S).help_done.size() if help else 0})
+
+
+func fair_shift(T, key: String, p: int) -> void:
 	var m := ms(T.S)
 	if not (m.fair as Dictionary).has(key):
-		await GameKit.sort_rush(T, fair_cfg(int(T.S.seed) * 41 + n, false))
-		m.fair[key] = {"tier": GameKit.last.game, "score": GameKit.last.score}
+		var t := await _fair(T, p, false)
+		m.fair[key] = {"tier": t}
+		T.log_line("Campus Fair (%s): %s." % ["Chapter 1" if key == "ch1" else "Chapter 3", Kit.TIER_WORD.get(t, t)])
 		T.save()
 		T.refresh()
 	var t := str(m.fair[key].tier)
@@ -549,7 +542,7 @@ func market(T) -> void:
 
 func fair2(T) -> void:
 	await quest(T, "The Campus Fair is back at the School. Ms. Haddad needs you.", "haddad")
-	await fair_shift(T, "ch3", 3)
+	await fair_shift(T, "ch3", 2)
 
 
 func tyler3(T) -> void:
@@ -758,8 +751,7 @@ func help(T, hid: String, seed: int) -> String:
 			var q: Dictionary = TRADE_QS[seed % TRADE_QS.size()]
 			return Kit.askGrade(await T.ask("avery", q, "help-trade", "Help: " + str(q.label)))
 		"ps-fair":
-			await GameKit.sort_rush(T, fair_cfg(seed, true))
-			return GameKit.last.tier
+			return GAME_TIER.get(await _fair(T, 3, true), "")
 	return "later"
 
 
@@ -960,7 +952,7 @@ func report_rows(S: Dictionary) -> Array:
 		var fr := []
 		for k in m.fair:
 			var x: Dictionary = m.fair[k]
-			fr.append(["Chapter 1" if k == "ch1" else "Chapter 3", str(x.score), str(Kit.TIER_WORD.get(x.tier, x.tier))])
+			fr.append(["Chapter 1" if k == "ch1" else "Chapter 3", str(Kit.TIER_WORD.get(x.tier, x.tier))])
 		out.append({"title": "Campus Fair", "rows": fr})
 	var wrote := []
 	if S.typed.has("apprOffers"):
