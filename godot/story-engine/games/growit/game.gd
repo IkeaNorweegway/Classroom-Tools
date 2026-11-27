@@ -13,6 +13,7 @@
 # and the bank's red-flag card is named after you.
 # Simplifications (v1's): rates and prices are samples; Pot 1 earns interest on about half its money for the year; no fees
 # or taxes on interest. Not in v2 yet: the Money Fair lanyard for the closet.
+# The Interest Sprint is a live floor (games/growit/sprint.gd); it never changes your goals.
 extends "res://games/cefl_town/mission.gd"
 
 const GameKit = preload("res://games/cefl_town/panelgames/g8inc.gd")
@@ -378,8 +379,8 @@ func _sort_items(list: Array) -> Array:
 	return out
 
 
-# ── Interest Sprint (GameKit.quick_pick) ──
-func _sprint_make(r: Dictionary) -> Dictionary:
+# ── Interest Sprint ──
+static func _sprint_make(r: Dictionary) -> Dictionary:
 	var qs := [
 		func():
 			var P: int = _pick(r, [100, 200, 500, 1000])
@@ -411,28 +412,24 @@ func _sprint_make(r: Dictionary) -> Dictionary:
 	return {"q": x.q, "opts": opts, "ans": opts.find(x.r), "why": ""}
 
 
-func _sprint_cfg(seed: int, help: bool) -> Dictionary:
-	return {"id": "sprint", "kind": "quickPick", "name": "Interest Sprint" + (": an extra round" if help else ""), "seed": seed,
-		"seconds": 60, "leave": help, "scoreWord": "Right", "think": 3000, "th": [[11, 5], [11, 5]],
-		"how": "[b]Interest Sprint.[/b] Quick questions about interest, costs, and saving or investing. Tap the right answer.\n[i]A wrong answer costs a point. Round numbers only.[/i]",
-		"make": func(r, _real): return _sprint_make(r)}
-
-
 func _sprint(T, S: Dictionary, key: String, n: int) -> String:
 	var m := ms(S)
 	if not (m.sprints as Dictionary).has(key):
-		var seed := int(S.seed) * 71 + n
-		var tier: String = await GameKit.quick_pick(T, _sprint_cfg(seed, false))
-		m.sprints[key] = {"tier": tier}
+		var model = load("res://games/growit/sprint.gd").new()
+		var tier: String = await play_floor(T, model, 1 if key == "ch2" else 2, "sam", {"title": "Interest Sprint: at the bank",
+			"stakes": "It never changes your goals. Skipping is okay."})
+		var score := int(last_floor.get("good", 0)) if tier != "skip" else 0
+		m.sprints[key] = {"tier": tier, "score": score}
+		T.log_line("Interest Sprint (%s): %s, %d right." % ["Chapter 2" if key == "ch2" else "Chapter 3", Kit.TIER_WORD.get(tier, tier), score])
 		T.save()
 	var t := str(m.sprints[key].tier)
-	var line := "Change the percent to a decimal first. It helps."
-	if t == "first":
+	var line := "Another time!"
+	if t == "great":
 		line = "I’d tell you a joke about compound interest, but it builds slowly. Great sprint!"
-	elif t == "second":
+	elif t == "ok":
 		line = "Nice work!"
-	elif t == "":
-		line = "Another time!"
+	elif t == "poor":
+		line = "Change the percent to a decimal first. It helps."
 	await T.say("sam", line)
 	return t
 
@@ -953,8 +950,10 @@ func help(T, hid: String, seed: int) -> String:
 			var q: Dictionary = RISK_QS[seed % RISK_QS.size()]
 			return str((await T.ask("librarian", q, "help-risk", "Help: " + str(q.label))).get("tier", "later"))
 		"mm8-sprint":
-			var g2: String = await GameKit.quick_pick(T, _sprint_cfg(seed, true))
-			return Kit.gameGrade(g2)
+			var model = load("res://games/growit/sprint.gd").new()
+			var t: String = await play_floor(T, model, 3, "nurse", {"title": "Interest Sprint: an extra round",
+				"stakes": "Great: full pay   Steady: half pay   Rough: thanks only", "n": ms(T.S).help_done.size()})
+			return GAME_TIER.get(t, "")
 	return "later"
 
 
@@ -1050,7 +1049,8 @@ func plan_page(S: Dictionary) -> Array:
 
 
 func _grade_word(g: String) -> String:
-	return str(Kit.TIER_WORD.get({"first": "great", "second": "ok", "later": "poor", "": "skip"}.get(g, "poor"), ""))
+	var w := str({"first": "great", "second": "ok", "later": "poor", "": "skip"}.get(g, g))
+	return str(Kit.TIER_WORD.get(w, w))
 
 
 func report_rows(S: Dictionary) -> Array:
