@@ -608,6 +608,12 @@ def convert(wb):
         # ── Reflection ──
         if 'reflection' in kl or 'after' in kl:
             content_html = render_lines_to_html([l for l in sec_lines if l.strip()])
+            # Each item comes out as its own one-item <ol> (writing lines sit
+            # between them), so number them on: 1, 2, 3, 4 — not 1, 1, 1, 1.
+            _n = iter(range(1, 100))
+            content_html = re.sub(r'<ol>(?=<li>)',
+                                  lambda m: (lambda k: '<ol>' if k == 1 else f'<ol start="{k}">')(next(_n)),
+                                  content_html)
             body_parts.append(
                 f'<div class="reflection-block">'
                 f'<div class="meta-title">Reflection</div>'
