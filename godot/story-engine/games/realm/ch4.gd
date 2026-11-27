@@ -100,6 +100,14 @@ const MARKET_RATE_TRAPS := [["0.6", "That's the rise. Over how many hours?"], ["
 	["20/3", "That's hours per metre: run over rise. Rise over run gives metres per hour."],
 	["6.67", "That's hours per metre: run over rise. Rise over run gives metres per hour."],
 	["0.45", "That's 1.8 ÷ 4, the whole depth. The river was already 1.2 m at dawn; only the climb counts."]]
+
+## A rounded 20/3 (6.7, 6.667, 6.6667 …): within 1/20 of 20/3 gets the run-over-rise line. Exact 20/3 and 6.67 are traps already.
+static func market_rate_judge(v: Array) -> String:
+	var d: Array = Frac.sub(v, [20, 3])
+	if Frac.lt(d, [0, 1]):
+		d = Frac.neg(d)
+	return str(MARKET_RATE_TRAPS[2][1]) if Frac.lt(d, [1, 20]) else ""
+
 const MARKET_WHEN_TRAPS := [["16", "That's 2.4 ÷ 0.15, from an empty river. It was 1.2 m at dawn."],
 	["4", "Four hours after hour 4. What hour is that?"], ["2", "That's 2.4 ÷ 1.2. The river climbs by adding, not by doubling."]]
 
@@ -136,8 +144,12 @@ const FERRY_SAME_TRAPS := [["2.5", "That's 5 ÷ 2. Look along the table: where a
 # ════ The false rune (LR2 + LR3): the flood-gauge tower ════
 ## The true rule h = 0.4t + 0.1 (reaches the 4.1 m wall at hour 10); the plate reads the start and the slope swapped.
 static func rune_hours() -> Array: return F("10")                 # (4.1 − 0.1) ÷ 0.4
+const RUNE_TRUE := ["0.4", "0.1"]    # slope, start: h = 0.4t + 0.1 reaches 4.1 at hour 10
+const RUNE_PLATE := ["0.1", "0.4"]   # what the plate says: h = 0.1t + 0.4 reaches 4.1 at hour 37
+const RUNE_WALL := "4.1"
 static func rune_fix2() -> Array: return [F("0.3"), F("0.2")]      # Ashwater: log 0→0.2, 2→0.8 → h = 0.3t + 0.2
-const RUNE_SLOPE_TRAPS := [["0.1", "0.1 is where it started, hour 0. The slope is how much it climbs each hour."]]
+const RUNE_SLOPE_TRAPS := [["0.1", "0.1 is where it started, hour 0. The slope is how much it climbs each hour."],
+	["0.5", "0.5 is the level at hour 1, not a change. How much does it climb each hour?"]]
 const RUNE_FIX_TRAPS := [["37", "That's the plate's number. Your test found 0.4 an hour."],
 	["41", "That's 4.1 ÷ 0.1, the plate's rate. True: 0.4 an hour."],
 	["10.25", "That's 4.1 ÷ 0.4, from an empty river. It started at 0.1."],

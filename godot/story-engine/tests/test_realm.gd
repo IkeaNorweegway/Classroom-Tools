@@ -879,6 +879,21 @@ func _chapter4() -> int:
 	ok(Ch4.label("lr1_rule") == "LR1 · The lock's rule" and Ch4.label("rune4_fix") == "LR3 · The Greyrush hours" and Ch4.label("lr4_week") == "LR4 · Cheaper ferry for 8 crossings", "ch4 labels")
 	ok(Ch4.keys().has("lr1_rule") and Ch4.keys().has("rune4_why") and Ch4.keys().has("lr1_roan"), "ch4 keys include the typed ones")
 	ok(Ch4.code_of("rune4_explain") == "LR2 + LR3" and Ch4.code_of("rune4_fix2") == "LR2 + LR3" and Ch4.code_of("lr2_when") == "LR2", "ch4 the rune rows are under LR2 + LR3")
+
+	# 9. The rune's two lines meet the 4.1 m wall at hour 10 and hour 37; a rounded 20/3 gets the run-over-rise line.
+	var wall: Array = _fq(Ch4.RUNE_WALL)
+	ok(Frac.eq(Frac.add(Frac.mul(_fq(str(Ch4.RUNE_TRUE[0])), [10, 1]), _fq(str(Ch4.RUNE_TRUE[1]))), wall), "ch4 0.4 × 10 + 0.1 is the 4.1 m wall")
+	ok(Frac.eq(Frac.add(Frac.mul(_fq(str(Ch4.RUNE_PLATE[0])), [37, 1]), _fq(str(Ch4.RUNE_PLATE[1]))), wall), "ch4 0.1 × 37 + 0.4 is the 4.1 m wall")
+	ok(Frac.eq(Ch4.rune_hours(), _fq("10")), "ch4 the true line reaches the wall at hour 10")
+	ok(Ch4.market_rate_judge(_fq("6.7")) == str(Ch4.MARKET_RATE_TRAPS[2][1]), "ch4 6.7 gets the 20/3 line")
+	ok(Ch4.market_rate_judge(_fq("6.667")) == str(Ch4.MARKET_RATE_TRAPS[2][1]), "ch4 6.667 gets the 20/3 line")
+	for v in ["0.15", "6.5", "4"]:
+		ok(Ch4.market_rate_judge(_fq(v)) == "", "ch4 %s is not a rounded 20/3" % v)
+	var slope_has := false
+	for tr in Ch4.RUNE_SLOPE_TRAPS:
+		if str(tr[0]) == "0.5":
+			slope_has = true
+	ok(str(Ch4.RUNE_SLOPE_TRAPS[0][0]) == "0.1" and slope_has, "ch4 the rune slope traps keep 0.1 first and add 0.5")
 	return n_draws
 
 

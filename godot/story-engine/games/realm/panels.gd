@@ -1937,6 +1937,8 @@ static func graph_panel(T: Object, o: Dictionary) -> String:
 					for tr in o.get("traps", []):
 						if Frac.eq(c.value, Frac.parse(str(tr[0]))):
 							extra = str(tr[1])
+					if extra == "" and o.has("judge"):
+						extra = str(o.judge.call(c.value))
 				if st.tries >= max_tries:
 					st.tier = "later"
 					bad.call(("Not quite. " + extra).strip_edges() + "\nThe slope is " + Frac.dec_text(o.answer) + "." + ("\n" + str(o.why) if o.has("why") else ""))
@@ -1990,4 +1992,67 @@ static func graph_panel(T: Object, o: Dictionary) -> String:
 				refs.rise_f.text = Frac.dec_text(sr).replace("−", "-")
 				refs.run_f.text = Frac.dec_text(sn).replace("−", "-")
 			refs.check.call(), o.get("kicker", ""), true)
+	return str(tier)
+
+
+## The rune's two lines against the wall: the true line and the plate's, a wall across the grid and a gold tick at the hour.
+## Display only: no typing and no record. o: { title, kicker, prompt, xlabel, ylabel, xmax, ymax, xstep?, ystep?,
+## lines: [{ m, b, col, label }], wall?: y, ticks?: [{ x, col }] }. → "" once the student continues.
+static func line_compare(T: Object, o: Dictionary) -> String:
+	var ui = T.ui
+	var xmax: float = float(o.xmax)
+	var ymax: float = float(o.ymax)
+	var xlabel: String = str(o.get("xlabel", ""))
+	var ylabel: String = str(o.get("ylabel", ""))
+	var xstep: Array = Frac.parse(str(o.get("xstep", 1)))
+	var ystep: Array = Frac.parse(str(o.get("ystep", 1)))
+	var refs := {}
+	var tier = await T.box("graph", o.get("title", "Compare the lines"), func(p, done):
+		var body: VBoxContainer = p.body
+		body.add_child(ui.rich(T.fill(str(o.get("prompt", "")))))
+		var grid := PlotGrid.new()
+		grid.custom_minimum_size = Vector2(0, 240)
+		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		body.add_child(grid)
+		var geo := func(c: Control) -> Dictionary:
+			var w := c.size.x
+			var h := c.size.y
+			return {"x0": 44.0, "x1": w - 14.0, "y0": h - 30.0, "y1": 16.0, "w": w, "h": h}
+		var X := func(c: Control, v: float) -> float:
+			var g: Dictionary = geo.call(c)
+			return g.x0 + v / xmax * (g.x1 - g.x0)
+		var Y := func(c: Control, v: float) -> float:
+			var g: Dictionary = geo.call(c)
+			return g.y0 - v / ymax * (g.y0 - g.y1)
+		grid.fn = func(c: Control):
+			var g: Dictionary = geo.call(c)
+			_draw_graph_axes(c, ui.font, g, xlabel, ylabel, xmax, ymax, ystep, xstep)
+			for l in o.get("lines", []):
+				var m: float = Frac.to_float(Frac.parse(str(l.m)))
+				var b: float = Frac.to_float(Frac.parse(str(l.b)))
+				var col: Color = l.get("col", GOLD)
+				var xe: float = xmax
+				if m > 0.0 and m * xmax + b > ymax:
+					xe = (ymax - b) / m
+				var a := Vector2(X.call(c, 0.0), Y.call(c, b))
+				var z := Vector2(X.call(c, xe), Y.call(c, m * xe + b))
+				c.draw_line(a, z, col, 3.0, true)
+				var ly: float = z.y + (16.0 if xe < xmax else -6.0)
+				c.draw_string(ui.font, Vector2(z.x - 154, ly), str(l.get("label", "")), HORIZONTAL_ALIGNMENT_RIGHT, 150, 12, col)
+			if o.has("wall"):
+				var wv: Array = Frac.parse(str(o.wall))
+				var wy: float = Y.call(c, Frac.to_float(wv))
+				c.draw_line(Vector2(g.x0, wy), Vector2(g.x1, wy), UIScript.BAD, 2.0, true)
+				c.draw_string(ui.font, Vector2(g.x0 + 4, wy - 5), "wall " + Frac.dec_text(wv) + " m", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UIScript.BAD)
+			for t in o.get("ticks", []):
+				var tx: float = X.call(c, Frac.to_float(Frac.parse(str(t.x))))
+				var tc: Color = t.get("col", GOLD)
+				c.draw_line(Vector2(tx, g.y0), Vector2(tx, g.y0 - 10), tc, 3.0)
+				c.draw_string(ui.font, Vector2(tx - 14, g.y0 + 16), str(t.x), HORIZONTAL_ALIGNMENT_CENTER, 28, 12, tc)
+		var cont: Button = ui.button("Continue", true)
+		p.foot.add_child(cont)
+		cont.pressed.connect(func(): done.call(""))
+		cont.call_deferred("grab_focus")
+		refs.cont = cont, func(_how):
+			refs.cont.pressed.emit(), o.get("kicker", ""), true)
 	return str(tier)

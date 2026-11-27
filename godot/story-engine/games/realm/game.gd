@@ -3658,7 +3658,7 @@ func market(T) -> void:
 	var t := await Pn.graph_panel(T, {"key": "lr2_rate", "label": Ch4.label("lr2_rate"), "title": q[0], "kicker": q[1],
 		"prompt": "Plot the two readings from this morning, and find how fast it climbs.\nDawn 1.2 m; hour 4, 1.8 m.", "xlabel": "hours", "ylabel": "metres",
 		"xmax": 5, "ymax": 3, "ystep": 0.2, "points": [[0, 1.2], [4, 1.8]], "answer": Ch4.market_rate(), "traps": Ch4.MARKET_RATE_TRAPS,
-		"hint_btn": _hint4(), "hint": Ch4.HINT.market, "why": Ch4.WHY.market, "unit": "m an hour"})
+		"hint_btn": _hint4(), "hint": Ch4.HINT.market, "why": Ch4.WHY.market, "unit": "m an hour", "judge": Ch4.market_rate_judge})
 	await _praise4(T, t, "market")
 	await T.ask("orrin", Ch4.ASK_UNITS, "lr2_units", Ch4.label("lr2_units"))
 	await T.say("", "The hour-6 reading comes in: 2.1 m.")
@@ -3805,7 +3805,12 @@ func _rune4_test(T) -> void:
 	await T.say("orrin", "And where does the line meet the level axis?")
 	await T.frac({"key": "rune4_axis", "record": false, "title": q[0], "kicker": "The flood-gauge tower · Stage 2",
 		"prompt": "Where does the line meet the level axis?", "answer": Frac.parse("0.1"), "traps": [], "bot_wrong": "0.4"})
-	await T.say("", "The plate's line, h = 0.1t + 0.4, is drawn beside it in grey, shallow, reaching 4.1 m off the right edge. Your line reaches the wall at hour 10, marked with a gold tick.")
+	await Pn.line_compare(T, {"title": q[0], "kicker": "The flood-gauge tower · Stage 2",
+		"prompt": "The plate's line, h = 0.1t + 0.4, is drawn beside it in grey, shallow, reaching 4.1 m off the right edge. Your line reaches the wall at hour 10, marked with a gold tick.",
+		"xlabel": "hours", "ylabel": "metres", "xmax": 12, "ymax": 4.5, "xstep": 1, "ystep": 0.5,
+		"lines": [{"m": Ch4.RUNE_TRUE[0], "b": Ch4.RUNE_TRUE[1], "col": Pn.GOLD, "label": "h = 0.4t + 0.1"},
+			{"m": Ch4.RUNE_PLATE[0], "b": Ch4.RUNE_PLATE[1], "col": Color("#8a8f98"), "label": "plate: h = 0.1t + 0.4"}],
+		"wall": Ch4.RUNE_WALL, "ticks": [{"x": "10", "col": Pn.GOLD}]})
 	T.set_flag("rune4_test", true)
 	T.rebuild_maps()
 
