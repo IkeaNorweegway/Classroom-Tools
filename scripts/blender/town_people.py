@@ -5,7 +5,8 @@
 #   flatpak run org.blender.Blender -b --python scripts/blender/town_people.py -- [only=student_m] [out=/abs/dir]
 #
 # The game shows one mesh per group (Pack.dress reads the look's "wear" and "outfit"):
-#   Wtop_<id>     tee (default) hoodie jersey jeanjacket puffer
+#   Wtop_<id>     tee (default) hoodie jersey jeanjacket puffer · the mission outfits (v1 colours): pathfinder campus volunteer saver
+#                 techsuit letterman campaign advisor moneyfair interview coop stall taxpro detective
 #   What_<id>     cap toque bucket                      (none by default)
 #   Wshoes_<id>   basic (default) hightops boots runners
 #   Wextra_<id>   backpack headphones sunglasses        (any mix)
@@ -24,7 +25,9 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "godot", "story-engine", "assets", "town", "people")
 INK = "#2b2622"
 
-TOPS = ["tee", "hoodie", "jersey", "jeanjacket", "puffer"]
+EARNED_TOPS = ["pathfinder", "campus", "volunteer", "saver", "techsuit", "letterman", "campaign", "advisor", "moneyfair",
+               "interview", "coop", "stall", "taxpro", "detective"]
+TOPS = ["tee", "hoodie", "jersey", "jeanjacket", "puffer"] + EARNED_TOPS
 HATS = ["cap", "toque", "bucket"]
 SHOES = ["basic", "hightops", "boots", "runners"]
 EXTRAS = ["backpack", "headphones", "sunglasses"]
@@ -147,6 +150,199 @@ def student(name, s):
     return dress(Q, rig, s, W, hair)
 
 
+CREAM, WHITE2 = "#efe6d6", "#f2f0e8"
+
+
+def poly(q, pts, z0, z1, c):
+    """A flat piece with any x/y outline, pushed from z0 to z1 (fixes the winding)."""
+    a = sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1] for i in range(len(pts)))
+    q.prism(pts if a > 0 else pts[::-1], z0, z1, c)
+
+
+def disc(q, cx, cy, r, z0, z1, c, n=8):
+    poly(q, [(cx + r * math.cos(2 * math.pi * i / n), cy + r * math.sin(2 * math.pi * i / n)) for i in range(n)], z0, z1, c)
+
+
+def new_tops(Q, W):
+    """The 14 outfits the missions give out (Wtop_<id>). Each is a complete top: the shirt under a vest is part of it."""
+    F = 0.2 * W            # the front plane of a top's body
+    B = -0.2 * W           # the back plane
+
+    def vest(nm, col, trim, stripe=None):
+        torso(Q, nm, CREAM, W, r_lo=0.19, r_hi=0.195, hem=0.38, sleeve=CREAM)
+        q = Q.q(nm, "chest")
+        for sx in (-1, 1):
+            q.box(sx * 0.1 - 0.06, 0.4, F - 0.02, 0.12, 0.3, 0.035, col)                 # front panels
+            q.box(0.04 if sx > 0 else -0.055, 0.4, F - 0.017, 0.015, 0.3, 0.035, trim)  # edge trim
+            q.box(sx * 0.1 - 0.06, 0.685, F - 0.02, 0.12, 0.016, 0.035, trim)
+            q.box(sx * 0.1 - 0.06, 0.4, F - 0.017, 0.12, 0.016, 0.035, trim)
+            if stripe:
+                q.box(sx * 0.1 - 0.06, 0.5, F, 0.12, 0.035, 0.018, stripe)
+        q.box(-0.19 * W, 0.4, B - 0.005, 0.38 * W, 0.3, 0.035, col)                      # back
+        q.box(-0.19 * W, 0.685, B - 0.005, 0.38 * W, 0.016, 0.035, trim)
+        if stripe:
+            q.box(-0.19 * W, 0.5, B - 0.012, 0.38 * W, 0.035, 0.018, stripe)
+        return q
+
+    def hoodie(nm, col, cuff, strings):
+        torso(Q, nm, col, W, r_lo=0.2, r_hi=0.205, hem=0.38, long=True, cuff=cuff)
+        q = Q.q(nm, "chest")
+        q.blob(0, 0.71, -0.15, 0.15, 0.08, 0.08, shade(col, -0.1), seg=7, rings=3, jit=0.05, seed=21)
+        q.box(-0.11, 0.42, 0.19 * W, 0.22, 0.1, 0.03, shade(col, -0.08))
+        for sx in (-1, 1):
+            q.box(sx * 0.04 - 0.008, 0.6, 0.2 * W, 0.016, 0.1, 0.012, strings)
+        return q
+
+    def suit(nm, col, shirt, tie=None, pocket_sq=None):
+        torso(Q, nm, col, W, r_lo=0.2, r_hi=0.205, hem=0.37, long=True, cuff=shirt)
+        q = Q.q(nm, "chest")
+        q.prism([(-0.06, 0.68), (0.06, 0.68), (0.0, 0.5)], 0.19 * W, 0.21 * W, shirt)    # shirt front
+        for sx in (-1, 1):                                                                # lapels
+            poly(q, [(sx * 0.03, 0.46), (sx * 0.115, 0.69), (sx * 0.05, 0.69)], 0.195 * W, 0.215 * W, shade(col, 0.1))
+        if tie:
+            q.box(-0.018, 0.46, 0.21 * W, 0.036, 0.2, 0.012, tie)
+        q.box(0.07, 0.5, 0.2 * W, 0.08, 0.02, 0.016, shade(col, -0.15))                   # chest pocket
+        if pocket_sq:
+            poly(q, [(0.09, 0.52), (0.13, 0.52), (0.11, 0.565)], 0.2 * W, 0.214 * W, pocket_sq)
+        q = Q.q(nm, "hips")
+        q.cyl(0, 0.34, 0, 0.205 * W + 0.004, 0.05, shade(col, -0.05), seg=8, top=False)
+
+    # 1 Pathfinder vest: olive utility vest over a tee, pockets, compass badge
+    q = vest("Wtop_pathfinder", "#7a8a4a", "#c9a46a")
+    for sx in (-1, 1):
+        q.box(sx * 0.1 - 0.035, 0.44, F + 0.015, 0.07, 0.06, 0.012, shade("#7a8a4a", -0.1))
+        q.box(sx * 0.1 - 0.035, 0.495, F + 0.015, 0.07, 0.012, 0.014, "#c9a46a")
+    disc(q, 0.1, 0.62, 0.032, F + 0.015, F + 0.026, "#c9a46a")
+    disc(q, 0.1, 0.62, 0.02, F + 0.026, F + 0.032, "#3b3f4a")
+    q.box(0.098, 0.61, F + 0.032, 0.004, 0.022, 0.004, "#e2574c")
+
+    # 2 Campus hoodie: maroon with a gold chest band
+    q = hoodie("Wtop_campus", "#7a2e3a", "#e2b13c", "#efe6d6")
+    q.box(-0.17 * W, 0.57, 0.18 * W, 0.34 * W, 0.035, 0.03, "#e2b13c")
+
+    # 3 Volunteer vest: green with reflective stripes, a white heart
+    q = vest("Wtop_volunteer", "#42a379", "#2f7e5d", stripe="#f5b82e")
+    disc(q, 0.1, 0.62, 0.016, F + 0.015, F + 0.026, WHITE2, 6)
+    disc(q, 0.128, 0.62, 0.016, F + 0.015, F + 0.026, WHITE2, 6)
+    poly(q, [(0.082, 0.612), (0.146, 0.612), (0.114, 0.565)], F + 0.015, F + 0.026, WHITE2)
+
+    # 4 Saver's cardigan: teal, open front on a white tee, buttons, ribbed hem
+    torso(Q, "Wtop_saver", "#2e9c9c", W, r_lo=0.2, r_hi=0.205, hem=0.38, long=True, cuff=shade("#2e9c9c", -0.15))
+    q = Q.q("Wtop_saver", "chest")
+    q.box(-0.05, 0.42, 0.195 * W, 0.1, 0.27, 0.02, CREAM)
+    for sx in (-1, 1):
+        q.box(sx * 0.1 - 0.05, 0.64, 0.17 * W, 0.1, 0.06, 0.05, shade("#2e9c9c", 0.1))     # collar
+    for y in (0.45, 0.52, 0.59):
+        q.box(0.052, y, 0.206 * W, 0.022, 0.022, 0.014, "#f2f0e8")                         # buttons on the left edge
+    q.box(0.05, 0.42, 0.205 * W, 0.006, 0.27, 0.012, shade("#2e9c9c", -0.12))             # button band edge
+    q.box(-0.056, 0.42, 0.205 * W, 0.006, 0.27, 0.012, shade("#2e9c9c", -0.12))
+    q = Q.q("Wtop_saver", "hips")
+    q.cyl(0, 0.38, 0, 0.2 * W + 0.01, 0.03, shade("#2e9c9c", -0.15), seg=8, top=False)     # ribbed hem
+
+    # 5 Robot tech coveralls: slate, yellow stripes, collar, pocket, patch
+    torso(Q, "Wtop_techsuit", "#5c6278", W, r_lo=0.205, r_hi=0.21, hem=0.37, long=True, cuff=shade("#5c6278", -0.2))
+    q = Q.q("Wtop_techsuit", "chest")
+    q.cyl(0, 0.7, 0, 0.14, 0.05, shade("#5c6278", 0.1), seg=8, r_top=0.12)               # collar
+    q.cyl(0, 0.54, 0, 0.215 * W, 0.04, "#f5b82e", seg=8, top=False)                      # chest stripe
+    q.box(0.05, 0.4, 0.2 * W, 0.1, 0.1, 0.02, shade("#5c6278", -0.1))                    # pocket
+    q.box(-0.12, 0.6, 0.205 * W, 0.05, 0.05, 0.015, "#f5b82e")                           # patch
+    q.box(-0.008, 0.38, 0.215 * W, 0.016, 0.3, 0.008, shade("#5c6278", -0.2))            # zip
+    for side, sx in (("L", 1), ("R", -1)):
+        q = Q.q("Wtop_techsuit", "arm_" + side)
+        q.cyl(sx * 0.235 * W, 0.55, 0, 0.072, 0.035, "#f5b82e", seg=6)
+
+    # 6 Letter jacket: navy body, gold sleeves, striped cuffs, a gold L
+    torso(Q, "Wtop_letterman", "#2f3a5c", W, r_lo=0.2, r_hi=0.205, hem=0.38, long=True, sleeve="#e2b13c", cuff="#2f3a5c")
+    q = Q.q("Wtop_letterman", "chest")
+    q.cyl(0, 0.7, 0, 0.13, 0.06, shade("#2f3a5c", -0.1), seg=8)
+    q.box(0.065, 0.5, 0.19 * W, 0.035, 0.16, 0.03, "#e2b13c")                           # L stem
+    q.box(0.065, 0.5, 0.19 * W, 0.09, 0.035, 0.03, "#e2b13c")                           # L foot
+    q.box(-0.008, 0.4, 0.205 * W, 0.016, 0.28, 0.012, "#c9ccd0")                         # snaps
+    q = Q.q("Wtop_letterman", "hips")
+    q.cyl(0, 0.38, 0, 0.2 * W + 0.01, 0.03, shade("#2f3a5c", -0.12), seg=8, top=False)
+    q.cyl(0, 0.408, 0, 0.2 * W + 0.011, 0.012, "#e2b13c", seg=8, top=False)
+    for side, sx in (("L", 1), ("R", -1)):
+        q = Q.q("Wtop_letterman", "fore_" + side)
+        q.cyl(sx * 0.235 * W, 0.348, 0, 0.061, 0.012, "#efe6d6", seg=6, top=False)
+
+    # 7 Campaign tee: purple, round button, name tag, star stripe on the sleeves
+    torso(Q, "Wtop_campaign", "#8a5cc2", W, r_lo=0.19, r_hi=0.2, hem=0.38)
+    q = Q.q("Wtop_campaign", "chest")
+    disc(q, 0.1, 0.6, 0.04, 0.19 * W, 0.2 * W + 0.02, WHITE2, 8)
+    disc(q, 0.1, 0.6, 0.022, 0.2 * W + 0.02, 0.2 * W + 0.026, "#8a5cc2", 5)
+    q.box(-0.14, 0.55, 0.19 * W, 0.11, 0.05, 0.03, WHITE2)                               # name tag
+    q.box(-0.125, 0.565, 0.19 * W + 0.03, 0.08, 0.008, 0.004, "#8a5cc2")
+    q.box(-0.125, 0.585, 0.19 * W + 0.03, 0.05, 0.008, 0.004, "#8a5cc2")
+    for side, sx in (("L", 1), ("R", -1)):
+        q = Q.q("Wtop_campaign", "arm_" + side)
+        q.cyl(sx * 0.235 * W, 0.575, 0, 0.0655, 0.018, WHITE2, seg=6)
+
+    # 8 Advisor's blazer: Work_suit's build, open collar, pocket square
+    suit("Wtop_advisor", "#3b3f5c", CREAM, pocket_sq="#e88a9a")
+
+    # 9 Money Fair lanyard: green polo with a white collar, gold lanyard, badge card
+    torso(Q, "Wtop_moneyfair", "#2c7a4b", W, r_lo=0.19, r_hi=0.2, hem=0.38)
+    q = Q.q("Wtop_moneyfair", "chest")
+    q.cyl(0, 0.69, 0, 0.17 * W + 0.005, 0.05, WHITE2, seg=8, r_top=0.12, top=False)      # collar
+    q.box(-0.012, 0.56, 0.19 * W, 0.024, 0.14, 0.02, shade("#2c7a4b", -0.1))              # placket
+    for sx in (-1, 1):
+        poly(q, [(sx * 0.05, 0.69), (sx * 0.075, 0.69), (sx * 0.03, 0.5), (sx * 0.006, 0.5)], 0.19 * W + 0.005, 0.2 * W + 0.025, "#e2b13c")
+    q.box(-0.04, 0.38, 0.2 * W + 0.005, 0.08, 0.12, 0.02, WHITE2)                         # badge card
+    q.box(-0.015, 0.47, 0.2 * W + 0.025, 0.03, 0.012, 0.004, "#e2b13c")
+    q.box(-0.03, 0.4, 0.2 * W + 0.025, 0.06, 0.03, 0.004, "#2c7a4b")
+
+    # 10 Interview blazer: grey-violet, lavender shirt, a darker tie
+    suit("Wtop_interview", "#4f4f6b", "#dcd6f0", tie="#3a2d5a")
+
+    # 11 Co-op hoodie: blue, white strings, white logo block
+    q = hoodie("Wtop_coop", "#4f78c9", shade("#4f78c9", -0.12), WHITE2)
+    q.box(0.05, 0.6, 0.18 * W, 0.1, 0.06, 0.03, WHITE2)
+    q.box(0.07, 0.617, 0.18 * W + 0.03, 0.06, 0.026, 0.004, "#4f78c9")
+
+    # 12 Market stall apron: orange tee under a white bib and skirt, neck strap, pocket
+    torso(Q, "Wtop_stall", "#e07b39", W, r_lo=0.19, r_hi=0.2, hem=0.38)
+    q = Q.q("Wtop_stall", "chest")
+    q.box(-0.11, 0.46, 0.185 * W, 0.22, 0.22, 0.03, WHITE2)
+    q.box(-0.065, 0.5, 0.185 * W + 0.03, 0.13, 0.07, 0.008, shade(WHITE2, -0.08))        # pocket
+    for sx in (-1, 1):
+        q.box(sx * 0.075 - 0.01, 0.685, 0.0, 0.02, 0.035, 0.19 * W, shade(WHITE2, -0.2))
+    q = Q.q("Wtop_stall", "hips")
+    q.box(-0.15, 0.2, 0.19 * W, 0.3, 0.27, 0.03, WHITE2)
+
+    # 13 Tax clinic cardigan: brown over a white shirt, gold name tag
+    torso(Q, "Wtop_taxpro", "#6b4428", W, r_lo=0.2, r_hi=0.205, hem=0.38, long=True, cuff=shade("#6b4428", -0.15))
+    q = Q.q("Wtop_taxpro", "chest")
+    q.box(-0.05, 0.42, 0.195 * W, 0.1, 0.27, 0.02, WHITE2)
+    for sx in (-1, 1):
+        q.box(sx * 0.1 - 0.05, 0.64, 0.17 * W, 0.1, 0.06, 0.05, shade("#6b4428", 0.1))
+    q.box(-0.14, 0.56, 0.2 * W, 0.08, 0.035, 0.016, "#f5b82e")                          # name tag on the right chest
+    q.box(-0.13, 0.572, 0.2 * W + 0.016, 0.05, 0.008, 0.004, shade("#f5b82e", -0.4))
+    q = Q.q("Wtop_taxpro", "hips")
+    q.cyl(0, 0.38, 0, 0.2 * W + 0.01, 0.03, shade("#6b4428", -0.15), seg=8, top=False)
+
+    # 14 Detective coat: tan trench, wide lapels, belt, and a skirt that swings with the legs
+    TAN, BR = "#a58a5a", "#5c3d24"
+    torso(Q, "Wtop_detective", TAN, W, r_lo=0.205, r_hi=0.21, hem=0.38, long=True, cuff=BR)
+    q = Q.q("Wtop_detective", "chest")
+    q.cyl(0, 0.7, 0, 0.14, 0.07, shade(TAN, -0.1), seg=8, r_top=0.12)                    # turned-up collar
+    for sx in (-1, 1):
+        poly(q, [(sx * 0.02, 0.42), (sx * 0.14, 0.72), (sx * 0.05, 0.72)], 0.195 * W, 0.22 * W, shade(TAN, -0.12))   # wide lapels
+        for y in (0.45, 0.55):
+            q.box(sx * 0.075 - 0.012, y, 0.21 * W, 0.024, 0.024, 0.014, BR)              # buttons
+        q.box(sx * 0.1 - 0.05, 0.62, -0.215 * W, 0.1, 0.035, 0.014, shade(TAN, -0.1))
+    q.box(-0.17 * W, 0.62, -0.215 * W - 0.008, 0.34 * W, 0.02, 0.014, shade(TAN, -0.1))   # back yoke seam
+    q = Q.q("Wtop_detective", "hips")
+    q.cyl(0, 0.41, 0, 0.215 * W, 0.035, BR, seg=8, top=False)                            # belt
+    q.box(-0.025, 0.405, 0.2 * W, 0.05, 0.045, 0.016, "gold")                            # buckle
+    q.cyl(0, 0.3, 0, 0.205 * W, 0.1, TAN, seg=8, r_top=0.205 * W + 0.004, top=False)     # coat skirt top
+    for side, sx in (("L", 1), ("R", -1)):
+        q = Q.q("Wtop_detective", "thigh_" + side)
+        x = sx * 0.09
+        q.box(x - 0.088, 0.2, 0.082, 0.176, 0.12, 0.028, TAN)                            # front flap
+        q.box(x - 0.088, 0.2, -0.11, 0.176, 0.12, 0.028, TAN)                            # back flap
+        q.box(x + (0.082 if sx > 0 else -0.11), 0.2, -0.082, 0.028, 0.12, 0.164, TAN)    # outer flap
+
+
 def dress(Q, rig, s, W, hair):
     """Every top, hat, pair of shoes, extra and work outfit: the same for every body."""
     # ── Tops ──
@@ -181,6 +377,8 @@ def dress(Q, rig, s, W, hair):
     for side, sx in (("L", 1), ("R", -1)):                                           # tee sleeves under the vest
         q = Q.q("Wtop_puffer", "arm_" + side)
         q.cyl(sx * 0.235 * W, 0.55, 0, 0.064, 0.16, "#efe6d6", seg=6, r_top=0.07)
+
+    new_tops(Q, W)
 
     # ── Hats ──
     q = Q.q("What_cap", "head")
