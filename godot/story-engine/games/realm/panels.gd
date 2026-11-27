@@ -1995,6 +1995,52 @@ static func graph_panel(T: Object, o: Dictionary) -> String:
 	return str(tier)
 
 
+## Two rules as two lines on one graph, built into a check's `show` (no new panel). The lines cross at `cross`; the crossing is
+## marked only once the panel's Continue button shows (the student has answered or been shown the answer).
+## o: { xmax, ymax, ystep?, xlabel, ylabel, lines: [{ m, b, col, label }], cross: [x, y], cross_label }
+static func two_lines_show(T: Object, o: Dictionary) -> Callable:
+	return func(body: VBoxContainer):
+		var ui = T.ui
+		var xmax: float = float(o.xmax)
+		var ymax: float = float(o.ymax)
+		var ystep: Array = Frac.parse(str(o.get("ystep", 1)))
+		var grid := PlotGrid.new()
+		grid.custom_minimum_size = Vector2(0, 178)
+		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		body.add_child(grid)
+		var st := {"done": false}
+		var geo := func(c: Control) -> Dictionary:
+			return {"x0": 44.0, "x1": c.size.x - 96.0, "y0": c.size.y - 26.0, "y1": 12.0, "w": c.size.x, "h": c.size.y}
+		var px := func(g: Dictionary, x: float, y: float) -> Vector2:
+			return Vector2(g.x0 + x / xmax * (g.x1 - g.x0), g.y0 - y / ymax * (g.y0 - g.y1))
+		grid.fn = func(c: Control):
+			var g: Dictionary = geo.call(c)
+			_draw_graph_axes(c, ui.font, g, str(o.get("xlabel", "")), str(o.get("ylabel", "")), xmax, ymax, ystep, [1, 1])
+			for l in o.lines:
+				var m: float = Frac.to_float(Frac.parse(str(l.m)))
+				var b: float = Frac.to_float(Frac.parse(str(l.b)))
+				var a: Vector2 = px.call(g, 0.0, b)
+				var z: Vector2 = px.call(g, xmax, m * xmax + b)
+				c.draw_line(a, z, l.col, 3.0, true)
+				c.draw_string(ui.font, Vector2(z.x + 8, z.y + 5), str(l.label), HORIZONTAL_ALIGNMENT_LEFT, 88, 14, l.col)
+			if st.done:
+				var cp: Vector2 = px.call(g, float(o.cross[0]), float(o.cross[1]))
+				c.draw_circle(cp, 7.0, Color(1, 1, 1, 0.0))
+				c.draw_arc(cp, 8.0, 0.0, TAU, 24, INK, 2.5, true)
+				c.draw_string(ui.font, Vector2(cp.x + 12, cp.y + 18), str(o.get("cross_label", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, INK)
+		var watch := Timer.new()
+		watch.wait_time = 0.15
+		watch.autostart = true
+		watch.timeout.connect(func():
+			if st.done:
+				return
+			for b in T.ui.modal_layer.find_children("*", "Button", true, false):
+				if (b as Button).text == "Continue" and (b as Button).is_visible_in_tree():
+					st.done = true
+					grid.queue_redraw())
+		grid.add_child(watch)
+
+
 ## The rune's two lines against the wall: the true line and the plate's, a wall across the grid and a gold tick at the hour.
 ## Display only: no typing and no record. o: { title, kicker, prompt, xlabel, ylabel, xmax, ymax, xstep?, ystep?,
 ## lines: [{ m, b, col, label }], wall?: y, ticks?: [{ x, col }] }. → "" once the student continues.
