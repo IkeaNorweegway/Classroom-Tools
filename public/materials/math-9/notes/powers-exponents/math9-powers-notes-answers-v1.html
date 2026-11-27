@@ -618,7 +618,13 @@ td .ak-fill, li .ak-fill { white-space: normal; }
 .ak-teacher p { margin: 0 0 4px; } .ak-teacher p:last-child { margin-bottom: 0; }
 svg .ak-svg-fill { fill: #166534; font-weight: 700; }
 @media print { .ak-answer, .ak-teacher { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
-</style></head>
+</style><style id="print-section-breaks">
+/* Sections here have no .section wrapper: start each one on a fresh printed page. */
+@media print {
+  h2[id^="s"]:not(#synthesis), h2#interleaved, .synthesis, .special-section:has(#synthesis) { break-before: page; page-break-before: always; }
+}
+</style>
+</head>
 <body>
 <!-- viz-defs -->
 <!-- tikz: none | shared paints for the figures below -->
@@ -1602,7 +1608,7 @@ svg .ak-svg-fill { fill: #166534; font-weight: 700; }
 <!-- ══════════════════════════════════════════ -->
 <!-- Interleaved Practice                      -->
 <!-- ══════════════════════════════════════════ -->
-<h2>Interleaved Practice · Laws Mixed</h2>
+<h2 id="interleaved">Interleaved Practice · Laws Mixed</h2>
 <p><em>This practice set scrambles all the rules. Before you calculate anything, identify which rule applies.</em></p>
 <table>
 <tr><th style="width:3em;">#</th><th>Expression</th><th>Rule(s) used</th><th>Simplified</th></tr>
