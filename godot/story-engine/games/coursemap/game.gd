@@ -1,6 +1,6 @@
 # CEFL Town v2 mission: Grade 8 Post-Secondary Pathways — "The Course Map" (v1 8-post-secondary.js).
 # LO 8-PS. Guide: Ms. Haddad. Four chapters; side story "The old course guide".
-# The Prereq Quiz is Kit's quickPick (GameKit.quick_pick); it never changes the goal.
+# The Prereq Quiz is a live floor (games/coursemap/quiz.gd); it never changes the goal.
 extends "res://games/cefl_town/mission.gd"
 
 const GameKit = preload("res://games/cefl_town/panelgames/g8lab.gd")
@@ -547,14 +547,12 @@ func _quiz_cfg(help: bool, seed: int, out: Dictionary) -> Dictionary:
 func _quiz_round(T, key: String, n: int) -> void:
 	var m := ms(T.S)
 	if not m.quizzes.has(key):
-		var out := {}
-		var g: String = await GameKit.quick_pick(T, _quiz_cfg(false, int(T.S.seed) * 59 + n, out))
-		var gt := "skip"
-		var sc := 0
-		if g != "":
-			gt = str(out.get("game_tier", "poor"))
-			sc = int(out.get("score", 0))
-		m.quizzes[key] = {"tier": gt, "score": sc, "grade": g}
+		var model = load("res://games/coursemap/quiz.gd").new()
+		var t: String = await play_floor(T, model, 1 if key == "ch2" else 2, "haddad", {"title": "Prereq Quiz with Ms. Haddad",
+			"stakes": "It never changes your course plan. Skipping is okay."})
+		var sc := int(last_floor.get("good", 0)) if t != "skip" else 0
+		m.quizzes[key] = {"tier": t, "score": sc, "grade": GAME_TIER.get(t, "")}
+		T.log_line("Prereq Quiz (%s): %s, %d right." % ["Chapter 2" if key == "ch2" else "Chapter 3", Kit.TIER_WORD.get(t, t), sc])
 		T.save()
 	var t: String = m.quizzes[key].tier
 	await T.say("haddad", "Wow. Want my job?" if t == "great" else
@@ -938,9 +936,10 @@ func help(T, hid: String, seed: int) -> String:
 		"ps8-cts":
 			return str((await T.ask("worker", ADMIT_QS[(seed + 1) % ADMIT_QS.size()], "help-cts", "Help: course choices")).tier)
 		"ps8-quiz":
-			var out := {}
-			var g: String = await GameKit.quick_pick(T, _quiz_cfg(true, seed, out))
-			return g
+			var model = load("res://games/coursemap/quiz.gd").new()
+			var t: String = await play_floor(T, model, 3, "librarian", {"title": "Prereq Quiz: an extra round",
+				"stakes": "Great: full pay   Steady: half pay   Rough: thanks only", "n": ms(T.S).help_done.size()})
+			return GAME_TIER.get(t, "")
 	return "later"
 
 
