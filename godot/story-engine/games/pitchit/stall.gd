@@ -17,8 +17,8 @@ func _init() -> void:
 	ask = "Tap the right amount. Cash rounds to the nearest 5 cents."
 	score_word = "Customers served"
 	patience = [24.0, 18.0]
-	react = {"great": "A fast stall sells more. Great hour!", "ok": "Good selling.", "poor": "Count the change back. It gets faster."}
-	tips = {"wrong": "Total = how many × the price. Change = what they paid − the total.", "late": "Serve the customer who has waited longest."}
+	react = {"great": "Every total and every bit of change right. Customers trust your stall.", "ok": "Good selling.", "poor": "Count the change back slowly. Right beats fast."}
+	tips = {"wrong": "Total = how many × the price. Change = what they paid − the total."}
 	room_map = {"name": place, "w": 13, "h": 9, "room": {"floor": "concrete", "wall": "#dcd8cf", "exit": 6, "windows": [6, 9]},
 		"props": [
 			{"k": "counter", "x": 1, "y": 2, "w": 3, "id": "stall", "label": "Your stall", "color": "#4caf7a", "solid": true},
@@ -37,13 +37,14 @@ func _init() -> void:
 		"buttons": {"stand": Vector2i(1, 4), "tile": Vector2i(1, 5)},
 		"tune": {"stand": Vector2i(5, 6), "tile": Vector2i(5, 5)},
 		"prices": {"stand": Vector2i(9, 6), "tile": Vector2i(9, 5)}}
+	use_tasks(12)
 
 
 func twists() -> Array:
 	return [
-		{"name": "Market Day 1", "line": "Customers line up at your stall. Work out each total or the change.", "len": 90.0},
-		{"name": "Market Day 2", "line": "A sunny Saturday. A longer line.", "len": 90.0, "rate": 1.15},
-		{"name": "An extra market hour", "line": "The market is still busy.", "len": 90.0, "rate": 1.1}]
+		{"name": "Market Day 1", "line": "Customers line up at your stall. Work out each total or the change."},
+		{"name": "Market Day 2", "line": "A sunny Saturday. A longer line.", "rate": 1.15},
+		{"name": "An extra market hour", "line": "The market is still busy.", "rate": 1.1, "tasks": 8}]
 
 
 func setup(st: Dictionary) -> void:

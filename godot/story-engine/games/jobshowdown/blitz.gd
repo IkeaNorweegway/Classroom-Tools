@@ -17,7 +17,7 @@ func _init() -> void:
 	score_word = "Right"
 	th = {"gentle": [0.86, 0.75, 0.6, 0.45], "real": [0.86, 0.72, 0.6, 0.45]}
 	react = {"great": "Big play! You’d make a great tax volunteer.", "ok": "Nice round!", "poor": "Brackets trip up adults too. Practise the slices."}
-	tips = {"wrong": "Only the part above each line is taxed at the higher rate.", "late": "Go to the smallest ring first."}
+	tips = {"wrong": "Only the part above each line is taxed at the higher rate."}
 	room_map = {"name": place, "w": 13, "h": 9, "room": {"floor": "carpet", "wall": "#e7dcc8", "exit": 6, "windows": [3, 9]},
 		"props": [
 			{"k": "counter", "x": 1, "y": 2, "w": 3, "id": "info", "label": "Info desk", "color": "#4c6fa8", "solid": true},
@@ -34,13 +34,14 @@ func _init() -> void:
 		"help1": {"stand": Vector2i(5, 3), "tile": Vector2i(5, 2)}, "help2": {"stand": Vector2i(8, 3), "tile": Vector2i(8, 2)},
 		"board": {"stand": Vector2i(10, 3), "tile": Vector2i(10, 2)}, "shelf": {"stand": Vector2i(3, 5), "tile": Vector2i(1, 5)},
 		"phone": {"stand": Vector2i(11, 6), "tile": Vector2i(11, 5)}}
+	use_tasks(12)
 
 
 func twists() -> Array:
 	return [
-		{"name": "The Tax Forum", "line": "Half the town uses TaxZapper. Answer their bracket questions.", "len": 90.0},
-		{"name": "A packed forum", "line": "Word got out. More people came.", "len": 90.0, "rate": 1.15},
-		{"name": "An extra Bracket Blitz", "line": "Break time! Quiz yourself on brackets.", "len": 90.0, "rate": 1.1}]
+		{"name": "The Tax Forum", "line": "Half the town uses TaxZapper. Answer their bracket questions."},
+		{"name": "A packed forum", "line": "Word got out. More people came.", "rate": 1.15},
+		{"name": "An extra Bracket Blitz", "line": "Break time! Quiz yourself on brackets.", "rate": 1.1, "tasks": 8}]
 
 
 func setup(st: Dictionary) -> void:

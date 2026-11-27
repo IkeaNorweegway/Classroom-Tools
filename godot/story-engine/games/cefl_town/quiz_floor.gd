@@ -25,6 +25,14 @@ func question(_st: Dictionary) -> Dictionary:
 	return {}
 
 
+## Switches the floor to task-count mode: n questions, no clock, graded on accuracy (a ★ every 3 right in a row).
+func use_tasks(n: int) -> void:
+	tasks = n
+	controls = ["A question pops up at a station: walk to it (Space or a tap).",
+		"Press the right answer. Take your time: there is no clock.",
+		"Answer %d questions. Accuracy counts, not speed: 3 right in a row earns a ★." % n]
+
+
 func setup(st: Dictionary) -> void:
 	st.tasks = {}            # station id → { q, opts, ans, why, left }
 	st.next = 1.0
@@ -39,18 +47,20 @@ func _gap(st: Dictionary) -> float:
 
 
 func tick(st: Dictionary, dt: float) -> void:
-	for sid in st.tasks.keys():
-		var k: Dictionary = st.tasks[sid]
-		k.left = float(k.left) - dt
-		if float(k.left) <= 0.0:
-			st.tasks.erase(sid)
-			lose(st, stations[sid].tile, "late", "Too slow: nobody answered \"" + str(k.q) + "\".")
-			st.pops[-1].text = "missed"
+	if timed(st):
+		for sid in st.tasks.keys():
+			var k: Dictionary = st.tasks[sid]
+			k.left = float(k.left) - dt
+			if float(k.left) <= 0.0:
+				st.tasks.erase(sid)
+				lose(st, stations[sid].tile, "late", "Too slow: nobody answered \"" + str(k.q) + "\".")
+				st.pops[-1].text = "missed"
 	st.next = float(st.next) - dt * busy(st) * float(tw(st, "rate", 1.0))
 	if st.next <= 0.0:
 		st.next = _gap(st) * (0.75 + 0.5 * rnd(st))
 		var free: Array = stations.keys().filter(func(s): return not st.tasks.has(s) and s != st.at)
-		if free.size() and st.tasks.size() < MAX_OPEN:
+		var room: bool = timed(st) or int(st.demand) < int(st.goal)
+		if room and free.size() and st.tasks.size() < MAX_OPEN:
 			var sid: String = pick(st, free)
 			var q: Dictionary = question(st)
 			st.tasks[sid] = {"q": str(q.get("q", "")), "opts": (q.get("opts", []) as Array).duplicate(),
@@ -119,7 +129,7 @@ func marks(st: Dictionary) -> Array:
 	var out := []
 	for sid in st.tasks:
 		var t: Vector2i = stations[sid].tile
-		out.append({"x": t.x, "y": t.y, "bub": "q", "ring": float(st.tasks[sid].left) / _patience(st)})
+		out.append({"x": t.x, "y": t.y, "bub": "q", "ring": -1.0 if not timed(st) else float(st.tasks[sid].left) / _patience(st)})
 	return out
 
 
@@ -128,6 +138,8 @@ func pending(st: Dictionary) -> int:
 
 
 func tally(st: Dictionary) -> Array:
+	if not timed(st):
+		return [[score_word, str(st.good)], ["Missed", str(int(st.bad) + int(st.lost))]]   # the top bar adds Task n of N and ★
 	return [["Questions waiting", str(st.tasks.size())], [score_word, str(st.good)], ["Missed", str(int(st.bad) + int(st.lost))]]
 
 

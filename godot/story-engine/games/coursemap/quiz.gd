@@ -17,7 +17,7 @@ func _init() -> void:
 	score_word = "Right"
 	th = {"gentle": [0.86, 0.75, 0.6, 0.45], "real": [0.86, 0.72, 0.6, 0.45]}
 	react = {"great": "Ms. Haddad is impressed. You know your prereqs!", "ok": "Good round.", "poor": "Lots to remember. That’s why people plan early."}
-	tips = {"wrong": "A 30 needs its 20, and the -1 stream keeps the most doors open.", "late": "Go to the smallest ring first."}
+	tips = {"wrong": "A 30 needs its 20, and the -1 stream keeps the most doors open."}
 	room_map = {"name": place, "w": 13, "h": 9, "room": {"floor": "carpet", "wall": "#e8e4d8", "exit": 6, "windows": [3, 9]},
 		"props": [
 			{"k": "desk", "x": 1, "y": 2, "w": 3, "id": "desk", "label": "Ms. Haddad’s desk", "solid": true},
@@ -34,13 +34,14 @@ func _init() -> void:
 		"shelf": {"stand": Vector2i(6, 3), "tile": Vector2i(5, 2)}, "program": {"stand": Vector2i(8, 3), "tile": Vector2i(8, 2)},
 		"scholarship": {"stand": Vector2i(10, 6), "tile": Vector2i(10, 5)}, "table": {"stand": Vector2i(5, 6), "tile": Vector2i(5, 5)},
 		"printer": {"stand": Vector2i(2, 6), "tile": Vector2i(1, 6)}}
+	use_tasks(12)
 
 
 func twists() -> Array:
 	return [
-		{"name": "Course selection week", "line": "Students drop in with questions about courses and programs.", "len": 90.0},
-		{"name": "The last days to choose", "line": "Forms are due Friday. The office is busy.", "len": 90.0, "rate": 1.15},
-		{"name": "An extra Prereq Quiz", "line": "Ms. Haddad left her quiz cards here.", "len": 90.0, "rate": 1.1}]
+		{"name": "Course selection week", "line": "Students drop in with questions about courses and programs."},
+		{"name": "The last days to choose", "line": "Forms are due Friday. The office is busy.", "rate": 1.15},
+		{"name": "An extra Prereq Quiz", "line": "Ms. Haddad left her quiz cards here.", "rate": 1.1, "tasks": 8}]
 
 
 func setup(st: Dictionary) -> void:

@@ -2,6 +2,9 @@
 # Passes when a careful bot reaches great at least 90% of the time on every twist, and an idle or random-tapping bot never
 # reaches ok, and a steady bot gets poor at most a quarter of the time. A steady bot (careful, 60% slower: a real student) should mostly reach great or ok, and a sloppy bot (slower,
 # about one move in five at random) lands in the middle; both are reported so the middle of the scale can be read.
+# A job in task-count mode (J.make(...).goal > 0: no clock, the shift ends after its tasks) is graded on accuracy instead:
+# the careful bot must reach great 90% of the time, the steady bot great or ok 90% of the time (speed must not matter),
+# idle and random must never reach ok, neither careful nor steady may lose anyone, and a careful shift must finish its tasks.
 #   godot --headless --path godot/story-engine -s res://tests/test_jobs.gd -- [job=grocer] [n=40] [v=1]
 # The CEFL missions' own floors (games/<mission>/*.gd on the same job base) are in MISSION_JOBS: job=shadow runs one,
 # job=missions runs them all; each is tested on every twist it has.
@@ -39,6 +42,9 @@ func _init() -> void:
 				var sl := {"great": 0, "ok": 0, "poor": 0}
 				var sd := {"great": 0, "ok": 0, "poor": 0}
 				var worst_other := "poor"
+				var task_mode: bool = int(J.make(1000, real, p).goal) > 0
+				var lost_bots := 0
+				var undone := 0
 				var q := 0.0
 				var cv := 0.0
 				for s in n:
@@ -46,20 +52,32 @@ func _init() -> void:
 					c[J.tier(st)] += 1
 					q += J.quality(st)
 					cv += J.coverage(st)
+					if task_mode:
+						if int(st.lost) != 0:
+							lost_bots += 1
+						if J.done(st) != int(st.goal):
+							undone += 1
 					var st2: Dictionary = J.play(2000 + s, real, p, "sloppy")
 					sl[J.tier(st2)] += 1
-					sd[J.tier(J.play(4000 + s, real, p, "steady"))] += 1
+					var st3: Dictionary = J.play(4000 + s, real, p, "steady")
+					sd[J.tier(st3)] += 1
+					if task_mode and int(st3.lost) != 0:
+						lost_bots += 1
 					if s < maxi(6, n / 4):
 						for k in ["idle", "random"]:
 							var t: String = J.tier(J.play(3000 + s, real, p, k))
 							if t != "poor":
 								worst_other = t + "(" + k + ")"
-				var ok: bool = c.great >= ceili(n * 0.9) and worst_other == "poor" and sd.poor <= floori(n * 0.25)
+				var ok: bool
+				if task_mode:
+					ok = c.great >= ceili(n * 0.9) and (sd.great + sd.ok) >= ceili(n * 0.9) and worst_other == "poor" and lost_bots == 0 and undone == 0
+				else:
+					ok = c.great >= ceili(n * 0.9) and worst_other == "poor" and sd.poor <= floori(n * 0.25)
 				if not ok:
 					fails += 1
 				line += "  p%d %s%3d%%" % [p, " " if ok else "!", roundi(100.0 * c.great / n)]
 				if args.has("v"):
-					print("   %s p%d careful g/o/p %d/%d/%d q=%.2f cov=%.2f · steady %d/%d/%d · sloppy %d/%d/%d · others %s" % [jk, p, c.great, c.ok, c.poor, q / n, cv / n, sd.great, sd.ok, sd.poor, sl.great, sl.ok, sl.poor, worst_other])
+					print("   %s p%d careful g/o/p %d/%d/%d q=%.2f cov=%.2f · steady %d/%d/%d · sloppy %d/%d/%d · others %s%s" % [jk, p, c.great, c.ok, c.poor, q / n, cv / n, sd.great, sd.ok, sd.poor, sl.great, sl.ok, sl.poor, worst_other, "" if ok else " FAIL lost=%d undone=%d" % [lost_bots, undone]])
 			print(line)
 	if only == "" or only == "missions" or only == "gamekit":
 		fails += _check_games(mini(n, 20), args.has("v"))
