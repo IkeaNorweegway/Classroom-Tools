@@ -285,7 +285,6 @@ func _what_helps(T, d: int, res: Dictionary) -> void:
 		loss.soldout += float(res.by[k].soldout) * margin
 		loss.price += float(res.by[k].price) * float(p.ref - p.pack_cost / p.pack_size)
 	var fix := {"line": "Have Dev work the busy hours.", "soldout": "Order more of what sold out.", "waste": "Order less of what got thrown out.", "price": "Bring prices back near what customers expect."}
-	var why := {"line": "%d people left because the line was too long.", "soldout": "%d people left because it was sold out.", "waste": "%d items were thrown out at closing.", "price": "%d people walked out over the price."}
 	var count := {"line": int(res.lost.line), "soldout": int(res.lost.soldout), "price": int(res.lost.price), "waste": 0}
 	for k in res.waste:
 		count.waste += int(res.waste[k])
@@ -310,16 +309,29 @@ func _what_helps(T, d: int, res: Dictionary) -> void:
 		var k: String = opts[i]
 		if k == best:
 			T.record("help_d%d" % (d + 1), "Day %d: what would help most" % (d + 1), ["first", "second", "later"][mini(tries, 2)])
-			await T.say("dev", "Right. " + (why[k] % count[k]) + " That cost us about %s. Set it up before we open tomorrow." % Money.fmt(roundi(loss[k])))
+			await T.say("dev", "Right. " + _why(k, count[k]) + " That cost us about %s. Set it up before we open tomorrow." % Money.fmt(roundi(loss[k])))
 			T.log_line("After Day %d you decided: %s" % [d + 1, fix[k]])
 			return
 		tries += 1
 		if tries >= 2:
 			T.record("help_d%d" % (d + 1), "Day %d: what would help most" % (d + 1), "later")
-			await T.say("dev", "The biggest loss was this one: " + (why[best] % count[best]) + " That cost us about %s. So: %s" % [Money.fmt(roundi(loss[best])), fix[best]])
+			await T.say("dev", "The biggest loss was this one: " + _why(best, count[best]) + " That cost us about %s. So: %s" % [Money.fmt(roundi(loss[best])), fix[best]])
 			T.log_line("After Day %d, Dev pointed out: %s" % [d + 1, fix[best]])
 			return
-		await T.say("dev", "That changes almost nothing: " + (why[k] % count[k]) + " Look for the biggest loss.")
+		await T.say("dev", "That changes almost nothing: " + _why(k, count[k]) + " Look for the biggest loss.")
+
+
+## Dev's reason for one fix, with the count read right: "Nobody left", "1 person left", "1 item was thrown out".
+static func _why(k: String, n: int) -> String:
+	if k == "waste":
+		return "Nothing was thrown out at closing." if n == 0 else ("1 item was thrown out at closing." if n == 1 else "%d items were thrown out at closing." % n)
+	var who := "Nobody" if n == 0 else ("1 person" if n == 1 else "%d people" % n)
+	match k:
+		"line":
+			return who + " left because the line was too long."
+		"soldout":
+			return who + " left because it was sold out."
+	return who + " walked out over the price."
 
 
 func d1_order(T) -> void:
@@ -338,7 +350,7 @@ func d1_evening(T) -> void:
 	await T.goal("The café phone is ringing. Answer it.", "thing:phone")
 	var p := int(T.S.days[0].profit)
 	await T.say("rosa", "It's Rosa! How did the first day go?")
-	await T.say("you", "We made %s profit today." % Money.fmt(p))
+	await T.say("you", ("We made %s profit today." % Money.fmt(p)) if p >= 0 else ("We lost %s today." % Money.fmt(-p)))
 	if p >= 15000:
 		await T.say("rosa", "That's a good Tuesday! Better than most of mine.")
 	elif p > 0:
@@ -400,7 +412,10 @@ func d2_evening(T) -> void:
 	if not T.flag("mo_in", false):
 		T.set_flag("mo_in", true)
 	await T.goal("Mo just came in. See what he wants.", "person:mo")
-	if T.flag("cheap_beans", false):
+	if int(T.S.days[1].by.coffee.sold) == 0:   # no coffee sold today: Mo can't praise it or call it stale
+		await T.say("mo", "Long day? I came by for a coffee earlier, but you were all out. I'll try again tomorrow.")
+		T.remember("mo", "He couldn't get a coffee on Day 2.", -1)
+	elif T.flag("cheap_beans", false):
 		await T.say("mo", ["Long day? Listen, {name}. The coffee tasted... stale today. Did Rosa change something?",
 			"I'm not the only one who noticed. A few people said they'll try Quick Bean tomorrow."])
 		T.remember("mo", "He noticed the coffee changed.", -2)
@@ -440,7 +455,8 @@ func d3_end(T) -> void:
 	var S: Dictionary = T.S
 	var total := Sim.total_profit(S)
 	var end := M.ending(S, total)
-	await T.say("rosa", "{name}! Let me see the books... Three days, %s profit. Reputation %d." % [Money.fmt(total), int(S.shop.rep)])
+	var books := ("%s profit" % Money.fmt(total)) if total >= 0 else ("a loss of %s" % Money.fmt(-total))
+	await T.say("rosa", "{name}! Let me see the books... Three days, %s. Reputation %d." % [books, int(S.shop.rep)])
 	if T.knows("rosa", "You told her the regulars matter most."):
 		await T.say("rosa", "You told me the regulars matter most. Let's see if you meant it.")
 	match end:
