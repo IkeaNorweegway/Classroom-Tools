@@ -272,10 +272,10 @@ Rules as Chapter 1 §8.1. They open once the gauge is fixed (`rune4_broken`) and
 | Market `lr2_rate` (two readings) | (0, 0.8), (5, 1.8) → **0.2** | (2, 1.0), (6, 2.0) → **0.25** | (0, 3.0), (4, 2.2) → **−0.2** |
 | Ramp `lr2_ramp` | rises 2 over 10 → **⅕** | rises 4 over 6 → **⅔** | drops 5 over 20 → **−¼** |
 | Cistern `lr3_empty` | d = −2t + 9 → **4.5** | d = −0.5t + 3 → **6** | d = −0.25t + 2 → **8** |
-| Ferry `lr4_rule` | 4 to board, 3 a crossing → **C = 3n + 4** | 6 to board, ½ a crossing → **C = 0.5n + 6** | no token, 4 a crossing → **C = 4n + 0** |
+| Ferry `lr4_rule` | a week token of 4, then 3 a crossing → **C = 3n + 4** | a week token of 6, then ½ a crossing → **C = 0.5n + 6** | no token, 4 a crossing → **C = 4n + 0** |
 
 Named errors follow the originals:
-- Lock: slope and start swapped (A (2, 0.5); B (0, 0.75); C (4, −0.5)); the minute-1 depth as the slope (2.5, 0.75, 3.5).
+- Lock: slope and start swapped (A (2, 0.5); B (0, 0.75); C (4, −0.5)); the minute-1 depth as the slope (A 2.5, C 3.5; not B, where the minute-1 depth 0.75 is the answer).
 - Market: rise only (1.0, 1.0, −0.8); run over rise (5, 4, −5); the sign dropped (C: 0.2).
 - Ramp: run over rise (5, 3⁄2, −4); the sign dropped (C: ¼).
 - Cistern: the y-intercept (9, 3, 2); start × rate (18, 1.5, 0.5); rate ÷ start (2⁄9, ⅙, ⅛).
@@ -390,4 +390,6 @@ One chapter at a time, as before. Not recorded: Roan's "different points" questi
 
 ## 14. Open points
 
-None. Q1–Q12 were answered on 2026-11-17, all as recommended; this design is written with option (a) of each. The script (`math9-realm-ch4-script-v1.md`) is written next, then the bible's Chapter 4 list is updated to match.
+Build open points 1–7 signed off 2026-11-27: 1–6 as built (point 6 is the Gentle-labels / Real-types split in §6); 7: the two-line graph is wanted for `lr4_same` (§6.5 Check 3), the tables-only version is not final. Issues R-021 to R-025 as the manager fixed them.
+
+Q1–Q12 were answered on 2026-11-17, all as recommended; this design is written with option (a) of each. The script (`math9-realm-ch4-script-v1.md`) is written next, then the bible's Chapter 4 list is updated to match.

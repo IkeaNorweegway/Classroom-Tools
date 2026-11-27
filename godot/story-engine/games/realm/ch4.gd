@@ -7,7 +7,7 @@
 # pair [m, b] of exact fractions; a named error is a [[m, b], line] pair. A value (a time, a distance, a cost) is a single
 # fraction checked by the engine's T.frac.
 #
-# OPEN POINTS (filled by the build; confirm with the teacher):
+# OPEN POINTS (signed off by the teacher 2026-11-27: 1–6 as built; 7 wants the two-line graph, see T-047):
 #   1. lr1_upper "Yes, it goes up every minute" and lr4_direct "Perrin's, because it has a fixed part" had no feedback in the
 #      design; the lines here are the build's.
 #   2. rune4_predict's three wrong options had no feedback in the design; the lines here are the build's.
@@ -548,7 +548,7 @@ static func look_why(key: String, v: String) -> String:
 		"lr4_rule":
 			var m := _num(F(str(nums[0])))
 			var b := _num(F(str(nums[1])))
-			return "It is %s to board and %s a crossing: C = %sn + %s." % [b, m, m, b]
+			return "A week token of %s, then %s a crossing: C = %sn + %s." % [b, m, m, b] if b != "0" else "No token, %s a crossing: C = %sn + 0." % [m, m]
 	return ""
 
 

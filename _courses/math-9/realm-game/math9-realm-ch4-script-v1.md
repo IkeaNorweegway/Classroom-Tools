@@ -195,7 +195,6 @@ Seeded per spot and visit (design §8); three kinds, with whole counts and minut
 - **Ahead:** "The barge is {s} m off the quay and drifts {r} m further out each count. Where is it at count {n}?" (step on it when it gets there)
 - **When:** "The lock steps are under {s} m of water. It falls {r} m a minute. At what minute do the steps clear?"
 - **Rule:** "Two glowing marks: ({x1}, {y1}) and ({x2}, {y2}). Give the line, so the rest of the path lights up." (equation box)
-- Irrational seeds add, under the prompt: "Give √n, or round to a tenth."
 - After 3 wrong tries: the answer is shown and the spot works anyway.
 - Wrong lines: Ahead "The barge drifts past the mark." · When "Still under water." · Rule "The light runs off into the water."
 - Spot labels: "The drifting barge", "The drowned lock steps", "The mist path", "The floodgate steps".
@@ -215,7 +214,7 @@ The giver's Chapter 1 second-look opener is reused ("One more like the other day
 | `lr2_rate` (Roan, graph) | "Dawn 0.8 m, hour 5 1.8 m. The rate?" | "Hour 2 1.0 m, hour 6 2.0 m. The rate?" | "Dawn 3.0 m, hour 4 2.2 m. The rate?" |
 | `lr2_ramp` (Bram, value) | "A ramp rises 2 m over 10 m. The slope?" | "A ramp rises 4 m over 6 m. The slope?" | "A ramp drops 5 m over 20 m. The slope?" |
 | `lr3_empty` (Hollis, value) | "d = −2t + 9. When is it empty?" | "d = −0.5t + 3. When is it empty?" | "d = −0.25t + 2. When is it empty?" |
-| `lr4_rule` (Tamsin, equation box) | "A new ferry: 4 to board, 3 a crossing. The rule?" | "A week token, 6; then ½ a crossing. The rule?" | "No token, 4 a crossing. The rule?" |
+| `lr4_rule` (Tamsin, equation box) | "A new ferry: a week token, 4; then 3 a crossing. The rule?" | "A week token, 6; then ½ a crossing. The rule?" | "No token, 4 a crossing. The rule?" |
 
 Named-error lines for the variants (one per kind, used for every variant of that quest):
 - Lock: slope and start swapped · the minute-1 depth as the slope.
