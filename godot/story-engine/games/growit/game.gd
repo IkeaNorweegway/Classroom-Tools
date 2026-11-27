@@ -12,7 +12,7 @@
 # full of red flags; the seller is Mr. Vance → at the Money Fair you show the town the red flags, Dev gets his money back,
 # and the bank's red-flag card is named after you.
 # Simplifications (v1's): rates and prices are samples; Pot 1 earns interest on about half its money for the year; no fees
-# or taxes on interest. Not in v2 yet: the Money Fair lanyard for the closet.
+# or taxes on interest.
 # The Interest Sprint is a live floor (games/growit/sprint.gd); it never changes your goals.
 extends "res://games/cefl_town/mission.gd"
 

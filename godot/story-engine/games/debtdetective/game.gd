@@ -12,7 +12,6 @@
 # Side story, "The 15-minute loan": Rosa borrows $300 at Quick Cash (Ch 1) → three paydays in a row, $67 each, vs about $5 a month on a
 # card (Ch 2) → Mr. Quill's "Credit Booster" flyer and Rosa's $25 "fast-cash fee" receipt (Ch 3) → you prove every receipt broke the
 # $14-per-$100 cap at Town Hall, Quick Cash refunds the town, and the Know-the-Cost Rule is named after you (Ch 4).
-# Not in v2 yet: the "detective" coat for the closet (v1's outfit reward).
 extends "res://games/cefl_town/mission.gd"
 
 # ── Model (no nodes). Money in cents. ──

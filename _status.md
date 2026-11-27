@@ -82,6 +82,7 @@ Current state only, one line per item. Keep it under 130 lines: put session deta
 - **Grade 6 unit pages** (`src/content/units/*.md`): rewrite as hook → explore → can do → real-world link.
 - **Games, sims and trainers:** none tried with students, on touch screens or on school Chromebooks.
 - **CEFL Town v2 (live 2026-11-27):** checked by bots only (all 15 missions × right/second/wrong runs, floor bots, nav, Payday v1 = v2 to the cent). Not checked: a person playing a whole mission, touch, Chromebooks (~10 MB first load), screen readers. Not in v2 yet: the mission outfits for the closet (need Blender pieces). Café demo playtest notes S-003/S-004/S-005 and Q-001 (goal arrow missing after a resume) are still open in `_playtest-review/suggestions.md`.
+- **CEFL Town v2 mission outfits (2026-11-27):** finishing a mission the first time (win or not) puts its v1 outfit in the closet, 14 in all, each a top on the student and teddy models (`Wardrobe.EARNED`, `Wtop_<id>` built by `scripts/blender/town_people.py` on branch `realm`). Checked: `test_wardrobe` 2578 checks, 0 problems; all 14 missions give their own outfit in test runs; model sheets of every top on all three bodies. Not checked: the closet panel on screen (`tests/shot_wardrobe.gd` was already broken: it stops mid-Payday), the outfits in the game's own light, a person. Only 3 missions' closing lines mention the closet; the rest rely on the toast.
 
 ---
 

@@ -12,7 +12,7 @@
 # salary only (Sam); Zane, who made it, thinks "find your bracket and multiply everything" → at the Tax Forum you prove
 # each mistake and fix the app; Mo takes his raise, and the app's new slice view is named after you.
 # Simplifications (v1's): income tax only (no CPP, EI or other credits); Alberta's top brackets are beyond this unit;
-# benefit values are samples. Not in v2 yet: the Advisor's blazer for the closet.
+# benefit values are samples.
 extends "res://games/cefl_town/mission.gd"
 
 const GameKit = preload("res://games/cefl_town/panelgames/g8inc.gd")

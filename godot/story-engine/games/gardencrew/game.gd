@@ -11,7 +11,7 @@
 # (Ch 2) → the sign-up sheet asks too much of a week (Ch 3) → the shed inspection: hazards and no first-day plan; Mr. Pruitt
 # never made one. Your Welcome and Safety checklist becomes the garden's first-day plan, named after you (Ch 4).
 # Between lessons: townspeople's own questions about experiences, work, balance and safety, an extra Safety sweep, and Town Mail.
-# Simplifications: a week is 168 hours; the age rules are the 13–14 rules only. Not in v2 yet: the Volunteer vest for the closet.
+# Simplifications: a week is 168 hours; the age rules are the 13–14 rules only.
 extends "res://games/cefl_town/mission.gd"
 
 const Sweep = preload("res://games/gardencrew/sweep.gd")

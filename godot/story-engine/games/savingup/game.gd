@@ -15,7 +15,7 @@
 # name each trick at the bank, SnackBox refunds the town, and the bank's new monthly reminder is named after you (Ch 4).
 # Between lessons: townspeople's own money questions, an extra Smart Shopper round (its live floor), and Town Mail.
 # Simplifications: months are equal; needs on Cards A and B are paid by family except the business gas on Card B; prices are
-# samples (the project uses real prices); borrowing is from a cousin at a flat 20%. Not in v2 yet: the Saver’s cardigan for the closet.
+# samples (the project uses real prices); borrowing is from a cousin at a flat 20%.
 extends "res://games/cefl_town/mission.gd"
 
 const Shopper = preload("res://games/savingup/shopper.gd")

@@ -11,6 +11,7 @@
 # full, second half, else thanks only), news (a white … bubble, one per talk), Town Mail (one letter per chapter done, from the
 # HUD's Mail button). Pay goes to the shared wallet in the profile (Pat's stall) and never touches the mission's model.
 # The My Plan wall at home (profile P.plan) shows one page per finished mission, from every mission on this browser.
+# Finishing a mission the first time, win or not, also puts its outfit in the closet (Wardrobe.EARNED).
 extends "res://games/cefl_town/game.gd"
 
 const Kit = preload("res://games/cefl_town/kit.gd")
@@ -322,6 +323,11 @@ func finish(T, win: bool) -> void:
 		if not (T.P.get("plan") is Dictionary):
 			T.P.plan = {}
 		T.P.plan[id] = {"title": pg[0], "text": pg[1]}
+	var fit := Wardrobe.outfit_of(id)   # the mission's outfit, the first time it is finished (v1)
+	if fit != "" and Wardrobe.award(T.P, fit):
+		T.toast("New in your closet at home: %s" % Wardrobe.EARNED[fit].name)
+		if T.auto != "":
+			print("CLOSET +" + fit)
 	T.save()
 	T.refresh()
 	_mail_button(T)

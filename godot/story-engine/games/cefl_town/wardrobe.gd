@@ -39,6 +39,25 @@ const ITEMS := {
 	"headphones": {"kind": "extra", "name": "Headphones", "price": 2500},
 	"backpack": {"kind": "extra", "name": "Backpack", "price": 2000},
 }
+## Earned, not bought: each mission after Payday adds its outfit to the closet the first time it is finished, win or not (v1's
+## closet rewards; Payday gives job outfits instead). All are tops: a vest, apron or lanyard comes with the shirt under it.
+## mission: the mission's id; colour: the flat portrait's shirt.
+const EARNED := {
+	"pathfinder": {"kind": "top", "name": "Pathfinder vest", "mission": "7-labour-market", "colour": "#7a8a4a"},
+	"campus": {"kind": "top", "name": "Campus hoodie", "mission": "7-post-secondary", "colour": "#7a2e3a"},
+	"volunteer": {"kind": "top", "name": "Volunteer vest", "mission": "7-experiences", "colour": "#42a379"},
+	"saver": {"kind": "top", "name": "Saver's cardigan", "mission": "7-money-management", "colour": "#2e9c9c"},
+	"techsuit": {"kind": "top", "name": "Robot tech coveralls", "mission": "8-labour-market", "colour": "#5c6278"},
+	"letterman": {"kind": "top", "name": "Letter jacket", "mission": "8-post-secondary", "colour": "#2f3a5c"},
+	"campaign": {"kind": "top", "name": "Campaign tee", "mission": "8-experiences", "colour": "#8a5cc2"},
+	"advisor": {"kind": "top", "name": "Advisor's blazer", "mission": "8-income-tax", "colour": "#3b3f5c"},
+	"moneyfair": {"kind": "top", "name": "Money Fair lanyard", "mission": "8-money-management", "colour": "#2c7a4b"},
+	"interview": {"kind": "top", "name": "Interview blazer", "mission": "9-labour-market", "colour": "#4f4f6b"},
+	"coop": {"kind": "top", "name": "Co-op hoodie", "mission": "9-post-secondary", "colour": "#4f78c9"},
+	"stall": {"kind": "top", "name": "Market stall apron", "mission": "9-experiences", "colour": "#e07b39"},
+	"taxpro": {"kind": "top", "name": "Tax clinic cardigan", "mission": "9-income-tax", "colour": "#6b4428"},
+	"detective": {"kind": "top", "name": "Detective coat", "mission": "9-money-management", "colour": "#a58a5a"},
+}
 ## What you start with (always in the closet).
 const STARTER := {"tee": "My T-shirt", "basic": "My sneakers"}
 
@@ -64,9 +83,31 @@ static func look_of(body: String, wear: Dictionary) -> Dictionary:
 	for k in ["skin", "hair", "hair_style", "shirt", "pants"]:
 		out[k] = b[k]
 	var top := str(wear.get("top", "tee"))
-	if ITEMS.has(top):
-		out.shirt = ITEMS[top].colour
+	if item(top).has("colour"):
+		out.shirt = item(top).colour
 	return out
+
+
+## A bought or earned item by id ({} if neither).
+static func item(id: String) -> Dictionary:
+	return ITEMS.get(id, EARNED.get(id, {}))
+
+
+## The outfit a mission gives, by the mission's id ("" if none).
+static func outfit_of(mission_id: String) -> String:
+	for id in EARNED:
+		if EARNED[id].mission == mission_id:
+			return id
+	return ""
+
+
+## Put a mission's outfit in the closet. True only the first time.
+static func award(P: Dictionary, id: String) -> bool:
+	fill(P)
+	if not EARNED.has(id) or id in P.owned:
+		return false
+	P.owned.append(id)
+	return true
 
 
 static func my_look(P: Dictionary) -> Dictionary:
@@ -166,7 +207,7 @@ static func _put_on(wear: Dictionary, id: String) -> void:
 	if STARTER.has(id):
 		wear["top" if id == "tee" else "shoes"] = id
 		return
-	var k: String = ITEMS[id].kind
+	var k: String = item(id).kind
 	if k == "extra":
 		var ex: Array = wear.get("extra", [])
 		if not id in ex:
@@ -177,7 +218,7 @@ static func _put_on(wear: Dictionary, id: String) -> void:
 
 
 static func _take_off(wear: Dictionary, id: String) -> void:
-	var k: String = ITEMS[id].kind if ITEMS.has(id) else ""
+	var k: String = item(id).get("kind", "")
 	if k == "extra":
 		wear.extra = (wear.get("extra", []) as Array).filter(func(x): return x != id)
 	elif k == "hat":
@@ -191,7 +232,7 @@ static func _take_off(wear: Dictionary, id: String) -> void:
 static func _wearing(wear: Dictionary, id: String) -> bool:
 	if id == "tee" or id == "basic":
 		return wear.get("top" if id == "tee" else "shoes", "") == id
-	var k: String = ITEMS[id].kind
+	var k: String = item(id).kind
 	return id in wear.get("extra", []) if k == "extra" else wear.get(k, "") == id
 
 
@@ -209,7 +250,7 @@ static func closet(T) -> void:
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info.add_child(T.ui.label("Tap something to put it on or take it off. Extras go together; one top, hat and pair of shoes at a time.", "Muted"))
 		if P.owned.is_empty():
-			info.add_child(T.ui.label("Earn money by helping people around town, then buy clothes at Pat's stall Downtown.", "Strong"))
+			info.add_child(T.ui.label("Earn money by helping people around town, then buy clothes at Pat's stall Downtown. Finishing a mission adds its outfit too.", "Strong"))
 		top.add_child(info)
 		body.add_child(top)
 		var toggles := {}
@@ -226,32 +267,22 @@ static func closet(T) -> void:
 			for id in P.owned:
 				if ITEMS.has(id) and ITEMS[id].kind == kd[0]:
 					ids.append(id)
-			if ids.is_empty():
+			if kd[0] == "extra":   # after the extras: what the missions gave you (all tops)
+				_closet_row(T, body, ids, "Extras", wear, toggles, refresh)
+				ids = []
+				for id in EARNED:
+					if id in P.owned:
+						ids.append(id)
+				_closet_row(T, body, ids, "Earned on missions", wear, toggles, refresh)
 				continue
-			body.add_child(T.ui.label(kd[1], "Kicker", false))
-			var flow := HFlowContainer.new()
-			flow.add_theme_constant_override("h_separation", 8)
-			flow.add_theme_constant_override("v_separation", 8)
-			for id in ids:
-				var iid: String = id
-				var b: Button = T.ui.button(STARTER.get(id, ITEMS[id].name if ITEMS.has(id) else id))
-				b.toggle_mode = true
-				b.toggled.connect(func(on: bool):
-					if on:
-						_put_on(wear, iid)
-					elif not STARTER.has(iid):
-						_take_off(wear, iid)
-					refresh.call())
-				toggles[id] = b
-				flow.add_child(b)
-			body.add_child(flow)
+			_closet_row(T, body, ids, kd[1], wear, toggles, refresh)
 		p.foot.add_child(T.ui.button("Cancel", false, func(): done.call(false)))
 		p.foot.add_child(T.ui.button("Wear this", true, func(): done.call(true)))
 		refresh.call()
-	# the test player puts on the first thing it owns from each kind, then wears it
+	# the test player puts on everything it owns (one of each kind ends up on), then wears it
 	var solve := func(_how):
 		for id in P.owned:
-			if ITEMS.has(id) and not _wearing(wear, id):
+			if not item(id).is_empty() and not _wearing(wear, id):
 				_put_on(wear, id)
 		T._ui_done.emit(true)
 	var ok = await T.box("closet", "Your closet", build, solve, "Home")
@@ -259,3 +290,26 @@ static func closet(T) -> void:
 		P.student.wear = wear
 		T.refresh_look()
 		T.save()
+
+
+## One labelled row of closet toggles (skipped when empty).
+static func _closet_row(T, body: VBoxContainer, ids: Array, title: String, wear: Dictionary, toggles: Dictionary, refresh: Callable) -> void:
+	if ids.is_empty():
+		return
+	body.add_child(T.ui.label(title, "Kicker", false))
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 8)
+	flow.add_theme_constant_override("v_separation", 8)
+	for id in ids:
+		var iid: String = id
+		var b: Button = T.ui.button(STARTER.get(id, item(id).get("name", id)))
+		b.toggle_mode = true
+		b.toggled.connect(func(on: bool):
+			if on:
+				_put_on(wear, iid)
+			elif not STARTER.has(iid):
+				_take_off(wear, iid)
+			refresh.call())
+		toggles[id] = b
+		flow.add_child(b)
+	body.add_child(flow)

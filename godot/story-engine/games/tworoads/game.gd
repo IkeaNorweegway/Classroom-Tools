@@ -14,7 +14,7 @@
 # 1–3) and $1,524 (period 4); Alberta's 2023–2033 forecast (shortages of more than 4,000 nurses and electricians); ALIS 2023
 # wages. The polytechnic and early-learning tuitions are labelled samples. Simplifications: 8 months of school a year; an
 # apprentice spends about 2 months a year in class, unpaid (some get EI then); no books, fees, travel or living costs unless
-# the task says so. Not in v2 yet: the Campus hoodie for the closet.
+# the task says so.
 extends "res://games/cefl_town/mission.gd"
 
 const Fair = preload("res://games/tworoads/fair.gd")

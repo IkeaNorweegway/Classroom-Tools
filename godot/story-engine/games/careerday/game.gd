@@ -10,7 +10,7 @@
 # (Ch 1) → Jas's skills travel (Ch 2) → Dev's result ignores his interests; the quiz card itself (Ch 3) → Avery's "pay is all that
 # matters"; the Career Café, where Coach Max tells his own winding path and the Path Wall is named after you (Ch 4).
 # Simplifications (v1's): wages are averages for all experience levels (ALIS 2023); paths are typical routes; fit counts shared
-# interests and values, which real career tools weigh in more ways. Not in v2 yet: the Pathfinder vest for the closet.
+# interests and values, which real career tools weigh in more ways.
 extends "res://games/cefl_town/mission.gd"
 
 const Shadow = preload("res://games/careerday/shadow.gd")

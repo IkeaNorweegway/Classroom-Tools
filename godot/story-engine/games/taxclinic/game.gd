@@ -10,7 +10,6 @@
 # Side story, "The instant refund": Mo's scam text (Ch 1) → QuickRefund filed Jas's return for a fee and skipped the tuition credit
 # (Ch 2) → Mr. Lark's "Tax-Free Super Account" that isn't a TFSA (Ch 3) → the free-filing night named after you (Ch 4).
 # Simplifications (the workbook's): CPP and EI credits and other details are left out; non-refundable credits stop at $0.
-# Not in v2 yet: the "taxpro" cardigan for the closet (v1's outfit reward).
 # The Report It? game is a live floor (games/taxclinic/tray.gd); it never changes your advice.
 extends "res://games/cefl_town/mission.gd"
 
