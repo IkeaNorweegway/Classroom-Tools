@@ -4,7 +4,8 @@
 # about one move in five at random) lands in the middle; both are reported so the middle of the scale can be read.
 # A job in task-count mode (J.make(...).goal > 0: no clock, the shift ends after its tasks) is graded on accuracy instead:
 # the careful bot must reach great 90% of the time, the steady bot great or ok 90% of the time (speed must not matter),
-# idle and random must never reach ok, neither careful nor steady may lose anyone, and a careful shift must finish its tasks.
+# idle must never reach ok; a random tapper (played on every seed) must never reach great, reach ok on at most 1 shift in 10
+# (a 12-task shift can be lucky) and average under 50% right; neither careful nor steady may lose anyone; careful finishes its tasks.
 #   godot --headless --path godot/story-engine -s res://tests/test_jobs.gd -- [job=grocer] [n=40] [v=1]
 # The CEFL missions' own floors (games/<mission>/*.gd on the same job base) are in MISSION_JOBS: job=shadow runs one,
 # job=missions runs them all; each is tested on every twist it has.
@@ -45,6 +46,8 @@ func _init() -> void:
 				var task_mode: bool = int(J.make(1000, real, p).goal) > 0
 				var lost_bots := 0
 				var undone := 0
+				var rand_tier := {"great": 0, "ok": 0, "poor": 0}
+				var rand_q := 0.0
 				var q := 0.0
 				var cv := 0.0
 				for s in n:
@@ -63,14 +66,22 @@ func _init() -> void:
 					sd[J.tier(st3)] += 1
 					if task_mode and int(st3.lost) != 0:
 						lost_bots += 1
-					if s < maxi(6, n / 4):
+					if task_mode:   # every seed: a lucky short shift is judged as a rate, not as one shift
+						var ti: String = J.tier(J.play(3000 + s, real, p, "idle")) if s < maxi(6, n / 4) else "poor"
+						if ti != "poor":
+							worst_other = ti + "(idle)"
+						var rs: Dictionary = J.play(3000 + s, real, p, "random")
+						rand_tier[J.tier(rs)] += 1
+						rand_q += J.quality(rs)
+					elif s < maxi(6, n / 4):
 						for k in ["idle", "random"]:
 							var t: String = J.tier(J.play(3000 + s, real, p, k))
 							if t != "poor":
 								worst_other = t + "(" + k + ")"
 				var ok: bool
 				if task_mode:
-					ok = c.great >= ceili(n * 0.9) and (sd.great + sd.ok) >= ceili(n * 0.9) and worst_other == "poor" and lost_bots == 0 and undone == 0
+					ok = c.great >= ceili(n * 0.9) and (sd.great + sd.ok) >= ceili(n * 0.9) and worst_other == "poor" and lost_bots == 0 and undone == 0 \
+						and rand_tier.great == 0 and rand_tier.ok <= floori(n * 0.1) and rand_q / float(n) < 0.5
 				else:
 					ok = c.great >= ceili(n * 0.9) and worst_other == "poor" and sd.poor <= floori(n * 0.25)
 				if not ok:

@@ -20,17 +20,18 @@ func _init() -> void:
 	start = Vector2i(4, 3)
 	boss_at = Vector2i(1, 6)
 	hour = 16
-	react = {"great": "Look at that! Customers are smiling. Very good.", "ok": "Good, steady work. Thank you.", "poor": "Hmm. The line got long today, and some change was wrong."}
+	react = {"great": "Look at that! Customers are smiling. Very good.", "ok": "Good, steady work. Thank you.", "poor": "Some change was wrong today. Count it back from the total."}
 	th = {"gentle": [0.8, 0.72, 0.55, 0.4], "real": [0.78, 0.68, 0.55, 0.4]}
+	tasks = 19                 # task-count mode: a careful bot averaged 19.2 good (seeds 1000–1019, p1–8, Gentle)
 	controls = ["Walk to the till and ring up the person at the front. Cash needs the right change.",
 		"When a shelf runs low, take the matching crate from the back room and stock it.",
 		"Space or a tap works at any station. Number keys press the buttons on the work card."]
 	tips = {"change": "Count change up from the total: coins first to the next dollar, then bills.",
 		"round": "Cash totals round to 5¢: 1–2 round down, 3–4 up to 5, 6–7 down to 5, 8–9 up.",
-		"line": "Watch the line. When it grows, stay at the till and let a shelf wait.",
+		"line": "When the shelves and the till both need you, finish the till customer first.",
 		"empty": "A shelf at 1 is about to run out. Stock it before it hits 0.",
 		"crate": "Match the crate to the shelf: the sign over each shelf says what goes there.",
-		"spill": "Mop a spill right away. Someone slips every few seconds it stays."}
+		"spill": "Grab the mop and walk over a spill when it appears: mopping it counts as a task."}
 	room_map = {"name": place, "w": 13, "h": 9, "room": {"floor": "tile", "wall": "#eef0e0", "exit": 6, "windows": [3, 9]},
 		"props": [
 			{"k": "counter", "x": 1, "y": 4, "w": 3, "color": "#6f8f62", "solid": true},
@@ -57,7 +58,7 @@ func twists() -> Array:
 		{"name": "Truck day", "line": "The truck came late. Shelves empty fast, so keep an eye on the stock.", "cash": 0.45, "take": 2},
 		{"name": "Big bills", "line": "Mr. Huang is watching the till today. Some people pay with $50 bills.", "cash": 0.6, "big": true},
 		{"name": "Clean-up in aisle 2", "line": "Spills today. Grab the mop and walk over a spill before someone slips.", "cash": 0.5, "spill": true},
-		{"name": "Exam week", "line": "Exam week: a short shift. The rush still comes.", "cash": 0.5, "len": 90.0},
+		{"name": "Exam week", "line": "Exam week: a short shift. The rush still comes.", "cash": 0.5, "tasks": 13},
 		{"name": "Holiday rush", "line": "The holiday rush. The line never stops.", "cash": 0.5, "rate": 1.4}]
 
 
@@ -81,15 +82,17 @@ func tick(st: Dictionary, dt: float) -> void:
 	st.next = float(st.next) - dt * busy(st) * float(tw(st, "rate", 1.0))
 	if st.next <= 0.0:
 		st.next = (5.4 if real else 6.4) * (0.75 + 0.5 * rnd(st))
-		var line := custs(st, "line").size()
-		var aisle: String = pick(st, AISLES.keys())
-		var c := add_cust(st, {"state": "shop", "aisle": aisle, "wait": 4.5 + rnd(st) * 4.0, "pat0": 12.0 if not real else 9.0})
-		c.x = int(stations[aisle].stand.x) + irand(st, 0, 1)
-		c.y = 3 + irand(st, 0, 1)
-		st.demand = int(st.demand) + 1
-		if line >= QUEUE.size():
-			drop(st, c)
-			lose(st, QUEUE[-1], "line", "The line was too long. A shopper put the basket down and left.")
+		var line := _line(st).size()
+		if timed(st) or (int(st.demand) < int(st.goal) and line < QUEUE.size()):
+			var aisle: String = pick(st, AISLES.keys())
+			var c := add_cust(st, {"state": "shop", "aisle": aisle, "wait": 4.5 + rnd(st) * 4.0, "pat0": 12.0 if not real else 9.0})
+			c.x = int(stations[aisle].stand.x) + irand(st, 0, 1)
+			c.y = 3 + irand(st, 0, 1)
+			st.demand = int(st.demand) + 1
+			if line >= QUEUE.size():   # timed mode only: task mode skips that arrival instead
+				drop(st, c)
+				if timed(st):
+					lose(st, QUEUE[-1], "line", "The line was too long. A shopper put the basket down and left.")
 	for c in st.cust.duplicate():
 		match str(c.state):
 			"shop":
@@ -103,42 +106,53 @@ func tick(st: Dictionary, dt: float) -> void:
 					else:
 						_take(st, c)
 			"empty":
-				c.pat = float(c.pat) - dt
-				c.ring = float(c.pat) / float(c.pat0)
-				if int(st.stock[c.aisle]) > 0:
-					c.bub = ""
-					c.ring = -1.0
-					_take(st, c)
-				elif c.pat <= 0.0:
-					drop(st, c)
-					lose(st, Vector2i(c.x, c.y), "empty", "%s was empty, so a shopper left without buying." % AISLES[c.aisle])
+				if timed(st):
+					c.pat = float(c.pat) - dt
+					c.ring = float(c.pat) / float(c.pat0)
+					if int(st.stock[c.aisle]) > 0:
+						c.bub = ""
+						c.ring = -1.0
+						_take(st, c)
+					elif c.pat <= 0.0:
+						drop(st, c)
+						lose(st, Vector2i(c.x, c.y), "empty", "%s was empty, so a shopper left without buying." % AISLES[c.aisle])
+				else:
+					c.ring = -1.0   # task mode: they wait, with no countdown, until the shelf is stocked
+					if int(st.stock[c.aisle]) > 0:
+						c.bub = ""
+						_take(st, c)
 			"line":
-				var head: bool = _line(st).find(c) == 0
-				c.pat = float(c.pat) - dt * (0.5 if head and st.at == "till" else 1.0)
-				c.ring = float(c.pat) / float(c.pat0)
-				if c.pat <= 0.0:
-					if head:
-						st.tray = []
-					drop(st, c)
-					lose(st, Vector2i(c.x, c.y), "line", "Someone waited too long in line and left.")
+				if timed(st):
+					var head: bool = _line(st).find(c) == 0
+					c.pat = float(c.pat) - dt * (0.5 if head and st.at == "till" else 1.0)
+					c.ring = float(c.pat) / float(c.pat0)
+					if c.pat <= 0.0:
+						if head:
+							st.tray = []
+						drop(st, c)
+						lose(st, Vector2i(c.x, c.y), "line", "Someone waited too long in line and left.")
+				else:
+					c.ring = -1.0
 	line_up(_line(st), QUEUE)
 	# spills
 	if tw(st, "spill", false):
 		if st.spill == null:
 			st.next_spill = float(st.next_spill) - dt
-			if st.next_spill <= 0.0:
+			if st.next_spill <= 0.0 and (timed(st) or int(st.demand) < int(st.goal)):
 				st.spill = pick(st, SPILLS)
 				st.spill_at = 0.0
 				st.demand = int(st.demand) + 1
 		else:
-			st.spill_at = float(st.spill_at) + dt
+			if timed(st):
+				st.spill_at = float(st.spill_at) + dt
 			if st.carry == "mop" and st.me == st.spill:
 				win(st, st.spill, "+1", "Mopped. Nobody slipped.")
 				st.spill = null
 				st.next_spill = 16.0 + rnd(st) * 8.0
-			elif st.spill_at >= (9.0 if not real else 7.0):
-				lose(st, st.spill, "spill", "Someone slipped on the spill. They're okay, but they went home.")
-				st.spill_at = 0.0
+			elif timed(st):
+				if st.spill_at >= (9.0 if not real else 7.0):
+					lose(st, st.spill, "spill", "Someone slipped on the spill. They're okay, but they went home.")
+					st.spill_at = 0.0
 
 
 func _take(st: Dictionary, c: Dictionary) -> void:
@@ -348,7 +362,7 @@ func marks(st: Dictionary) -> Array:
 		if n <= 1:
 			out.append({"x": stations[a].tile.x, "y": stations[a].tile.y, "bub": "box", "ring": float(n) / float(CAP)})
 	if st.spill != null:
-		out.append({"x": st.spill.x, "y": st.spill.y, "bub": "drop", "ring": 1.0 - float(st.spill_at) / (7.0 if st.real else 9.0), "floor": true})
+		out.append({"x": st.spill.x, "y": st.spill.y, "bub": "drop", "ring": -1.0 if not timed(st) else 1.0 - float(st.spill_at) / (7.0 if st.real else 9.0), "floor": true})
 	return out
 
 

@@ -293,6 +293,7 @@ What was and was not tested for each game is in `_status.md`.
 9. **Limit the stops.** Seed to Seed v2: none in the first 3 days, any alert at most every 3 days, the same kind at most every 10, and a kind becomes a one-line note after two first-try answers or four showings. In a turn-based game (the Field games): ask only when the field grew by under 3 points or the same step lost the most twice running, never two seasons in a row, and stop asking about a step after two first-try answers or four showings.
 10. **Two difficulties** where the game can be lost: a forgiving mode with hints, and a real mode without them.
 11. **Pacing.** State how long one round takes. A round fits inside a class period. A game longer than one period saves itself.
+12. **No math under a timer** (the user, 2026-11-27). If a task asks for a calculation (a total, change, interest, tax, a percent, a quote), there is no clock or countdown on it: the round ends after a set number of tasks, and it is graded on accuracy (right first try), with a reward for accuracy, not speed. In the story engine this is task-count mode: set `tasks = N` on the job (`games/payday/jobs/job.gd`; quiz floors call `use_tasks(N)`). Great ≥ 90% right, Steady ≥ 70%, and a ★ for every 3 right in a row. Timed floors are fine for sorting, spotting and matching.
 
 ### Access
 12. Buttons at least 44 px high, visible keyboard focus, and `aria-live` on feedback text.
