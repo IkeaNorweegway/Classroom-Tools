@@ -5,8 +5,8 @@
 # Model: 2026 federal brackets (14% to $58,523; 20.5% to $117,045; 26%; 29%; 33%) and the basic personal credit
 # ($2,303.28); 2026 Alberta (8% to $61,200; 10% to $154,259) and its credit ($1,821.52). Tax = bracket tax − the credit
 # (income tax only, as in the workbook). Sam's offers: A $45,000 salary only; B $42,000 + $2,500 benefits + a 4% RRSP
-# match. Goal: Sam takes your advice (at least 3 of 4 first-try answers). Bracket Blitz (GameKit.quick_pick) counts
-# right answers; it never changes the goal.
+# match. Goal: Sam takes your advice (at least 3 of 4 first-try answers). Bracket Blitz is a live floor
+# (games/jobshowdown/blitz.gd); it counts right answers and never changes the goal.
 # Side story, "The bracket myth": Mo turned down a raise because TaxZapper said it would cost him money → the app's
 # screen taxes ALL his income at 20.5% → it also forgets the basic personal credit (Avery) and compares offers by
 # salary only (Sam); Zane, who made it, thinks "find your bracket and multiply everything" → at the Tax Forum you prove
@@ -415,7 +415,7 @@ func _fed_fields(inc: int, k: String) -> Array:
 	return out
 
 
-# ── Bracket Blitz (GameKit.quick_pick) ──
+# ── Bracket Blitz ──
 static func _dollars(n: int) -> String:
 	var s := str(n)
 	var out := ""
@@ -444,7 +444,7 @@ static func _shuffle(r: Dictionary, a: Array) -> Array:
 	return out
 
 
-func _blitz_make(r: Dictionary) -> Dictionary:
+static func _blitz_make(r: Dictionary) -> Dictionary:
 	var labels := {"prog": "Progressive", "flat": "Flat", "regr": "Regressive"}
 	var qs := [
 		func(): return {"q": "Federal tax: the first $58,523 is taxed at…", "r": "14%", "w": ["20.5%", "8%"]},
@@ -483,28 +483,24 @@ func _blitz_make(r: Dictionary) -> Dictionary:
 	return {"q": x.q, "opts": opts, "ans": opts.find(x.r), "why": ""}
 
 
-func _blitz_cfg(seed: int, help: bool) -> Dictionary:
-	return {"id": "blitz", "kind": "quickPick", "name": "Bracket Blitz" + (": an extra round" if help else ""), "seed": seed,
-		"seconds": 60, "leave": help, "scoreWord": "Right", "think": 3000, "th": [[11, 5], [11, 5]],
-		"how": "[b]Bracket Blitz.[/b] Quick questions about brackets, tax systems and job offers. Tap the right answer.\n[i]A wrong answer costs a point. Round numbers only.[/i]",
-		"make": func(r, _real): return _blitz_make(r)}
-
-
 func _blitz(T, S: Dictionary, key: String, n: int) -> String:
 	var m := ms(S)
 	if not (m.blitzes as Dictionary).has(key):
-		var seed := int(S.seed) * 67 + n
-		var tier: String = await GameKit.quick_pick(T, _blitz_cfg(seed, false))
-		m.blitzes[key] = {"tier": tier}
+		var model = load("res://games/jobshowdown/blitz.gd").new()
+		var tier: String = await play_floor(T, model, 1, "okafor", {"title": "Bracket Blitz: the Tax Forum",
+			"stakes": "It never changes Sam’s decision. Skipping is okay."})
+		var score := int(last_floor.get("good", 0)) if tier != "skip" else 0
+		m.blitzes[key] = {"tier": tier, "score": score}
+		T.log_line("Bracket Blitz (Chapter 3): %s, %d right." % [Kit.TIER_WORD.get(tier, tier), score])
 		T.save()
 	var t := str(m.blitzes[key].tier)
-	var line := "Brackets trip up adults too. Practise the slices."
-	if t == "first":
+	var line := "Another time!"
+	if t == "great":
 		line = "Big play! You’d make a great tax volunteer."
-	elif t == "second":
+	elif t == "ok":
 		line = "Nice round!"
-	elif t == "":
-		line = "Another time!"
+	elif t == "poor":
+		line = "Brackets trip up adults too. Practise the slices."
 	await T.say("okafor", line)
 	return t
 
@@ -986,8 +982,10 @@ func help(T, hid: String, seed: int) -> String:
 			var q: Dictionary = CONTRACT_QS[seed % CONTRACT_QS.size()]
 			return str((await T.ask("worker", q, "help-contract", "Help: " + str(q.label))).get("tier", "later"))
 		"it8-blitz":
-			var g2: String = await GameKit.quick_pick(T, _blitz_cfg(seed, true))
-			return Kit.gameGrade(g2)
+			var model = load("res://games/jobshowdown/blitz.gd").new()
+			var t: String = await play_floor(T, model, 3, "nurse", {"title": "Bracket Blitz: an extra round",
+				"stakes": "Great: full pay   Steady: half pay   Rough: thanks only", "n": ms(T.S).help_done.size()})
+			return GAME_TIER.get(t, "")
 	return "later"
 
 
@@ -1065,7 +1063,8 @@ func plan_page(S: Dictionary) -> Array:
 
 
 func _grade_word(g: String) -> String:
-	return str(Kit.TIER_WORD.get({"first": "great", "second": "ok", "later": "poor", "": "skip"}.get(g, "poor"), ""))
+	var w := str({"first": "great", "second": "ok", "later": "poor", "": "skip"}.get(g, g))
+	return str(Kit.TIER_WORD.get(w, w))
 
 
 func report_rows(S: Dictionary) -> Array:
