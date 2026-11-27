@@ -55,7 +55,11 @@ func play_floor(T, J, p: int, who: String, o: Dictionary) -> String:
 		body.add_child(T.ui.label(str(tw.line), "Strong"))
 		for l in J.controls:
 			body.add_child(T.ui.label("• " + str(l)))
-		body.add_child(T.ui.label("About %s. %s" % ["a minute and a half" if float(tw.get("len", 120.0)) < 100.0 else "two minutes", "In Gentle mode the clock slows while a work card is open, and a gold arrow shows what to do next." if T.mode() == "gentle" else "Real mode: full speed, no arrow."], "Muted"))
+		var n_tasks: int = int(tw.get("tasks", J.tasks))
+		if n_tasks > 0:
+			body.add_child(T.ui.label("%d tasks, no clock. Your grade is how many you get right first try.%s" % [n_tasks, " Gentle mode shows a gold arrow for what to do next." if T.mode() == "gentle" else ""], "Muted"))
+		else:
+			body.add_child(T.ui.label("About %s. %s" % ["a minute and a half" if float(tw.get("len", 120.0)) < 100.0 else "two minutes", "In Gentle mode the clock slows while a work card is open, and a gold arrow shows what to do next." if T.mode() == "gentle" else "Real mode: full speed, no arrow."], "Muted"))
 		body.add_child(T.ui.label(str(o.stakes), "Muted"))
 		bx.foot.add_child(T.ui.button("Skip", false, func(): done.call("skip")))
 		var sb: Button = T.ui.button("Start", true, func(): done.call("start"))
@@ -73,7 +77,10 @@ func play_floor(T, J, p: int, who: String, o: Dictionary) -> String:
 	await T.box("shift_end", "%s: %s" % [J.name, {"great": "Great", "ok": "Steady", "poor": "Rough"}[t]], func(bx, done):
 		hold.done = done
 		var body: VBoxContainer = bx.body
-		body.add_child(T.ui.label("Done right: %d   ·   Mistakes: %d   ·   Missed: %d" % [int(st.good), int(st.bad), int(st.lost)], "Strong"))
+		if J.timed(st):
+			body.add_child(T.ui.label("Done right: %d   ·   Mistakes: %d   ·   Missed: %d" % [int(st.good), int(st.bad), int(st.lost)], "Strong"))
+		else:
+			body.add_child(T.ui.label("Right first time: %d of %d (%d%%)   ·   ★ %d" % [int(st.good), int(st.good) + int(st.bad), roundi(100.0 * J.quality(st)), int(st.get("stars", 0))], "Strong"))
 		body.add_child(T.ui.label(J.earn_line(st)))
 		var tip: String = J.tip_line(st)
 		if tip != "" and t != "great":

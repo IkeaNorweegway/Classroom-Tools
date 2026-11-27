@@ -392,7 +392,11 @@ func _work(T, p: int) -> String:
 		var lines: Array = J.controls if (p == 1 or T.mode() == "gentle") else [J.controls[0]]
 		for l in lines:
 			body.add_child(T.ui.label("• " + str(l)))
-		body.add_child(T.ui.label("About %d minutes. %s" % [maxi(1, roundi(float(tw.get("len", 120.0)) / 60.0)), "In Gentle mode the clock slows while a work card is open, and a gold arrow shows the most urgent job." if T.mode() == "gentle" else "Real mode: full speed, no arrow."], "Muted"))
+		var n_tasks: int = int(tw.get("tasks", J.tasks))
+		if n_tasks > 0:
+			body.add_child(T.ui.label("%d tasks, no clock. Your grade is how many you get right first try.%s" % [n_tasks, " Gentle mode shows a gold arrow for what to do next." if T.mode() == "gentle" else ""], "Muted"))
+		else:
+			body.add_child(T.ui.label("About %d minutes. %s" % [maxi(1, roundi(float(tw.get("len", 120.0)) / 60.0)), "In Gentle mode the clock slows while a work card is open, and a gold arrow shows the most urgent job." if T.mode() == "gentle" else "Real mode: full speed, no arrow."], "Muted"))
 		body.add_child(T.ui.label("Great: %s   Steady: %s   Rough: %s" % [tt.great, tt.ok, tt.poor], "Muted"))
 		bx.foot.add_child(T.ui.button("Skip this shift", false, func(): done.call("skip")))
 		var sb: Button = T.ui.button("Start the shift", true, func(): done.call("start"))
@@ -411,13 +415,15 @@ func _work(T, p: int) -> String:
 		"boss": {"id": b, "look": X.WORK[run.job].look}, "boss_at": J.boss_at, "hour": J.hour})
 	var t: String = J.tier(st)
 	pd.shift_log = pd.get("shift_log", {})
-	pd.shift_log[str(p)] = {"tier": t, "good": int(st.good), "bad": int(st.bad), "lost": int(st.lost), "demand": int(st.demand), "why": st.why.duplicate()}
+	pd.shift_log[str(p)] = {"tier": t, "good": int(st.good), "bad": int(st.bad), "lost": int(st.lost), "demand": int(st.demand), "why": st.why.duplicate(), "stars": int(st.get("stars", 0))}
 	T.go(X.WORK[run.job].b, 4, 4, "up")
 	await T.box("shift_end", "Shift over: %s" % TIER_WORD[t], func(bx, done):
 		hold.done = done
 		var body: VBoxContainer = bx.body
 		body.add_child(T.ui.label("%s · shift %d of 8 · %s" % [j.biz, p, tw.name], "Kicker"))
 		var stats := "Done right: %d   ·   Mistakes: %d   ·   Customers or jobs lost: %d" % [int(st.good), int(st.bad), int(st.lost)]
+		if not J.timed(st):
+			stats = "Right first time: %d of %d (%d%%)   ·   ★ %d" % [int(st.good), int(st.good) + int(st.bad), roundi(100.0 * J.quality(st)), int(st.get("stars", 0))]
 		body.add_child(T.ui.label(stats, "Strong"))
 		var e: String = J.earn_line(st)
 		if e != "":

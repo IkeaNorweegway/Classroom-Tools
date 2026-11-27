@@ -26,13 +26,14 @@ func _init() -> void:
 	hour = 13
 	react = {"great": "Happy customers! They’ll come back and bring their friends.", "ok": "Good numbers. Keep it up.", "poor": "Customers left on the wrong plans. That costs us."}
 	th = {"gentle": [0.8, 0.7, 0.72, 0.5], "real": [0.78, 0.66, 0.72, 0.5]}
+	tasks = 12                 # task-count mode: a careful bot averaged 11.6 good (seeds 1000–1019, p1–8, Gentle)
 	controls = ["At the plan desk: sell the cheapest plan that covers the data AND the calling the customer needs.",
 		"At the accessory wall: find the case made for their phone model.",
 		"Ring everyone up at the till. Your commission is 4%. Oversold plans get cancelled, and the commission comes back off."]
 	tips = {"small": "Check both numbers: enough data, and unlimited calling if they call a lot.",
 		"upsell": "The cheapest plan that covers them is the right one. A bigger plan gets cancelled next month.",
 		"case": "Match the case to the exact model: a Pro or a mini is a different size.",
-		"monthly": "Monthly bill = plan + phone price ÷ 24.", "wait": "Keep the desk moving: plan customers give up if nobody helps."}
+		"monthly": "Monthly bill = plan + phone price ÷ 24."}
 	room_map = {"name": place, "w": 13, "h": 9, "room": {"floor": "wood", "wall": "#e6eef0", "exit": 6, "windows": [6]},
 		"props": [
 			{"k": "desk", "x": 2, "y": 4, "w": 3, "id": "desk", "label": "Plan desk", "solid": true},
@@ -71,33 +72,46 @@ func tick(st: Dictionary, dt: float) -> void:
 	st.next = float(st.next) - dt * busy(st) * float(tw(st, "rate", 1.0))
 	if st.next <= 0.0:
 		st.next = (8.6 if not st.real else 8.2) * (0.75 + 0.5 * rnd(st))
-		st.demand = int(st.demand) + 1
-		if rnd(st) < float(tw(st, "acc", 0.35)) and custs(st, "acc").size() < ACC_SPOTS.size():
-			var c := add_cust(st, {"state": "acc", "phone": irand(st, 0, PHONES.size() - 1), "pat0": 38.0 if not st.real else 30.0})
-			c.pat = c.pat0
-			c.bub = "q"
-		elif custs(st, "desk").size() < DESK_Q.size():
-			var i := irand(st, 1, 5)
-			var calls := rnd(st) < float(tw(st, "calls", 0.3 if st.real else 0.0))
-			var c := add_cust(st, {"state": "desk", "gb": irand(st, GB[i - 1] + 1, GB[i]), "calls": calls, "right": i, "step": "plan",
-				"phone": irand(st, 0, PHONES.size() - 1) if rnd(st) < float(tw(st, "finance", 0.0)) else -1, "pat0": 42.0 if not st.real else 34.0})
-			c.pat = c.pat0
-			c.bub = "q"
-		else:
-			lose(st, DESK_Q[-1], "wait", "The store was packed. A customer gave up and left.")
+		var acc_ok: bool = rnd(st) < float(tw(st, "acc", 0.35)) and custs(st, "acc").size() < ACC_SPOTS.size()
+		var desk_ok: bool = custs(st, "desk").size() < DESK_Q.size()
+		if timed(st) or (int(st.demand) < int(st.goal) and (acc_ok or desk_ok)):
+			st.demand = int(st.demand) + 1
+			if acc_ok:
+				var c := add_cust(st, {"state": "acc", "phone": irand(st, 0, PHONES.size() - 1), "pat0": 38.0 if not st.real else 30.0})
+				c.pat = c.pat0
+				c.bub = "q"
+			elif desk_ok:
+				var i := irand(st, 1, 5)
+				var calls := rnd(st) < float(tw(st, "calls", 0.3 if st.real else 0.0))
+				var c := add_cust(st, {"state": "desk", "gb": irand(st, GB[i - 1] + 1, GB[i]), "calls": calls, "right": i, "step": "plan",
+					"phone": irand(st, 0, PHONES.size() - 1) if rnd(st) < float(tw(st, "finance", 0.0)) else -1, "pat0": 42.0 if not st.real else 34.0})
+				c.pat = c.pat0
+				c.bub = "q"
+			else:   # timed mode only: task mode skips that customer instead
+				if timed(st):
+					lose(st, DESK_Q[-1], "wait", "The store was packed. A customer gave up and left.")
 	for c in st.cust.duplicate():
 		if c.state in ["desk", "acc", "pay"]:
-			var head: bool = (c.state == "desk" and st.at == "desk" and custs(st, "desk").find(c) == 0)
-			c.pat = float(c.pat) - dt * (0.5 if head else 1.0)
-			c.ring = float(c.pat) / float(c.pat0)
-			if c.pat <= 0.0:
-				drop(st, c)
-				lose(st, Vector2i(c.x, c.y), "wait", "A customer waited too long and walked out.")
+			if timed(st):
+				var head: bool = (c.state == "desk" and st.at == "desk" and custs(st, "desk").find(c) == 0)
+				c.pat = float(c.pat) - dt * (0.5 if head else 1.0)
+				c.ring = float(c.pat) / float(c.pat0)
+				if c.pat <= 0.0:
+					drop(st, c)
+					lose(st, Vector2i(c.x, c.y), "wait", "A customer waited too long and walked out.")
+			else:
+				c.ring = -1.0
 	line_up(custs(st, "desk"), DESK_Q)
 	line_up(custs(st, "acc"), ACC_SPOTS)
 	line_up(custs(st, "pay"), PAY_Q)
 	for cb in st.chargebacks.duplicate():
-		if float(st.t) >= float(cb.at) or float(st.t) + dt >= float(st.len):
+		if float(st.t) >= float(cb.at) or (timed(st) and float(st.t) + dt >= float(st.len)):
+			st.chargebacks.erase(cb)
+			st.money = int(st.money) - int(cb.com)
+			oops(st, stations.desk.tile, cb.why, cb.msg)
+	# task mode ends at its task goal, so a cancellation already coming is settled before the grade
+	if not timed(st) and done(st) >= int(st.goal):
+		for cb in st.chargebacks.duplicate():
 			st.chargebacks.erase(cb)
 			st.money = int(st.money) - int(cb.com)
 			oops(st, stations.desk.tile, cb.why, cb.msg)

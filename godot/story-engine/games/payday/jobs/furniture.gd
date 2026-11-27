@@ -24,12 +24,12 @@ func _init() -> void:
 	hour = 11
 	react = {"great": "Every couch fit! You have a good eye, dear.", "ok": "Nice work, dear.", "poor": "Oh dear. Couches came back today."}
 	th = {"gentle": [0.8, 0.7, 0.65, 0.5], "real": [0.78, 0.66, 0.65, 0.5]}
+	tasks = 7                  # task-count mode: a careful bot averaged 7.2 good (seeds 1000–1019, p1–8, Gentle)
 	controls = ["Talk to a customer on the floor: how wide is their wall, and what is their budget?",
 		"Walk to the sofas and read the tags. Show the customer one that fits the wall and the budget.",
 		"Write up the order at the desk: sofa + $79 delivery. Your commission is 6% of the sofa price."]
 	tips = {"wide": "Compare the sofa's width to the wall: it has to be narrower.", "budget": "Check the price against the budget before you show it.",
-		"door": "The sofa's depth has to be less than the door width, or it won't get in.", "total": "Total = sofa + $79 delivery (Real: then add 5% GST).",
-		"wait": "Talk to new customers quickly: they look around for a while, then leave."}
+		"door": "The sofa's depth has to be less than the door width, or it won't get in.", "total": "Total = sofa + $79 delivery (Real: then add 5% GST)."}
 	var props := [
 		{"k": "desk", "x": 11, "y": 6, "id": "desk", "label": "Order desk", "solid": true}, {"k": "tag", "x": 11, "y": 6, "title": "ORDERS"},
 		{"k": "rug", "x": 2, "y": 5, "w": 3, "h": 2, "color": "#c4553f"}, {"k": "rug", "x": 6, "y": 5, "w": 3, "h": 2, "color": "#4f7ba3"},
@@ -109,33 +109,38 @@ func tick(st: Dictionary, dt: float) -> void:
 	st.next = float(st.next) - dt * busy(st) * float(tw(st, "rate", 1.0))
 	if st.next <= 0.0:
 		st.next = (14.0 if not st.real else 14.0) * (0.75 + 0.5 * rnd(st))
-		st.demand = int(st.demand) + 1
 		var free := ""
 		for sp in SPOTS:
 			if int(st.spot[sp]) == 0:
 				free = sp
 				break
-		if free == "":
-			lose(st, SPOTS.c2, "wait", "The showroom was busy, and a customer left before anyone helped them.")
-		else:
-			var need := _new_customer(st)
-			var c := add_cust(st, {"state": "floor", "spot": free, "asked": false, "wall": need.wall, "budget": need.budget, "door": need.door, "pat0": 48.0 if not st.real else 44.0})
-			c.pat = c.pat0
-			c.x = SPOTS[free].x
-			c.y = SPOTS[free].y
-			c.bub = "q"
-			st.spot[free] = int(c.id)
+		if timed(st) or (int(st.demand) < int(st.goal) and free != ""):
+			st.demand = int(st.demand) + 1
+			if free == "":   # timed mode only: task mode skips that customer instead
+				if timed(st):
+					lose(st, SPOTS.c2, "wait", "The showroom was busy, and a customer left before anyone helped them.")
+			else:
+				var need := _new_customer(st)
+				var c := add_cust(st, {"state": "floor", "spot": free, "asked": false, "wall": need.wall, "budget": need.budget, "door": need.door, "pat0": 48.0 if not st.real else 44.0})
+				c.pat = c.pat0
+				c.x = SPOTS[free].x
+				c.y = SPOTS[free].y
+				c.bub = "q"
+				st.spot[free] = int(c.id)
 	for c in st.cust.duplicate():
 		if c.state in ["floor", "desk"]:
-			c.pat = float(c.pat) - dt
-			c.ring = float(c.pat) / float(c.pat0)
-			if c.pat <= 0.0:
-				_free_spot(st, c)
-				drop(st, c)
-				lose(st, Vector2i(c.x, c.y), "wait", "A customer waited too long and left.")
+			if timed(st):
+				c.pat = float(c.pat) - dt
+				c.ring = float(c.pat) / float(c.pat0)
+				if c.pat <= 0.0:
+					_free_spot(st, c)
+					drop(st, c)
+					lose(st, Vector2i(c.x, c.y), "wait", "A customer waited too long and left.")
+			else:
+				c.ring = -1.0
 	line_up(custs(st, "desk"), DESK_Q)
 	for r in st.returns.duplicate():
-		if float(st.t) >= float(r.at) or float(st.t) + dt >= float(st.len):
+		if float(st.t) >= float(r.at) or (timed(st) and float(st.t) + dt >= float(st.len)):
 			st.returns.erase(r)
 			st.money = int(st.money) - int(r.com)
 			st.sales = int(st.sales) - int(r.price)
