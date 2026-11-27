@@ -6,13 +6,12 @@
 # ALIS 2023 average salaries; lost earnings $2,400 a month in school; the $31,200 minimum-wage baseline; payback = true cost ÷
 # (salary − $31,200). Student loans: the federal part is interest-free; the Alberta part charges prime (4.5% is a sample); monthly
 # payments from the standard loan formula over 10 years. Goal: the family panel is convinced by your pitch (at least 3 of 4 first-try
-# answers). The Pay for School game (GameKit.sort_rush) counts sorted cards; it never changes the goal.
+# answers). The Pay for School game (a live floor,
+# games/pathwaypitch/payfor.gd) counts sorted cards; it never changes the goal.
 # Side story, "The easy loan": Kira and the Bright Star Game Academy (Ch 1) → its true cost and payback are far worse than the
 # polytechnic's (Ch 2) → no co-op, unrecognized credential, and the lender and academy are partners (Ch 3) → at the Pathway Pitch,
 # Kira switches to a polytechnic program with co-op and a student loan, and the counsellor's check is named after you (Ch 4).
 extends "res://games/cefl_town/mission.gd"
-
-const GameKit = preload("res://games/cefl_town/panelgames/g9lab.gd")
 
 # ── Model (v1's MODEL block). Money in cents. ──
 const LOST := 240000        # lost earnings a month in school
@@ -294,13 +293,17 @@ func _path_line(S: Dictionary) -> String:
 func _pay_round(T, key: String, n: int) -> void:
 	var m := ms(T.S)
 	if not (m.rounds as Dictionary).has(key):
-		var g := await GameKit.sort_rush(T, pay_cfg(int(T.S.seed) * 79 + n, false))
-		m.rounds[key] = {"grade": g, "tier": {"first": "great", "second": "ok", "later": "poor", "": "skip"}.get(g, "poor")}
+		var model = load("res://games/pathwaypitch/payfor.gd").new()
+		var t: String = await play_floor(T, model, 1 if key == "ch2" else 2, "haddad", {"title": "Pay for School: the counselling office",
+			"stakes": "It never changes your pitch. Skipping is okay."})
+		var sc := int(last_floor.get("good", 0)) if t != "skip" else 0
+		m.rounds[key] = {"tier": t, "score": sc, "grade": GAME_TIER.get(t, "")}
+		T.log_line("Pay for School (%s): %s, %d sorted." % ["Chapter 2" if key == "ch2" else "Chapter 3", Kit.TIER_WORD.get(t, t), sc])
 		T.save()
 		T.refresh()
-	var g := str((m.rounds[key] as Dictionary).get("grade", ""))
-	await T.say("haddad", "Free money first, earned money next, borrowed money last. You’ve got it." if g == "first" else
-		("Good sorting!" if g == "second" else ("Another time!" if g == "" else "The question is always: do I pay it back?")))
+	var t := str((m.rounds[key] as Dictionary).get("tier", ""))
+	await T.say("haddad", "Free money first, earned money next, borrowed money last. You’ve got it." if t == "great" else
+		("Good sorting!" if t == "ok" else ("Another time!" if t == "skip" else "The question is always: do I pay it back?")))
 
 
 # ── Chapter 1: student loans ──
@@ -702,8 +705,10 @@ func help(T, hid: String, seed: int) -> String:
 			var r: Dictionary = await T.ask("librarian", PLAN_QS[3 - (seed % 2) * 3], "help-cred-%d" % seed, "Help: credentials")
 			return str(r.tier)
 		"ps9-pay":
-			var g := await GameKit.sort_rush(T, pay_cfg(seed, true))
-			return g
+			var model = load("res://games/pathwaypitch/payfor.gd").new()
+			var t: String = await play_floor(T, model, 3, "haddad", {"title": "Pay for School: an extra round",
+				"stakes": "Great: full pay   Steady: half pay   Rough: thanks only", "n": ms(T.S).help_done.size()})
+			return GAME_TIER.get(t, "")
 	return "later"
 
 

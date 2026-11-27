@@ -7,14 +7,13 @@
 # $509.31, snowball 17 months / $566.43, minimums only ($170 a month, rolled over) 46 months / $1,712.29, and Sam's $1,000 card at the
 # minimum (2.5% of the balance or $10) 185 months / $1,613.90. Utilization = balance ÷ limit; debt-to-income = monthly minimums ÷ gross
 # monthly income; payday cost up to $14 per $100 (the total cost, fees included); a line of credit for two weeks = amount × rate ×
-# 14 ÷ 365. Goal: the Grade 8 Debt Talk (at least 3 of 4 first-try answers). The Score It game is practice; it never changes the goal.
+# 14 ÷ 365. Goal: the Grade 8 Debt Talk (at least 3 of 4 first-try answers). The Score It game is a live floor
+# (games/debtdetective/scoreit.gd); it never changes the goal.
 # Side story, "The 15-minute loan": Rosa borrows $300 at Quick Cash (Ch 1) → three paydays in a row, $67 each, vs about $5 a month on a
 # card (Ch 2) → Mr. Quill's "Credit Booster" flyer and Rosa's $25 "fast-cash fee" receipt (Ch 3) → you prove every receipt broke the
 # $14-per-$100 cap at Town Hall, Quick Cash refunds the town, and the Know-the-Cost Rule is named after you (Ch 4).
 # Not in v2 yet: the "detective" coat for the closet (v1's outfit reward).
 extends "res://games/cefl_town/mission.gd"
-
-const GameKit = preload("res://games/cefl_town/panelgames/g9inc.gd")
 
 # ── Model (no nodes). Money in cents. ──
 const JORDAN := {"income": 300000, "budget": 40000, "debts": [
@@ -560,9 +559,12 @@ func flyer(T) -> void:
 func _score_round(T, key: String, n: int) -> void:
 	var m := ms(T.S)
 	if not (m.rounds as Dictionary).has(key):
-		var cfg := score_cfg(int(T.S.seed) * 83 + n, false)
-		await GameKit.sort_rush(T, cfg)
-		m.rounds[key] = {"tier": str(cfg.out.get("tier", "poor")), "score": int(cfg.out.get("score", 0))}
+		var model = load("res://games/debtdetective/scoreit.gd").new()
+		var t: String = await play_floor(T, model, 1, "delgado", {"title": "Score It: credit check night",
+			"stakes": "It never changes your plan. Skipping is okay."})
+		var sc := int(last_floor.get("good", 0)) if t != "skip" else 0
+		m.rounds[key] = {"tier": t, "score": sc}
+		T.log_line("Score It (Chapter 3): %s, %d sorted." % [Kit.TIER_WORD.get(t, t), sc])
 		T.save()
 		T.refresh()
 	var t := str(m.rounds[key].tier)
@@ -879,8 +881,10 @@ func help(T, hid: String, seed: int) -> String:
 			await T.say("nurse", "The line of credit, then. And I’ll start an emergency fund.")
 			return g7
 		"mm9-game":
-			var cfg := score_cfg(seed, true)
-			return await GameKit.sort_rush(T, cfg)
+			var model = load("res://games/debtdetective/scoreit.gd").new()
+			var t: String = await play_floor(T, model, 3, "delgado", {"title": "Score It: an extra round",
+				"stakes": "Great: full pay   Steady: half pay   Rough: thanks only", "n": ms(T.S).help_done.size()})
+			return GAME_TIER.get(t, "")
 	return "later"
 
 
@@ -1001,7 +1005,8 @@ func report_rows(S: Dictionary) -> Array:
 		out.append({"title": "Plans tried", "rows": rows})
 	var rd := []
 	for k in m.rounds:
-		rd.append(["Chapter 3", str(int(m.rounds[k].score)), str(Kit.TIER_WORD.get(str(m.rounds[k].tier), str(m.rounds[k].tier)))])
+		var x: Dictionary = m.rounds[k]
+		rd.append(["Chapter 3", str(int(x.get("score", 0))), str(Kit.TIER_WORD.get(str(x.get("tier", "")), str(x.get("tier", ""))))])
 	if rd.size():
 		out.append({"title": "Score It", "rows": rd})
 	out.append({"title": "The 15-minute loan", "text": ("Solved: proved every Quick Cash receipt broke the $14-per-$100 cap; the town got refunds and a rule named after them." if s.has("hero") else ("Found the Credit Booster’s problems." if s.has("flyer") else ("Collecting clues." if s.has("rosa1") else "Not started.")))})

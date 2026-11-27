@@ -3,8 +3,8 @@
 # experiences that open doors · a simple business plan (costs, profit, break-even, risk) · skills and roles · applying, and digital
 # identity. You run a small stall at the Saturday Market in Town Square.
 # Model (no nodes, v1's MODEL block): three ventures (sample prices), each with a fixed cost, a cost per item, three prices and the
-# customers each price brings on a market day (a higher price brings fewer). Two market days. The Stall Rush game (GameKit.quick_pick:
-# making change) changes how many customers you serve that day: great +20%, ok none, poor −20%, skipped −30%. Win = after both days,
+# customers each price brings on a market day (a higher price brings fewer). Two market days. The Stall Rush game (a live floor,
+# games/pitchit/stall.gd: making change) changes how many customers you serve that day: great +20%, ok none, poor −20%, skipped −30%. Win = after both days,
 # profit (sales − variable costs − fixed costs) reaches the stall's target. The middle price wins in every venture even with both
 # rounds poor; the highest and lowest prices can lose.
 # Side story, "Theo's Rules": Theo's table always loses money (Ch 1) → he never counted fixed costs, and priced below break-even
@@ -12,8 +12,6 @@
 # at the pitch panel he presents a real plan with you, and the market's new-stall template is named after you (Ch 4).
 # Data: about 18% of Canadians can hold a conversation in English and French (2021 Census); Alberta's Registered Apprenticeship Program.
 extends "res://games/cefl_town/mission.gd"
-
-const GameKit = preload("res://games/cefl_town/panelgames/g9lab.gd")
 
 # ── Model (v1's MODEL block). Money in cents. ──
 const VENTURES := {
@@ -324,12 +322,15 @@ func _market_day(T, n: int) -> void:
 		var pick: Dictionary = await Kit.pick(T, {"id": "price%d" % n, "title": "Market Day %d: set your price" % n, "kind": "pickprice", "noReason": true, "bot": "1", "botWrong": "2",
 			"intro": "A higher price earns more on each %s, but fewer people buy. Customers on a usual market day:" % str(x.unit), "options": opts})
 		var pi := int(str(pick.pick))
-		var g := await GameKit.quick_pick(T, rush_cfg(int(S.seed) * 83 + n, false))
-		var tier: String = {"first": "great", "second": "ok", "later": "poor", "": "skip"}.get(g, "poor")
+		var model = load("res://games/pitchit/stall.gd").new()
+		var tier: String = await play_floor(T, model, n, "osei", {"title": "Stall Rush: Market Day %d" % n,
+			"stakes": "How fast you serve changes how many customers you get today. Skipping is okay."})
+		var sc := int(last_floor.get("good", 0)) if tier != "skip" else 0
 		var d := day_result(vk, pi, tier)
 		m.days.resize(n)
 		m.days[n - 1] = d
-		m.rushes["day%d" % n] = {"tier": tier, "grade": g}
+		m.rushes["day%d" % n] = {"tier": tier, "grade": GAME_TIER.get(tier, ""), "score": sc}
+		T.log_line("Stall Rush (Market Day %d): %s, %d served." % [n, Kit.TIER_WORD.get(tier, tier), sc])
 		T.save()
 		T.refresh()
 	var dd: Dictionary = m.days[n - 1]
@@ -765,8 +766,10 @@ func help(T, hid: String, seed: int) -> String:
 			var r: Dictionary = await T.ask("jas", ID_QS[seed % ID_QS.size()], "help-id-%d" % seed, "Help: applications and digital identity")
 			return str(r.tier)
 		"ex9-rush":
-			var g := await GameKit.quick_pick(T, rush_cfg(seed, true))
-			return g
+			var model = load("res://games/pitchit/stall.gd").new()
+			var t: String = await play_floor(T, model, 3, "osei", {"title": "Stall Rush: an extra market hour",
+				"stakes": "Great: full pay   Steady: half pay   Rough: thanks only", "n": ms(T.S).help_done.size()})
+			return GAME_TIER.get(t, "")
 	return "later"
 
 

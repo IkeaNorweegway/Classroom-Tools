@@ -11,9 +11,8 @@
 # (Ch 2) → Mr. Lark's "Tax-Free Super Account" that isn't a TFSA (Ch 3) → the free-filing night named after you (Ch 4).
 # Simplifications (the workbook's): CPP and EI credits and other details are left out; non-refundable credits stop at $0.
 # Not in v2 yet: the "taxpro" cardigan for the closet (v1's outfit reward).
+# The Report It? game is a live floor (games/taxclinic/tray.gd); it never changes your advice.
 extends "res://games/cefl_town/mission.gd"
-
-const GameKit = preload("res://games/cefl_town/panelgames/g9inc.gd")
 
 # ── Model (no nodes). Money in cents. ──
 const FED_RATE := 0.14
@@ -476,9 +475,12 @@ func super_acct(T) -> void:
 func _rep_round(T, key: String, n: int) -> void:
 	var m := ms(T.S)
 	if not (m.reports as Dictionary).has(key):
-		var cfg := report_cfg(int(T.S.seed) * 89 + n, false)
-		await GameKit.sort_rush(T, cfg)
-		m.reports[key] = {"tier": str(cfg.out.get("tier", "poor")), "score": int(cfg.out.get("score", 0))}
+		var model = load("res://games/taxclinic/tray.gd").new()
+		var t: String = await play_floor(T, model, 1, "fournier", {"title": "Report It? Tax night at the clinic",
+			"stakes": "It never changes your advice. Skipping is okay."})
+		var sc := int(last_floor.get("good", 0)) if t != "skip" else 0
+		m.reports[key] = {"tier": t, "score": sc}
+		T.log_line("Report It? (Chapter 3): %s, %d sorted." % [Kit.TIER_WORD.get(t, t), sc])
 		T.save()
 		T.refresh()
 	var t := str(m.reports[key].tier)
@@ -652,8 +654,10 @@ func help(T, hid: String, seed: int) -> String:
 			await T.say("avery", "So my tips go on the return. Okay. Honest Avery.")
 			return g6
 		"it9-game":
-			var cfg := report_cfg(seed, true)
-			return await GameKit.sort_rush(T, cfg)
+			var model = load("res://games/taxclinic/tray.gd").new()
+			var t: String = await play_floor(T, model, 3, "fournier", {"title": "Report It?: an extra tray",
+				"stakes": "Great: full pay   Steady: half pay   Rough: thanks only", "n": ms(T.S).help_done.size()})
+			return GAME_TIER.get(t, "")
 	return "later"
 
 
@@ -770,7 +774,8 @@ func report_rows(S: Dictionary) -> Array:
 	var out := [{"title": "Tax Clinic", "rows": head}]
 	var rp := []
 	for k in m.reports:
-		rp.append(["Chapter 3", str(int(m.reports[k].score)), str(Kit.TIER_WORD.get(str(m.reports[k].tier), str(m.reports[k].tier)))])
+		var x: Dictionary = m.reports[k]
+		rp.append(["Chapter 3", str(int(x.get("score", 0))), str(Kit.TIER_WORD.get(str(x.get("tier", "")), str(x.get("tier", ""))))])
 	if rp.size():
 		out.append({"title": "Report It?", "rows": rp})
 	out.append({"title": "The instant refund", "text": ("Solved: the town filed for free at Tax Clinic Night, Jas got the tuition credit, and the night was named after them." if s.has("hero") else ("Found the Super Account’s problems." if s.has("super") else ("Collecting clues." if s.has("mo1") else "Not started.")))})

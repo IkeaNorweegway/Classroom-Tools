@@ -5,14 +5,12 @@
 # Model (no nodes, v1's MODEL block): four town postings with requirements, assets and skills; facts to sort into automation or
 # globalization; the workbook's dated data (Alberta health care up about 15% from 2022 to 2025, Canada 9%; construction −3.1% and
 # wholesale/retail +1.5% from May 2025 to May 2026; Government of Canada Job Bank, May 2026). Goal: the employer offers you the job
-# at the mock interview (at least 3 of 4 first-try answers). The Résumé Rush game (GameKit.spot_rush) counts weak lines caught; it
+# at the mock interview (at least 3 of 4 first-try answers). The Résumé Rush game is a live floor (games/gethired/resume.gd); it
 # never changes the goal.
 # Side story, "The copy-paste résumés": Jas has sent 30 applications and heard nothing (Ch 1) → employers' stacks are all the same
 # words (Ch 2) → Jas's résumé came from the ResumeRocket kiosk (Ch 3) → at the Job Fair you run a résumé clinic (Ch 4).
 # Between lessons (v1's HELP, GOSSIP and mail): townspeople's own job-search questions, an extra Résumé Rush, and Town Mail.
 extends "res://games/cefl_town/mission.gd"
-
-const GameKit = preload("res://games/cefl_town/panelgames/g9lab.gd")
 
 # ── Model (v1's MODEL block). Money in cents; game time in seconds. ──
 const POSTINGS := {
@@ -292,10 +290,15 @@ func _rushing(T, key: String, n: int, help := false) -> String:
 	var m := ms(T.S)
 	var got := ""
 	if help or not (m.rushes as Dictionary).has(key):
-		got = await GameKit.spot_rush(T, rush_cfg(int(T.S.seed) * 73 + n, help))
-		if got == "" and help:
+		var model = load("res://games/gethired/resume.gd").new()
+		var t: String = await play_floor(T, model, 3 if help else 1, "okafor", {"title": "Résumé Rush: an extra stack" if help else "Résumé Rush at the Job Fair",
+			"stakes": "Great: full pay   Steady: half pay   Rough: thanks only" if help else "It never changes your résumé. Skipping is okay.",
+			"n": ms(T.S).help_done.size() if help else 0})
+		if t == "skip" and help:
 			return ""
-		m.rushes[key] = {"tier": {"first": "great", "second": "ok", "later": "poor", "": "skip"}.get(got, "poor"), "grade": got}
+		var sc := int(last_floor.get("good", 0)) if t != "skip" else 0
+		m.rushes[key] = {"tier": t, "score": sc, "grade": GAME_TIER.get(t, "")}
+		T.log_line("Résumé Rush (Chapter 2): %s, %d weak lines caught." % [Kit.TIER_WORD.get(t, t), sc])
 		T.save()
 		T.refresh()
 	return str((m.rushes[key] as Dictionary).get("grade", got))
@@ -303,11 +306,12 @@ func _rushing(T, key: String, n: int, help := false) -> String:
 
 func _rush_line(T, key: String, help := false) -> void:
 	var m := ms(T.S)
-	var g := str((m.rushes[key] as Dictionary).get("grade", ""))
+	var x: Dictionary = m.rushes[key]
+	var g := str(x.get("grade", ""))
 	if help:
 		return
 	await T.say("okafor", "Now you know what a manager sees in 10 minutes. Big play!" if g == "first" else
-		("Good eye." if g == "second" else ("Another time!" if m.rushes[key].tier == "skip" else "Specific beats vague. Every time.")))
+		("Good eye." if g == "second" else ("Another time!" if str(x.get("tier", "")) == "skip" else "Specific beats vague. Every time.")))
 
 
 # ── Chapter 1: automation and globalization ──
@@ -683,8 +687,10 @@ func help(T, hid: String, seed: int) -> String:
 			var r: Dictionary = await T.ask("sam", JOBQS[2 if (seed % 2) != 0 else 1], "help-adv", "Help: self-advocacy")
 			return str(r.tier)
 		"lm9-rush":
-			var g := await GameKit.spot_rush(T, rush_cfg(seed, true))
-			return g
+			var model = load("res://games/gethired/resume.gd").new()
+			var t: String = await play_floor(T, model, 3, "okafor", {"title": "Résumé Rush: an extra stack",
+				"stakes": "Great: full pay   Steady: half pay   Rough: thanks only", "n": ms(T.S).help_done.size()})
+			return GAME_TIER.get(t, "")
 	return "later"
 
 
