@@ -693,7 +693,16 @@ svg .ak-svg-fill { fill: #166534; font-weight: 700; }
 .method-check .mc-yn { white-space: nowrap; color: #475569; font-size: 9.5pt; margin-left: 6px; }
 .method-check .mc-topic { font-weight: 700; }
 @media print { .misconception, .method-check { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
-</style></head>
+</style><style id="print-fit">
+/* print only: keeps short section tails off their own page (Math 9 print test 2026-11-26) */
+@media print {
+.midpoint-block { break-inside: avoid; page-break-inside: avoid; }
+  p:has(+ .al) { break-after: avoid; page-break-after: avoid; }
+  .al + .al { break-before: avoid; page-break-before: avoid; }
+  body { padding: 1cm 1.2cm; line-height: 1.5; }
+}
+</style>
+</head>
 <body>
 <!-- viz-defs -->
 <!-- tikz: none | shared paints for the figures below -->

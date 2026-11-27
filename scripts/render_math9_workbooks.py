@@ -201,6 +201,10 @@ def css(wb):
             -webkit-print-color-adjust: exact; print-color-adjust: exact; }}
     .question-card {{ break-inside: avoid; }}
     .stretch-card {{ break-inside: avoid; }}
+    /* keep each reflection prompt with its writing lines (print test 2026-11-26) */
+    .midpoint-block {{ break-inside: avoid; }}
+    p:has(+ .al) {{ break-after: avoid; }}
+    .al + .al {{ break-before: avoid; }}
   }}"""
 
 

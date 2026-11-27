@@ -600,6 +600,25 @@ svg .dg-suit { font: 700 10px/1 Georgia, "Times New Roman", serif; fill: #24211d
   .key-check { text-align: right; margin: 14px 0 6px; }
   @media print { .key-link { display: none !important; } }
 </style>
+<style id="print-fit">
+/* print only: keeps short section tails off their own page (Math 9 print test 2026-11-26) */
+@media print {
+.name-row + .section { break-before: auto; }
+  .retrieval { break-inside: auto; padding: 10px 16px; margin: 12px 0; }
+  .retrieval-header, .retrieval > .label { break-after: avoid; }
+  .retrieval li, .retrieval .rc-q { break-inside: avoid; }
+  .retrieval > :not(p):not(.rc-q):not(ol) { break-before: avoid; }
+  .retrieval > p { break-after: avoid; }
+  .retrieval li { margin-bottom: 6px; }
+  .retrieval .response { margin: 4px 0; }
+  .retrieval .response-md { min-height: 4.6rem; }
+  .retrieval .response-lg { min-height: 7.2rem; }
+  .self-check { margin: 8px 0; padding: 6px 14px; }
+  .self-check .label { margin-bottom: 2px; }
+  .self-check p { margin: 0; }
+  body { line-height: 1.5; zoom: 0.97; }
+}
+</style>
 </head>
 <body>
 <!-- viz-defs -->
