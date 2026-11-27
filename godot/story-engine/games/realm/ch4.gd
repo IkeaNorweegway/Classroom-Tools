@@ -17,9 +17,8 @@
 #   5. Spot "area" ids riverholm and threemouths now match maps.gd (the Riverholm and Three Mouths areas).
 #   6. (Build choice, kept after review 2026-11-17.) The step drawing labels the rise and run in Gentle; in Real the student
 #      types the rise, the run and the slope on the two chosen points (the slope is the recorded value).
-#   7. (Build choice, a stopgap: the design still wants the two lines, handoff 2026-11-17-realm-ch4-graph-lines.) lr4_same shows both rules as tables on screen, so the five
-#      crossings are read without algebra; the two-line graph view and the rune plate's grey line are scene text (a later
-#      polish pass, T-047).
+#   7. lr4_same shows both rules as two lines on one graph (Pn.two_lines_show, T-047) with the tables below; the crossing is
+#      marked only after the answer. The rune's Stage 2 compare panel draws the true and plate lines (R-019).
 extends RefCounted
 
 const Frac = preload("res://engine/core/frac.gd")
