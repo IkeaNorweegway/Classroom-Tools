@@ -2005,7 +2005,7 @@ static func two_lines_show(T: Object, o: Dictionary) -> Callable:
 		var ymax: float = float(o.ymax)
 		var ystep: Array = Frac.parse(str(o.get("ystep", 1)))
 		var grid := PlotGrid.new()
-		grid.custom_minimum_size = Vector2(0, 178)
+		grid.custom_minimum_size = Vector2(0, 132)
 		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		body.add_child(grid)
 		var st := {"done": false}

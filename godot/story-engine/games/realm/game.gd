@@ -58,6 +58,9 @@ var done_goal := "Chapter 1 is done. Use the Balance sigil at the gold rings, or
 var shop_cfg := {}
 var shop_layout := {}
 
+var music_dir := "res://assets/realm/music"   # the engine plays these (T.music, music_scene); see _realm-review/music-cues.md
+var title_music := "title_theme"
+var report_music := "journal_report"
 var _free_roam := false
 var _day_offset := 0   # test hook: days added to today's date (second-look locks)
 var _chapter := 1      # the chapter in play (S.chapter), set when a game begins
@@ -80,6 +83,22 @@ const QUEST_OF := {"lesson": "lesson", "well": "well", "ledger": "ledger", "cold
 # ── Maps ──
 func maps() -> Dictionary:
 	return Maps.build({})
+
+
+## Music: the area cue on entering an area ("" for a room: it keeps the area's track).
+func area_music(map_id: String) -> String:
+	return {"brindle": "emberdale_day", "highstead": "highstead_market", "riverholm": "riverholm_day", "threemouths": "riverholm_day"}.get(map_id, "")
+
+
+## Music: a scene cue for a whole step ("" for none). Scenes inside a step are cued where they happen (prologue, talk, the rune loops).
+func step_music(step: String) -> String:
+	if step in ["lesson", "lesson2", "lesson3", "lesson4"]:
+		return "hesper_lesson"
+	if step in ["sigil", "sigil2", "sigil3", "sigil4"]:
+		return "sigil_earned"
+	if step in ["chapter_end", "chapter_end2", "chapter_end3", "chapter_end4"]:
+		return "journal_report"
+	return ""
 
 
 func maps_for(S: Dictionary) -> Dictionary:
@@ -551,6 +570,7 @@ func _gate(T, n: String, topics: Dictionary, kicker: String, R: Dictionary, who 
 # ── Prologue: the night the bridge fell (no maths) ──
 func prologue(T) -> void:
 	if not T.flag("bridge_fell", false):
+		T.music_scene("bridge_falls")
 		T.banner("Harvest night", "Brindle Ford")
 		await T.goal("The whole village is crossing to the harvest market. Walk with them to the gorge bridge (east, along the road).", "thing:bridge")
 		await T.say("", ["Lanterns sway along the old rope bridge. Half of Brindle Ford is already on it, carrying sacks to the market at Highstead."])
@@ -568,8 +588,10 @@ func prologue(T) -> void:
 		await T.say("", ["It takes half the village and a long rope, but they pull Pell back up. Nobody is hurt."])
 		await T.say("pell", "I'm fine! I'm fine. ...Did you see the gold lines? Tell me you saw them too.")
 		T.log_line("The gorge bridge fell on harvest night. You saw gold lines snap along its cables.")
+	T.music_scene_end()   # no-op when the bridge scene was already over
 	if not T.flag("met_orrin", false):
 		await T.goal("An old traveller by the broken cable is watching you. Talk to him.", "person:orrin")
+		T.music_scene("orrin_theme")
 		await T.say("orrin", "You saw the lines. I watched you see them.")
 		var i: int = await T.choose("orrin", "What did they look like?", ["Like gold threads, pulled tight.", "Like cracks of light in the rope.", "Like music I could see."])
 		var said: String = ["gold threads, pulled tight", "cracks of light", "music you could see"][i]
@@ -828,6 +850,7 @@ func rune(T) -> void:
 		T.remember("sefa", "A grey-cloaked figure watched you at the grain-share stone, then slipped away.")
 		T.refresh()
 	await T.say("gale", "The stone has always been right. Who are we to argue with the stone?")
+	T.music_scene("false_rune")
 	while not T.flag("rune_broken", false):
 		var stage := int(S.rn.rune_stage)
 		if _test_stop(T, "%d%s" % [stage, "b" if int(S.rn.rune_losses) > 0 else ""]):
@@ -1113,6 +1136,15 @@ func _spot(T, sid: String, story: bool) -> void:
 
 # ── Free talk and things ──
 func talk(pid: String, T) -> void:
+	var cue := {"orrin": "orrin_theme", "sefa": "hollow_theme"}.get(pid, "") as String   # Orrin's long talks; a Hollow on screen
+	if cue != "":
+		T.music_scene(cue)
+	await _talk_any(pid, T)
+	if cue != "":
+		T.music_scene_end()
+
+
+func _talk_any(pid: String, T) -> void:
 	var f: Dictionary = T.S.flags
 	if f.get("ch4", false):
 		await _talk4(pid, T)
@@ -1794,6 +1826,7 @@ func vault(T) -> void:
 			"The stone says nought. So I put nothing on the pan, and the door won't move.", "Next season it says minus three. How do I weigh out minus three?"])
 		await T.say("", "Grey lines crawl over the last three lines of the stone. At the yard fence, a figure in a grey cloak is watching.")
 		T.set_flag("vault_told", true)
+	T.music_scene("false_rune")
 	while not T.flag("rune2_broken", false):
 		var stage := int(R.rune_stage)
 		if _test_stop2(T, "%d%s" % [stage, "b" if int(R.rune_losses) > 0 else ""]):
@@ -2675,6 +2708,7 @@ func bridge(T) -> void:
 		await T.say("orrin", "That's what it's for.")
 		await T.say("", "On the far bank, a grey-cloaked figure is watching.")
 		T.set_flag("bridge_told", true)
+	T.music_scene("false_rune")
 	while not T.flag("rune3_broken", false):
 		var stage := int(R.rune_stage)
 		if _test_stop3(T, "%d%s" % [stage, "b" if int(R.rune_losses) > 0 else ""]):
@@ -3772,6 +3806,7 @@ func gauge(T) -> void:
 		await T.say("roan", "That's our plate. By that, we ring the bell tomorrow afternoon.")
 		await T.say("orrin", "And this morning's readings? The watch's log, chalked on the tower door: hour 0 → 0.1 m · hour 1 → 0.5 m · hour 2 → 0.9 m.")
 		T.set_flag("gauge_told", true)
+	T.music_scene("riverholm_flood")
 	while not T.flag("rune4_broken", false):
 		var stage := int(R.rune_stage)
 		if stage == 1:
