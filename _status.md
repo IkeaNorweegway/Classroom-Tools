@@ -1,5 +1,5 @@
 # Project Status
-*Last updated: 2026-11-23*
+*Last updated: 2026-11-27*
 
 Current state only, one line per item. Keep it under 130 lines: put session detail in the commit message, and move finished build or test logs to `_status-archive.md`. The archive's **2026-11-01 snapshot** has the full detail behind every line here: test logs, file lists, and the exact facts to check before printing.
 
@@ -81,6 +81,7 @@ Current state only, one line per item. Keep it under 130 lines: put session deta
 - **Reconstructed sources** (56 files, Linux only, in `.git/info/exclude`): no render script reads them, nobody has read them through.
 - **Grade 6 unit pages** (`src/content/units/*.md`): rewrite as hook → explore → can do → real-world link.
 - **Games, sims and trainers:** none tried with students, on touch screens or on school Chromebooks.
+- **CEFL Town v2 (live 2026-11-27):** checked by bots only (all 15 missions × right/second/wrong runs, floor bots, nav, Payday v1 = v2 to the cent). Not checked: a person playing a whole mission, touch, Chromebooks (~10 MB first load), screen readers. Not in v2 yet: the mission outfits for the closet (need Blender pieces). Café demo playtest notes S-003/S-004/S-005 and Q-001 (goal arrow missing after a resume) are still open in `_playtest-review/suggestions.md`.
 
 ---
 
@@ -100,7 +101,7 @@ Current state only, one line per item. Keep it under 130 lines: put session deta
 | Grade 8 Social | site ✓ | 4 units: notes + key, workbook + key, teacher guide. Exits and tests in markdown only |
 | Grade 9 Social | site ✓ | 7 units, HTML only in the repo. Urbanization has a 13-slide class deck |
 | STEAM 5–9 | site ✓ | Notes + design journal per unit. Python (G9), Dash (G5) and littleBits (G6) trainers. No quizzes, exits, guides or keys |
-| CEFL 7–9 | site ✓ | 15 units × workbook, key, project, teacher guide. CEFL Town: 15 missions, one per unit |
+| CEFL 7–9 | site ✓ | 15 units × workbook, key, project, teacher guide. CEFL Town: 15 missions, one per unit. **CEFL Town v2 (3D, Godot) live 2026-11-27:** every unit's Game links its v2 mission first (`town2/cefl-town-game-v2.html?game=<key>`), v1 2D second; all 15 missions have a live 3D floor game (`_games-context.md` → Story engine) |
 | eSports | partial | Context, 9-week plan, season workbook and club materials. No domain worksheets, exits, rubrics |
 | PhysEd 5–6, 7–9 | context only | 7 units each; nothing built |
 
