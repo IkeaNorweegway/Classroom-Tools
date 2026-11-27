@@ -1002,7 +1002,7 @@ func mail(T, ch: int, seed: int) -> String:
 			return await Kit.calc2(T, {"title": "Town Mail", "key": "mail-fed-%d" % ch, "label": "Town Mail: federal tax", "show": func(body): _tax_card(T, body), "refLabel": "Show the 2026 tax card", "kicker": "Ms. Okafor", "intro": "A friend earns [b]%s[/b] (all in the first bracket). What’s the federal tax?" % fmtW(inc), "fields": [{"name": "Federal tax", "ans": fedTax(inc), "hint": "0.14 × " + fmtW(inc) + ", minus $2,303.28."}]})
 		"flat":
 			var a := incomeTask(seed, 20000, 150000)
-			return await Kit.calc2(T, {"title": "Town Mail", "key": "mail-flat-%d" % ch, "label": "Town Mail: flat tax", "kicker": "Ms. Okafor", "intro": "A 15% flat tax on [b]%s[/b]?" % fmtW(a), "fields": [{"name": "Flat tax", "ans": flatTax(a, 0.15), "hint": "0.15 × " + fmtW(a) + "."}]})
+			return await Kit.calc2(T, {"title": "Town Mail", "key": "mail-flat-%d" % ch, "label": "Town Mail: flat tax", "kicker": "Ms. Okafor", "intro": "A 15%% flat tax on [b]%s[/b]?" % fmtW(a), "fields": [{"name": "Flat tax", "ans": flatTax(a, 0.15), "hint": "0.15 × " + fmtW(a) + "."}]})
 		"system":
 			var t := systemTask(seed)
 			return await Kit.sort(T, {"title": "Town Mail", "kind": "mail", "kicker": "Ms. Okafor", "leave": true, "intro": "A letter from Ms. Okafor: “Progressive, flat or regressive?”", "bins": SYSTEMS, "items": _sort_items(t)})
