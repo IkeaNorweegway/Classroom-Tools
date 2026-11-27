@@ -1,6 +1,6 @@
 # CEFL Town v2 mission: Grade 8 Careers and the Labour Market — "Future-Proof" (v1 8-labour-market.js).
 # LO 8-LM. Guide: Ms. Okafor. Four chapters; the side story is "Robots at the warehouse".
-# The Robot or human? floor is Kit's sortRush (GameKit.sort_rush); it never changes the goal.
+# The Robot or human? floor is a live floor (games/futureproof/sorter.gd); it never changes the goal.
 extends "res://games/cefl_town/mission.gd"
 
 const GameKit = preload("res://games/cefl_town/panelgames/g8lab.gd")
@@ -314,14 +314,12 @@ func _floor_cfg(help: bool, seed: int, out: Dictionary) -> Dictionary:
 func _floor_shift(T, key: String, n: int) -> String:
 	var m := ms(T.S)
 	if not m.floors.has(key):
-		var out := {}
-		var g: String = await GameKit.sort_rush(T, _floor_cfg(false, int(T.S.seed) * 53 + n, out))
-		var gt := "skip"
-		var sc := 0
-		if g != "":
-			gt = str(out.get("game_tier", "poor"))
-			sc = int(out.get("score", 0))
-		m.floors[key] = {"tier": gt, "score": sc, "grade": g}
+		var model = load("res://games/futureproof/sorter.gd").new()
+		var t: String = await play_floor(T, model, 1 if key == "ch2" else 2, "greta", {"title": "Robot or human? The warehouse floor",
+			"stakes": "Skipping is okay. Greta will sort the list. It never changes your plan."})
+		var sc := int(last_floor.get("good", 0)) if t != "skip" else 0
+		m.floors[key] = {"tier": t, "score": sc, "grade": GAME_TIER.get(t, "")}
+		T.log_line("Robot or human? (%s): %s, %d tasks sorted." % ["Chapter 2" if key == "ch2" else "Chapter 3", Kit.TIER_WORD.get(t, t), sc])
 		T.save()
 	var t: String = m.floors[key].tier
 	await T.say("greta", "Huh. Look at all the tasks still on the people side." if t == "great" else
@@ -717,9 +715,10 @@ func help(T, hid: String, seed: int) -> String:
 		"lm8-plan":
 			return str((await T.ask("sam", PLAN_QS[seed % PLAN_QS.size()], "help-plan", "Help: plans that bend")).tier)
 		"lm8-floor":
-			var out := {}
-			var g: String = await GameKit.sort_rush(T, _floor_cfg(true, seed, out))
-			return g
+			var model = load("res://games/futureproof/sorter.gd").new()
+			var t: String = await play_floor(T, model, 3, "greta", {"title": "Robot or human? An extra shift",
+				"stakes": "Great: full pay   Steady: half pay   Rough: thanks only", "n": ms(T.S).help_done.size()})
+			return GAME_TIER.get(t, "")
 	return "later"
 
 

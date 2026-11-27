@@ -8,7 +8,7 @@
 extends SceneTree
 
 const JOBS := ["grocer", "busser", "sports", "warehouse", "bikeshop", "phones", "office", "apprentice", "furniture"]
-const MISSION_JOBS := {"shadow": "res://games/careerday/shadow.gd", "fair": "res://games/tworoads/fair.gd", "sweep": "res://games/gardencrew/sweep.gd", "shopper": "res://games/savingup/shopper.gd"}
+const MISSION_JOBS := {"shadow": "res://games/careerday/shadow.gd", "fair": "res://games/tworoads/fair.gd", "sweep": "res://games/gardencrew/sweep.gd", "shopper": "res://games/savingup/shopper.gd", "blitz": "res://games/jobshowdown/blitz.gd", "sprint": "res://games/growit/sprint.gd", "quiz": "res://games/coursemap/quiz.gd", "flip": "res://games/opendoors/flip.gd", "sorter": "res://games/futureproof/sorter.gd"}
 
 
 func _init() -> void:
