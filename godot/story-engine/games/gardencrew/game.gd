@@ -5,8 +5,8 @@
 # Model (v1's MODEL block): kinds of experiences, types of work, a week's hours, Alberta's youth employment rules for ages
 # 13–14 (with a parent's OK: up to 2 hours on a school day, up to 8 on a non-school day, never 9 pm to 6 am; the rules cover
 # employees, not volunteers or the self-employed), and the three rights (know, participate, refuse). Goal: the Grade 6 class
-# signs up to volunteer, meaning at least 3 of 4 first-try answers to their questions. The Safety sweep game (kit spotRush)
-# counts the hazards you find; it never changes the goal.
+# signs up to volunteer, meaning at least 3 of 4 first-try answers to their questions. The Safety sweep is a live floor
+# (games/gardencrew/sweep.gd: the Community Garden, hazards popping up at stations); it never changes the goal.
 # Side story, "The empty garden": every new volunteer quits after one day. Rosa's worry (Ch 1) → Kai worked alone, left out
 # (Ch 2) → the sign-up sheet asks too much of a week (Ch 3) → the shed inspection: hazards and no first-day plan; Mr. Pruitt
 # never made one. Your Welcome and Safety checklist becomes the garden's first-day plan, named after you (Ch 4).
@@ -14,7 +14,7 @@
 # Simplifications: a week is 168 hours; the age rules are the 13–14 rules only. Not in v2 yet: the Volunteer vest for the closet.
 extends "res://games/cefl_town/mission.gd"
 
-const GameKit = preload("res://games/cefl_town/panelgames/g7.gd")
+const Sweep = preload("res://games/gardencrew/sweep.gd")
 
 # ── Model (no DOM). Time in hours. ──
 const KINDS := [{"id": "cur", "label": "Curricular"}, {"id": "extra", "label": "Extracurricular"}, {"id": "work", "label": "Work-related"}]
@@ -36,18 +36,6 @@ const RIGHT_ITEMS := [   # workbook Moment 4
 	["Raj tells the manager the freezer door sticks, so it gets fixed", "part", "Speaking up about safety."], ["Kim refuses to lift a box that is far too heavy", "refuse", "Saying no to dangerous work."],
 	["Ana is told which cleaner is poisonous before she starts", "know", "Being told about dangers."], ["Ty joins the team that writes the new safety rules", "part", "Helping make work safer."]]
 const POINTS_TO_WIN := 3
-const SWEEP_CFG := {"id": "sweep", "name": "Safety sweep", "scoreWord": "Hazards found", "every": [1500, 1200], "life": [5200, 3900],
-	"th": [[12, 5], [12, 5]],
-	"how": "[b]Safety sweep.[/b] Volunteers arrive soon. Things pop up around the garden. Tap every [b]hazard[/b]. Leave the safe things alone.\n\nTapping a safe thing costs 2 points. A hazard you miss costs 1.",
-	"cards": [
-		{"t": "Rake lying teeth-up", "bad": true, "why": "Someone could step on it."}, {"t": "Hose stretched across the path", "bad": true, "why": "A tripping hazard."},
-		{"t": "Broken ladder", "bad": true, "why": "It could collapse."}, {"t": "Water spilled by the outlet", "bad": true, "why": "Water and electricity don’t mix."},
-		{"t": "Wasp nest by the shed door", "bad": true, "why": "People could get stung."}, {"t": "Broken glass on the ground", "bad": true, "why": "It could cut someone."},
-		{"t": "Frayed extension cord", "bad": true, "why": "It could shock someone."}, {"t": "Open fertilizer bag by the kids’ bed", "bad": true, "why": "Kids could touch it."},
-		{"t": "Gloves in the bin", "bad": false, "fine": "Gloves keep hands safe."}, {"t": "Tools on the wall hooks", "bad": false, "fine": "Put away is safe."},
-		{"t": "First-aid kit on the shelf", "bad": false, "fine": "Exactly where it should be."}, {"t": "Water jug in the shade", "bad": false, "fine": "Staying cool is good."},
-		{"t": "Hose coiled up", "bad": false, "fine": "Coiled and out of the way."}, {"t": "Sign-in sheet at the gate", "bad": false, "fine": "Good for knowing who is here."},
-		{"t": "Fire extinguisher by the door", "bad": false, "fine": "Right where you need it."}, {"t": "Seed packets in a box", "bad": false, "fine": "Nothing dangerous there."}]}
 const JOBS := [   # types of work: describe a job (workbook Moment 2)
 	{"who": "A town lifeguard, about 20 hours a week, summer only", "a": {"emp": 0, "ft": 1, "perm": 1}}, {"who": "A nurse at the hospital, 40 hours a week, all year", "a": {"emp": 0, "ft": 0, "perm": 0}},
 	{"who": "Noah, shovelling snow for neighbours each winter", "a": {"emp": 1, "ft": 1, "perm": 1}}, {"who": "A grocery cashier, 15 hours a week, all year", "a": {"emp": 0, "ft": 1, "perm": 0}},
@@ -200,16 +188,6 @@ static func _shift_items(list: Array) -> Array:
 		var c := shift_ok(list[i])
 		out.append({"id": "i%d" % i, "text": list[i].t, "bin": "yes" if bool(c.ok) else "no", "why": str(c.why)})
 	return out
-
-
-static func sweep_cfg(seed: int, help: bool) -> Dictionary:
-	var c := SWEEP_CFG.duplicate(true)
-	c["seed"] = seed
-	c["secs"] = 60
-	c["leave"] = help
-	if help:
-		c["how"] = "[b]Safety sweep: an extra sweep.[/b] Things keep popping up. Tap every hazard. Leave the safe things alone."
-	return c
 
 
 # ── The mission ──
@@ -418,11 +396,25 @@ func prefs(T) -> void:
 	T.refresh()
 
 
+# ── The Safety sweep on its own floor (twists: 1 the first volunteer day, 2 the Grade 6 visit, 3 an extra sweep) ──
+var _sweep_model = null
+
+
+func _sweep(T, p: int, help: bool) -> String:
+	if _sweep_model == null:
+		_sweep_model = Sweep.new()
+	return await play_floor(T, _sweep_model, p, "pruitt", {"title": "Safety sweep: " + ("an extra sweep" if help else "the Community Garden"),
+		"stakes": "Great: full pay   Steady: half pay   Rough: thanks only" if help else "It never changes the Grade 6 sign-up. Skipping is okay.",
+		"n": ms(T.S).help_done.size() if help else 0})
+
+
 func sweep(T, key: String, n: int) -> void:
 	var m := ms(T.S)
 	if not (m.sweeps as Dictionary).has(key):
-		await GameKit.spot_rush(T, sweep_cfg(int(T.S.seed) * 43 + n, false))
-		m.sweeps[key] = {"tier": GameKit.last.game, "score": GameKit.last.score}
+		var t := await _sweep(T, 1 if key == "ch2" else 2, false)
+		var score := 0 if t == "skip" else int(last_floor.get("good", 0))
+		m.sweeps[key] = {"tier": t, "score": score}
+		T.log_line("Safety sweep (%s): %s, %d hazards found." % ["Chapter 2" if key == "ch2" else "Chapter 3", Kit.TIER_WORD.get(t, t), score])
 		T.save()
 		T.refresh()
 	var t := str(m.sweeps[key].tier)
@@ -724,8 +716,7 @@ func help(T, hid: String, seed: int) -> String:
 		"ex-unsafe":
 			return Kit.askGrade(await T.ask("rosa", UNSAFE_QS[seed % UNSAFE_QS.size()], "help-unsafe", "Help: safety and belonging"))
 		"ex-sweep":
-			await GameKit.spot_rush(T, sweep_cfg(seed, true))
-			return GameKit.last.tier
+			return GAME_TIER.get(await _sweep(T, 3, true), "")
 	return "later"
 
 
