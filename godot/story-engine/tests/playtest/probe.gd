@@ -45,6 +45,11 @@ func _ready() -> void:
 	nav = FileAccess.open(out_dir.path_join("nav.jsonl"), FileAccess.WRITE)
 	pics = FileAccess.open(out_dir.path_join("maps.txt"), FileAccess.WRITE)
 	rng.seed = int(args.get("seed", "1")) * 7919 + 13
+	# A goal the test player reaches in the frame it was set (a resumed save often starts next to it) is gone before
+	# _process looks, so log every goal() as it happens too.
+	Town.goal_changed.connect(func():
+		if Town.D != null and not Town.G.is_empty() and Town.world != null and Town.world.map != null:
+			_watch_goal())
 	add_child(preload("res://main.tscn").instantiate())
 
 

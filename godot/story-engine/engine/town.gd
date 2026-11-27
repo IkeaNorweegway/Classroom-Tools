@@ -47,6 +47,7 @@ const ModelView = preload("res://engine/ui/model_view.gd")
 const PRONOUNS := {"they": ["they", "them", "their"], "she": ["she", "her", "her"], "he": ["he", "him", "his"]}
 
 signal _goal_hit(target: String)
+signal goal_changed   # every goal() call, before the test player can reach it (the playtest probe logs it)
 signal _ui_done(value)
 signal _skip_day
 
@@ -499,6 +500,7 @@ func goal(text: String, target: String) -> void:
 	goal_text = text
 	goal_target = target
 	_refresh()
+	goal_changed.emit()
 	if target == "map:" + world.map.id:
 		goal_target = ""
 		_refresh()
