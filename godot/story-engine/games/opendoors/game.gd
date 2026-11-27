@@ -1,6 +1,6 @@
 # CEFL Town v2 mission: Grade 8 Experiences and Employment — "Open Doors" (v1 8-experiences.js).
 # LO 8-EX. Guide: Mr. Osei. Four chapters; side story "The Career Corner posters".
-# The Mindset Flip is Kit's quickPick (GameKit.quick_pick); it never changes the goal.
+# The Mindset Flip is a live floor (games/opendoors/flip.gd); it never changes the goal.
 extends "res://games/cefl_town/mission.gd"
 
 const GameKit = preload("res://games/cefl_town/panelgames/g8lab.gd")
@@ -304,14 +304,12 @@ func _flip_cfg(help: bool, seed: int, out: Dictionary) -> Dictionary:
 func _flip_round(T, key: String, n: int) -> void:
 	var m := ms(T.S)
 	if not m.flips.has(key):
-		var out := {}
-		var g: String = await GameKit.quick_pick(T, _flip_cfg(false, int(T.S.seed) * 61 + n, out))
-		var gt := "skip"
-		var sc := 0
-		if g != "":
-			gt = str(out.get("game_tier", "poor"))
-			sc = int(out.get("score", 0))
-		m.flips[key] = {"tier": gt, "score": sc, "grade": g}
+		var model = load("res://games/opendoors/flip.gd").new()
+		var t: String = await play_floor(T, model, 1, "osei", {"title": "Mindset Flip: the Career Corner",
+			"stakes": "It never changes your campaign. Skipping is okay."})
+		var sc := int(last_floor.get("good", 0)) if t != "skip" else 0
+		m.flips[key] = {"tier": t, "score": sc, "grade": GAME_TIER.get(t, "")}
+		T.log_line("Mindset Flip (Chapter 3): %s, %d flipped." % [Kit.TIER_WORD.get(t, t), sc])
 		T.save()
 	var t: String = m.flips[key].tier
 	await T.say("osei", "Yet. The most powerful word in a career." if t == "great" else
@@ -683,9 +681,10 @@ func help(T, hid: String, seed: int) -> String:
 		"ex8-boss":
 			return str((await T.ask("rosa", BOSS_QS[seed % BOSS_QS.size()], "help-boss", "Help: being your own boss")).tier)
 		"ex8-flip":
-			var out := {}
-			var g: String = await GameKit.quick_pick(T, _flip_cfg(true, seed, out))
-			return g
+			var model = load("res://games/opendoors/flip.gd").new()
+			var t: String = await play_floor(T, model, 3, "worker", {"title": "Mindset Flip: an extra round",
+				"stakes": "Great: full pay   Steady: half pay   Rough: thanks only", "n": ms(T.S).help_done.size()})
+			return GAME_TIER.get(t, "")
 	return "later"
 
 
