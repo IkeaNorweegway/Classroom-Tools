@@ -38,6 +38,7 @@ func _initialize() -> void:
 		_check_maps(D, map_sets[mi], which + ("" if mi == 0 else " (state %d)" % mi), people_states[mi])
 	if which == "realm":
 		_realm_ch2(D)
+		_realm_ch3(D)
 	var uniq := {}
 	for f in fails:
 		uniq[f] = true
@@ -263,6 +264,98 @@ func _realm_ch2(D) -> void:
 			if w != null and w.map == "brindle" and m.brindle.blocked(w.x, w.y):
 				fails.append("ch2: %s stands on a blocked tile" % pid)
 	print("NAV realm ch2: boulder %s/%s, hedge shortcut %s → %s steps" % ["shut", "open", lens[0], lens[1]])
+
+
+## Realm Chapter 3: the bridge broken and built, the cut steps and the ledge before and after the rune, each Bridgecraft spot
+## unsolved and solved (the race crossing and the vault bank are short cuts once solved), and the chapter's people.
+func _realm_ch3(D) -> void:
+	var after2 := {"bridge_fell": true, "met_orrin": true, "met_hesper": true, "rune_broken": true, "rune_over": true, "sigil": true, "sigil_wheel": true,
+		"wheel_scene": true, "lambs_in": true, "ch2": true, "cure_done": true, "moths_done": true, "nests_done": true, "jar_done": true, "boulder_here": true,
+		"boulder_done": true, "at_vault": true, "rune2_broken": true, "sefa2_gone": true, "sigil2": true, "sigil_gate": true, "sigil_pond": true, "cat": true,
+		"growth_ledge": true, "growth_vault": true, "ch2_done": true, "ch3": true, "ch3_opened": true, "floor_done": true, "raft_done": true, "ladder_done": true,
+		"footings_started": true, "footings_done": true, "pens_done": true}
+	var mk := func(extra: Dictionary) -> Dictionary:
+		var f: Dictionary = after2.duplicate()
+		f.merge(extra, true)
+		var defs: Dictionary = D.maps_for({"flags": f})
+		return {"brindle": MapData.new("brindle", defs.brindle), "highstead": MapData.new("highstead", defs.highstead), "flags": f}
+	var people: Dictionary = D.people()
+	var start: Vector2i = D.start_at
+	var far := Vector2i(55, 26)
+	var ledge := Vector2i(50, 30)
+	# broken: the deck tiles block, no way from the village to the far bank or the ledge; the far bank is reached from Highstead
+	for test in [false, true]:
+		var m: Dictionary = mk.call({"quest": "bridge", "at_bridge3": true, "rune3_test": test})
+		var b: MapData = m.brindle
+		for y in [26, 27]:
+			for x in range(48, 54):
+				if not b.blocked(x, y):
+					fails.append("ch3: the broken bridge is walkable at (%d, %d)" % [x, y])
+		var r := _bfs(b, start, people, D)
+		if r.has(far) or r.has(ledge) or r.has(Vector2i(49, 30)):
+			fails.append("ch3: with the bridge broken, the far bank or the ledge is reachable from the village")
+		var rf := _bfs(b, Vector2i(56, 1), people, D)
+		var w = D.where("sefa", {"flags": m.flags})
+		if w == null or not _near(rf, Vector2i(w.x, w.y)):
+			fails.append("ch3: can't reach Sefa on the far bank from Highstead")
+		for pid in ["mags", "orrin", "pell"]:
+			var wp = D.where(pid, {"flags": m.flags})
+			if wp == null or wp.map != "brindle" or not _near(r, Vector2i(wp.x, wp.y)) or b.blocked(wp.x, wp.y):
+				fails.append("ch3: can't reach %s at the bridge" % pid)
+		if not (r.has(Vector2i(47, 26)) or _near(r, Vector2i(47, 26))):
+			fails.append("ch3: can't reach the cable plate")
+	# built: the deck walks across, the steps lead down to the ledge, the ledge doesn't touch the deck
+	var lens := {}
+	for solved in [false, true]:
+		var m: Dictionary = mk.call({"rune3_broken": true, "sigil3": true, "quest": "under", "bridge_lookout": solved, "bridge_race": solved,
+			"bridge_vault": solved, "bridge_wall": solved, "_pips3_full": true})
+		var b: MapData = m.brindle
+		var r := _bfs(b, start, people, D)
+		for y in [26, 27]:
+			for x in range(48, 54):
+				if b.blocked(x, y):
+					fails.append("ch3: the built bridge blocks at (%d, %d)" % [x, y])
+		if not r.has(far):
+			fails.append("ch3: with the bridge built, the far bank can't be reached from the village")
+		for t in [Vector2i(48, 31), Vector2i(49, 31), Vector2i(49, 30), ledge, Vector2i(51, 31)]:
+			if not r.has(t) and t != Vector2i(51, 31):
+				fails.append("ch3: the cut steps or ledge tile %s can't be reached" % t)
+		for t in [Vector2i(50, 29), Vector2i(51, 29), Vector2i(49, 29), Vector2i(52, 30)]:
+			if not b.blocked(t.x, t.y):
+				fails.append("ch3: %s by the ledge should block (the ledge touches the deck or the drop)" % t)
+		var wo = D.where("orrin", {"flags": m.flags})
+		if wo == null or not _near(r, Vector2i(wo.x, wo.y)) or b.blocked(wo.x, wo.y):
+			fails.append("ch3: can't reach Orrin on the ledge")
+		for sp in [["bridge_lookout", Vector2i(46, 22)], ["bridge_race", Vector2i(36, 22)], ["bridge_wall", ledge]]:
+			if not b.things.has(sp[0]) or not (r.has(sp[1]) or _near(r, sp[1])):
+				fails.append("ch3: can't reach %s (%s)" % [sp[0], "solved" if solved else "unsolved"])
+		var h: MapData = m.highstead
+		var rh := _bfs(h, Vector2i(18, 44), people, D)
+		if not h.things.has("bridge_vault") or not (rh.has(Vector2i(51, 8)) or _near(rh, Vector2i(51, 8))):
+			fails.append("ch3: can't reach the vault bank mark (%s)" % ("solved" if solved else "unsolved"))
+		lens[solved] = [_dist(b, Vector2i(37, 23), Vector2i(37, 18), people, D), _dist(h, Vector2i(51, 9), Vector2i(56, 22), people, D)]
+	if not (lens[true][0] < lens[false][0]):
+		fails.append("ch3: the race crossing is no short cut (%s → %s steps)" % [lens[false][0], lens[true][0]])
+	if not (lens[true][1] < lens[false][1]):
+		fails.append("ch3: the vault bank rope is no short cut (%s → %s steps)" % [lens[false][1], lens[true][1]])
+	# before the rune the ledge is gorge: no steps, no ledge
+	var m0: Dictionary = mk.call({"quest": "pens"})
+	if not m0.brindle.blocked(50, 30) or not m0.brindle.blocked(48, 30):
+		fails.append("ch3: the ledge or the steps are open before the rune")
+	# each quest's people stand on open ground you can reach (Highstead from the Low Road)
+	for q in [["raft", {"raft_done": false, "raft_started": true}], ["ladder", {"ladder_done": false}], ["pens", {}], ["floor", {"floor_done": false}], ["lesson3", {}]]:
+		var m: Dictionary = mk.call(q[1].merged({"quest": q[0]}))
+		var rb := _bfs(m.brindle, start, people, D)
+		var rh := _bfs(m.highstead, Vector2i(18, 44), people, D)
+		for pid in ["hesper", "orrin", "pell", "odile", "bram", "gale", "rowan"]:
+			var w = D.where(pid, {"flags": m.flags})
+			if w == null or not (w.map in ["brindle", "highstead"]):
+				continue
+			var mm: MapData = m[w.map]
+			var rr: Dictionary = rb if w.map == "brindle" else rh
+			if mm.blocked(w.x, w.y) or not _near(rr, Vector2i(w.x, w.y)):
+				fails.append("ch3 %s: can't reach %s at %s" % [q[0], pid, Vector2i(w.x, w.y)])
+	print("NAV realm ch3: race crossing %s → %s steps, vault bank %s → %s steps" % [lens[false][0], lens[true][0], lens[false][1], lens[true][1]])
 
 
 ## Steps from a to b (−1: no way).
