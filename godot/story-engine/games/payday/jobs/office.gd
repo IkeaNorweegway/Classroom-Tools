@@ -52,7 +52,7 @@ func twists() -> Array:
 	return [
 		{"name": "First shift", "line": "Ms. Ahmed shows you the phone, the window and the charts. A quiet morning.", "rate": 0.7, "calls": 0.5},
 		{"name": "A normal day", "line": "Phones, patients and charts. Keep the calendar clean.", "calls": 0.5},
-		{"name": "Flu clinic", "line": "Flu shots today: lots of patients at the window.", "calls": 0.35, "rate": 1.1},
+		{"name": "Flu clinic", "line": "Flu shots today: lots of patients at the window.", "calls": 0.35, "rate": 1.0},
 		{"name": "Busy phones", "line": "Everyone wants an appointment this week. The phone keeps ringing.", "calls": 0.7},
 		{"name": "Second choices", "line": "The week is filling up. Callers give a second choice in case the first is full.", "calls": 0.55, "full": 0.6},
 		{"name": "An urgent call", "line": "Most calls are bookings. If a caller describes an emergency, they need 911, not an appointment.", "calls": 0.5, "urgent": true},

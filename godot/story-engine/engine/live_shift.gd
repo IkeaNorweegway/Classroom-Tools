@@ -1,7 +1,8 @@
 # A live shift: a job model (games/payday/jobs/*.gd) running in real time on its own 3D work floor.
 # You walk the floor as usual; customers walk in and stand where the model puts them, with a patience ring round their bubble.
 # Walking up to a station (Space or a tap) opens its work card, docked at the bottom: the clock keeps running while you use it
-# (Gentle: at half speed while a card with buttons is open, and a gold arrow points at the most urgent station).
+# (in task-count mode there is no clock: the shift ends after its tasks; Gentle: at half speed while a card with buttons is open,
+# and a gold arrow points at the most urgent station).
 # Number keys press the card's buttons; Esc or P pauses; any panel (Map, Bag, Menu) pauses too; so does leaving the tab.
 # Town owns one of these (Town.live) and offers: var st = await Town.live_shift(job, { seed, real, p, boss, boss_at, hour }).
 # Test player: with auto=right|second|wrong the shift is played to the end at once by the model's bots (careful | sloppy |
@@ -334,7 +335,12 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 # ── The top bar: the shift clock, the tally, what just happened ──
 func _sync_hud() -> void:
 	var mins := start_hour * 60 + int(240.0 * clampf(float(st.t) / float(st.len), 0.0, 1.0))
-	var chips := [{"label": "Clock", "value": Money.clock(mins - mins % 5)}]
+	var chips := []
+	if J.timed(st):
+		chips.append({"label": "Clock", "value": Money.clock(mins - mins % 5)})
+	else:
+		chips.append({"label": "Task", "value": "%d of %d" % [mini(J.done(st) + 1, int(st.goal)), int(st.goal)]})
+		chips.append({"label": "★", "value": str(int(st.get("stars", 0)))})
 	for t in J.tally(st):
 		chips.append({"label": str(t[0]), "value": str(t[1])})
 	var goal: String = str(st.msg) if str(st.msg) != "" else "%s: %s" % [st.tw.get("name", "Shift"), st.tw.get("line", "")]

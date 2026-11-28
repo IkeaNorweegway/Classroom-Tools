@@ -26,12 +26,13 @@ func _init() -> void:
 	hour = 10
 	react = {"great": "Every bike rolled out right. Nice wrenching!", "ok": "Decent day at the desk.", "poor": "Riders came back with the same problems. Not great."}
 	th = {"gentle": [0.8, 0.7, 0.6, 0.45], "real": [0.78, 0.66, 0.6, 0.45]}
+	tasks = 5                  # task-count mode: a careful bot averaged 5.3 good (seeds 1000–1019, p1–8, Gentle)
 	controls = ["At the desk: listen to the rider, pick the matching repair ticket, then quote part + labour + 5% GST.",
 		"Carry the bike to a free repair stand. When it shows a check mark, move it to the pick-up rack.",
 		"Riders come back to the desk for their bikes: hand them over. You carry one bike at a time."]
 	tips = {"ticket": "Match the ticket to what the rider says: grinding and orange means chain; soft tire means flat.",
 		"quote": "Quote = (part + labour) × 1.05. GST is 5% of the whole bill, labour too.",
-		"wait": "Serve the desk between trips: riders give up if nobody comes.", "rack": "Clear the pick-up rack: finished bikes need room."}
+		"wait": "Serve the desk between trips: every rider you hand a bike to counts.", "rack": "Clear the pick-up rack: finished bikes need room."}
 	var props := [
 		{"k": "counter", "x": 2, "y": 5, "w": 3, "color": "#3f7f9a", "solid": true}, {"k": "register", "x": 3, "y": 5, "id": "desk", "label": "Front desk", "solid": true},
 		{"k": "bike", "x": 8, "y": 3, "id": "s1", "label": "Repair stand 1", "solid": true}, {"k": "bike", "x": 10, "y": 3, "id": "s2", "label": "Repair stand 2", "color": "#e2574c", "solid": true},
@@ -53,7 +54,7 @@ func twists() -> Array:
 		{"name": "New price list", "line": "Labour went up $5 on every job today. The price list on the card is new.", "labour": 500},
 		{"name": "Rush jobs", "line": "Some riders pay a $10 rush fee. Put it in the quote (GST too).", "rush": 0.4},
 		{"name": "Club ride", "line": "The cycling club rides tomorrow. Bikes keep coming in.", "rate": 1.15},
-		{"name": "Commuters", "line": "Commuters need their bikes back fast. They wait less.", "pat": 0.8},
+		{"name": "Commuters", "line": "Commuters need their bikes back today. Every quote has to be right."},
 		{"name": "Spring tune-ups", "line": "Spring tune-up season: the busiest day of the year.", "rate": 1.15}]
 
 
@@ -71,15 +72,18 @@ func tick(st: Dictionary, dt: float) -> void:
 	st.next = float(st.next) - dt * busy(st) * float(tw(st, "rate", 1.0))
 	if st.next <= 0.0:
 		st.next = (14.0 if not st.real else 12.5) * (0.75 + 0.5 * rnd(st))
-		st.demand = int(st.demand) + 1
-		if _desk_q(st).size() >= QUEUE.size():
-			lose(st, QUEUE[-1], "wait", "The line was out the door. A rider took their bike somewhere else.")
-		else:
-			var keys := REPAIRS.keys()
-			var c := add_cust(st, {"state": "new", "problem": keys[irand(st, 0, keys.size() - 1)], "step": "ticket", "rush": rnd(st) < float(tw(st, "rush", 0.0)),
-				"pat0": (48.0 if not st.real else 32.0) * float(tw(st, "pat", 1.0))})
-			c.pat = c.pat0
-			c.bub = "bike"
+		var q_full: bool = _desk_q(st).size() >= QUEUE.size()
+		if timed(st) or (int(st.demand) < int(st.goal) and not q_full):
+			st.demand = int(st.demand) + 1
+			if q_full:   # timed mode only: task mode skips that rider instead
+				if timed(st):
+					lose(st, QUEUE[-1], "wait", "The line was out the door. A rider took their bike somewhere else.")
+			else:
+				var keys := REPAIRS.keys()
+				var c := add_cust(st, {"state": "new", "problem": keys[irand(st, 0, keys.size() - 1)], "step": "ticket", "rush": rnd(st) < float(tw(st, "rush", 0.0)),
+					"pat0": (48.0 if not st.real else 32.0) * float(tw(st, "pat", 1.0))})
+				c.pat = c.pat0
+				c.bub = "bike"
 	# repairs
 	for s in STANDS:
 		var tn := int(st.stand[s])
@@ -99,17 +103,20 @@ func tick(st: Dictionary, dt: float) -> void:
 				c.pat = c.pat0
 				c.bub = "t:#%d" % tn
 	for c in _desk_q(st):
-		c.pat = float(c.pat) - dt * (0.5 if st.at == "desk" and _desk_q(st).find(c) == 0 else 1.0)
-		c.ring = float(c.pat) / float(c.pat0)
-		if c.pat <= 0.0:
-			drop(st, c)
-			if c.state == "pickup":
-				c.pat = 0
-				st.bikes[c.tn].called = false
-				st.bikes[c.tn].wait = 6.0
-				oops(st, Vector2i(c.x, c.y), "wait", "A rider waited too long for their bike and left angry. They'll be back.")
-			else:
-				lose(st, Vector2i(c.x, c.y), "wait", "A rider waited too long at the desk and left.")
+		if timed(st):
+			c.pat = float(c.pat) - dt * (0.5 if st.at == "desk" and _desk_q(st).find(c) == 0 else 1.0)
+			c.ring = float(c.pat) / float(c.pat0)
+			if c.pat <= 0.0:
+				drop(st, c)
+				if c.state == "pickup":
+					c.pat = 0
+					st.bikes[c.tn].called = false
+					st.bikes[c.tn].wait = 6.0
+					oops(st, Vector2i(c.x, c.y), "wait", "A rider waited too long for their bike and left angry. They'll be back.")
+				else:
+					lose(st, Vector2i(c.x, c.y), "wait", "A rider waited too long at the desk and left.")
+		else:
+			c.ring = -1.0
 	line_up(_desk_q(st), QUEUE)
 
 

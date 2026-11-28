@@ -201,6 +201,10 @@ def css(wb):
             -webkit-print-color-adjust: exact; print-color-adjust: exact; }}
     .question-card {{ break-inside: avoid; }}
     .stretch-card {{ break-inside: avoid; }}
+    /* keep each reflection prompt with its writing lines (print test 2026-11-26) */
+    .midpoint-block {{ break-inside: avoid; }}
+    p:has(+ .al) {{ break-after: avoid; }}
+    .al + .al {{ break-before: avoid; }}
   }}"""
 
 
@@ -281,8 +285,9 @@ def render_lines_to_html(lines):
                 quote_lines.append(lines[i].lstrip('> ').strip())
                 i += 1
             content = ' '.join(q for q in quote_lines if q)
+            q = '' if content.startswith('"') else '"'   # the source often quotes the claim already
             out.append(f'<div class="misconception"><div class="err-label">Student claim</div>'
-                       f'<p class="student-claim">"{inline_fmt(esc(content))}"</p></div>')
+                       f'<p class="student-claim">{q}{inline_fmt(esc(content))}{q}</p></div>')
             continue
 
         # Word bank
@@ -607,6 +612,12 @@ def convert(wb):
         # ── Reflection ──
         if 'reflection' in kl or 'after' in kl:
             content_html = render_lines_to_html([l for l in sec_lines if l.strip()])
+            # Each item comes out as its own one-item <ol> (writing lines sit
+            # between them), so number them on: 1, 2, 3, 4 — not 1, 1, 1, 1.
+            _n = iter(range(1, 100))
+            content_html = re.sub(r'<ol>(?=<li>)',
+                                  lambda m: (lambda k: '<ol>' if k == 1 else f'<ol start="{k}">')(next(_n)),
+                                  content_html)
             body_parts.append(
                 f'<div class="reflection-block">'
                 f'<div class="meta-title">Reflection</div>'

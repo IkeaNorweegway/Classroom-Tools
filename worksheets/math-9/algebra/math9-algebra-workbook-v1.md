@@ -156,7 +156,7 @@ A student says the equation y = 3x has a y-intercept of 3.
 _______________________________________________
 _______________________________________________
 
-(b) Complete all four representations of y = 3x and y = 3x + 2 side by side:
+(b) Show y = 3x and y = 3x + 2 side by side: complete the table, then graph both lines on the grid.
 
 | x | y = 3x | y = 3x + 2 |
 |---|---|---|
@@ -453,16 +453,7 @@ y = ___
 
 (d) Sketch the graph. Mark the y-intercept and use the slope to draw the line.
 
-```
-│30
-│
-│20
-│
-│10
-│
-└──────────────
-  0  2  4  6  8
-```
+*(Grid: x from 0 to 8, y from 0 to 30.)*
 
 ---
 
@@ -580,11 +571,11 @@ A rectangle has length (3x + 2) and width (x − 1).
 
 (a) Write the polynomial for its area.
 
-(b) If the area equals 26, set up and solve the equation. (Hint: this gives a quadratic — can you find integer solutions by inspection or factoring?)
+(b) If the area equals 22, set up and solve the equation. (Hint: this gives a quadratic — can you find integer solutions by inspection or factoring?)
 
-3x² − x − 2 = 26 → 3x² − x − 28 = 0
+3x² − x − 2 = 22 → 3x² − x − 24 = 0
 
-Try x = ___ : 3(___²) − ___ − 28 = ___
+Try x = ___ : 3(___²) − ___ − 24 = ___
 
 Does it work? ___
 

@@ -40,10 +40,7 @@ Order these from least to greatest. Plot them on the number line below.
 
 Least to greatest: ______, ______, ______, ______, ______
 
-```
-◄─────────────────────────────────────────────►
-   -1        -0.5         0        0.5         1
-```
+<!-- fig-slot:q1 — number line −1 to 1 in twelfths: worksheets/_visuals/math9-number-workbook/04-q1-order-line.html -->
 
 Why is −3/4 less than −1/3 even though 3/4 > 1/3?
 
@@ -89,6 +86,8 @@ Hint: √(a/b) = √a ÷ √b. The principal square root is always _____________
 
 The temperature in Fort McMurray was −8.5°C at sunrise. By noon it had risen 11.75°C. By midnight it had fallen 6.25°C from the noon reading.
 
+<!-- fig-slot:q4 — sunrise / noon / midnight thermometers: worksheets/_visuals/math9-number-workbook/05-q4-three-thermometers.html -->
+
 (a) What was the noon temperature?
 
 Sentence starter: −8.5 + 11.75 = _______°C
@@ -131,10 +130,7 @@ Estimate each square root to one decimal place without a calculator. Show the tw
 
 Plot √38 and √75 on the number line:
 
-```
-◄──────────────────────────────────────────────►
-      5           6           7           8           9
-```
+<!-- fig-slot:q6 — number line 5 to 9 in tenths: worksheets/_visuals/math9-number-workbook/07-q6-place-roots.html -->
 
 ---
 
@@ -286,6 +282,8 @@ _______________________________________________
 
 Workers on a pipeline project near Leduc finished 3/4 of a section. They need to divide the remaining section equally among 5 crews.
 
+<!-- fig-slot:q13 — pipeline bar, 3/4 finished: worksheets/_visuals/math9-number-workbook/06-q13-pipeline.html -->
+
 (a) What fraction of the total section does each crew get?
 
 Remaining section: 1 − 3/4 = ___
@@ -302,7 +300,7 @@ _______________________________________________
 
 A student simplified (x³)² ÷ x⁴ this way:
 
-> "(x³)² ÷ x⁴ = x⁶ ÷ x⁴ = x²"  ← the student claims the answer is x² and is correct.
+> "(x³)² ÷ x⁴ = x⁶ ÷ x⁴ = x²"  ← the student claims the answer is x².
 
 > A second student simplifies a different expression: 3² × 3⁴ and writes 3⁸, claiming "when powers are involved you multiply exponents."
 
@@ -328,11 +326,9 @@ _______________________________________________
 
 A rectangular hockey rink in Edmonton is 26 m wide and 61 m long.
 
-(a) A player skates diagonally from corner to corner. Draw the right triangle and label all sides.
+(a) A player skates diagonally from corner to corner. Draw the diagonal on the rink, then label all three sides of the right triangle it makes.
 
-```
-[draw here]
-```
+<!-- fig-slot:q15 — the rink from above: worksheets/_visuals/math9-number-workbook/08-q15-edmonton-rink.html -->
 
 (b) Find the exact diagonal length. Is the answer rational or irrational?
 

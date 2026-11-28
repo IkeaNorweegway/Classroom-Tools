@@ -13,6 +13,7 @@
 #                                       pending(st): what was still under way at the bell)
 # st.me is your tile (the view writes it every frame; the bot harness moves it). st.pops are floating words for the view.
 # Money is in cents, time in seconds. Bots: play(seed, real, p, kind) with kind careful | steady (a slower careful student) | sloppy | random | idle.
+# Task-count mode (a job with tasks > 0): no clock and no patience, the shift ends after st.goal tasks, graded on accuracy only.
 extends RefCounted
 
 const WALK := 0.16          # seconds a tile, as world3d's WALK_TIME
@@ -27,6 +28,8 @@ var room_map := {}          # the room map (map_data format)
 var start := Vector2i(6, 6)
 var stations := {}          # id → { x, y, w, h, stand: Vector2i, label }
 var th := {"gentle": [0.8, 0.7, 0.55, 0.4], "real": [0.8, 0.7, 0.55, 0.4]}   # great: quality, coverage · ok: quality, coverage
+var tasks := 0              # > 0: task-count mode (no clock, no patience: the shift ends after this many tasks, graded on accuracy)
+var th_task := {"great": 0.9, "ok": 0.7}
 var tips := {}              # why key → a "next time" line for the end card
 var controls := []          # three short lines for the intro card
 var boss_at := Vector2i(1, 6)   # where the boss stands and watches (a free tile out of the way)
@@ -59,6 +62,9 @@ func make(seed: int, real: bool, p: int) -> Dictionary:
 		"t": 0.0, "len": 120.0, "good": 0, "bad": 0, "lost": 0, "demand": 0, "pops": [], "msg": "", "why": {}, "carry": "", "at": "",
 		"me": start, "cust": [], "nid": 1, "money": 0, "over": false, "ver": 0}
 	st.len = float(st.tw.get("len", 120.0))
+	st.goal = int(st.tw.get("tasks", tasks)) if tasks > 0 else 0
+	st.streak = 0
+	st.stars = 0
 	setup(st)
 	return st
 
@@ -68,11 +74,30 @@ func step(st: Dictionary, dt: float) -> void:
 		return
 	st.t += dt
 	tick(st, dt)
-	if st.t >= st.len:
+	if (timed(st) and st.t >= st.len) or (not timed(st) and done(st) >= int(st.goal)):
 		st.over = true
 
 
+## Timed (the clock and patience rings) unless the job counts tasks instead.
+func timed(st: Dictionary) -> bool:
+	return int(st.get("goal", 0)) <= 0
+
+
+## Tasks finished, right or wrong (task-count mode).
+func done(st: Dictionary) -> int:
+	return int(st.good) + int(st.bad)
+
+
 func tier(st: Dictionary) -> String:
+	if not timed(st):
+		if done(st) < int(st.goal):
+			return "poor"
+		var qt := quality(st)
+		if qt >= float(th_task.great):
+			return "great"
+		if qt >= float(th_task.ok):
+			return "ok"
+		return "poor"
 	var t: Array = th.real if st.real else th.gentle
 	var q := quality(st)
 	var c := coverage(st)
@@ -134,6 +159,11 @@ func pop(st: Dictionary, at: Vector2i, text: String, good := true) -> void:
 func win(st: Dictionary, at: Vector2i, text := "", msg := "") -> void:
 	st.good = int(st.good) + 1
 	pop(st, at, text if text != "" else "+1", true)
+	if not timed(st):
+		st.streak = int(st.streak) + 1
+		if int(st.streak) % 3 == 0:
+			st.stars = int(st.stars) + 1
+			pop(st, at, "★", true)
 	if msg != "":
 		st.msg = msg
 	st.ver = int(st.ver) + 1
@@ -142,6 +172,8 @@ func win(st: Dictionary, at: Vector2i, text := "", msg := "") -> void:
 func oops(st: Dictionary, at: Vector2i, why: String, msg: String, n := 1) -> void:
 	st.bad = int(st.bad) + n
 	st.why[why] = int(st.why.get(why, 0)) + 1
+	if not timed(st):
+		st.streak = 0
 	pop(st, at, "−%d" % n if n > 1 else "oops", false)
 	st.msg = msg
 	st.ver = int(st.ver) + 1
@@ -157,7 +189,7 @@ func lose(st: Dictionary, at: Vector2i, why: String, msg: String) -> void:
 
 ## The shift's busy curve: quiet start, a rush in the middle, a little calmer at the end. 1.0 on average.
 func busy(st: Dictionary) -> float:
-	var x := float(st.t) / float(st.len)
+	var x := float(st.t) / float(st.len) if timed(st) else float(done(st)) / float(maxi(1, int(st.goal)))
 	return 0.7 + 0.75 * exp(-pow((x - 0.55) / 0.2, 2.0))
 
 
@@ -238,6 +270,9 @@ func play_from(st: Dictionary, kind: String) -> Dictionary:
 		r.s = (int(r.s) * 1103515245 + 12345) & 0x7FFFFFFF
 		return float(r.s) / 2147483648.0
 	while not st.over:
+		if float(st.t) > 900.0:
+			st.over = true
+			break
 		step(st, dt)
 		wait -= dt
 		if wait > 0.0:

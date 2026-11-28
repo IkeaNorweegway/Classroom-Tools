@@ -43,6 +43,8 @@ func _initialize() -> void:
 		for id in W.ITEMS:
 			var g: String = {"top": "Wtop", "hat": "What", "shoes": "Wshoes", "extra": "Wextra"}[W.ITEMS[id].kind]
 			check(slots.has(g + "_" + id), "%s has a mesh for %s" % [name, id])
+		for id in W.EARNED:
+			check(slots.has("Wtop_" + id), "%s has a mesh for the earned %s" % [name, id])
 		for o in ["apron", "vest", "cap", "hivis", "suit", "hardhat"]:
 			check(slots.has("Work_" + o), "%s has the %s job outfit" % [name, o])
 		# every top / hat / shoes, alone and under each job outfit
@@ -52,6 +54,7 @@ func _initialize() -> void:
 				"top": tops.append(id)
 				"hat": hats.append(id)
 				"shoes": shoes.append(id)
+		tops.append_array(W.EARNED.keys())
 		for outfit in ["", "apron", "vest", "cap", "hivis", "suit", "hardhat"]:
 			for i in tops.size():
 				var wear := {"top": tops[i], "hat": hats[i % hats.size()], "shoes": shoes[i % shoes.size()], "extra": ["backpack", "sunglasses"] if i % 2 else []}
@@ -94,5 +97,20 @@ func _initialize() -> void:
 	check(wear.extra == ["headphones"], "an extra comes off")
 	W._put_on(wear, "hoodie"); W._take_off(wear, "hoodie")
 	check(wear.top == "tee", "taking off a top leaves the tee")
+	# what the missions give
+	var missions := {}
+	for id in W.EARNED:
+		check(not missions.has(W.EARNED[id].mission), "%s: one outfit per mission" % id)
+		missions[W.EARNED[id].mission] = id
+		check(W.outfit_of(W.EARNED[id].mission) == id, "%s: found by its mission" % id)
+		check(not W.ITEMS.has(id), "%s isn't sold at Pat's" % id)
+	check(missions.size() == 14 and W.outfit_of("7-income-tax") == "", "14 missions give an outfit; Payday gives job outfits instead")
+	check(not W.buy_item(P, "detective"), "an earned outfit can't be bought")
+	check(W.award(P, "detective") and not W.award(P, "detective") and P.owned.count("detective") == 1, "an outfit is given once")
+	check(not W.award(P, "hoodie"), "award gives only mission outfits")
+	W._put_on(wear, "detective")
+	check(wear.top == "detective" and W._wearing(wear, "detective") and W.look_of("student_f", wear).shirt == W.EARNED.detective.colour, "an earned outfit is worn as a top")
+	W._take_off(wear, "detective")
+	check(wear.top == "tee", "taking it off leaves the tee")
 	print("test_wardrobe: %d checks, %d problems" % [checks, fails])
 	quit(1 if fails else 0)

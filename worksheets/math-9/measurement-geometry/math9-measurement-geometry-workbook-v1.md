@@ -39,9 +39,10 @@ Word bank: centre · radius · diameter · chord · arc · central angle · insc
 [SVG: Circle with centre O, diameter AB, point P on top of circumference, inscribed angle lines PA and PB, and separate tangent line L touching circle at point T below]
 
 Labels for the top diagram:
+- Point O = _______________
 - OP = _______________
 - AB = _______________
-- PO extended to circle = _______________
+- PA = _______________
 - Angle POA (vertex at O) = _______________
 - Angle PAB (vertex at A, on circumference) = _______________
 - Arc PB (the shorter arc) = _______________
@@ -86,7 +87,7 @@ Scale factor = ___/___  = ___
 
 EF = 9 × ___ = ___ &nbsp;&nbsp; DF = 12 × ___ = ___
 
-(c) Angle B = 47°. Which angle in DEF equals 47°? ___
+(c) Angle A = 47°. Which angle in DEF equals 47°? ___
 
 Explain: _______________________________________________
 
@@ -306,11 +307,11 @@ In circle O, central angle AOB = 120°.
 
 APB = ___°
 
-(b) Find the inscribed angle on the major arc. (Hint: major arc central angle = 360° − 120° = 240°.)
+(b) Find inscribed angle ARB. It stands on the major arc AB, so its vertex R is on the minor arc. (Hint: major arc central angle = 360° − 120° = 240°.)
 
-Inscribed angle on major arc = 240°/2 = ___°
+ARB = 240°/2 = ___°
 
-(c) Do the two inscribed angles (major arc and minor arc) add up to 180°? Check and explain why or why not.
+(c) Do the two inscribed angles APB and ARB add up to 180°? Check and explain why or why not.
 
 ___ + ___ = ___° ≠ 180°? or = 180°?
 
@@ -402,7 +403,7 @@ Are all ratios equal? ___ Therefore: ___
 
 _______________________________________________
 
-(c) Angle Q = 58°. Which angle in triangle XYZ equals 58°?
+(c) Angle Q is about 105°. Which angle in triangle XYZ is also about 105°?
 
 ___
 
@@ -412,7 +413,7 @@ ___
 
 A toy rocket (for a class project) has a cylinder (r = 3 cm, h = 12 cm) with a cone on top (same radius, slant height 5 cm).
 
-(a) Find the slant height's confirmation (Pythagorean check):
+(a) Use the slant height and the radius to find the cone's height (Pythagorean check):
 
 Cone h = √(l² − r²) = √(25 − 9) = √___ = ___ cm
 
@@ -534,13 +535,13 @@ _______________________________________________
 
 **S3 ★★** — Circle + similarity
 
-A tangent from point P touches a circle (radius r = 6 cm) at T. A chord AB passes through the circle and is parallel to the tangent line. The perpendicular from P to chord AB has length 10 cm.
+A tangent from point P touches a circle (centre O, radius 6 cm) at T. PT = 8 cm. Segment TF is drawn from T to PO, meeting PO at a right angle at F.
 
-(a) Set up the geometry. Draw a clear diagram.
+(a) Find PO, the distance from P to the centre O. Which fact about tangents do you need?
 
-(b) Find the distance from P to the centre O.
+(b) Explain why △PFT ~ △PTO. Name the criterion.
 
-(c) If triangles are similar in this diagram, identify the criterion and write the similarity statement.
+(c) Use the similar triangles to find PF and TF.
 
 _______________________________________________
 

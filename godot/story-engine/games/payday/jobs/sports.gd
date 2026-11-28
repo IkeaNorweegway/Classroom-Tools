@@ -27,6 +27,7 @@ func _init() -> void:
 	hour = 12
 	react = {"great": "MVP! That was a championship shift!", "ok": "Solid game. Good effort out there.", "poor": "Tough game. Customers went home with the wrong gear."}
 	th = {"gentle": [0.8, 0.7, 0.55, 0.4], "real": [0.78, 0.66, 0.55, 0.4]}
+	tasks = 8                  # task-count mode: a careful bot averaged 7.8 good (seeds 1000–1019, p1–8, Gentle)
 	controls = ["A customer on a bench with a ? bubble wants help: walk up and ask what they need.",
 		"Get that box from the stockroom (you can carry 2), then bring it to their bench to try on.",
 		"Ring them up at the till for your commission. Sell what they asked for: Pro models come back as returns."]
@@ -57,7 +58,7 @@ func twists() -> Array:
 		{"name": "Team order", "line": "A hockey team is shopping: some customers want two items.", "two": 0.3, "rate": 0.85},
 		{"name": "Helmet day", "line": "Bike season! Helmets go by head size: S 51–55 cm, M 55–59 cm, L 59–63 cm.", "helmet": 0.5},
 		{"name": "Push the Pros", "line": "Coach Tam wants Pro models sold today. Customers still want what they asked for.", "pro": true},
-		{"name": "Exam week", "line": "Exam week: a short shift.", "len": 90.0},
+		{"name": "Exam week", "line": "Exam week: a short shift.", "tasks": 5},
 		{"name": "Holiday shopping", "line": "Holiday shopping: every bench is full.", "rate": 1.2}]
 
 
@@ -72,6 +73,13 @@ func setup(st: Dictionary) -> void:
 	for b in BENCHES:
 		st.benches[b] = {"open": i < n, "c": 0}
 		i += 1
+
+
+## Task-count mode: a sale at the till is the task (a fetched box is not). One ring can sell two items at once,
+## so the last sale can pass the goal; the shift ends there, so the count stops at the goal.
+func done(st: Dictionary) -> int:
+	var n := int(st.good) + int(st.bad)
+	return n if timed(st) else mini(n, int(st.goal))
 
 
 func _want(st: Dictionary) -> Dictionary:
@@ -96,16 +104,19 @@ func tick(st: Dictionary, dt: float) -> void:
 	st.next = float(st.next) - dt * busy(st) * float(tw(st, "rate", 1.0))
 	if st.next <= 0.0:
 		st.next = (11.5 if not st.real else 10.0) * (0.75 + 0.5 * rnd(st))
-		var wants := [_want(st)]
-		if rnd(st) < float(tw(st, "two", 0.0)):
-			wants.append(_want(st))
-		st.demand = int(st.demand) + wants.size()
-		var c := add_cust(st, {"state": "door", "wants": wants, "pat0": 42.0 if not st.real else 34.0, "asked": false})
-		c.pat = c.pat0
-		if custs(st, "door").size() > DOOR_Q.size():
-			drop(st, c)
-			for w in wants:
-				lose(st, DOOR_Q[0], "wait", "The store was packed. A customer gave up and left.")
+		var door_full: bool = custs(st, "door").size() >= DOOR_Q.size()
+		if timed(st) or (int(st.demand) < int(st.goal) and not door_full):
+			var wants := [_want(st)]
+			if rnd(st) < float(tw(st, "two", 0.0)):
+				wants.append(_want(st))
+			st.demand = int(st.demand) + wants.size()
+			var c := add_cust(st, {"state": "door", "wants": wants, "pat0": 42.0 if not st.real else 34.0, "asked": false})
+			c.pat = c.pat0
+			if custs(st, "door").size() > DOOR_Q.size():   # timed mode only: task mode skips that customer instead
+				drop(st, c)
+				if timed(st):
+					for w in wants:
+						lose(st, DOOR_Q[0], "wait", "The store was packed. A customer gave up and left.")
 	# sit down on a free bench
 	for c in custs(st, "door"):
 		for b in BENCHES:
@@ -121,20 +132,23 @@ func tick(st: Dictionary, dt: float) -> void:
 	line_up(custs(st, "pay"), PAY_Q)
 	for c in st.cust.duplicate():
 		if c.state in ["door", "bench", "pay"]:
-			c.pat = float(c.pat) - dt
-			c.ring = float(c.pat) / float(c.pat0)
 			c.bub = "q" if c.state == "bench" and not c.asked else ("cash" if c.state == "pay" else ("t:" + _short(c) if c.state == "bench" else ""))
-			if c.pat <= 0.0:
-				_leave(st, c)
-				var left := 0
-				for w in c.wants:
-					if not w.done:
-						left += 1
-				for k in left:
-					lose(st, Vector2i(c.x, c.y), "wait", "A customer waited too long and walked out.")
+			if timed(st):
+				c.pat = float(c.pat) - dt
+				c.ring = float(c.pat) / float(c.pat0)
+				if c.pat <= 0.0:
+					_leave(st, c)
+					var left := 0
+					for w in c.wants:
+						if not w.done:
+							left += 1
+					for k in left:
+						lose(st, Vector2i(c.x, c.y), "wait", "A customer waited too long and walked out.")
+			else:
+				c.ring = -1.0
 	# returns of Pro models, and any still to come when the shift ends
 	for r in st.returns.duplicate():
-		if float(st.t) >= float(r.at) or float(st.t) + dt >= float(st.len):
+		if float(st.t) >= float(r.at) or (timed(st) and float(st.t) + dt >= float(st.len)):
 			st.returns.erase(r)
 			st.sales = int(st.sales) - int(r.price)
 			st.money = int(st.money) - int(roundi(float(r.price) * pct))
