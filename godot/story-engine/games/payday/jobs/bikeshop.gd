@@ -54,7 +54,7 @@ func twists() -> Array:
 		{"name": "New price list", "line": "Labour went up $5 on every job today. The price list on the card is new.", "labour": 500},
 		{"name": "Rush jobs", "line": "Some riders pay a $10 rush fee. Put it in the quote (GST too).", "rush": 0.4},
 		{"name": "Club ride", "line": "The cycling club rides tomorrow. Bikes keep coming in.", "rate": 1.15},
-		{"name": "Commuters", "line": "Commuters need their bikes back fast. They wait less.", "pat": 0.8},
+		{"name": "Commuters", "line": "Commuters need their bikes back today. Every quote has to be right."},
 		{"name": "Spring tune-ups", "line": "Spring tune-up season: the busiest day of the year.", "rate": 1.15}]
 
 

@@ -75,7 +75,7 @@ func card(st: Dictionary) -> Dictionary:
 		return {}
 	var lab: String = room_label(sid)
 	if not st.tasks.has(sid):
-		return {"title": lab, "lines": ["Nothing to do here right now.", "Watch for the next ring."], "opts": []}
+		return {"title": lab, "lines": ["Nothing to do here right now.", "Watch for the next ? bubble." if not timed(st) else "Watch for the next ring."], "opts": []}
 	var k: Dictionary = st.tasks[sid]
 	var opts := []
 	for i in (k.opts as Array).size():

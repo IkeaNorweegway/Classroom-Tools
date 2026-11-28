@@ -324,7 +324,7 @@ func _market_day(T, n: int) -> void:
 		var pi := int(str(pick.pick))
 		var model = load("res://games/pitchit/stall.gd").new()
 		var tier: String = await play_floor(T, model, n, "osei", {"title": "Stall Rush: Market Day %d" % n,
-			"stakes": "How fast you serve changes how many customers you get today. Skipping is okay."})
+			"stakes": "How accurately you serve changes how many customers you get today. Skipping is okay."})
 		var sc := int(last_floor.get("good", 0)) if tier != "skip" else 0
 		var d := day_result(vk, pi, tier)
 		m.days.resize(n)
@@ -337,9 +337,9 @@ func _market_day(T, n: int) -> void:
 	var before: int = total_profit(vk, (m.days as Array).slice(0, n - 1)) if n > 1 else -int(x.fixed)
 	var served_note := ""
 	if str(dd.tier) == "great":
-		served_note = " (a fast stall brought more)"
+		served_note = " (a careful stall brought more)"
 	elif str(dd.tier) == "poor" or str(dd.tier) == "skip":
-		served_note = " (a slow stall lost some)"
+		served_note = " (mistakes or a closed stall lost some)"
 	await Kit.timeline(T, {"title": "Market Day %d: how it went" % n, "kicker": "Saturday Market",
 		"rows": [
 			{"label": "Price", "html": "%s a %s" % [Kit.fmt(int(x.prices[dd.pi])), str(x.unit)]},

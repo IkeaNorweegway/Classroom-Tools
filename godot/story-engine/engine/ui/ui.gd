@@ -45,9 +45,12 @@ func _ready() -> void:
 	layer = 5
 	font = load("res://fonts/atkinson.woff2")
 	# glyphs Atkinson lacks (superscripts ⁰⁴…⁹ ⁻, fractions ⅓ ⅛) come from a small Noto Sans subset (fonts/OFL-noto-sans.txt)
-	var sup = load("res://fonts/realm-sup.ttf")
-	if sup is Font and font is FontFile and not font.fallbacks.has(sup):
-		font.fallbacks = font.fallbacks + [sup]
+	# and symbols and emoji (★ ✓ → and the mission icons) from scripts/subset_symbol_fonts.py: a web export has no system fonts to fall back on
+	for f in ["realm-sup", "symbols", "math", "emoji"]:
+		var path := "res://fonts/%s.ttf" % f
+		var sup = load(path) if ResourceLoader.exists(path) else null
+		if sup is Font and font is FontFile and not font.fallbacks.has(sup):
+			font.fallbacks = font.fallbacks + [sup]
 	bold = FontVariation.new()
 	bold.base_font = font
 	bold.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 750}
