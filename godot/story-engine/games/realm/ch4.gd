@@ -261,6 +261,8 @@ const WHY := {
 	"cistern": "It falls 1.5 m an hour from 6 m: 6 ÷ 1.5 = 4 hours to empty. That's the x-intercept, (4, 0). The y-intercept is (0, 6).",
 	"ferries": "Perrin's is 5 to start and 1 a crossing: C = n + 5. Dace's is 2 a crossing and nothing to start: C = 2n.",
 }
+## lr4_same has its own line (teacher 2026-11-28): the quest line gives the two rules, not why they meet at 5.
+const WHY_FERRY_SAME := "At 5 crossings, Dace costs 2 × 5 = 10 and Perrin costs 5 + 5 = 10."
 ## The first praise, then each quest's own line (script, "Taddeus's praise by quest").
 const PRAISE_FIRST := "Neat, and the units on. That is how it's done."
 const PRAISE := {"lesson4": "Words, table, equation, graph — you moved between them.",

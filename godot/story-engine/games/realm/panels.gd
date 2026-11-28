@@ -2005,12 +2005,12 @@ static func two_lines_show(T: Object, o: Dictionary) -> Callable:
 		var ymax: float = float(o.ymax)
 		var ystep: Array = Frac.parse(str(o.get("ystep", 1)))
 		var grid := PlotGrid.new()
-		grid.custom_minimum_size = Vector2(0, 132)
+		grid.custom_minimum_size = Vector2(0, 134)
 		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		body.add_child(grid)
 		var st := {"done": false}
 		var geo := func(c: Control) -> Dictionary:
-			return {"x0": 44.0, "x1": c.size.x - 96.0, "y0": c.size.y - 26.0, "y1": 12.0, "w": c.size.x, "h": c.size.y}
+			return {"x0": 44.0, "x1": c.size.x - 96.0, "y0": c.size.y - 38.0, "y1": 17.0, "w": c.size.x, "h": c.size.y}
 		var px := func(g: Dictionary, x: float, y: float) -> Vector2:
 			return Vector2(g.x0 + x / xmax * (g.x1 - g.x0), g.y0 - y / ymax * (g.y0 - g.y1))
 		grid.fn = func(c: Control):

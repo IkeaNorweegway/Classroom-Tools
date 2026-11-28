@@ -3773,8 +3773,8 @@ func ferries(T) -> void:
 	await _praise4(T, t, "ferries")
 	await T.ask("tamsin", Ch4.ASK_DIRECT, "lr4_direct", Ch4.label("lr4_direct"))
 	await T.say("", "You plot both rules for 0 to 8 crossings. The two lines cross.")
-	await _f4(T, "lr4_same", "ferries", "Read the table.\nCrossings:     0  1  2  3  4  5  6  7  8\nDace (2n):     0  2  4  6  8 10 12 14 16\nPerrin (n+5):  5  6  7  8  9 10 11 12 13\nFor how many crossings do they cost the same?", Ch4.ferry_same(),
-		{"show": Pn.two_lines_show(T, {"xmax": 8, "ymax": 16, "ystep": 2, "xlabel": "crossings", "ylabel": "coppers", "cross": [5, 10], "cross_label": "same cost",
+	await _f4(T, "lr4_same", "ferries", "Read the graph or the table.\nCrossings:     0  1  2  3  4  5  6  7  8\nDace (2n):     0  2  4  6  8 10 12 14 16\nPerrin (n+5):  5  6  7  8  9 10 11 12 13\nFor how many crossings do they cost the same?", Ch4.ferry_same(),
+		{"why": Ch4.WHY_FERRY_SAME, "show": Pn.two_lines_show(T, {"xmax": 8, "ymax": 16, "ystep": 5, "xlabel": "crossings", "ylabel": "coppers", "cross": [5, 10], "cross_label": "same cost",
 			"lines": [{"m": "2", "b": "0", "col": Color("#c4553f"), "label": "Dace"}, {"m": "1", "b": "5", "col": Color("#3f73b8"), "label": "Perrin"}]})})
 	await _f4(T, "lr4_week", "ferries", "I cross 8 times a week. What does the cheaper ferry cost me?", Ch4.ferry_week())
 	await T.ask("tamsin", Ch4.ASK_THREE, "lr4_three", Ch4.label("lr4_three"))
