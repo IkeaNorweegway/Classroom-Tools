@@ -1788,12 +1788,19 @@ func _auto_step() -> void:
 		var kind := goal_target.split(":")[0]
 		if kind == "map":
 			var m: MapData = maps[place.map]
-			_enter(place.map, m.arrive if not m.outdoor else Vector2i(D.start_at.x, D.start_at.y), "up")
+			_enter(place.map, m.arrive if not m.outdoor else _outdoor_arrive(place.map), "up")
 			return
 		if place.map != world.map.id:
 			var m: MapData = maps[place.map]
-			_enter(place.map, m.arrive if not m.outdoor else Vector2i(D.start_at.x, D.start_at.y), "up")
+			_enter(place.map, m.arrive if not m.outdoor else _outdoor_arrive(place.map), "up")
 		_goal_hit.emit(goal_target)
+
+
+## Where the test player enters an outdoor map: the game's auto_arrive(map_id) if it has one, else start_at.
+func _outdoor_arrive(map_id: String) -> Vector2i:
+	if D.has_method("auto_arrive"):
+		return D.auto_arrive(map_id)
+	return Vector2i(D.start_at.x, D.start_at.y)
 
 
 func _auto_summary() -> void:
