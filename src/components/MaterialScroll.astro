@@ -1,0 +1,73 @@
+---
+// A student unit page's materials as a scroll piece: a point sculpture that
+// morphs section to section, the section word spanning the page behind the
+// cards, and a jump bar so nobody has to scroll to find something.
+import { unitSections } from '../data/sections';
+import { materialIcon } from '../data/materialIcons';
+import { words } from '../data/sectionWords';
+import type { CourseUnit, Doc } from '../data/manifest';
+interface Props { unit: CourseUnit; href: (d: Doc) => string }
+const { unit, href } = Astro.props;
+const list = unitSections(unit);
+const tone: Record<string, [string, string, string]> = { // background, points, card accent
+  ready: ['9 40 48', '110 226 214', '14 110 112'], notes: ['13 28 66', '132 178 255', '36 84 170'], practice: ['54 26 12', '255 184 108', '164 82 14'],
+  games: ['36 18 66', '196 156 255', '98 58 176'], projects: ['50 16 46', '255 150 226', '140 46 122'], check: ['58 14 26', '255 146 152', '168 38 62'],
+};
+const font = `${import.meta.env.BASE_URL}fonts/bricolage-grotesque-latin-600-normal.woff2`;
+---
+<style is:inline set:html={`@font-face{font-family:'Bricolage';font-weight:600;font-display:swap;src:url('${font}') format('woff2')}`} />
+<div class="fs mb-14">
+  <div class="fs-stage" aria-hidden="true" style={`--bg:${tone[list[0].key][0]};--gw:${tone[list[0].key][1]}`}><canvas></canvas></div>
+  <nav class="fs-jump" aria-label="Sections">{list.map((s) => <a href={`#m-${s.key}`}>{s.title}</a>)}</nav>
+  {list.map((s) => (
+    <section id={`m-${s.key}`} class="fs-sec" data-sec={s.key} data-bg={tone[s.key][0]} data-glow={tone[s.key][1]} style={`--t:${tone[s.key][2]};--g:${tone[s.key][1]}`} aria-labelledby={`sec-${s.key}`}>
+      <h2 id={`sec-${s.key}`} class="sr-only">{s.title}</h2>
+      <svg class="fs-word" viewBox={words[s.key].vb.join(' ')} aria-hidden="true"><path d={words[s.key].d} /></svg>
+      <ul class="fs-grid">
+        {s.tiles.map((t) => (
+          <li><a class="fs-card" href={href(t.doc)} title={[t.doc.label, t.hint].filter(Boolean).join('. ')} lang={t.tag === 'Français' ? 'fr' : undefined}>
+            <span class="fs-art" set:html={materialIcon(t.art, unit.slug)} />
+            <span class="fs-text"><span class="fs-name">{t.name}</span>{t.tag && <span class="fs-tag">{t.tag}</span>}</span>
+          </a></li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</div>
+<script>
+  import { start } from '../scripts/section-field.js';
+  const root = document.querySelector('.fs');
+  if (root) start(root);
+</script>
+<style is:global>
+  .fs { position: relative; isolation: isolate; margin-inline: calc(50% - 50vw); }
+  html:has(.fs), body:has(.fs) { overflow-x: clip; }
+  .fs-stage { position: sticky; top: 0; z-index: -1; height: 100vh; margin-bottom: -100vh; overflow: hidden; background: radial-gradient(90vmax 70vmax at 50% 38%, rgb(var(--gw) / .24), transparent 72%), rgb(var(--bg)); }
+  .fs-stage canvas { display: block; width: 100%; height: 100%; }
+  .fs-sec { position: relative; min-height: 100vh; padding: 15vh 0 20vh; }
+  .fs-word { position: sticky; top: 15vh; z-index: 0; display: block; width: 94vw; margin: 0 auto; height: auto; overflow: visible; }
+  .fs-word path { fill: #fff; fill-opacity: .7; }
+  .fs-grid { position: relative; z-index: 1; list-style: none; margin: clamp(.75rem, 4vh, 2.25rem) auto 0; padding: 0 1rem; max-width: 76rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+  .fs-grid > li { display: grid; grid-template-columns: minmax(0, 1fr); width: calc(50% - .5rem); }
+  .fs-card { display: flex; flex-direction: column; border-radius: 4px; overflow: hidden; background: #fbfaf8; color: #17151a; text-decoration: none; box-shadow: 0 24px 48px -20px rgb(0 0 0 / .65); transition: transform 320ms var(--ease-out); }
+  .fs-art { display: grid; place-items: center; padding: 1.5rem 1rem; background: linear-gradient(160deg, #fff, color-mix(in srgb, rgb(var(--g)) 34%, #fff)); }
+  .mi { width: min(100%, 10.5rem); aspect-ratio: 1; overflow: visible; transition: transform 420ms var(--ease-out); }
+  .fs-text { flex: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: .5rem; padding: 1rem 1.1rem 1.15rem; }
+  .fs-name { font: 600 clamp(1.125rem, 1.9vw, 1.5rem)/1.1 'Bricolage', system-ui, sans-serif; letter-spacing: -.015em; text-wrap: balance; }
+  .fs-tag { border: 1.5px solid rgb(var(--t) / .55); border-radius: 3px; padding: .08rem .45rem; font-size: .875rem; font-weight: 600; color: rgb(var(--t)); }
+  .mi .k { stroke: #1c1a22; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .mi .k.thin { stroke-width: 1.15; stroke-opacity: .7; } .mi .k.heavy { stroke-width: 4.5; }
+  .mi .f { fill: rgb(var(--t) / .2); } .mi .d { fill: rgb(var(--t)); } .mi .p { fill: #fff; }
+  .mi .hot { stroke: rgb(var(--t)); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+  .mi .motif .u-s { stroke: rgb(var(--t)); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } .mi .motif .u-f { fill: rgb(var(--t) / .18); } .mi .motif .u-d { fill: rgb(var(--t)); }
+  @media (hover: hover) { .fs-card:hover { transform: translateY(-8px); } .fs-card:hover .mi { transform: scale(1.06); } .fs-card:hover .fs-name { color: rgb(var(--t)); } }
+  .fs-card:active { transform: translateY(-2px); }
+  .fs-card:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+  .fs-jump { position: sticky; top: .75rem; z-index: 5; width: max-content; max-width: calc(100vw - 1.5rem); height: 2.9rem; align-items: center; margin: 0 auto -2.9rem; transform: translateY(.75rem); display: flex; overflow-x: auto; scrollbar-width: none; background: rgb(12 10 16 / .88); border-radius: 6px; padding: .3rem; }
+  .fs-jump a { flex-shrink: 0; padding: .6rem .95rem; border-radius: 4px; font: 600 1rem/1 'Bricolage', system-ui, sans-serif; color: rgb(255 255 255 / .82); text-decoration: none; transition: background-color 200ms, color 200ms; }
+  .fs-jump a:hover { color: #fff; } .fs-jump a[aria-current] { background: #fff; color: #17151a; }
+  .fs-jump a:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+  @media (min-width: 720px) { .fs-grid { gap: 1.5rem; padding: 0 2rem; } .fs-grid > li { width: calc(25% - 1.125rem); min-width: 13rem; } }
+  @media (max-width: 719px) { .fs-word { top: 17vh; } .fs-grid { margin-top: 20vh; } .fs-art { padding: 1rem .75rem; } .fs-text { padding: .8rem .8rem .95rem; } .fs-jump a { padding: .6rem .7rem; } }
+  @media print { .fs-stage, .fs-word, .fs-jump { display: none; } .fs-sec { min-height: 0; padding: 1rem 0; } }
+</style>
