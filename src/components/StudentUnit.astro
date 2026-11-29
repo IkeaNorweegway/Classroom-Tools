@@ -5,7 +5,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CourseHero from './CourseHero.astro';
 import MaterialRow from './MaterialRow.astro';
-import MaterialSections from './MaterialSections.astro';
+import LookShelf from './LookShelf.astro';
+import LookWorlds from './LookWorlds.astro';
+import LookPoster from './LookPoster.astro';
 import ActionCard from './ActionCard.astro';
 import { courseByKey } from '../data/courses';
 import type { CourseManifest, CourseUnit, Doc } from '../data/manifest';
@@ -78,7 +80,7 @@ const noun = m.noun;
     </section>
   )}
 
-  {look ? <MaterialSections unit={u} href={href} look={look} /> : (<>
+  {look === 'a' ? <LookShelf unit={u} href={href} /> : look === 'b' ? <LookWorlds unit={u} href={href} /> : look === 'c' ? <LookPoster unit={u} href={href} /> : (<>
   <section class="mb-12" aria-labelledby="your-path">
     <h2 id="your-path" class="mb-1.5 font-display text-[1.75rem] font-medium tracking-[-0.015em] text-slate-900">
       {u.path.some((s) => s.title) ? 'Your projects' : 'Your path'}
