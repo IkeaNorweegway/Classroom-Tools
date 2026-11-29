@@ -3,6 +3,7 @@
   const h = new URLSearchParams(location.hash.slice(1)), D = window.DRILL;
   Q.seed(+(h.get('seed') || 7));
   D.setTab(h.get('tab'));
+  if (h.get('level')) D.setLevel(+h.get('level'));
   if (h.get('item')) D.newItem(JSON.parse(h.get('item')));  // a given item, e.g. item={"L":1,"R":2,"first":1,"a":"L"}
   const t = D.PAGE.tabs.find(x => x.id === h.get('tab')), it = D.state().item, ans = t.answer(it), a = h.get('do');
   const wrong = () => {

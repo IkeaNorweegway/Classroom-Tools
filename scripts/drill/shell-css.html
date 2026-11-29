@@ -23,12 +23,16 @@
   /* top bar: name, concept tabs, notes link */
   .top { display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--edge); flex-shrink: 0; }
   .brand { display: flex; flex-direction: column; line-height: 1.15; flex-shrink: 0; }
+  .brand .bt { display: flex; align-items: baseline; gap: 7px; }
   .brand small { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); }
   .brand b { font-size: 17px; font-weight: 650; }
+  #total { color: var(--gold); font-size: 11px; font-weight: 700; letter-spacing: .02em; text-transform: none; white-space: nowrap; }
   .tabs { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; justify-content: center; }
   .tabs::-webkit-scrollbar { display: none; }
   .tab { flex-shrink: 0; min-height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px 14px; border: 1px solid var(--edge); border-radius: 12px; background: var(--panel2); font-weight: 650; font-size: 15px; line-height: 1.1; color: var(--muted); position: relative; }
   .tab small { font-size: 10px; font-weight: 700; letter-spacing: .08em; opacity: .75; }
+  .tab .tstars { color: var(--gold); letter-spacing: 0; opacity: 1; }
+  .tab[aria-selected="true"] .tstars { color: inherit; }
   .tab:hover { border-color: var(--blue); color: var(--text); }
   .tab[aria-selected="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
   .tab .star { position: absolute; top: 4px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
@@ -87,7 +91,12 @@
   .fb { display: flex; align-items: center; gap: 10px; min-height: 54px; font-size: 17px; font-weight: 600; }
   .fb .mark { font-size: 32px; font-weight: 800; width: 38px; text-align: center; flex-shrink: 0; }
   .fb.ok { color: var(--green); } .fb.bad { color: #ff9a90; } .fb.info { color: var(--muted); }
-  .dots { display: flex; gap: 7px; justify-content: center; margin-top: auto; padding-top: 4px; }
+  .rank { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; margin-top: auto; font-size: 14px; color: var(--muted); white-space: nowrap; }
+  .rank .lvb { min-width: 40px; height: 44px; padding: 0 6px; border: 1px solid var(--edge); border-radius: 10px; background: var(--panel2); color: var(--gold); font-size: 18px; line-height: 1; }
+  .rank .lvb[aria-pressed="true"] { border-color: var(--gold); }
+  .rank .lvb:disabled { opacity: .35; }
+  .rank .rtxt { overflow: hidden; text-overflow: ellipsis; }
+  .dots { display: flex; gap: 7px; justify-content: center; padding-top: 4px; }
   .dots span { width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--edge); }
   .dots span.now { border-color: var(--text); }
   .dots .g { background: var(--green); border-color: var(--green); }
@@ -96,6 +105,7 @@
   .done { text-align: center; display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
   .done .score { font-family: var(--math); font-size: 64px; line-height: 1; }
   .done .score small { font-size: 30px; color: var(--muted); }
+  .done .won { font-size: 18px; font-weight: 700; color: var(--gold); }
   .keypad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
   .keypad button { min-height: 46px; border: 1px solid var(--edge); border-radius: 10px; background: var(--stage); font-family: var(--math); font-size: 22px; }
 
@@ -116,6 +126,13 @@
     .top { padding: 5px 12px; } .tab, .notes { min-height: 42px; }
     .stage { padding: 8px; } .side { padding: 12px 14px; gap: 10px; }
     .prompt { font-size: 30px; } .slot { min-height: 50px; } .choice { min-height: 58px; } .btn { min-height: 48px; } .fb { min-height: 46px; }
+    .rank { min-height: 36px; } .rank .lvb { height: 36px; }
+  }
+  @media (max-height: 640px) {
+    .side { padding: 8px 12px; gap: 6px; }
+  }
+  @media (max-height: 560px) {
+    .side { padding: 6px 10px; gap: 4px; } .fb { min-height: 32px; } .btn { min-height: 44px; } .dots { padding-top: 0; }
   }
   @media (max-width: 760px) {
     html, body { height: auto; } body { overflow: auto; display: block; }
@@ -133,7 +150,7 @@
 <body>
 
 <header class="top">
-  <div class="brand"><small id="course"></small><b id="title"></b></div>
+  <div class="brand"><small id="course"></small><span class="bt"><b id="title"></b><small id="total"></small></span></div>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Skills"></nav>
   <a class="notes" id="notes" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg><span id="notesTxt"></span></a>
 </header>
@@ -152,6 +169,7 @@
     </div>
     <div class="fb" id="fb" aria-live="polite"></div>
     <div class="done" id="done" hidden></div>
+    <div class="rank" id="rank"></div>
     <div class="dots" id="dots" aria-label="This round"></div>
   </aside>
 </div>
