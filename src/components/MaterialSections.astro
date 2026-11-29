@@ -1,0 +1,122 @@
+---
+// A student unit page's materials as picture sections: a faded scene, a large
+// section word, and illustrated tiles in front. `look` switches between the
+// three candidate styles.
+import { unitSections } from '../data/sections';
+import { scenes } from '../data/sectionScenes';
+import { materialArt } from '../data/materialArt';
+import type { CourseUnit, Doc } from '../data/manifest';
+
+interface Props {
+  unit: CourseUnit;
+  href: (d: Doc) => string;
+  look: 'a' | 'b' | 'c';
+}
+const { unit, href, look } = Astro.props;
+const list = unitSections(unit);
+---
+
+<div class={`msecs look-${look} mb-12`}>
+  {list.map((s) => (
+    <section class="msec" data-key={s.key} style={`--s-ink: ${s.ink}; --s-mid: ${s.mid}; --s-soft: ${s.soft}`} aria-labelledby={`sec-${s.key}`}>
+      <div class="msec-scene" set:html={scenes[s.key]} />
+      <h2 id={`sec-${s.key}`} class="msec-word font-display">{s.title}</h2>
+      <ul class="msec-tiles">
+        {s.tiles.map((t) => (
+          <li>
+            <a class="mtile" href={href(t.doc)} title={[t.doc.label, t.hint].filter(Boolean).join('. ')} lang={t.tag === 'Français' ? 'fr' : undefined}>
+              <span class="mtile-art" set:html={materialArt(t.art, unit.slug)} />
+              <span class="mtile-text">
+                <span class="mtile-name">{t.name}</span>
+                {t.tag && <span class="mtile-tag">{t.tag}</span>}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</div>
+
+<style is:global>
+  .msecs { display: grid; gap: 1.75rem; }
+  .msec { position: relative; isolation: isolate; overflow: hidden; border-radius: 1.75rem; }
+  .msec-scene { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .msec-scene svg { width: 100%; height: 100%; display: block; }
+  .msec-word { margin: 0; line-height: 0.95; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance; }
+  .msec-tiles { list-style: none; margin: 0; padding: 0; display: grid; }
+  .msec-tiles > li { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .mtile { position: relative; display: flex; text-decoration: none; transition: transform 260ms var(--ease-out); }
+  .mtile-art { display: block; flex-shrink: 0; transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .mart { display: block; width: 100%; height: 100%; overflow: visible; }
+  .mtile-name { display: block; font-weight: 700; line-height: 1.15; text-wrap: balance; }
+  .mtile-tag { display: inline-block; margin-top: 0.35rem; border-radius: 999px; padding: 0.1rem 0.6rem; font-size: 0.875rem; font-weight: 700; }
+  @media (hover: hover) {
+    .mtile:hover { transform: translateY(-4px); }
+    .mtile:hover .mtile-art { transform: scale(1.07) rotate(-2deg); }
+  }
+  .mtile:active { transform: scale(0.98); }
+  .mtile:focus-visible { outline: 3px solid rgb(var(--s-ink)); outline-offset: 3px; border-radius: 1.25rem; }
+
+  .motif .u-s { fill: none; stroke: rgb(var(--accent-ink)); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .motif .u-f { fill: rgb(var(--accent) / 0.22); }
+  .motif .u-d { fill: rgb(var(--accent)); }
+
+  .look-a { --w: clamp(2.6rem, 11vw, 7rem); }
+  .look-b { --w: clamp(2.5rem, 10.6vw, 7.6rem); }
+  .look-c { --w: clamp(2.75rem, 11.5vw, 8rem); }
+
+  /* ── A. Soft paper ─────────────────────────────────────────────────── */
+  .look-a .msec { background: rgb(var(--s-soft)); padding: 1.5rem; }
+  .look-a .msec-scene { inset: 0 0 auto 0; height: 23rem; opacity: 0.26; -webkit-mask: linear-gradient(to right, transparent 8%, #000 55%), linear-gradient(#000 55%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(to right, transparent 8%, #000 55%), linear-gradient(#000 55%, transparent); mask-composite: intersect; }
+  .look-a .msec-word { font-size: var(--w); color: rgb(var(--s-ink) / 0.8); padding: 0.1em 0 0.12em; }
+  .look-a .msec-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.875rem; margin-top: calc(var(--w) * -0.2); }
+  .look-a .mtile { flex-direction: column; align-items: center; gap: 0.7rem; text-align: center; padding: 1.1rem 0.75rem 1rem; border-radius: 1.35rem; background: #fff; box-shadow: var(--bevel), var(--depth-1); }
+  .look-a .mtile-art { width: clamp(6.25rem, 24vw, 8rem); aspect-ratio: 1; }
+  .look-a .mtile-name { font-size: 1.1875rem; color: rgb(var(--ink)); }
+  .look-a .mtile-tag { background: rgb(var(--s-soft)); color: rgb(var(--s-ink)); }
+
+  /* ── B. Bold colour ────────────────────────────────────────────────── */
+  .look-b .msec { background: linear-gradient(165deg, rgb(var(--s-mid)), rgb(var(--s-ink))); padding: 1.5rem 1.5rem 2rem; }
+  .look-b .msec-scene { inset: 0 0 auto 0; height: 26rem; opacity: 0.3; mix-blend-mode: luminosity; -webkit-mask: linear-gradient(#000 50%, transparent); mask: linear-gradient(#000 50%, transparent); }
+  .look-b .msec-word { font-size: var(--w); color: rgb(255 255 255 / 0.62); white-space: nowrap; padding-bottom: 0.1em; }
+  .look-b .msec-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 0.75rem; margin-top: calc(var(--w) * -0.28); }
+  .look-b .mtile { flex-direction: column; align-items: center; gap: 0.75rem; text-align: center; }
+  .look-b .mtile-art { width: clamp(7.5rem, 32vw, 10.25rem); aspect-ratio: 1; filter: drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 2.5px 0 #fff) drop-shadow(0 -2.5px 0 #fff) drop-shadow(0 8px 8px rgb(0 0 0 / 0.28)); }
+  .look-b .mtile-name { font-size: 1.25rem; color: #fff; }
+  .look-b .mtile-tag { background: #fff; color: rgb(var(--s-ink)); }
+  .look-b .mtile:focus-visible { outline-color: #fff; }
+
+  /* ── C. Landscape ──────────────────────────────────────────────────── */
+  .look-c { margin-inline: calc(50% - 50vw); gap: 0; }
+  body:has(.look-c) { overflow-x: clip; }
+  .look-c .msec { border-radius: 0; padding: 2rem max(1rem, calc(50vw - 30.5rem)) 3rem; background: linear-gradient(rgb(var(--s-soft)), rgb(var(--s-soft) / 0.55)); }
+  .look-c .msec-scene { inset: 0 0 auto 0; height: clamp(15rem, 34vw, 27rem); opacity: 0.4; -webkit-mask: linear-gradient(#000 45%, transparent); mask: linear-gradient(#000 45%, transparent); }
+  .look-c .msec-scene svg { width: 100%; }
+  .look-c .msec-word { text-align: center; font-size: var(--w); color: rgb(var(--s-ink) / 0.92); padding: 0.3em 0 0.2em; }
+  .look-c .msec-tiles { grid-template-columns: minmax(0, 1fr); gap: 0.875rem; margin-top: calc(var(--w) * -0.22); }
+  .look-c .mtile { align-items: center; gap: 1.25rem; padding: 0.875rem 1.25rem; border-radius: 1.35rem; background: #fff; box-shadow: var(--bevel), var(--depth-1); }
+  .look-c .mtile-art { width: clamp(5.75rem, 22vw, 7.5rem); aspect-ratio: 1; }
+  .look-c .mtile-name { font-size: clamp(1.25rem, 2.2vw, 1.5rem); color: rgb(var(--ink)); }
+  .look-c .mtile-tag { background: rgb(var(--s-soft)); color: rgb(var(--s-ink)); }
+
+  @media (max-width: 639px) {
+    .look-a .msec { padding-inline: 1rem; }
+    .look-a .mtile { padding-inline: 0.4rem; }
+    .look-a .mtile-name, .look-b .mtile-name { font-size: 1.0625rem; }
+    .look-b .msec { padding-inline: 1rem; }
+  }
+  @media (min-width: 640px) {
+    .look-a .msec { padding: 1.75rem 2.25rem 2.25rem; }
+    .look-a .msec-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.125rem; }
+    .look-b .msec { padding: 1.75rem 2.25rem 2.5rem; }
+    .look-b .msec-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 1rem; }
+    .look-c .msec-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.125rem; }
+    .look-c .msec-tiles > li:last-child:nth-child(odd) { grid-column: 1 / -1; width: calc(50% - 0.5625rem); justify-self: center; }
+  }
+  @media (min-width: 900px) {
+    .look-a .msec-tiles, .look-b .msec-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @media (forced-colors: active) { .msec-scene { display: none; } }
+  @media print { .msec-scene { display: none; } }
+</style>
