@@ -3229,6 +3229,16 @@ func _start_ch4(T, lent: bool) -> void:
 	T.G.done = false
 
 
+## The test player's arrival tile on an outdoor map (engine/town.gd _outdoor_arrive). Chapter 4's maps use the spots the
+## story and the links use; every other map keeps start_at, as before.
+func auto_arrive(map_id: String) -> Vector2i:
+	if map_id == "riverholm":
+		return Vector2i(10, 23)      # the gate arch: ch4_open's T.go("riverholm", 10, 23)
+	if map_id == "threemouths":
+		return Vector2i(28, 42)      # where the Riverholm link lands
+	return start_at
+
+
 func _hint4() -> String:
 	return "Ask Taddeus"
 
