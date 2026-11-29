@@ -190,7 +190,9 @@ static func _terrain(sk: Array, frozen: bool) -> Dictionary:
 ## A pack model's name, or the fallback when the pack hasn't got it (Chapter 2's props were added to the pack late).
 const FALLBACK := {"boulder_big": "boulder", "boulder_small": "rock_b", "cart_farm": "cart", "tally_board": "signpost", "vine": "bush",
 	"smoke_pot": "barrel", "moth_nest": "sack", "seed_pot": "herb_bed", "seed_pot_empty": "herb_bed", "blight_patch": "rock_a",
-	"moss_patch": "bush", "growth_marker": "sigil_spot", "vault_door": "rune_stone"}
+	"moss_patch": "bush", "growth_marker": "sigil_spot", "vault_door": "rune_stone",
+	"scale_hall": "house_b", "cistern_house": "house_small", "city_house_a": "house_a", "city_house_b": "house_b",
+	"lock_house": "house_small", "gauge_tower": "wizard_tower"}
 static var _have := {}
 static func _m(name: String) -> String:
 	if not _have.has(name):
@@ -677,16 +679,37 @@ static func _riverholm(f: Dictionary) -> Dictionary:
 				if t.ground[y * t.w + x] != "r_water":
 					t.ground[y * t.w + x] = "r_water"
 	var b := [
-		{"id": "scalehall", "pack": P + _m("house_b"), "x": 24, "y": 28, "w": 10, "h": 6, "door": 28, "to": "scalehall", "sign": "The Scale-Hall"},
-		{"id": "cistern_house", "pack": P + _m("house_small"), "x": 40, "y": 14, "w": 8, "h": 6, "door": 43, "to": "cistern", "sign": "The cistern-house"},
-		{"id": "house_r1", "pack": P + _m("house_a"), "x": 8, "y": 26, "w": 6, "h": 6, "door": 10},
-		{"id": "house_r2", "pack": P + _m("house_b"), "x": 34, "y": 40, "w": 6, "h": 6, "door": 36},
+		{"id": "scalehall", "pack": P + _m("scale_hall"), "x": 24, "y": 28, "w": 10, "h": 6, "door": 28, "to": "scalehall", "sign": "The Scale-Hall"},
+		{"id": "cistern_house", "pack": P + _m("cistern_house"), "x": 40, "y": 14, "w": 8, "h": 6, "door": 43, "to": "cistern", "sign": "The cistern-house"},
+		{"id": "house_r1", "pack": P + _m("city_house_a"), "x": 8, "y": 26, "w": 6, "h": 6, "door": 10},
+		{"id": "house_r2", "pack": P + _m("city_house_b"), "x": 34, "y": 40, "w": 6, "h": 6, "door": 36},
+		{"id": "house_r3", "pack": P + _m("city_house_a"), "x": 6, "y": 16, "w": 6, "h": 6, "door": 8},
+		{"id": "house_r4", "pack": P + _m("city_house_b"), "x": 12, "y": 16, "w": 6, "h": 6, "door": 14},
+		{"id": "house_r5", "pack": P + _m("city_house_a"), "x": 18, "y": 16, "w": 6, "h": 6, "door": 20},
+		{"id": "house_r6", "pack": P + _m("city_house_b"), "x": 28, "y": 16, "w": 6, "h": 6, "door": 30},
+		{"id": "house_r7", "pack": P + _m("city_house_a"), "x": 38, "y": 6, "w": 6, "h": 6, "door": 40},
+		{"id": "house_r8", "pack": P + _m("city_house_b"), "x": 48, "y": 6, "w": 6, "h": 6, "door": 50},
+		{"id": "house_r9", "pack": P + _m("city_house_a"), "x": 15, "y": 24, "w": 6, "h": 6, "door": 17},
+		{"id": "house_r10", "pack": P + _m("city_house_b"), "x": 40, "y": 31, "w": 6, "h": 6, "door": 42},
+		{"id": "house_r11", "pack": P + _m("city_house_a"), "x": 4, "y": 33, "w": 6, "h": 6, "door": 6},
+		{"id": "house_r12", "pack": P + _m("city_house_b"), "x": 34, "y": 24, "w": 6, "h": 6, "door": 36},
 	]
 	var props := [
 		_prop("signpost", 2, 44, 1, 1, {"id": "riverholm_gate", "label": "The Riverholm gate"}), _prop("signpost", 6, 42, 1, 1, {"id": "north_road", "label": "The North Road sign"}),
+		_prop("north_road_sign", 7, 42),
 		_prop("lantern_post", 24, 22), _prop("lantern_post", 44, 22), _prop("signpost", 48, 42, 1, 1, {"id": "ferry_sign", "label": "The ferry sign"}),
+		_prop("riverholm_arch", 0, 42, 4, 2, {"solid": false}),
+		_prop("quay_wall", 53, 18, 1, 2, {"solid": false, "yaw": 90.0}), _prop("quay_wall", 53, 20, 1, 2, {"solid": false, "yaw": 90.0}),
+		_prop("quay_wall", 53, 24, 1, 2, {"solid": false, "yaw": 90.0}), _prop("quay_wall", 53, 28, 1, 2, {"solid": false, "yaw": 90.0}),
+		_prop("quay_steps", 52, 22, 2, 2, {"solid": false, "yaw": 90.0}), _prop("quay_steps", 52, 26, 2, 2, {"solid": false, "yaw": 90.0}),
+		_prop("cart_ramp", 48, 30, 2, 6), _prop("switchback", 50, 31, 4, 4),
+		_prop("water_wheel", 54, 16, 2, 2, {"solid": false}),
+		_prop("ferry_boat", 54, 40, 3, 2, {"solid": false}), _prop("ferry_boat_b", 57, 43, 3, 2, {"solid": false}),
 		{"k": "none", "x": 50, "y": 40, "solid": false, "id": "path_barge", "label": "The drifting barge"},
 	]
+	if f.get("rune4_broken", false):   # after the rune: sandbags along the Low Market quay
+		props.append_array([_prop("sandbags", 52, 19, 1, 2, {"solid": false, "yaw": 90.0}),
+			_prop("sandbags", 52, 24, 1, 2, {"solid": false, "yaw": 90.0}), _prop("sandbags", 52, 28, 1, 2, {"solid": false, "yaw": 90.0})])
 	return {
 		"name": "Riverholm", "w": t.w, "h": t.h, "base": "r_grass", "ground": t.ground, "draws": t.draws, "buildings": b, "props": props,
 		"districts": [
@@ -717,17 +740,29 @@ static func _threemouths(f: Dictionary) -> Dictionary:
 		sk.append(row)
 	var t := _terrain(sk, false)
 	var b := [
-		{"id": "lockhouse", "pack": P + _m("house_small"), "x": 10, "y": 34, "w": 8, "h": 6, "door": 13, "to": "lockhouse", "sign": "Nell's lock-house"},
-		{"id": "gauge_tower", "pack": P + _m("wizard_tower"), "x": 30, "y": 8, "w": 8, "h": 8, "door": 33, "sign": "The flood-gauge tower"},
+		{"id": "lockhouse", "pack": P + _m("lock_house"), "x": 10, "y": 34, "w": 8, "h": 6, "door": 13, "to": "lockhouse", "sign": "Nell's lock-house"},
+		{"id": "gauge_tower", "pack": P + _m("gauge_tower"), "x": 30, "y": 8, "w": 8, "h": 8, "door": 33, "sign": "The flood-gauge tower"},
 	]
 	var props := [
 		_prop("barrel", 14, 38), _prop("lantern_post", 12, 30),
+		_prop("lock_chamber", 18, 34, 8, 4, {"yaw": 90.0}),
+		_prop("floodwall", 46, 16, 1, 2, {"yaw": 90.0}), _prop("floodwall", 46, 18, 1, 2, {"yaw": 90.0}),
+		_prop("floodwall", 46, 22, 1, 2, {"yaw": 90.0}), _prop("floodwall", 46, 28, 1, 2, {"yaw": 90.0}),
+		_prop("floodwall", 46, 30, 1, 2, {"yaw": 90.0}), _prop("floodwall", 46, 32, 1, 2, {"yaw": 90.0}),
+		_prop("floodgate", 46, 24, 2, 4, {"yaw": 90.0}),
+		_prop("pier", 48, 25, 4, 2, {"solid": false, "yaw": 90.0}),
+		_prop("pathsight_marker", 12, 20, 1, 1, {"solid": false}), _prop("pathsight_marker", 20, 14, 1, 1, {"solid": false}),
+		_prop("pathsight_marker", 40, 24, 1, 1, {"solid": false}),
 		{"k": "none", "x": 12, "y": 20, "solid": false, "id": "path_locks", "label": "The drowned lock steps"},
 		{"k": "none", "x": 20, "y": 14, "solid": false, "id": "path_mist", "label": "The mist path"},
 		{"k": "none", "x": 40, "y": 24, "solid": false, "id": "path_gate", "label": "The floodgate steps"},
 		{"k": "none", "x": 34, "y": 16, "solid": false, "id": "warning_plate", "label": "The warning plate"},
 		{"k": "none", "x": 36, "y": 18, "solid": false, "id": "sefa_mark", "label": "A scratched question mark"},
 	]
+	# The plate is bolted to the gauge tower's +z face (the 5 x 5 body, face at y 14.5, centre x 34), west of the
+	# door (centre 33.5) and clear of the staff (35.4): a fractional draw, as the footbridge is.
+	t.draws.append({"kind": "pack", "pack": P + _m("warning_plate_recut" if f.get("rune4_broken", false) else "warning_plate"),
+		"x": 31.5, "y": 14.15, "w": 1, "h": 1})
 	return {
 		"name": "The Three Mouths", "w": t.w, "h": t.h, "base": "r_grass", "ground": t.ground, "draws": t.draws, "buildings": b, "props": props,
 		"districts": [
@@ -743,9 +778,10 @@ static func _threemouths(f: Dictionary) -> Dictionary:
 static func _scalehall(f := {}) -> Dictionary:
 	return {"name": "The Scale-Hall", "w": 9, "h": 7, "room": {"floor": "wood", "wall": "#c8bca6", "exit": 4},
 		"props": [
-			{"k": "table", "x": 2, "y": 2, "id": "test_basin", "label": "The test basin", "solid": true},
+			{"k": "none", "x": 2, "y": 2, "id": "test_basin", "label": "The test basin", "solid": true},
 			{"k": "none", "x": 6, "y": 2, "solid": false, "id": "great_scales", "label": "The Great Scales"},
 			{"k": "board", "x": 3, "y": 2, "id": "gauge_staff", "label": "The gauge staff"},
+			_prop("test_basin", 1, 2, 2, 1, {"solid": false}), _prop("great_scales", 5, 2, 3, 2, {"solid": false}),
 			_prop("lantern_post", 7, 5),
 		]}
 
@@ -754,7 +790,8 @@ static func _cistern_room(f := {}) -> Dictionary:
 	return {"name": "The cistern", "w": 9, "h": 7, "room": {"floor": "wood", "wall": "#9aa7ad", "exit": 4},
 		"props": [
 			{"k": "none", "x": 3, "y": 2, "solid": false, "id": "cistern_pump", "label": "The pump"},
-			{"k": "board", "x": 6, "y": 2, "id": "depth_staff", "label": "The depth staff"},
+			{"k": "none", "x": 6, "y": 2, "id": "depth_staff", "label": "The depth staff", "solid": true},
+			_prop("cistern_pump", 3, 2, 1, 1, {"solid": false}), _prop("depth_staff", 6, 2, 1, 1, {"solid": false}),
 			_prop("barrel", 1, 5), _prop("barrel", 2, 5),
 		]}
 
