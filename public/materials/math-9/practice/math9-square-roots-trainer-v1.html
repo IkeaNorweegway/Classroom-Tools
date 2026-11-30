@@ -8,15 +8,21 @@
    SQUARE ROOTS TRAINER (narrow trainer format, see _sims-context.md)
    Math 9 | Number | Square Roots. Used after the lesson: it does not teach, it points back to the notes.
    Replaces the Pythagorean Simulator on the site (that page stays, unlinked).
-   One narrow skill per tab, 10 items a round:
-     SR1 Perfect squares       √n and −√n for n = 1..400; a square of n tiles, side √n
-     SR2 Between               a < √n < b; a "square ruler" with k² above k
-     SR2 Estimate              √n to one decimal (within 0.1); the tenths between and their squares
-     SR2 Rational?             rational or irrational: √n, √(a/b), √0.09 vs √0.9
-     SR3 Hypotenuse, SR3 Leg   squares on the three sides; answers to one decimal (within 0.05)
-     SR4 Fractions & decimals  √(p²/q²) and √0.09, √1.44: a shaded square inside the unit square
-   Principal root only (depth ceiling). Named mistakes: a negative root, the − outside, √ as half, squares instead
-   of roots, adding the sides, forgetting the root, adding for a leg, rooting only the top, decimal places.
+   One narrow skill per tab, 10 items a round.
+   Three levels per tab: Level 1 warm-up, Level 2 the skill, Level 3 harder work. Level 2 is the item as first built.
+     SR1 Perfect squares        L1 √n for n = 1²..12²; L3 √(a² + b²), √(c² − a²), k√n ± j, √n ± √m
+     SR2 Between                L1 n 2..99; L3 k + √n, k − √n, −√n, √(a ± b)
+     SR2 Estimate               L1 nearest whole number; L3 k + √n, k − √n, 2√n to one decimal
+     SR2 Rational?              L1 √n only; L3 an unreduced fraction, √(a ± b), k ± √n, decimals in four places or over 1
+     SR3 Hypotenuse             L1 whole triples; L3 a rectangle, two points on a grid, two triangles
+     SR3 Leg                    L1 whole triples; L3 a rectangle, an isosceles triangle, two triangles on one line
+     SR4 Fractions & decimals   L1 q 2..10; L3 an unreduced fraction, a mixed number, four-place or over-1 decimals, j × √
+   Level 2 is unchanged except Hypotenuse and Leg, whose answers are now whole or left as a square root.
+   No calculator: roots to work out are of perfect squares up to 20², or 25² (Level 1: 30², 40², 50² from 3-4-5). Principal root only.
+   Named mistakes: a negative root, the − outside, √ as half, squares instead of roots, adding the sides,
+   forgetting the root, adding for a leg, rooting only the top, decimal places, adding inside the root,
+   the out-of-order bounds, making a mixed number improper, using the full base, stopping at the first
+   triangle. Equal unsimplified fractions are accepted.
    ?debug=1 puts DRILL (and MODEL) on window, turns off saving and motion.
    ===================================================================== -->
 <style>
@@ -243,32 +249,156 @@ const MODEL = (() => {
   const near = (g, x, tol) => g != null && Math.abs(val(g) - x) <= tol + 1e-9;
 
   /* SR1 perfect squares */
-  function genPerfect() { const k = rnd(2, 20), form = pick(['root', 'root', 'root', 'neg']); return { k, n: k * k, form, v: form === 'neg' ? -k : k }; }
+  function genPerfect(n, lv = 2) {
+    if (lv === 1) return genPerfect1();
+    if (lv === 3) return genPerfect3();
+    const k = rnd(2, 20), form = pick(['root', 'root', 'root', 'neg']); return { k, n: k * k, form, v: form === 'neg' ? -k : k };
+  }
+  function genPerfect1() { const k = rnd(1, 12); return { k, n: k * k, form: 'root', v: k }; }
+  const SUM_PAIRS = [[3, 4], [6, 8], [5, 12], [9, 12], [8, 15], [12, 16]];
+  const DIFF_LEGS = { 5: [3, 4], 10: [6, 8], 13: [5, 12], 15: [9, 12], 17: [8, 15], 20: [12, 16] };
+  const DIFF_C = [5, 10, 13, 15, 17, 20];
+  function genPerfect3() {
+    const form = pick(['sum', 'diff', 'expr', 'two']);
+    for (;;) {
+      if (form === 'sum') {
+        const p = pick(SUM_PAIRS), sw = chance(.5), a = sw ? p[1] : p[0], b = sw ? p[0] : p[1];
+        const A = a * a, B = b * b; return { form, a, b, A, B, v: Math.sqrt(A + B) };
+      }
+      if (form === 'diff') {
+        const c = pick(DIFF_C), legs = DIFF_LEGS[c], sw = chance(.5), a = sw ? legs[1] : legs[0];
+        const A = c * c, B = a * a; return { form, a: c, b: a, A, B, v: Math.sqrt(A - B) };
+      }
+      if (form === 'expr') {
+        const r = rnd(2, 12), n = r * r, k = pick([2, 3, 4, 5, -2, -3]), op = pick(['+', '−']), j = rnd(1, 12);
+        const v = op === '+' ? k * r + j : k * r - j; if (v === 0 || Math.abs(v) > 60) continue;
+        return { form, k, n, r, op, j, v };
+      }
+      const r = rnd(2, 15), s = rnd(2, 15); if (r === s) continue;
+      const op = pick(['+', '−']), v = op === '+' ? r + s : r - s;
+      return { form, n: r * r, m: s * s, r, s, op, v };
+    }
+  }
   function checkPerfect(it, r) {
     const g = r.v;
     if (eq(g, it.v)) return { ok: true };
-    if (it.form === 'root' && eq(g, -it.k)) return { code: 'negroot', cue: '√ means the positive root' };
-    if (it.form === 'neg' && eq(g, it.k)) return { code: 'outside', cue: 'The − is outside: −(' + it.k + ')' };
-    if (eq(g, it.n / 2) || eq(g, -it.n / 2)) return { code: 'half', cue: '√ is not half' };
-    if (eq(g, it.n) || eq(g, it.n * it.n)) return { code: 'square', cue: 'Which number times itself?' };
-    return { code: 'other', cue: 'Which number times itself?' };
+    if (it.form === 'root' || it.form === 'neg') {
+      if (it.form === 'root' && eq(g, -it.k)) return { code: 'negroot', cue: '√ means the positive root' };
+      if (it.form === 'neg' && eq(g, it.k)) return { code: 'outside', cue: 'The − is outside: −(' + it.k + ')' };
+      if (eq(g, it.n / 2) || eq(g, -it.n / 2)) return { code: 'half', cue: '√ is not half' };
+      if (eq(g, it.n) || eq(g, it.n * it.n)) return { code: 'square', cue: 'Which number times itself?' };
+      return { code: 'other', cue: 'Which number times itself?' };
+    }
+    const { A, B } = it;
+    if (it.form === 'sum') {
+      if (eq(g, it.a + it.b)) return { code: 'sides', cue: 'Add inside the root first' };
+      if (eq(g, A + B)) return { code: 'noroot', cue: 'Now take the square root' };
+      if (eq(g, (A + B) / 2) || eq(g, -(A + B) / 2)) return { code: 'half', cue: '√ is not half' };
+    } else if (it.form === 'diff') {
+      if (eq(g, it.a - it.b)) return { code: 'sides', cue: 'Subtract inside the root first' };
+      if (eq(g, A - B)) return { code: 'noroot', cue: 'Now take the square root' };
+      if (eq(g, (A - B) / 2) || eq(g, -(A - B) / 2)) return { code: 'half', cue: '√ is not half' };
+    } else if (it.form === 'expr') {
+      const word = it.op === '+' ? 'add' : 'subtract';
+      if (eq(g, it.op === '+' ? it.k * (it.r + it.j) : it.k * (it.r - it.j))) return { code: 'both', cue: 'Multiply first, then ' + word };
+      if (eq(g, it.op === '+' ? it.r + it.j : it.r - it.j)) return { code: 'nomult', cue: 'Multiply the root by ' + it.k };
+      if (eq(g, it.op === '+' ? it.k * it.n + it.j : it.k * it.n - it.j)) return { code: 'noroot', cue: 'Take the square root first' };
+      if (eq(g, it.op === '+' ? it.k * (it.n / 2) + it.j : it.k * (it.n / 2) - it.j)) return { code: 'half', cue: '√ is not half' };
+    } else if (it.form === 'two') {
+      const sum = it.op === '+' ? it.n + it.m : it.n - it.m;
+      if (sum >= 0 && isSq(sum) && eq(g, Math.sqrt(sum))) return { code: 'inside', cue: 'Root each one first' };
+      if (eq(g, sum)) return { code: 'squares', cue: 'Take each square root first' };
+      if (eq(g, it.op === '+' ? it.r - it.s : it.r + it.s)) return { code: 'sign', cue: 'Check the sign between' };
+    }
+    return { code: 'other', cue: 'Work out each root' };
   }
 
   /* SR2 between which whole numbers? */
-  function genBetween() { let n; do { n = rnd(2, 400); } while (isSq(n)); const lo = Math.floor(Math.sqrt(n)); return { n, lo, hi: lo + 1 }; }
+  function genBetween(n, lv = 2) {
+    if (lv === 1) return genBetween1();
+    if (lv === 3) return genBetween3();
+    let m; do { m = rnd(2, 400); } while (isSq(m)); const lo = Math.floor(Math.sqrt(m)); return { n: m, lo, hi: lo + 1 };
+  }
+  function genBetween1() { let n; do { n = rnd(2, 99); } while (isSq(n)); const lo = Math.floor(Math.sqrt(n)); return { n, lo, hi: lo + 1 }; }
+  function genBetween3() {
+    const form = pick(['plus', 'minus', 'neg', 'inside']);
+    for (;;) {
+      if (form === 'plus') { const k = rnd(2, 9); let n; do { n = rnd(2, 150); } while (isSq(n)); const f = Math.floor(Math.sqrt(n)); return { form, k, n, lo: k + f, hi: k + f + 1 }; }
+      if (form === 'minus') { const k = rnd(8, 20); let n; do { n = rnd(2, 60); } while (isSq(n)); const f = Math.floor(Math.sqrt(n)); if (k - f <= 1) continue; return { form, k, n, lo: k - f - 1, hi: k - f }; }
+      if (form === 'neg') { let n; do { n = rnd(2, 150); } while (isSq(n)); const f = Math.floor(Math.sqrt(n)); return { form, n, lo: -f - 1, hi: -f }; }
+      const a = rnd(10, 99), b = rnd(10, 99), op = pick(['+', '−']), m = op === '+' ? a + b : a - b;
+      if (m < 5 || m > 150 || isSq(m)) continue;
+      const f = Math.floor(Math.sqrt(m)); return { form, n: m, a, b, op, lo: f, hi: f + 1 };
+    }
+  }
   function checkBetween(it, r) {
     if (eq(r.a, it.lo) && eq(r.b, it.hi)) return { ok: true };
-    if (eq(r.a, it.lo * it.lo) && eq(r.b, it.hi * it.hi)) return { code: 'squares', cue: 'Those are squares: take their roots' };
-    if (eq(r.a, it.hi) && eq(r.b, it.lo)) return { code: 'swap', cue: 'Smaller number on the left' };
+    const f = Math.floor(Math.sqrt(it.n)), c = f + 1, swapped = eq(r.a, it.hi) && eq(r.b, it.lo);
+    if (it.form === 'plus') {
+      if (eq(r.a, f) && eq(r.b, c)) return { code: 'noadd', cue: 'Add the ' + it.k + ' too' };
+    } else if (it.form === 'minus') {
+      if (eq(r.a, f) && eq(r.b, c)) return { code: 'nosub', cue: 'Subtract from ' + it.k };
+      if (eq(r.a, it.k - f) && eq(r.b, it.k - c)) return { code: 'swap', cue: 'Smaller number on the left' };
+      if (eq(r.a, it.k + f) && eq(r.b, it.k + c)) return { code: 'plus', cue: 'Subtract from ' + it.k };
+    } else if (it.form === 'neg') {
+      if (eq(r.a, -f) && eq(r.b, -c)) return { code: 'swap', cue: 'Smaller number on the left' };
+      if (eq(r.a, f) && eq(r.b, c)) return { code: 'sign', cue: 'Keep the minus sign' };
+    } else if (it.form === 'inside') {
+      const p = Math.sqrt(it.a), q2 = Math.sqrt(it.b), w = it.op === '+' ? p + q2 : p - q2;
+      if (eq(r.a, Math.floor(w)) && eq(r.b, Math.ceil(w)) && !(Math.floor(w) === it.lo && Math.ceil(w) === it.hi)) return { code: 'inside', cue: 'Work inside the root first' };
+    } else {
+      if (eq(r.a, it.lo * it.lo) && eq(r.b, it.hi * it.hi)) return { code: 'squares', cue: 'Those are squares: take their roots' };
+      if (swapped) return { code: 'swap', cue: 'Smaller number on the left' };
+      return { code: 'other', cue: 'Find squares just below and above ' + it.n };
+    }
+    if (swapped) return { code: 'swap', cue: 'Smaller number on the left' };
+    if (eq(r.a, f * f) && eq(r.b, c * c)) return { code: 'squares', cue: 'Those are squares: take their roots' };
     return { code: 'other', cue: 'Find squares just below and above ' + it.n };
   }
 
-  /* SR2 estimate to one decimal */
-  function genEst() { let n; do { n = rnd(2, 150); } while (isSq(n)); const lo = Math.floor(Math.sqrt(n)); return { n, lo, hi: lo + 1, x: Math.sqrt(n) }; }
+  /* SR2 estimate: nearest whole, or to one decimal */
+  function genEst(n, lv = 2) {
+    if (lv === 1) return genEst1();
+    if (lv === 3) return genEst3();
+    let m; do { m = rnd(2, 150); } while (isSq(m)); const lo = Math.floor(Math.sqrt(m)); return { n: m, lo, hi: lo + 1, x: Math.sqrt(m) };
+  }
+  function genEst1() { let n; do { n = rnd(2, 150); } while (isSq(n)); const x = Math.sqrt(n), lo = Math.floor(x); return { n, lo, hi: lo + 1, x, whole: true, v: Math.round(x) }; }
+  function genEst3() {
+    const form = pick(['plus', 'minus', 'twice']);
+    for (;;) {
+      let n; do { n = rnd(2, 110); } while (isSq(n));
+      const x = Math.sqrt(n), lo = Math.floor(x), hi = lo + 1;
+      if (form === 'plus') { const k = rnd(2, 9); return { form, k, n, lo, hi, x, t: k + x }; }
+      if (form === 'minus') { const k = rnd(12, 20), t = k - x; if (t <= 0) continue; return { form, k, n, lo, hi, x, t }; }
+      return { form, n, lo, hi, x, t: 2 * x };
+    }
+  }
   function checkEst(it, r) {
-    const g = r.v;
+    const g = r.v, gv = val(g);
+    if (it.whole) {
+      if (eq(g, it.v)) return { ok: true };
+      const other = it.v === it.lo ? it.hi : it.lo;
+      if (eq(g, other)) return { code: 'other', cue: 'The other one is closer' };
+      if (eq(g, it.n / 2) || eq(g, -it.n / 2)) return { code: 'half', cue: '√ is not half' };
+      if (gv < it.lo || gv > it.hi) return { code: 'range', cue: 'It’s between ' + it.lo + ' and ' + it.hi };
+      if (!Number.isInteger(gv)) return { code: 'whole', cue: 'A whole number' };
+      return { code: 'other', cue: 'The other one is closer' };
+    }
+    if (it.form) {
+      const tol = it.form === 'twice' ? .2 : .1;
+      if (near(g, it.t, tol)) return { ok: true };
+      if (it.form === 'plus' && near(g, it.x, .1)) return { code: 'noadd', cue: 'Now add ' + it.k };
+      if (it.form === 'minus' && near(g, it.x, .1)) return { code: 'nosub', cue: 'Now subtract from ' + it.k };
+      if (it.form === 'twice' && near(g, it.x, .1)) return { code: 'nodouble', cue: 'Now double it' };
+      if (it.form === 'minus' && near(g, it.k + it.x, .1)) return { code: 'plus', cue: 'Subtract the root from ' + it.k };
+      if (it.form === 'twice' && near(g, Math.sqrt(2 * it.n), .05)) return { code: 'doubled', cue: 'Double the root, not ' + it.n };
+      const half = it.form === 'plus' ? it.k + it.n / 2 : it.form === 'minus' ? it.k - it.n / 2 : it.n;
+      if (near(g, half, .1)) return { code: 'half', cue: '√ is not half' };
+      const resid = it.form === 'plus' ? gv - it.k : it.form === 'minus' ? it.k - gv : gv / 2;
+      if (resid < it.lo || resid > it.hi) return { code: 'range', cue: '√' + it.n + ' is between ' + it.lo + ' and ' + it.hi };
+      return { code: resid > it.x ? 'high' : 'low', cue: resid > it.x ? 'Too high' : 'Too low' };
+    }
     if (near(g, it.x, .1)) return { ok: true };
-    const gv = val(g);
     if (Math.abs(gv - it.n / 2) < .05) return { code: 'half', cue: '√ is not half' };
     if (gv < it.lo || gv > it.hi) return { code: 'range', cue: 'It’s between ' + it.lo + ' and ' + it.hi };
     const sq = Math.round(gv * gv * 100) / 100;
@@ -276,68 +406,303 @@ const MODEL = (() => {
   }
 
   /* SR2/SR4 rational or irrational? */
-  function genRat() {
+  function genRat(n, lv = 2) {
+    if (lv === 1) return genRat1();
+    if (lv === 3) return genRat3();
+    return genRat2();
+  }
+  function genRat1() { const sq = chance(.5); let n; do { n = rnd(2, 100); } while (isSq(n) !== sq); return { kind: 'int', n, rat: sq, x: Math.sqrt(n) }; }
+  function genRat2() {
     const kind = pick(['int', 'int', 'frac', 'dec']);
     if (kind === 'int') { const sq = chance(.5); let n; do { n = rnd(2, 200); } while (isSq(n) !== sq); return { kind, n, rat: sq, x: Math.sqrt(n) }; }
-    if (kind === 'frac') { const a = chance(.6) ? Math.pow(rnd(1, 9), 2) : rnd(2, 30), b = chance(.7) ? Math.pow(rnd(2, 10), 2) : rnd(2, 30); if (gcd(a, b) !== 1 || a === b) return genRat(); return { kind, a, b, rat: isSq(a) && isSq(b), x: Math.sqrt(a / b) }; }
-    // Perfect: (k/10)² such as 0.09, 0.49, 1.44. Not perfect: 0.9 looks like 9 but is 90 hundredths.
+    if (kind === 'frac') { const a = chance(.6) ? Math.pow(rnd(1, 9), 2) : rnd(2, 30), b = chance(.7) ? Math.pow(rnd(2, 10), 2) : rnd(2, 30); if (gcd(a, b) !== 1 || a === b) return genRat2(); return { kind, a, b, rat: isSq(a) && isSq(b), x: Math.sqrt(a / b) }; }
     if (chance(.5)) { const k = pick([1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15]); return { kind, d: k * k / 100, rat: true, x: k / 10 }; }
     const d = pick([0.1, 0.4, 0.9, 0.2, 0.5, 1.6, 2.5, 0.8, 3.6, 0.03]);
     return { kind, d, rat: false, x: Math.sqrt(d) };
   }
+  const UNRED_K = [2, 3, 5, 6, 7, 8];
+  function genUnred() {
+    if (chance(.5)) {
+      for (;;) {
+        const u = rnd(1, 6), w = rnd(1, 6); if (u === w || gcd(u, w) !== 1) continue;
+        const k = pick(UNRED_K), a = u * u * k, b = w * w * k;
+        if (a > 100 || b > 100) continue;
+        return { form: 'unred', a, b, rat: true, x: Math.sqrt(a / b) };
+      }
+    }
+    for (;;) {
+      const g = pick(UNRED_K), lim = Math.floor(100 / g); if (lim < 2) continue;
+      const p = rnd(1, lim), q2 = rnd(1, lim); if (p === q2 || gcd(p, q2) !== 1) continue;
+      const a = p * g, b = q2 * g; if (a > 100 || b > 100) continue;
+      if (isSq(p) && isSq(q2)) continue;
+      if (chance(1 / 3) !== (isSq(a) || isSq(b))) continue;
+      return { form: 'unred', a, b, rat: false, x: Math.sqrt(a / b) };
+    }
+  }
+  function genInside() {
+    if (chance(.5)) {
+      for (;;) {
+        const a = rnd(2, 100), b = rnd(2, 100), op = pick(['+', '−']), m = op === '+' ? a + b : a - b;
+        if (m < 1 || !isSq(m)) continue;
+        if (chance(.5) !== (!isSq(a) && !isSq(b))) continue;
+        return { form: 'inside', a, b, op, rat: true, x: Math.sqrt(m) };
+      }
+    }
+    for (;;) {
+      const a = rnd(2, 100), b = rnd(2, 100), op = pick(['+', '−']), m = op === '+' ? a + b : a - b;
+      if (m < 1 || isSq(m)) continue;
+      if (chance(1 / 3) !== (isSq(a) && isSq(b))) continue;
+      return { form: 'inside', a, b, op, rat: false, x: Math.sqrt(m) };
+    }
+  }
+  function genPlus() {
+    const square = chance(.5), k = rnd(2, 12), op = pick(['+', '−']);
+    if (square) { const r = rnd(2, 12); return { form: 'plus', k, op, n: r * r, rat: true, x: op === '+' ? k + r : k - r }; }
+    let n; do { n = rnd(2, 150); } while (isSq(n));
+    return { form: 'plus', k, op, n, rat: false, x: op === '+' ? k + Math.sqrt(n) : k - Math.sqrt(n) };
+  }
+  const RAT_DEC = [0.0004, 0.0009, 0.0016, 0.0025, 0.0036, 0.0049, 0.0064, 0.0081, 0.0121, 0.0144, 2.25, 6.25, 0.16, 0.36];
+  const IRR_DEC = [0.004, 0.009, 0.016, 0.025, 0.036, 0.049, 0.4, 0.9, 1.6, 2.5, 3.6, 4.9, 0.121, 14.4];
+  function genDec() {
+    if (chance(.5)) { const d = pick(RAT_DEC); return { form: 'dec', d, rat: true, x: Math.sqrt(d) }; }
+    const d = pick(IRR_DEC); return { form: 'dec', d, rat: false, x: Math.sqrt(d) };
+  }
+  function genRat3() { const f = pick(['unred', 'inside', 'plus', 'dec']); return f === 'unred' ? genUnred() : f === 'inside' ? genInside() : f === 'plus' ? genPlus() : genDec(); }
   function checkRat(it, r) {
     if ((r.v === 'rat') === it.rat) return { ok: true };
-    if (it.rat) return { code: 'saidirr', cue: it.kind === 'frac' ? 'Top and bottom are perfect squares' : 'A perfect square: the root ends' };
-    return { code: 'saidrat', cue: 'Not a perfect square: never ends' };
+    if (!it.form) {
+      if (it.rat) return { code: 'saidirr', cue: it.kind === 'frac' ? 'Top and bottom are perfect squares' : 'A perfect square: the root ends' };
+      return { code: 'saidrat', cue: 'Not a perfect square: never ends' };
+    }
+    if (it.rat) {
+      const c = { unred: 'Reduce the fraction first', inside: 'Work inside the root first', plus: 'The root is a whole number', dec: 'A perfect square: the root ends' };
+      return { code: 'saidirr', cue: c[it.form] };
+    }
+    const c = { unred: 'Reduced, not both perfect squares', inside: 'Work inside the root first', plus: 'The root never ends', dec: 'Not a perfect square: never ends' };
+    return { code: 'saidrat', cue: c[it.form] };
   }
 
   /* SR3 Pythagorean theorem */
-  const TRIPLES = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [6, 8, 10], [9, 12, 15], [12, 16, 20], [9, 40, 41], [20, 21, 29]];
-  function genHyp() {
-    if (chance(.5)) { const t = pick(TRIPLES); return chance(.5) ? { a: t[0], b: t[1], c: t[2] } : { a: t[1], b: t[0], c: t[2] }; }
-    const a = rnd(2, 12), b = rnd(2, 12); return { a, b, c: Math.sqrt(a * a + b * b) };
+  const TRIPLES2 = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [6, 8, 10], [9, 12, 15], [12, 16, 20], [15, 20, 25]];
+  const TRIPLES1 = [[3, 4, 5], [6, 8, 10], [9, 12, 15], [12, 16, 20], [15, 20, 25], [30, 40, 50], [5, 12, 13], [8, 15, 17]];
+  const TWO_WHOLE = [[3, 4, 12], [9, 12, 8], [9, 12, 20], [12, 16, 15]];
+  const X_LEGS = { 5: [3, 4], 10: [6, 8], 13: [5, 12] };
+  const ratioOk = arr => { const lo = Math.min(...arr), hi = Math.max(...arr); return hi > 0 && lo / hi >= .2 - 1e-9; };
+  function genHyp(n, lv = 2) {
+    if (lv === 1) return genHyp1();
+    if (lv === 3) return genHyp3();
+    return genHyp2();
   }
-  const ans1 = x => Number.isInteger(Math.round(x * 1e9) / 1e9) ? String(Math.round(x)) : one(x).toFixed(1);
+  function genHyp1() { const t = pick(TRIPLES1); return chance(.5) ? { a: t[0], b: t[1], c: t[2], root: false } : { a: t[1], b: t[0], c: t[2], root: false }; }
+  function genHyp2() {
+    if (chance(.5)) { const t = pick(TRIPLES2); return chance(.5) ? { a: t[0], b: t[1], c: t[2], root: false } : { a: t[1], b: t[0], c: t[2], root: false }; }
+    let a, b; do { a = rnd(2, 12); b = rnd(2, 12); } while (isSq(a * a + b * b));
+    return { a, b, c: Math.sqrt(a * a + b * b), root: true };
+  }
+  function genHyp3() {
+    const form = pick(['rect', 'grid', 'two']);
+    if (form === 'rect') { for (;;) { const it = genHyp2(); if (it.a !== it.b && ratioOk([it.a, it.b])) return Object.assign({}, it, { form: 'rect' }); } }
+    if (form === 'grid') {
+      for (;;) {
+        let a, b;
+        if (chance(.5)) { const p = pick([[3, 4], [4, 3], [6, 8], [8, 6]]); a = p[0]; b = p[1]; }
+        else { do { a = rnd(1, 9); b = rnd(1, 9); } while (isSq(a * a + b * b)); }
+        const dx = chance(.5) ? 1 : -1, x1 = dx > 0 ? rnd(-5, 5 - a) : rnd(-5 + a, 5), x2 = x1 + dx * a;
+        const down = chance(.5), y1 = down ? rnd(-5 + b, 5) : rnd(-5, 5 - b), y2 = y1 + (down ? -b : b);
+        const c2 = a * a + b * b;
+        return { form, a, b, c: Math.sqrt(c2), root: !isSq(c2), x1, y1, x2, y2 };
+      }
+    }
+    if (chance(.5)) {
+      for (;;) {
+        const t = pick(TWO_WHOLE), sw = chance(.5), a = sw ? t[1] : t[0], b = sw ? t[0] : t[1];
+        const x = Math.sqrt(a * a + b * b), c = Math.sqrt(x * x + t[2] * t[2]);
+        if (!ratioOk([a, b, x, t[2], c])) continue;
+        return { form: 'two', a, b, x, d: t[2], c, root: false };
+      }
+    }
+    for (;;) {
+      const X = pick([5, 10, 13]), legs = X_LEGS[X], sw = chance(.5), a = sw ? legs[1] : legs[0], b = sw ? legs[0] : legs[1];
+      const d = rnd(2, 12), c2 = X * X + d * d, c = Math.sqrt(c2); if (isSq(c2) || !ratioOk([a, b, X, d, c])) continue;
+      return { form: 'two', a, b, x: X, d, c, root: true };
+    }
+  }
   function checkHyp(it, r) {
-    const g = r.v, c2 = it.a * it.a + it.b * it.b;
-    if (near(g, it.c, .05)) return { ok: true };
-    if (near(g, it.a + it.b, .01)) return { code: 'sides', cue: 'Add the squares, not the sides' };
-    if (near(g, c2, .01)) return { code: 'noroot', cue: 'That’s c². Take the square root' };
-    if (near(g, Math.sqrt(Math.abs(it.a * it.a - it.b * it.b)), .05)) return { code: 'sub', cue: 'Hypotenuse: add the squares' };
+    const g = r.v;
+    const A = it.form === 'two' ? it.x : it.a, B = it.form === 'two' ? it.d : it.b, c2 = A * A + B * B;
+    if (it.root ? eq(g, c2) : eq(g, it.c)) return { ok: true };
+    if (it.form === 'two') {
+      if (it.root ? eq(g, it.x * it.x) : eq(g, it.x)) return { code: 'xonly', cue: 'That’s x. One more triangle' };
+      if (eq(g, it.a + it.b + it.d) || eq(g, A + B)) return { code: 'sides', cue: 'Add the squares, not the sides' };
+      const s1 = it.a * it.a + it.d * it.d, s2 = it.b * it.b + it.d * it.d;
+      if (eq(g, s1) || eq(g, s2) || (isSq(s1) && eq(g, Math.sqrt(s1))) || (isSq(s2) && eq(g, Math.sqrt(s2)))) return { code: 'nouse', cue: 'Use x, the first hypotenuse' };
+    }
+    if (it.root) {
+      if (eq(g, A + B) || eq(g, (A + B) * (A + B))) return { code: 'sides', cue: 'Add the squares, not the sides' };
+      if (eq(g, Math.abs(A * A - B * B))) return { code: 'sub', cue: 'Hypotenuse: add the squares' };
+      if (Math.abs(val(g) - Math.sqrt(c2)) <= .06) return { code: 'typed', cue: 'Type the number under the √' };
+      if (eq(g, 2 * A + 2 * B)) return { code: 'double', cue: 'Square each side, not double' };
+      return { code: 'other', cue: 'c² = a² + b²' };
+    }
+    if (eq(g, A + B)) return { code: 'sides', cue: 'Add the squares, not the sides' };
+    if (eq(g, c2)) return { code: 'noroot', cue: 'That’s c². Take the square root' };
+    const d = Math.abs(A * A - B * B);
+    if (isSq(d) && eq(g, Math.sqrt(d))) return { code: 'sub', cue: 'Hypotenuse: add the squares' };
     return { code: 'other', cue: 'c² = a² + b²' };
   }
-  function genLeg() {
-    if (chance(.5)) { const t = pick(TRIPLES), s = chance(.5); return { c: t[2], a: s ? t[0] : t[1], b: s ? t[1] : t[0] }; }
-    const c = rnd(6, 20), a = rnd(2, c - 1); return { c, a, b: Math.sqrt(c * c - a * a) };
+  const LEG_TWO = [{ h: 12, o: 9, p: 15 }, { h: 12, o: 5, p: 13 }, { h: 12, o: 16, p: 20 }, { h: 8, o: 6, p: 10 }, { h: 8, o: 15, p: 17 }, { h: 15, o: 8, p: 17 }, { h: 15, o: 20, p: 25 }, { h: 3, o: 4, p: 5 }, { h: 4, o: 3, p: 5 }];
+  function genLeg(n, lv = 2) {
+    if (lv === 1) return genLeg1();
+    if (lv === 3) return genLeg3();
+    return genLeg2();
+  }
+  function genLeg1() { const t = pick(TRIPLES1); return chance(.5) ? { c: t[2], a: t[0], b: t[1], root: false } : { c: t[2], a: t[1], b: t[0], root: false }; }
+  const legWhole = t => { let a = t[0], b = t[1]; if (a === 7 && b === 24) { a = 24; b = 7; } else if (chance(.5)) { const s = a; a = b; b = s; } return { a, b, c: t[2] }; };
+  function genLeg2() {
+    if (chance(.5)) { const w = legWhole(pick(TRIPLES2)); return { c: w.c, a: w.a, b: w.b, root: false }; }
+    let c, a; do { c = rnd(4, 20); a = rnd(2, c - 1); } while (isSq(c * c - a * a));
+    return { c, a, b: Math.sqrt(c * c - a * a), root: true };
+  }
+  function genLeg3() {
+    const form = pick(['rect', 'iso', 'two']);
+    if (form === 'rect') {
+      if (chance(.5)) { for (;;) { const w = legWhole(pick(TRIPLES2)); if (ratioOk([w.a, w.b])) return { form, c: w.c, a: w.a, b: w.b, root: false }; } }
+      let c, a; do { c = rnd(5, 20); a = rnd(2, c - 1); } while (isSq(c * c - a * a) || !ratioOk([a, Math.sqrt(c * c - a * a)]));
+      return { form, c, a, b: Math.sqrt(c * c - a * a), root: true };
+    }
+    if (form === 'iso') {
+      if (chance(.5)) { for (;;) { const w = legWhole(pick(TRIPLES2)); if (ratioOk([w.b, 2 * w.a, w.c])) return { form, c: w.c, a: w.a, b: w.b, base: 2 * w.a, root: false }; } }
+      let c, a; do { c = rnd(5, 20); a = rnd(2, c - 1); } while (isSq(c * c - a * a) || !ratioOk([Math.sqrt(c * c - a * a), 2 * a, c]));
+      return { form, c, a, b: Math.sqrt(c * c - a * a), base: 2 * a, root: true };
+    }
+    if (chance(.5)) {
+      for (;;) {
+        const h = pick([8, 12, 15]), grp = LEG_TWO.filter(e => e.h === h); if (grp.length < 2) continue;
+        const i = rnd(0, grp.length - 1); let j = rnd(0, grp.length - 2); if (j >= i) j++;
+        const L = grp[i], R = grp[j];
+        if (!ratioOk([L.p, L.o, h, R.p, R.o])) continue;
+        return { form: 'two', p: L.p, a: L.o, h, c: R.p, b: R.o, root: false };
+      }
+    }
+    for (;;) {
+      const L = pick(LEG_TWO.filter(e => e.h >= 3 && e.h <= 12));
+      const r = rnd(L.h + 1, 18), b2 = r * r - L.h * L.h, b = Math.sqrt(b2); if (isSq(b2) || !ratioOk([L.p, L.o, L.h, r, b])) continue;
+      return { form: 'two', p: L.p, a: L.o, h: L.h, c: r, b, root: true };
+    }
   }
   function checkLeg(it, r) {
     const g = r.v;
-    if (near(g, it.b, .05)) return { ok: true };
-    if (near(g, Math.sqrt(it.c * it.c + it.a * it.a), .05)) return { code: 'add', cue: 'Leg: c² minus a²' };
-    if (near(g, it.c - it.a, .01)) return { code: 'sides', cue: 'Subtract the squares, not the sides' };
-    if (near(g, it.c * it.c - it.a * it.a, .01)) return { code: 'noroot', cue: 'That’s b². Take the square root' };
+    const A = it.form === 'two' ? it.h : it.a, C = it.c, b2 = C * C - A * A;
+    if (it.root ? eq(g, b2) : eq(g, it.b)) return { ok: true };
+    if (it.form === 'iso') {
+      const base = it.base, d = it.c * it.c - base * base;
+      if (d > 0 && (eq(g, d) || (isSq(d) && eq(g, Math.sqrt(d))))) return { code: 'fullbase', cue: 'Use half the base' };
+      if (eq(g, base * base + it.c * it.c)) return { code: 'fullbase', cue: 'Use half the base' };
+    }
+    if (it.form === 'two') {
+      if (it.root ? eq(g, it.h * it.h) : eq(g, it.h)) return { code: 'height', cue: 'That’s the height. One more triangle' };
+      const d = it.c * it.c - it.a * it.a;
+      if (eq(g, d) || (isSq(d) && eq(g, Math.sqrt(d)))) return { code: 'heightfirst', cue: 'Find the shared height first' };
+    }
+    if (it.root) {
+      if (eq(g, C - A) || eq(g, (C - A) * (C - A))) return { code: 'sides', cue: 'Subtract the squares, not the sides' };
+      if (eq(g, C * C + A * A)) return { code: 'add', cue: 'Leg: c² minus a²' };
+      if (Math.abs(val(g) - Math.sqrt(b2)) <= .06) return { code: 'typed', cue: 'Type the number under the √' };
+      if (eq(g, 2 * C - 2 * A)) return { code: 'double', cue: 'Square each side, not double' };
+      return { code: 'other', cue: 'b² = c² − a²' };
+    }
+    if (eq(g, C - A)) return { code: 'sides', cue: 'Subtract the squares, not the sides' };
+    if (eq(g, b2)) return { code: 'noroot', cue: 'That’s b². Take the square root' };
+    const d = C * C + A * A; if (isSq(d) && eq(g, Math.sqrt(d))) return { code: 'add', cue: 'Leg: c² minus a²' };
     return { code: 'other', cue: 'b² = c² − a²' };
   }
 
   /* SR4 square roots of fractions and decimals */
-  function genFD() {
+  function genFD(n, lv = 2) {
+    if (lv === 1) return genFD1();
+    if (lv === 3) return genFD3();
+    return genFD2();
+  }
+  function genFD1() {
+    if (chance(.5)) { for (;;) { const p = rnd(1, 9), qq = rnd(2, 10); if (p >= qq || gcd(p, qq) !== 1) continue; return { kind: 'frac', p, q: qq, v: q(p, qq) }; } }
+    const k = rnd(1, 9); return { kind: 'dec', k, d: k * k / 100, v: q(k, 10) };
+  }
+  function genFD2() {
     if (chance(.5)) { for (;;) { const p = rnd(1, 9), qq = rnd(2, 10); if (gcd(p, qq) !== 1) continue; return { kind: 'frac', p, q: qq, v: q(p, qq) }; } }
     const k = pick([1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15]); return { kind: 'dec', k, d: k * k / 100, v: q(k, 10) };
   }
+  function genFDUnred() {
+    for (;;) {
+      const p = rnd(1, 6), qq = rnd(2, 7), k = pick([2, 3, 5, 6]);
+      if (p === qq || gcd(p, qq) !== 1) continue;
+      if (k * p * p > 180 || k * qq * qq > 180) continue;
+      return { form: 'unred', p, q: qq, k, v: q(p, qq) };
+    }
+  }
+  function genFDMixed() {
+    for (;;) {
+      const qq = rnd(2, 5), p = rnd(qq + 1, 4 * qq); if (gcd(p, qq) !== 1) continue;
+      const w = Math.floor(p * p / (qq * qq)), n = p * p - w * qq * qq, d = qq * qq;
+      if (w < 1 || w > 16 || n <= 0) continue;
+      return { form: 'mixed', p, q: qq, w, n, d, v: q(p, qq) };
+    }
+  }
+  function genFDDec() {
+    if (chance(.5)) { const k = pick([1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12]); const root = q(k, 100); return { form: 'dec', d: (k * k / 10000).toFixed(4), root, v: root }; }
+    const base = pick([1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.5, 2.5, 3.5]);
+    const root = q(Math.round(base * 10), 10); return { form: 'dec', d: String(Math.round(base * base * 100) / 100), root, v: root };
+  }
+  function genFDTimes() {
+    if (chance(.5)) {
+      for (;;) {
+        const qq = rnd(2, 10), p = rnd(1, qq - 1); if (gcd(p, qq) !== 1) continue;
+        const m = rnd(1, Math.floor(30 / qq)); if (m < 1) continue; const j = qq * m; if (j < 2 || j > 30) continue;
+        return { form: 'times', kind: 'frac', j, p, q: qq, d: null, r: q(p, qq), v: q(j * p, qq) };
+      }
+    }
+    const j = pick([10, 20, 30, 40, 50, 100]), t = rnd(1, 12), r = q(t, 10), d = t * t / 100;
+    return { form: 'times', kind: 'dec', j, p: null, q: null, d, r, v: q(j * t, 10) };
+  }
+  function genFD3() { const f = pick(['unred', 'mixed', 'dec', 'times']); return f === 'unred' ? genFDUnred() : f === 'mixed' ? genFDMixed() : f === 'dec' ? genFDDec() : genFDTimes(); }
   function checkFD(it, r) {
     const g = r.v;
     if (eq(g, it.v)) return { ok: true };
-    if (it.kind === 'frac') {
-      if (eq(g, q(it.p, it.q * it.q))) return { code: 'top', cue: 'Root the bottom too' };
-      if (eq(g, q(it.p * it.p, it.q))) return { code: 'bottom', cue: 'Root the top too' };
-      return { code: 'other', cue: 'Root the top, root the bottom' };
+    if (!it.form) {
+      if (it.kind === 'frac') {
+        if (eq(g, q(it.p, it.q * it.q))) return { code: 'top', cue: 'Root the bottom too' };
+        if (eq(g, q(it.p * it.p, it.q))) return { code: 'bottom', cue: 'Root the top too' };
+        return { code: 'other', cue: 'Root the top, root the bottom' };
+      }
+      if (eq(g, q(it.k, 100)) || eq(g, q(it.k, 1000))) return { code: 'place', cue: (it.k / 10) + ' × ' + (it.k / 10) + ' = ' + it.d };
+      if (Math.abs(val(g) - it.d / 2) < 1e-9) return { code: 'half', cue: '√ is not half' };
+      return { code: 'other', cue: 'Which decimal times itself?' };
     }
-    if (eq(g, q(it.k, 100)) || eq(g, q(it.k, 1000))) return { code: 'place', cue: (it.k / 10) + ' × ' + (it.k / 10) + ' = ' + it.d };
-    if (Math.abs(val(g) - it.d / 2) < 1e-9) return { code: 'half', cue: '√ is not half' };
-    return { code: 'other', cue: 'Which decimal times itself?' };
+    if (it.form === 'unred') {
+      const p2 = it.p * it.p, q2 = it.q * it.q;
+      if (eq(g, q(p2, q2))) return { code: 'noroot', cue: 'Now take the square root' };
+      if (eq(g, q(it.p, q2)) || eq(g, q(p2, it.q))) return { code: 'parts', cue: 'Root the top and the bottom' };
+    } else if (it.form === 'mixed') {
+      const sw = isSq(it.w), sn = isSq(it.n), sd = isSq(it.d);
+      if ((sw && eq(g, Q.add(Q.q(Math.sqrt(it.w)), Q.q(it.n, it.d)))) ||
+        (sn && sd && eq(g, Q.add(Q.q(it.w), Q.q(Math.sqrt(it.n), Math.sqrt(it.d))))) ||
+        (sw && sn && sd && eq(g, Q.add(Q.q(Math.sqrt(it.w)), Q.q(Math.sqrt(it.n), Math.sqrt(it.d))))))
+        return { code: 'improper', cue: 'Make it improper first' };
+      if (eq(g, q(it.p * it.p, it.d))) return { code: 'noroot', cue: 'Now take the square root' };
+      if (eq(g, q(it.p)) || eq(g, q(it.p, it.d))) return { code: 'parts', cue: 'Root the top and the bottom' };
+    } else if (it.form === 'dec') {
+      if (eq(g, Q.mul(it.v, 10)) || eq(g, Q.div(it.v, 10))) return { code: 'place', cue: 'Count the decimal places' };
+      if (eq(g, Q.div(Q.of(parseFloat(it.d)), 2))) return { code: 'half', cue: '√ is not half' };
+    } else {
+      if (eq(g, it.r)) return { code: 'nomult', cue: 'Multiply by the ' + it.j + ' too' };
+      if (it.kind === 'frac') { if (eq(g, Q.mul(it.j, q(it.p * it.p, it.q * it.q)))) return { code: 'noroot', cue: 'Take the square root first' }; }
+      else if (eq(g, Q.mul(it.j, Q.of(it.d)))) return { code: 'noroot', cue: 'Take the square root first' };
+      if (it.kind === 'dec' && (eq(g, Q.mul(it.v, 10)) || eq(g, Q.div(it.v, 10)))) return { code: 'place', cue: 'Count the decimal places' };
+      if (it.kind === 'dec' && eq(g, Q.mul(it.j, Q.div(Q.of(it.d), 2)))) return { code: 'half', cue: '√ is not half' };
+    }
+    return { code: 'other', cue: 'Which number times itself?' };
   }
 
-  return { isSq, ans1, genPerfect, checkPerfect, genBetween, checkBetween, genEst, checkEst, genRat, checkRat, genHyp, checkHyp, genLeg, checkLeg, genFD, checkFD };
+  return { isSq, genPerfect, checkPerfect, genBetween, checkBetween, genEst, checkEst, genRat, checkRat, genHyp, checkHyp, genLeg, checkLeg, genFD, checkFD };
 })();
 /* ===================== MODEL END ===================== */
 
@@ -791,6 +1156,84 @@ const done = V => V.phase === 'right' || V.phase === 'show';
 const rt = s => '√<span style="text-decoration:overline">' + s + '</span>';
 const valSlot = () => ['=', { k: 'v', label: 'answer', wide: true }];
 
+/* One row layout for every Level 3 expression. Parts: {s,col} text; {n,d,col} a stacked
+   fraction; {w,n,d,col} a mixed number; {rt:parts,col} a root whose bar covers its parts. */
+const partHTML = p => {
+  if (p.s != null) return p.s;
+  if (p.rt != null) return p.rt.length === 1 && p.rt[0].n != null && p.rt[0].w == null ? '√' + fracHTML(p.rt[0].n, p.rt[0].d) : rt(rowHTML(p.rt));
+  if (p.w != null) return p.w + ' ' + fracHTML(p.n, p.d);
+  if (p.n != null) return fracHTML(p.n, p.d);
+  return '';
+};
+// An operation between two parts has a space each side; a leading minus does not.
+const rowHTML = parts => parts.map((p, i) => i && p.s != null && /^[+−×÷]$/.test(String(p.s).trim()) ? ' ' + String(p.s).trim() + ' ' : partHTML(p)).join('');
+function row(A, cx, y, parts, fs, cls) {
+  fs = fs || 34;
+  const tw = s => { const e = A.mtx(A.svg, -9999, -9999, s, { 'font-size': fs }); let w = 0; try { w = e.getComputedTextLength ? e.getComputedTextLength() : 0; } catch (x) { /* not rendered yet */ } if (!w) w = String(s).length * fs * .55; if (e.parentNode) e.parentNode.removeChild(e); return w; };
+  const fw = (n, d) => Math.max(String(Math.abs(n)).length, String(d).length) * fs * .55 + 8;
+  const gap = fs * .5;
+  const opTxt = p => p && p.s != null && /^[+−\-×÷=<>]$/.test(String(p.s).trim());
+  const coeffTxt = p => p && p.s != null && /^[−\-]?\d+$/.test(String(p.s).trim());
+  const isVal = p => p && (p.rt != null || p.n != null || p.w != null || (p.s != null && /^[−\-]?\d+$/.test(String(p.s).trim())));
+  const gBetween = (a, b, i, list) => {
+    const prev = i > 0 ? list[i - 1] : null;
+    const aOp = opTxt(a) && !(i === 0 && String(a.s).trim() === '−');
+    if (b && b.rt != null && a && a.s != null && String(a.s).trim() === '−' && !isVal(prev)) return 2;
+    if (aOp || opTxt(b)) return gap;
+    if (b && b.rt != null && coeffTxt(a)) return 2;
+    return gap;
+  };
+  function lay(list) {
+    const items = list.map(p => {
+      const col = p.col || C.text;
+      if (p.s != null) { const w = tw(p.s); return { w, asc: fs * .75, desc: fs * .3, draw: x => A.mtx(A.svg, x + w / 2, y, p.s, { 'font-size': fs, fill: col }) }; }
+      if (p.rt != null) {
+        const inner = lay(p.rt.map(q => Object.assign({ col: p.col }, q))), hw = fs * .55, w = hw + inner.w + fs * .15, asc = inner.asc + fs * .22, desc = inner.desc;
+        return { w, asc, desc, draw: x => {
+          const barY = y - inner.asc - fs * .16, barR = x + hw + inner.w + fs * .12;
+          A.el('path', { d: 'M' + x + ' ' + (y - fs * .08) + 'L' + (x + fs * .16) + ' ' + (y + fs * .38) + 'L' + (x + hw) + ' ' + barY + 'L' + barR + ' ' + barY, stroke: col, 'stroke-width': 2.5, fill: 'none', 'stroke-linejoin': 'round' }, A.svg);
+          let ix = x + hw + fs * .06; inner.items.forEach((ip, k) => { ip.draw(ix); ix += ip.w + (inner.gaps[k] != null ? inner.gaps[k] : 0); });
+        } };
+      }
+      if (p.w != null) {
+        const ww = tw(String(p.w)), w = ww + fs * .16 + fw(p.n, p.d), asc = fs * 1.05, desc = fs * 1.05;
+        return { w, asc, desc, draw: x => { A.mtx(A.svg, x + ww / 2, y, String(p.w), { 'font-size': fs, fill: col }); A.frac(A.svg, x + ww + fs * .16 + fw(p.n, p.d) / 2, y, String(p.n), String(p.d), { 'font-size': fs, fill: col }); } };
+      }
+      const neg = p.n < 0, n = Math.abs(p.n), mw = neg ? tw('−') + fs * .1 : 0, w = mw + fw(p.n, p.d), asc = fs * 1.05, desc = fs * 1.05;
+      return { w, asc, desc, draw: x => { if (neg) A.mtx(A.svg, x + mw / 2, y, '−', { 'font-size': fs, fill: col }); A.frac(A.svg, x + mw + fw(p.n, p.d) / 2, y, String(n), String(p.d), { 'font-size': fs, fill: col }); } };
+    });
+    const gaps = [];
+    for (let i = 0; i < items.length - 1; i++) gaps.push(gBetween(list[i], list[i + 1], i, list));
+    return { items, gaps, w: items.reduce((a, p) => a + p.w, 0) + gaps.reduce((a, x) => a + x, 0), asc: Math.max(0, ...items.map(p => p.asc || 0)), desc: Math.max(0, ...items.map(p => p.desc || 0)) };
+  }
+  const L = lay(parts), g = A.el('g', { class: cls || null }, A.svg);
+  let x = cx - L.w / 2; if (L.w <= 600) x = Math.min(626 - L.w, Math.max(14, x));
+  L.items.forEach((p, i) => { p.draw(x); x += p.w + (L.gaps[i] != null ? L.gaps[i] : 0); });
+  if (L.w > 600) { const r = 600 / L.w; g.setAttribute('transform', 'translate(' + (cx * (1 - r)) + ',' + (y * (1 - r)) + ') scale(' + r + ')'); }
+  return g;
+}
+
+/* Put a label beside the middle of side PQ, on the side away from `away`, at least 10 px clear. */
+function sideLabel(A, P, Q, away, text, col, fs) {
+  fs = fs || 22;
+  const mx = (P.x + Q.x) / 2, my = (P.y + Q.y) / 2, dx = Q.x - P.x, dy = Q.y - P.y, len = Math.hypot(dx, dy) || 1;
+  let nx = -dy / len, ny = dx / len;
+  if ((mx - away.x) * nx + (my - away.y) * ny < 0) { nx = -nx; ny = -ny; }
+  const e = A.mtx(A.svg, -9999, -9999, text, { 'font-size': fs }); let w = 0;
+  try { w = e.getComputedTextLength ? e.getComputedTextLength() : 0; } catch (x) { /* not rendered yet */ }
+  if (!w) w = String(text).length * fs * .55; if (e.parentNode) e.parentNode.removeChild(e);
+  const half = (w / 2) * Math.abs(nx) + (fs * .45) * Math.abs(ny), d = half + 10;
+  A.mtx(A.svg, mx + nx * d, my + ny * d, text, { 'font-size': fs, fill: col });
+}
+/* A number with a stage-coloured box behind it, so axis labels do not touch it. */
+function boxedLabel(A, x, y, text, col, fs) {
+  fs = fs || 18;
+  const e = A.mtx(A.svg, -9999, -9999, text, { 'font-size': fs }); let w = 0;
+  try { w = e.getComputedTextLength ? e.getComputedTextLength() : 0; } catch (x) { /* not rendered yet */ }
+  if (!w) w = String(text).length * fs * .55; if (e.parentNode) e.parentNode.removeChild(e);
+  A.el('rect', { x: x - w / 2 - 4, y: y - fs * .72, width: w + 8, height: fs * 1.44, rx: 5, fill: C.stage }, A.svg);
+  A.mtx(A.svg, x, y, text, { 'font-size': fs, fill: col });
+}
 /* SR1 perfect squares: a square of n tiles has side √n */
 function tileSquare(A, cells, shade, unit, V, o) {
   // cells × cells grid, shade × shade filled; unit = cells per 1 (for fraction and decimal roots)
@@ -804,11 +1247,31 @@ function tileSquare(A, cells, shade, unit, V, o) {
   if (unit) A.el('rect', { x: x0, y: y0 + S - unit * cs, width: unit * cs, height: unit * cs, fill: 'none', stroke: C.text, 'stroke-width': 2, 'stroke-dasharray': '6 5' }, A.svg);
   return { x0, y0, S, cs };
 }
+const perfParts = it => {
+  if (it.form === 'sum') return [{ rt: [{ s: String(it.A) }, { s: '+' }, { s: String(it.B) }] }];
+  if (it.form === 'diff') return [{ rt: [{ s: String(it.A) }, { s: '−' }, { s: String(it.B) }] }];
+  if (it.form === 'expr') return [{ s: (it.k < 0 ? '−' : '') + Math.abs(it.k) }, { rt: [{ s: String(it.n) }] }, { s: it.op }, { s: String(it.j) }];
+  if (it.form === 'two') return [{ rt: [{ s: String(it.n) }] }, { s: it.op }, { rt: [{ s: String(it.m) }] }];
+  return [{ s: (it.form === 'neg' ? '−' : '') + it.k }];
+};
+function drawPerf3(A, it, V) {
+  row(A, 320, 120, perfParts(it), 38);
+  if (V.phase === 'ask') return;
+  const a2 = it.A, b2 = it.B;
+  let hint, res;
+  if (it.form === 'sum') { hint = [{ s: String(a2) }, { s: '+' }, { s: String(b2) }, { s: '=' }, { s: String(a2 + b2), col: C.gold }]; res = [{ rt: [{ s: String(a2 + b2) }] }, { s: '=' }, { s: String(it.v) }]; }
+  else if (it.form === 'diff') { hint = [{ s: String(a2) }, { s: '−' }, { s: String(b2) }, { s: '=' }, { s: String(a2 - b2), col: C.gold }]; res = [{ rt: [{ s: String(a2 - b2) }] }, { s: '=' }, { s: String(it.v) }]; }
+  else if (it.form === 'expr') { hint = [{ s: (it.k < 0 ? '−' : '') + Math.abs(it.k) }, { s: '×' }, { s: String(it.r), col: C.gold }, { s: it.op }, { s: String(it.j) }]; res = [{ s: '=' }, { s: String(it.v).replace('-', '−') }]; }
+  else { hint = [{ s: String(it.r), col: C.gold }, { s: it.op }, { s: String(it.s), col: C.gold }]; res = [{ s: '=' }, { s: String(it.v).replace('-', '−') }]; }
+  row(A, 320, 230, hint, 34, 'fade');
+  if (done(V)) row(A, 320, 340, res.map(p => Object.assign({ col: C.green }, p)), 38, 'fade');
+}
 const T_PERF = {
   id: 'perf', code: 'SR1', name: 'Perfect squares', sec: 1, q: 'Evaluate', kind: 'slots',
-  gen: MODEL.genPerfect, prompt: it => (it.form === 'neg' ? '−' : '') + rt(it.n),
+  gen: MODEL.genPerfect, prompt: it => pad((it.form === 'sum' || it.form === 'diff' || it.form === 'expr' || it.form === 'two') ? rowHTML(perfParts(it)) : (it.form === 'neg' ? '−' : '') + rt(it.n)),
   slots: valSlot, check: MODEL.checkPerfect, answer: it => ({ v: Q.q(it.v) }),
   draw(A, it, V) {
+    if (it.form === 'sum' || it.form === 'diff' || it.form === 'expr' || it.form === 'two') { drawPerf3(A, it, V); return; }
     const g = tileSquare(A, it.k, it.k, 0, V, { grid: V.phase !== 'ask', dx: -40 });
     A.mtx(A.svg, g.x0 + g.S / 2, g.y0 + g.S / 2, String(it.n), { 'font-size': 40, fill: C.text });
     const side = done(V) ? String(it.k) : '?';
@@ -819,45 +1282,76 @@ const T_PERF = {
 };
 
 /* SR2 between: the square ruler */
-function ruler(A, lo, hi, n, V, mark) {
+function ruler(A, lo, hi, n, V, mark, o) {
+  o = o || {}; const dy = o.dy || 0;
   const a = Math.max(0, lo - 2), b = Math.min(21, hi + 2), X = v => 70 + (v - a) / (b - a) * 500;
-  A.el('line', { x1: 50, x2: 590, y1: 150, y2: 150, stroke: C.gold, 'stroke-width': 2 }, A.svg);
-  A.el('line', { x1: 50, x2: 590, y1: 290, y2: 290, stroke: C.axis, 'stroke-width': 2.5 }, A.svg);
-  A.tx(A.svg, 40, 118, 'n', { 'font-size': 18, fill: C.gold, 'font-style': 'italic', class: 'm' });
-  A.tx(A.svg, 40, 322, '√n', { 'font-size': 18, fill: C.muted, class: 'm' });
+  A.el('line', { x1: 50, x2: 590, y1: 150 + dy, y2: 150 + dy, stroke: C.gold, 'stroke-width': 2 }, A.svg);
+  A.el('line', { x1: 50, x2: 590, y1: 290 + dy, y2: 290 + dy, stroke: C.axis, 'stroke-width': 2.5 }, A.svg);
+  A.tx(A.svg, 40, 118 + dy, 'n', { 'font-size': 18, fill: C.gold, 'font-style': 'italic', class: 'm' });
+  A.tx(A.svg, 40, 322 + dy, '√n', { 'font-size': 18, fill: C.muted, class: 'm' });
   for (let k = a; k <= b; k++) {
-    A.el('line', { x1: X(k), x2: X(k), y1: 142, y2: 158, stroke: C.gold, 'stroke-width': 2 }, A.svg);
-    A.mtx(A.svg, X(k), 124, String(k * k), { 'font-size': 18, fill: C.gold });
-    A.el('line', { x1: X(k), x2: X(k), y1: 280, y2: 300, stroke: C.axis, 'stroke-width': 2 }, A.svg);
-    A.mtx(A.svg, X(k), 322, String(k), { 'font-size': 20 });
-    A.el('line', { x1: X(k), x2: X(k), y1: 160, y2: 278, stroke: C.grid2, 'stroke-width': 1 }, A.svg);
+    A.el('line', { x1: X(k), x2: X(k), y1: 142 + dy, y2: 158 + dy, stroke: C.gold, 'stroke-width': 2 }, A.svg);
+    A.mtx(A.svg, X(k), 124 + dy, String(k * k), { 'font-size': 18, fill: C.gold });
+    A.el('line', { x1: X(k), x2: X(k), y1: 280 + dy, y2: 300 + dy, stroke: C.axis, 'stroke-width': 2 }, A.svg);
+    A.mtx(A.svg, X(k), 322 + dy, String(k), { 'font-size': 20 });
+    A.el('line', { x1: X(k), x2: X(k), y1: 160 + dy, y2: 278 + dy, stroke: C.grid2, 'stroke-width': 1 }, A.svg);
   }
   if (mark) {
     const x = X(Math.sqrt(n));
-    A.el('circle', { cx: x, cy: 150, r: 8, fill: C.yellow, class: 'pop' }, A.svg);
-    A.mtx(A.svg, x, 82, String(n), { 'font-size': 26, fill: C.yellow, class: 'pop' });
-    A.el('path', { d: 'M' + x + ' 160V280', stroke: C.yellow, 'stroke-width': 2, 'stroke-dasharray': '5 5', class: 'fade' }, A.svg);
+    A.el('circle', { cx: x, cy: 150 + dy, r: 8, fill: C.yellow, class: 'pop' }, A.svg);
+    if (!o.noNum) A.mtx(A.svg, x, 82 + dy, String(n), { 'font-size': 26, fill: C.yellow, class: 'pop' });
+    A.el('path', { d: 'M' + x + ' ' + (160 + dy) + 'V' + (280 + dy), stroke: C.yellow, 'stroke-width': 2, 'stroke-dasharray': '5 5', class: 'fade' }, A.svg);
     if (done(V)) {
-      A.el('path', { d: 'M' + X(lo) + ' 290H' + X(hi), stroke: C.green, 'stroke-width': 8, 'stroke-linecap': 'round', class: 'draw', pathLength: 1 }, A.svg);
-      A.el('circle', { cx: x, cy: 290, r: 8, fill: C.yellow, class: 'pop' }, A.svg);
-      A.mtx(A.svg, 320, 372, lo + ' < √' + n + ' < ' + hi, { 'font-size': 30, fill: C.green, class: 'fade' });
+      A.el('path', { d: 'M' + X(lo) + ' ' + (290 + dy) + 'H' + X(hi), stroke: C.green, 'stroke-width': 8, 'stroke-linecap': 'round', class: 'draw', pathLength: 1 }, A.svg);
+      A.el('circle', { cx: x, cy: 290 + dy, r: 8, fill: C.yellow, class: 'pop' }, A.svg);
+      if (o.doneRow) row(A, 320, 372 + dy, o.doneRow.map(p => Object.assign({ col: C.green }, p)), 30, 'fade');
+      else A.mtx(A.svg, 320, 372 + dy, o.done || (lo + ' < √' + n + ' < ' + hi), { 'font-size': 30, fill: C.green, class: 'fade' });
     }
   }
   return X;
 }
+const betweenParts = it => {
+  if (it.form === 'plus') return [{ s: String(it.k) }, { s: '+' }, { rt: [{ s: String(it.n) }] }];
+  if (it.form === 'minus') return [{ s: String(it.k) }, { s: '−' }, { rt: [{ s: String(it.n) }] }];
+  if (it.form === 'neg') return [{ s: '−' }, { rt: [{ s: String(it.n) }] }];
+  return [{ rt: [{ s: String(it.a) }, { s: it.op }, { s: String(it.b) }] }];
+};
+const betweenHTML = it => rowHTML(betweenParts(it));
 const T_BETWEEN = {
   id: 'between', code: 'SR2', name: 'Between', sec: 2, q: 'Between which whole numbers?', kind: 'slots',
   gen: MODEL.genBetween,
-  slots: it => [{ k: 'a', label: 'lower whole number' }, { h: '&lt; ' + rt(it.n) + ' &lt;' }, { k: 'b', label: 'upper whole number' }],
+  slots: it => [{ k: 'a', label: 'lower whole number' }, { h: it.form ? '<span style="font-size:20px">&lt; ' + betweenHTML(it) + ' &lt;</span>' : '&lt; ' + rt(it.n) + ' &lt;' }, { k: 'b', label: 'upper whole number' }],
   check: MODEL.checkBetween, answer: it => ({ a: Q.q(it.lo), b: Q.q(it.hi) }),
-  draw(A, it, V) { ruler(A, it.lo, it.hi, it.n, V, V.phase !== 'ask'); }
+  draw(A, it, V) {
+    if (!it.form) { ruler(A, it.lo, it.hi, it.n, V, V.phase !== 'ask'); return; }
+    const f = Math.floor(Math.sqrt(it.n)), c = f + 1;
+    const L = um(String(it.lo)), H = um(String(it.hi)), RT = [{ rt: [{ s: String(it.n) }] }];
+    const doneRow = it.form === 'plus' ? [{ s: L }, { s: '<' }, { s: String(it.k) }, { s: '+' }, ...RT, { s: '<' }, { s: H }]
+      : it.form === 'minus' ? [{ s: L }, { s: '<' }, { s: String(it.k) }, { s: '−' }, ...RT, { s: '<' }, { s: H }]
+      : it.form === 'neg' ? [{ s: L }, { s: '<' }, { s: '−' }, ...RT, { s: '<' }, { s: H }]
+      : [{ s: L }, { s: '<' }, { rt: [{ s: String(it.a) }, { s: it.op }, { s: String(it.b) }] }, { s: '<' }, { s: H }];
+    ruler(A, f, c, it.n, V, V.phase !== 'ask', { dy: -40, noNum: true, doneRow });
+    row(A, 320, 44, betweenParts(it), 32);
+  }
 };
 
-/* SR2 estimate to one decimal: the tenths between, with their squares */
+/* SR2 estimate: nearest whole, or to one decimal with the tenths between */
+const oneDec = v => (Math.round(v * 10) / 10).toFixed(1);
+const um = s => String(s).replace(/-/g, '−');
+const pad = h => '<span style="display:inline-block;padding-top:8px">' + h + '</span>';
+const estParts = it => {
+  if (it.form === 'plus') return [{ s: String(it.k) }, { s: '+' }, { rt: [{ s: String(it.n) }] }];
+  if (it.form === 'minus') return [{ s: String(it.k) }, { s: '−' }, { rt: [{ s: String(it.n) }] }];
+  if (it.form === 'twice') return [{ s: '2' }, { rt: [{ s: String(it.n) }] }];
+  return [{ rt: [{ s: String(it.n) }] }];
+};
+// The estimate as worked by hand: the root rounded first, then the rest, so the line of working is true.
+const estShown = it => { const r = Number(oneDec(it.x)); return oneDec(it.form === 'plus' ? it.k + r : it.form === 'minus' ? it.k - r : 2 * r); };
 const T_EST = {
-  id: 'est', code: 'SR2', name: 'Estimate', sec: 2, q: 'To one decimal place', kind: 'slots',
-  gen: MODEL.genEst, prompt: it => rt(it.n),
-  slots: () => ['≈', { k: 'v', label: 'estimate', wide: true }], check: MODEL.checkEst, answer: it => ({ v: (Math.round(it.x * 10) / 10).toFixed(1) }),
+  id: 'est', code: 'SR2', name: 'Estimate', sec: 2, q: it => it.whole ? 'Nearest whole number' : 'To one decimal place', kind: 'slots',
+  gen: MODEL.genEst, prompt: it => pad(it.form ? rowHTML(estParts(it)) : rt(it.n)),
+  slots: () => ['≈', { k: 'v', label: 'estimate', wide: true }], check: MODEL.checkEst,
+  answer: it => it.whole ? { v: Q.q(it.v) } : { v: it.form ? estShown(it) : oneDec(it.x) },
   draw(A, it, V) {
     const X = v => 70 + (v - it.lo) * 500, y = 230;
     A.el('line', { x1: 50, x2: 590, y1: y, y2: y, stroke: C.axis, 'stroke-width': 2.5 }, A.svg);
@@ -871,20 +1365,74 @@ const T_EST = {
       }
     }
     A.tx(A.svg, 40, y - 60, 'x²', { 'font-size': 15, fill: C.gold, class: 'm' });
-    A.mtx(A.svg, 320, 70, it.n + ' is between ' + it.lo * it.lo + ' and ' + it.hi * it.hi, { 'font-size': 22, fill: C.muted });
     const g = V.resp && V.resp.v; if (g && V.phase !== 'ask') { const gv = Q.val(g); if (gv >= it.lo - .2 && gv <= it.hi + .2) A.el('circle', { cx: X(gv), cy: y, r: 8, fill: C.yellow, stroke: C.stage, 'stroke-width': 2 }, A.svg); }
-    if (done(V)) { A.el('circle', { cx: X(it.x), cy: y, r: 9, fill: C.green, stroke: C.stage, 'stroke-width': 2, class: 'pop' }, A.svg); A.mtx(A.svg, X(it.x), y + 80, '√' + it.n + ' ≈ ' + it.x.toFixed(2), { 'font-size': 24, fill: C.green, class: 'fade' }); }
+    if (it.form) {
+      row(A, 320, 60, estParts(it), 34);
+      if (done(V)) {
+        A.el('circle', { cx: X(it.x), cy: y, r: 9, fill: C.green, stroke: C.stage, 'stroke-width': 2, class: 'pop' }, A.svg);
+        const w = it.form === 'plus' ? it.k + ' + ' + oneDec(it.x) + ' = ' + estShown(it) : it.form === 'minus' ? it.k + ' − ' + oneDec(it.x) + ' = ' + estShown(it) : '2 × ' + oneDec(it.x) + ' = ' + estShown(it);
+        A.mtx(A.svg, 320, 120, w, { 'font-size': 24, fill: C.green, class: 'fade' });
+        A.mtx(A.svg, X(it.x), y + 80, '√' + it.n + ' ≈ ' + oneDec(it.x), { 'font-size': 24, fill: C.green, class: 'fade' });
+      }
+      return;
+    }
+    A.mtx(A.svg, 320, 70, it.n + ' is between ' + it.lo * it.lo + ' and ' + it.hi * it.hi, { 'font-size': 22, fill: C.muted });
+    if (done(V)) {
+      A.el('circle', { cx: X(it.x), cy: y, r: 9, fill: C.green, stroke: C.stage, 'stroke-width': 2, class: 'pop' }, A.svg);
+      if (it.whole) {
+        A.el('circle', { cx: X(it.v), cy: y, r: 14, fill: 'none', stroke: C.green, 'stroke-width': 3, class: 'pop' }, A.svg);
+        A.mtx(A.svg, Math.max(140, Math.min(500, X(it.v))), y + 80, '√' + it.n + ' ≈ ' + it.x.toFixed(2) + ' → ' + it.v, { 'font-size': 24, fill: C.green, class: 'fade' });
+      } else A.mtx(A.svg, X(it.x), y + 80, '√' + it.n + ' ≈ ' + it.x.toFixed(2), { 'font-size': 24, fill: C.green, class: 'fade' });
+    }
   }
 };
 
 /* SR2/SR4 rational or irrational? */
 const ratPrompt = it => it.kind === 'int' ? rt(it.n) : it.kind === 'frac' ? '√' + fracHTML(it.a, it.b) : rt(String(it.d));
+const ratParts = it => {
+  if (it.form === 'unred') return [{ rt: [{ n: it.a, d: it.b }] }];
+  if (it.form === 'inside') return [{ rt: [{ s: String(it.a) }, { s: it.op }, { s: String(it.b) }] }];
+  if (it.form === 'plus') return [{ s: String(it.k) }, { s: it.op }, { rt: [{ s: String(it.n) }] }];
+  return [{ rt: [{ s: String(it.d) }] }];
+};
+const ratReduced = it => { const g = Q.gcd(it.a, it.b); return { p: it.a / g, q: it.b / g }; };
+function ratValue(it) {
+  if (!it.rat) return null;
+  if (it.form === 'dec') { const d = Q.of(it.d); return Q.q(Math.round(Math.sqrt(d.n)), Math.round(Math.sqrt(d.d))); }
+  if (it.form === 'unred') { const r = ratReduced(it); return Q.q(Math.round(Math.sqrt(r.p)), Math.round(Math.sqrt(r.q))); }
+  if (it.form === 'inside') return Q.q(Math.round(Math.sqrt(it.op === '+' ? it.a + it.b : it.a - it.b)));
+  const r = Math.round(Math.sqrt(it.n)); return Q.q(it.op === '+' ? it.k + r : it.k - r);
+}
+function ratValParts(it) {
+  if (!it.rat) return [{ s: um(it.x.toFixed(9)) + '…' }];
+  const v = ratValue(it);
+  if (it.form === 'dec') return [{ s: String(+(Q.val(v).toFixed(4))) }];
+  return v.d === 1 ? [{ s: um(String(v.n)) }] : (v.n < 0 ? [{ s: '−' }, { n: -v.n, d: v.d }] : [{ n: v.n, d: v.d }]);
+}
+function ratLast(it) {
+  if (!it.rat) return 'never ends, never repeats';
+  const v = ratValue(it);
+  if (v.d === 1) return 'whole number';
+  if (it.form === 'dec') return 'ends';
+  return 'fraction';
+}
 const T_RAT = {
   id: 'rat', code: 'SR2', name: 'Rational?', sec: 2, q: 'Rational or irrational?', kind: 'choice',
-  gen: MODEL.genRat, prompt: ratPrompt,
+  gen: MODEL.genRat, prompt: it => pad(it.form ? rowHTML(ratParts(it)) : ratPrompt(it)),
   choices: () => [{ v: 'rat', label: 'Rational' }, { v: 'irr', label: 'Irrational' }],
   check: MODEL.checkRat, answer: it => ({ v: it.rat ? 'rat' : 'irr' }),
   draw(A, it, V) {
+    if (it.form) {
+      row(A, 320, 110, ratParts(it), 40);
+      if (!done(V)) return;
+      let mid = [];
+      if (it.form === 'unred') { const r = ratReduced(it); mid.push({ rt: [{ n: r.p, d: r.q }] }); }
+      else if (it.form === 'inside') mid.push({ rt: [{ s: String(it.op === '+' ? it.a + it.b : it.a - it.b) }] });
+      mid.push({ s: '=' });
+      row(A, 320, 215, mid.concat(ratValParts(it)), 34, 'fade');
+      A.mtx(A.svg, 320, 315, ratLast(it), { 'font-size': 22, fill: C.muted, class: 'fade' });
+      return;
+    }
     if (V.phase === 'ask') { A.mtx(A.svg, 320, 210, '?', { 'font-size': 90, fill: C.edge }); return; }
     if (it.kind === 'frac') {
       A.mtx(A.svg, 320, 110, '√' + it.a + ' ÷ √' + it.b, { 'font-size': 36 });
@@ -916,37 +1464,201 @@ function triSquares(A, a, b, V, o) {
   const [ax, ay] = P(a / 2, 0), [bx, by] = P(0, b / 2), [cx, cy] = P(a / 2, b / 2);
   A.mtx(A.svg, ax, ay - 16, o.sa, { 'font-size': 22, fill: C.blue });
   A.mtx(A.svg, bx + 18, by, o.sb, { 'font-size': 22, fill: C.gold });
-  const c = Math.hypot(a, b); A.mtx(A.svg, cx - b / c * 18, cy + a / c * 18, o.sc, { 'font-size': 22, fill: C.green });
+  const c = Math.hypot(a, b); A.mtx(A.svg, cx + b / c * 22, cy - a / c * 22, o.sc, { 'font-size': 22, fill: C.green });
+}
+/* Level 3 Hypotenuse pictures */
+function drawHypRect(A, it, V) {
+  const w = it.a, h = it.b, s = Math.min(420 / w, 270 / h), W = w * s, H = h * s, x0 = 320 - W / 2, y0 = 240 - H / 2, hint = V.phase !== 'ask';
+  const c2 = w * w + h * h;
+  const BL = { x: x0, y: y0 + H }, BR = { x: x0 + W, y: y0 + H }, TR = { x: x0 + W, y: y0 }, TL = { x: x0, y: y0 };
+  A.el('rect', { x: x0, y: y0, width: W, height: H, fill: 'none', stroke: C.axis, 'stroke-width': 2.5 }, A.svg);
+  if (hint) A.el('polygon', { points: [BL.x, BL.y, BR.x, BR.y, TR.x, TR.y].join(' '), fill: C.blue, 'fill-opacity': .14, class: 'fade' }, A.svg);
+  A.el('path', { d: 'M' + (x0 + 16) + ' ' + (y0 + H) + 'V' + (y0 + H - 16) + 'H' + x0, stroke: C.text, 'stroke-width': 2, fill: 'none' }, A.svg);
+  A.el('line', { x1: BL.x, y1: BL.y, x2: TR.x, y2: TR.y, stroke: C.green, 'stroke-width': 3, 'stroke-dasharray': '8 6' }, A.svg);
+  sideLabel(A, BL, BR, TL, String(w), C.blue);
+  sideLabel(A, BL, TL, BR, String(h), C.gold);
+  sideLabel(A, BL, TR, BR, done(V) ? (it.root ? '√' + c2 : String(it.c)) : '?', done(V) ? C.green : C.yellow, 26);
+  if (hint) A.mtx(A.svg, 320, 34, w * w + ' + ' + h * h + ' = ' + (done(V) ? c2 : '?'), { 'font-size': 22, fill: C.muted, class: 'fade' });
+  if (done(V)) A.mtx(A.svg, 320, 66, 'c = √' + c2 + (it.root ? '' : ' = ' + it.c), { 'font-size': 22, fill: C.green, class: 'fade' });
+}
+function drawHypGrid(A, it, V) {
+  const P = A.plane(A.svg, { x0: 40, y0: 40, w: 340, h: 340, xmin: -5, xmax: 5, ymin: -5, ymax: 5, lab: 1 });
+  const A0 = { x: P.X(it.x1), y: P.Y(it.y1) }, B = { x: P.X(it.x2), y: P.Y(it.y2) }, hint = V.phase !== 'ask', c2 = it.a * it.a + it.b * it.b;
+  A.el('line', { x1: A0.x, y1: A0.y, x2: B.x, y2: B.y, stroke: C.green, 'stroke-width': 3 }, A.svg);
+  A.el('circle', { cx: A0.x, cy: A0.y, r: 6, fill: C.blue }, A.svg);
+  A.el('circle', { cx: B.x, cy: B.y, r: 6, fill: C.gold }, A.svg);
+  if (hint) {
+    const R = { x: B.x, y: A0.y }, clearOf = (v, axis, len) => len >= 3 && Math.abs(v - axis) < 26 ? axis - 30 : v;
+    A.el('line', { x1: A0.x, y1: A0.y, x2: R.x, y2: R.y, stroke: C.yellow, 'stroke-width': 2, 'stroke-dasharray': '6 5', class: 'fade' }, A.svg);
+    A.el('line', { x1: R.x, y1: R.y, x2: B.x, y2: B.y, stroke: C.yellow, 'stroke-width': 2, 'stroke-dasharray': '6 5', class: 'fade' }, A.svg);
+    if (done(V)) {
+      boxedLabel(A, clearOf((A0.x + R.x) / 2, P.X(0), it.a), A0.y + (B.y < A0.y ? 16 : -16), String(it.a), C.yellow, 18);
+      boxedLabel(A, B.x + (B.x > A0.x ? 16 : -16), clearOf((R.y + B.y) / 2, P.Y(0), it.b), String(it.b), C.yellow, 18);
+    }
+  }
+  if (done(V)) {
+    A.mtx(A.svg, 540, 120, it.a + '² + ' + it.b + '² = ' + c2, { 'font-size': 17, fill: C.green, class: 'fade' });
+    A.mtx(A.svg, 540, 190, 'c = √' + c2 + (it.root ? '' : ' = ' + it.c), { 'font-size': 17, fill: C.green, class: 'fade' });
+  }
+}
+function drawHypTwo(A, it, V) {
+  const a = it.a, b = it.b, x = it.x, d = it.d, hint = V.phase !== 'ask';
+  const Dx = d * b / x, Dy = b + d * a / x, W = Math.max(a, Dx), H = Math.max(b, Dy), s = Math.min(400 / W, 330 / H);
+  const Xp = v => 400 - W * s / 2 + v * s, Yp = v => 220 + H * s / 2 - v * s;
+  const A0 = { x: Xp(0), y: Yp(0) }, B = { x: Xp(a), y: Yp(0) }, P2 = { x: Xp(0), y: Yp(b) }, D = { x: Xp(Dx), y: Yp(Dy) };
+  const c2 = x * x + d * d;
+  if (hint) A.el('polygon', { points: [A0.x, A0.y, B.x, B.y, P2.x, P2.y].join(' '), fill: C.blue, 'fill-opacity': .14, class: 'fade' }, A.svg);
+  A.el('polygon', { points: [A0.x, A0.y, B.x, B.y, P2.x, P2.y].join(' '), fill: 'none', stroke: C.text, 'stroke-width': 2.5 }, A.svg);
+  A.el('polygon', { points: [B.x, B.y, P2.x, P2.y, D.x, D.y].join(' '), fill: 'none', stroke: C.text, 'stroke-width': 2.5 }, A.svg);
+  A.el('path', { d: 'M' + (A0.x + 12) + ' ' + A0.y + 'V' + (A0.y - 12) + 'H' + A0.x, stroke: C.text, 'stroke-width': 2, fill: 'none' }, A.svg);
+  const l1 = Math.hypot(B.x - P2.x, B.y - P2.y) || 1, l2 = Math.hypot(D.x - P2.x, D.y - P2.y) || 1;
+  const u1 = { x: (B.x - P2.x) / l1, y: (B.y - P2.y) / l1 }, u2 = { x: (D.x - P2.x) / l2, y: (D.y - P2.y) / l2 }, m = 12;
+  A.el('path', { d: 'M' + (P2.x + u1.x * m) + ' ' + (P2.y + u1.y * m) + 'L' + (P2.x + (u1.x + u2.x) * m) + ' ' + (P2.y + (u1.y + u2.y) * m) + 'L' + (P2.x + u2.x * m) + ' ' + (P2.y + u2.y * m), stroke: C.text, 'stroke-width': 2, fill: 'none' }, A.svg);
+  sideLabel(A, A0, B, P2, String(a), C.blue, 20);
+  sideLabel(A, A0, P2, B, String(b), C.gold, 20);
+  sideLabel(A, P2, D, B, String(d), C.gold, 20);
+  sideLabel(A, B, P2, D, 'x', C.blue, 22);
+  sideLabel(A, B, D, P2, done(V) ? (it.root ? '√' + c2 : String(it.c)) : 'y', done(V) ? C.green : C.yellow, 24);
+  const col = done(V) ? C.green : C.muted;
+  if (hint) A.mtx(A.svg, 110, 60, 'x² = ' + a * a + ' + ' + b * b, { 'font-size': 17, fill: col, 'text-anchor': 'start', class: 'fade' });
+  if (done(V)) {
+    A.mtx(A.svg, 110, 90, 'x = ' + x, { 'font-size': 17, fill: C.green, 'text-anchor': 'start', class: 'fade' });
+    A.mtx(A.svg, 110, 120, 'y² = ' + x * x + ' + ' + d * d, { 'font-size': 17, fill: C.green, 'text-anchor': 'start', class: 'fade' });
+    A.mtx(A.svg, 110, 150, 'y = √' + c2 + (it.root ? '' : ' = ' + it.c), { 'font-size': 17, fill: C.green, 'text-anchor': 'start', class: 'fade' });
+  }
 }
 const T_HYP = {
-  id: 'hyp', code: 'SR3', name: 'Hypotenuse', sec: 3, q: 'Hypotenuse, one decimal', kind: 'slots',
-  gen: MODEL.genHyp, typeOf: it => Math.abs(it.c - Math.round(it.c)) < 1e-9 ? "whole" : "decimal", prompt: it => '<i>a</i> = ' + it.a + ', <i>b</i> = ' + it.b,
-  slots: () => ['c =', { k: 'v', label: 'hypotenuse', wide: true }], check: MODEL.checkHyp, answer: it => ({ v: MODEL.ans1(it.c) }),
+  id: 'hyp', code: 'SR3', name: 'Hypotenuse', sec: 3, kind: 'slots',
+  q: it => it.root ? 'Leave it as a root' : it.form === 'rect' ? 'Diagonal' : it.form === 'grid' ? 'Distance' : it.form === 'two' ? 'Second hypotenuse' : 'Hypotenuse',
+  gen: MODEL.genHyp, typeOf: it => it.form || (it.root ? 'root' : 'whole'),
+  prompt: it => it.form ? '' : pad('<i>a</i> = ' + it.a + ', <i>b</i> = ' + it.b),
+  slots: it => [it.form === 'two' ? 'y =' : 'c ='].concat(it.root ? [{ h: '√' }, { k: 'v', label: 'number under the root', wide: true }] : [{ k: 'v', label: 'answer', wide: true }]),
+  check: MODEL.checkHyp, answer: it => ({ v: Q.q(it.root ? (it.form === 'two' ? it.x * it.x + it.d * it.d : it.a * it.a + it.b * it.b) : it.c) }),
   draw(A, it, V) {
+    if (it.form === 'rect') { drawHypRect(A, it, V); return; }
+    if (it.form === 'grid') { drawHypGrid(A, it, V); return; }
+    if (it.form === 'two') { drawHypTwo(A, it, V); return; }
     const hint = V.phase !== 'ask', c2 = it.a * it.a + it.b * it.b;
-    triSquares(A, it.a, it.b, V, { la: hint ? String(it.a * it.a) : '', lb: hint ? String(it.b * it.b) : '', lc: hint ? (done(V) ? String(c2) : '?') : '', lcCol: done(V) ? C.green : C.yellow, sa: String(it.a), sb: String(it.b), sc: done(V) ? MODEL.ans1(it.c) : 'c' });
+    const ans = done(V) ? (it.root ? '√' + c2 : String(it.c)) : 'c';
+    triSquares(A, it.a, it.b, V, { la: hint ? String(it.a * it.a) : '', lb: hint ? String(it.b * it.b) : '', lc: hint ? (done(V) ? String(c2) : '?') : '', lcCol: done(V) ? C.green : C.yellow, sa: String(it.a), sb: String(it.b), sc: it.root ? 'c' : ans });
     if (hint) A.mtx(A.svg, 112, 34, it.a * it.a + ' + ' + it.b * it.b + ' = ' + (done(V) ? c2 : '?'), { 'font-size': 22, fill: C.muted, class: 'fade' });
-    if (done(V)) A.mtx(A.svg, 112, 70, 'c = √' + c2 + (MODEL.isSq(c2) ? ' = ' : ' ≈ ') + MODEL.ans1(it.c), { 'font-size': 22, fill: C.green, class: 'fade' });
+    if (done(V)) A.mtx(A.svg, 112, 70, 'c = √' + c2 + (it.root ? '' : ' = ' + it.c), { 'font-size': 22, fill: C.green, class: 'fade' });
   }
 };
+/* Level 3 Leg pictures */
+function drawLegRect(A, it, V) {
+  const w = it.a, h = it.b, s = Math.min(420 / w, 270 / h), W = w * s, H = h * s, x0 = 320 - W / 2, y0 = 240 - H / 2, hint = V.phase !== 'ask';
+  const b2 = it.c * it.c - it.a * it.a;
+  const BL = { x: x0, y: y0 + H }, BR = { x: x0 + W, y: y0 + H }, TR = { x: x0 + W, y: y0 }, TL = { x: x0, y: y0 };
+  A.el('rect', { x: x0, y: y0, width: W, height: H, fill: 'none', stroke: C.axis, 'stroke-width': 2.5 }, A.svg);
+  if (hint) A.el('polygon', { points: [BL.x, BL.y, BR.x, BR.y, TR.x, TR.y].join(' '), fill: C.gold, 'fill-opacity': .14, class: 'fade' }, A.svg);
+  A.el('path', { d: 'M' + (x0 + 16) + ' ' + (y0 + H) + 'V' + (y0 + H - 16) + 'H' + x0, stroke: C.text, 'stroke-width': 2, fill: 'none' }, A.svg);
+  A.el('line', { x1: BL.x, y1: BL.y, x2: TR.x, y2: TR.y, stroke: C.green, 'stroke-width': 3, 'stroke-dasharray': '8 6' }, A.svg);
+  sideLabel(A, BL, BR, TL, String(w), C.blue);
+  sideLabel(A, BL, TL, BR, done(V) ? (it.root ? '√' + b2 : String(it.b)) : 'b', done(V) ? C.green : C.yellow, 24);
+  sideLabel(A, BL, TR, BR, String(it.c), C.green, 24);
+  if (hint) A.mtx(A.svg, 320, 34, it.c * it.c + ' − ' + w * w + ' = ' + (done(V) ? b2 : '?'), { 'font-size': 22, fill: C.muted, class: 'fade' });
+  if (done(V)) A.mtx(A.svg, 320, 66, 'b = √' + b2 + (it.root ? '' : ' = ' + it.b), { 'font-size': 22, fill: C.green, class: 'fade' });
+}
+function drawLegIso(A, it, V) {
+  const a = it.a, b = it.b, c = it.c, s = Math.min(430 / (2 * a), 240 / b), W = 2 * a * s, H = b * s, Lx = 320 - W / 2, Rx = 320 + W / 2, By = 320, Ty = By - H, Mx = 320, hint = V.phase !== 'ask', b2 = c * c - a * a;
+  const L = { x: Lx, y: By }, R = { x: Rx, y: By }, T = { x: Mx, y: Ty }, M = { x: Mx, y: By };
+  A.el('polygon', { points: [L.x, L.y, R.x, R.y, T.x, T.y].join(' '), fill: 'none', stroke: C.text, 'stroke-width': 2.5 }, A.svg);
+  A.el('line', { x1: T.x, y1: T.y, x2: M.x, y2: M.y, stroke: C.green, 'stroke-width': 2.5, 'stroke-dasharray': '7 5' }, A.svg);
+  A.el('line', { x1: Lx, x2: Rx, y1: By + 48, y2: By + 48, stroke: C.muted, 'stroke-width': 2 }, A.svg);
+  A.el('line', { x1: Lx, x2: Lx, y1: By + 48, y2: By + 56, stroke: C.muted, 'stroke-width': 2 }, A.svg);
+  A.el('line', { x1: Rx, x2: Rx, y1: By + 48, y2: By + 56, stroke: C.muted, 'stroke-width': 2 }, A.svg);
+  A.mtx(A.svg, Mx, By + 72, String(2 * a), { 'font-size': 22, fill: C.blue });
+  sideLabel(A, L, T, R, String(c), C.green, 22);
+  sideLabel(A, R, T, L, String(c), C.green, 22);
+  if (hint) {
+    A.el('line', { x1: Mx - 7, x2: Mx - 7, y1: By - 8, y2: By + 8, stroke: C.yellow, 'stroke-width': 3 }, A.svg);
+    A.el('line', { x1: (Lx + Mx) / 2 - 5, x2: (Lx + Mx) / 2 + 5, y1: By + 4, y2: By - 4, stroke: C.yellow, 'stroke-width': 2 }, A.svg);
+    A.el('line', { x1: (Rx + Mx) / 2 - 5, x2: (Rx + Mx) / 2 + 5, y1: By + 4, y2: By - 4, stroke: C.yellow, 'stroke-width': 2 }, A.svg);
+  }
+  if (done(V)) {
+    A.mtx(A.svg, (Lx + Mx) / 2, By + 22, String(a), { 'font-size': 20, fill: C.yellow, class: 'fade' });
+    A.mtx(A.svg, (Rx + Mx) / 2, By + 22, String(a), { 'font-size': 20, fill: C.yellow, class: 'fade' });
+    A.mtx(A.svg, 110, 40, 'h² = ' + c * c + ' − ' + a * a, { 'font-size': 18, fill: C.green, 'text-anchor': 'start', class: 'fade' });
+    A.mtx(A.svg, 110, 70, 'h = √' + b2 + (it.root ? '' : ' = ' + it.b), { 'font-size': 18, fill: C.green, 'text-anchor': 'start', class: 'fade' });
+  }
+}
+function drawLegTwo(A, it, V) {
+  const a = it.a, h = it.h, r = it.c, b = it.b, hint = V.phase !== 'ask', b2 = r * r - h * h;
+  const W = a + b, s = Math.min(480 / W, 230 / h), ox = 370 - W * s / 2, oy = 270 + h * s / 2;
+  const Xp = v => ox + (v + a) * s, Yp = v => oy - v * s;
+  const L = { x: Xp(-a), y: Yp(0) }, F = { x: Xp(0), y: Yp(0) }, R = { x: Xp(b), y: Yp(0) }, T = { x: Xp(0), y: Yp(h) };
+  A.el('line', { x1: L.x - 10, x2: R.x + 10, y1: F.y, y2: F.y, stroke: C.axis, 'stroke-width': 2 }, A.svg);
+  A.el('polygon', { points: [L.x, L.y, F.x, F.y, T.x, T.y].join(' '), fill: 'none', stroke: C.text, 'stroke-width': 2.5 }, A.svg);
+  A.el('polygon', { points: [F.x, F.y, R.x, R.y, T.x, T.y].join(' '), fill: 'none', stroke: C.text, 'stroke-width': 2.5 }, A.svg);
+  A.el('line', { x1: T.x, y1: T.y, x2: F.x, y2: F.y, stroke: C.green, 'stroke-width': 2.5, 'stroke-dasharray': '7 5' }, A.svg);
+  A.el('path', { d: 'M' + (F.x + 12) + ' ' + F.y + 'V' + (F.y - 12) + 'H' + F.x, stroke: C.text, 'stroke-width': 2, fill: 'none' }, A.svg);
+  boxedLabel(A, F.x + 18, (T.y + F.y) / 2, 'h', C.green, 18);
+  sideLabel(A, L, F, T, String(a), C.blue, 20);
+  sideLabel(A, L, T, F, String(it.p), C.green, 20);
+  sideLabel(A, R, T, F, String(r), C.green, 20);
+  sideLabel(A, F, R, T, done(V) ? (it.root ? '√' + b2 : String(b)) : 'b', done(V) ? C.green : C.yellow, 22);
+  const col = done(V) ? C.green : C.muted;
+  if (hint) A.mtx(A.svg, 110, 50, 'h² = ' + it.p * it.p + ' − ' + a * a, { 'font-size': 17, fill: col, 'text-anchor': 'start', class: 'fade' });
+  if (done(V)) {
+    A.mtx(A.svg, 110, 80, 'h = ' + h, { 'font-size': 17, fill: C.green, 'text-anchor': 'start', class: 'fade' });
+    A.mtx(A.svg, 110, 110, 'b² = ' + r * r + ' − ' + h * h, { 'font-size': 17, fill: C.green, 'text-anchor': 'start', class: 'fade' });
+    A.mtx(A.svg, 110, 140, 'b = √' + b2 + (it.root ? '' : ' = ' + b), { 'font-size': 17, fill: C.green, 'text-anchor': 'start', class: 'fade' });
+  }
+}
 const T_LEG = {
-  id: 'leg', code: 'SR3', name: 'Leg', sec: 3, q: 'Leg, one decimal', kind: 'slots',
-  gen: MODEL.genLeg, typeOf: it => Math.abs(it.b - Math.round(it.b)) < 1e-9 ? "whole" : "decimal", prompt: it => '<i>c</i> = ' + it.c + ', <i>a</i> = ' + it.a,
-  slots: () => ['b =', { k: 'v', label: 'leg', wide: true }], check: MODEL.checkLeg, answer: it => ({ v: MODEL.ans1(it.b) }),
+  id: 'leg', code: 'SR3', name: 'Leg', sec: 3, kind: 'slots',
+  q: it => it.root ? 'Leave it as a root' : it.form === 'rect' ? 'Side' : it.form === 'iso' ? 'Height' : it.form === 'two' ? 'Missing leg' : 'Leg',
+  gen: MODEL.genLeg, typeOf: it => it.form || (it.root ? 'root' : 'whole'),
+  prompt: it => it.form ? '' : pad('<i>c</i> = ' + it.c + ', <i>a</i> = ' + it.a),
+  slots: it => [it.form === 'iso' ? 'h =' : 'b ='].concat(it.root ? [{ h: '√' }, { k: 'v', label: 'number under the root', wide: true }] : [{ k: 'v', label: 'answer', wide: true }]),
+  check: MODEL.checkLeg,
+  answer: it => { const A = it.form === 'two' ? it.h : it.a; return { v: Q.q(it.root ? it.c * it.c - A * A : it.b) }; },
   draw(A, it, V) {
+    if (it.form === 'rect') { drawLegRect(A, it, V); return; }
+    if (it.form === 'iso') { drawLegIso(A, it, V); return; }
+    if (it.form === 'two') { drawLegTwo(A, it, V); return; }
     const hint = V.phase !== 'ask', b2 = it.c * it.c - it.a * it.a;
-    triSquares(A, it.a, it.b, V, { la: hint ? String(it.a * it.a) : '', lb: hint ? (done(V) ? String(b2) : '?') : '', lc: hint ? String(it.c * it.c) : '', sa: String(it.a), sb: done(V) ? MODEL.ans1(it.b) : 'b', sc: String(it.c) });
+    const ans = done(V) ? (it.root ? '√' + b2 : String(it.b)) : 'b';
+    triSquares(A, it.a, it.b, V, { la: hint ? String(it.a * it.a) : '', lb: hint ? (done(V) ? String(b2) : '?') : '', lc: hint ? String(it.c * it.c) : '', sa: String(it.a), sb: it.root ? 'b' : ans, sc: String(it.c) });
     if (hint) A.mtx(A.svg, 112, 34, it.c * it.c + ' − ' + it.a * it.a + ' = ' + (done(V) ? b2 : '?'), { 'font-size': 22, fill: C.muted, class: 'fade' });
-    if (done(V)) A.mtx(A.svg, 112, 70, 'b = √' + b2 + (MODEL.isSq(b2) ? ' = ' : ' ≈ ') + MODEL.ans1(it.b), { 'font-size': 22, fill: C.green, class: 'fade' });
+    if (done(V)) A.mtx(A.svg, 112, 70, 'b = √' + b2 + (it.root ? '' : ' = ' + it.b), { 'font-size': 22, fill: C.green, class: 'fade' });
   }
 };
 
-/* SR4 roots of fractions and decimals: the shaded square inside a unit square */
+/* SR4 roots of fractions and decimals: the shaded square, or Level 3 rows of working */
+const fdParts = it => {
+  if (it.form === 'unred') return [{ rt: [{ n: it.k * it.p * it.p, d: it.k * it.q * it.q }] }];
+  if (it.form === 'mixed') return [{ rt: [{ w: it.w, n: it.n, d: it.d }] }];
+  if (it.form === 'dec') return [{ rt: [{ s: String(it.d) }] }];
+  if (it.kind === 'frac') return [{ s: String(it.j) }, { rt: [{ n: it.p * it.p, d: it.q * it.q }] }];
+  return [{ s: String(it.j) }, { rt: [{ s: String(it.d) }] }];
+};
+const fdDecFrac = it => { const s = String(it.d), dp = (s.split('.')[1] || '').length, den = dp >= 4 ? 10000 : 100; return { n: Math.round(parseFloat(s) * den), d: den === 10000 ? '10 000' : den }; };
+const fdResult = it => {
+  const v = Q.of(it.v);
+  if (it.form === 'dec') return [{ s: '=' }, { s: String(+(Q.val(v).toFixed(4))) }];
+  return v.d === 1 ? [{ s: '=' }, { s: String(v.n) }] : [{ s: '=' }, { n: v.n, d: v.d }];
+};
+function drawFD3(A, it, V) {
+  row(A, 320, 105, fdParts(it), 40);
+  if (V.phase === 'ask') return;
+  let hint;
+  if (it.form === 'unred') hint = [{ rt: [{ n: it.p * it.p, d: it.q * it.q }] }];
+  else if (it.form === 'mixed') hint = [{ rt: [{ n: it.p * it.p, d: it.q * it.q }] }];
+  else if (it.form === 'dec') { const f = fdDecFrac(it); hint = [{ rt: [{ n: f.n, d: f.d }] }]; }
+  else hint = [{ s: String(it.j) }, { s: '×' }, it.kind === 'frac' ? { n: it.p, d: it.q, col: C.gold } : { s: String(Q.val(it.r)), col: C.gold }];
+  row(A, 320, 210, hint, 34, 'fade');
+  if (done(V)) row(A, 320, 320, fdResult(it).map(p => Object.assign({ col: C.green }, p)), 38, 'fade');
+}
 const T_FD = {
   id: 'fd', code: 'SR4', name: 'Fractions & decimals', sec: 4, q: 'Evaluate', kind: 'slots',
-  gen: MODEL.genFD, prompt: it => it.kind === 'frac' ? '√' + fracHTML(it.p * it.p, it.q * it.q) : rt(String(it.d)),
-  slots: valSlot, check: MODEL.checkFD, answer: it => ({ v: it.kind === 'frac' ? it.v : String(it.k / 10) }),
+  gen: MODEL.genFD,
+  prompt: it => pad(it.form ? rowHTML(fdParts(it)) : it.kind === 'frac' ? '√' + fracHTML(it.p * it.p, it.q * it.q) : rt(String(it.d))),
+  slots: valSlot, check: MODEL.checkFD,
+  answer: it => !it.form ? { v: it.kind === 'frac' ? it.v : String(it.k / 10) } : (it.form === 'dec' || (it.form === 'times' && it.kind === 'dec')) ? { v: String(+(Q.val(it.v).toFixed(6))) } : { v: it.v },
   draw(A, it, V) {
+    if (it.form) { drawFD3(A, it, V); return; }
     const k = it.kind === 'frac' ? it.p : it.k, u = it.kind === 'frac' ? it.q : 10, cells = Math.max(k, u);
     const g = tileSquare(A, cells, k, u, V, { grid: V.phase !== 'ask', dx: -60 });
     const area = it.kind === 'frac' ? (it.p * it.p) + '/' + (it.q * it.q) : String(it.d);
@@ -961,6 +1673,7 @@ const T_FD = {
 
 const PAGE = {
   key: 'math9-square-roots-trainer-v1', course: 'Math 9 · Number', title: 'Square Roots',
+  levels: 3,
   notes: '../notes/square-roots/math9-square-roots-notes-v1.html',
   tabs: [T_PERF, T_BETWEEN, T_EST, T_RAT, T_HYP, T_LEG, T_FD]
 };

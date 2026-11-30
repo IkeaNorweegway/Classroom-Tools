@@ -51,7 +51,7 @@
       const t = D.PAGE.tabs.find(t => { const ks = new Set(); for (let i = 0; i < 60; i++) ks.add(D.keyOf(t.gen(0), t)); return ks.size >= 2; });
       if (!t) ok(true, 'weighting: no tab has more than one question type');
       else {
-        D.setTab(t.id);
+        D.setTab(t.id); if (D.PAGE.levels) D.setLevel(2);   // counts below come from gen(0), which is Level 2
         const share = k => { let n = 0; for (let i = 0; i < 600; i++) { D.newItem(); if (D.keyOf(D.state().item) === k) n++; } return n / 600; };
         D.resetWeights(); const counts = {}; for (let i = 0; i < 200; i++) { const k = D.keyOf(t.gen(0)); counts[k] = (counts[k] || 0) + 1; }
         const k = Object.keys(counts).sort((a, b) => Math.abs(counts[a] / 200 - .3) - Math.abs(counts[b] / 200 - .3))[0];
