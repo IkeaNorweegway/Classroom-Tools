@@ -7,13 +7,13 @@
 <!-- =====================================================================
    EQUATIONS & INEQUALITIES TRAINER v2 (narrow trainer format, see _sims-context.md)
    Math 9 | Algebra | Linear Equations & Inequalities. Used after the lesson: it does not teach, it points back to the notes.
-   One narrow skill per tab, 10 items a round:
-     LE1 Two-step    solve ax + c = d; a balance shows the same move on both sides, the steps are written beside it
-     LE2 Brackets    expand a(px + c); arrows from the outside number to each term, and an area model
-     LE2 Both sides  solve ax + c = bx + d on the balance (take away the smaller x term first)
-     LE3 Fractions   multiply every term by the LCD; type the whole-number equation (any common multiple is accepted)
-     LE4 Flip?       one step on an inequality: pick < or >; a test point is checked in both lines
-     LE4 Graph it    tap the boundary, pick open or closed and the side; includes the "3 < x" form
+   One narrow skill per tab, 10 items a round, three levels (no calculator at any level):
+     LE1 Two-step    L1 ax = d, x + c = d, or ax + c = d; L3 collect x terms, a bracket, x over a, p·x over k, or c − ax = d
+     LE2 Brackets    L1 expand a(x + c); L3 two brackets, n·x + m − a(px + c), or a fraction times a bracket
+     LE2 Both sides  L1 ax + c = bx + d with a > b, half without c; L3 brackets both sides, a bracket plus a number, like x terms, or c − ax = bx + d
+     LE3 Fractions   L1 x over p + K = R; L3 fractions on both sides, x terms added, or (x + c) over p plus a fraction
+     LE4 Flip?       L1 one step: divide by a negative, add or subtract; L3 two-step, both sides, x over w, or d on the left
+     LE4 Graph it    L1 x rel b, no back form; L3 solve a two-step, right-side, both-side or bracketed inequality, then graph it
    Named mistakes: wrong inverse, dividing one term, first-term-only distribution, sign errors, adding the x term,
    an LCD term left out, flipping when not dividing by a negative, not flipping when you do, the boundary dot, the side.
    LE5 (word problems) is left to the workbook: it needs reading, and this page keeps text to a minimum.
@@ -265,20 +265,125 @@ const MODEL = (() => {
   }
 
   /* LE1 two-step: a·x + c = d */
-  function genTwo() { const a = chance(.25) ? -rnd(2, 6) : rnd(2, 6), x = nz(-9, 9), c = nz(-12, 12); return { a, c, d: a * x + c, x }; }
+  function genTwo(n, lv = 2) { if (lv === 1) return genTwo1(); if (lv === 3) return genTwo3(); return genTwo2(); }
+  function genTwo2() { const a = chance(.25) ? -rnd(2, 6) : rnd(2, 6), x = nz(-9, 9), c = nz(-12, 12); return { a, c, d: a * x + c, x }; }
+  function genTwo1() {
+    const t = rnd(0, 3);
+    for (;;) {
+      if (t === 0) { const a = rnd(2, 9), x = rnd(1, 12); if (a * x > 60) continue; return { a, c: 0, d: a * x, x }; }
+      if (t === 1) { const c = nz(-12, 12), x = rnd(1, 12), d = x + c; if (Math.abs(d) > 60) continue; return { a: 1, c, d, x }; }
+      const a = rnd(2, 6), c = rnd(1, 12), x = rnd(1, 12), d = a * x + c; if (d > 60) continue; return { a, c, d, x };
+    }
+  }
+  function genTwo3() {
+    const form = pick(['like', 'brack', 'over', 'part', 'rev']);
+    if (form === 'like') {
+      for (;;) {
+        const a = chance(.5) ? -rnd(1, 6) : rnd(1, 8);
+        const b = chance(.5) ? (a > 0 ? -rnd(1, 6) : rnd(1, 8)) : (a > 0 ? rnd(1, 8) : -rnd(1, 6));
+        const s = a + b; if (!s || s === 1 || s === -1) continue;
+        const c = nz(-12, 12), x = nz(-9, 9), d = s * x + c;
+        if (Math.abs(d) > 60) continue;
+        return { form, a, b, c, d, x };
+      }
+    }
+    if (form === 'brack') {
+      for (;;) { const a = (chance(.5) ? 1 : -1) * rnd(2, 6), c = nz(-9, 9), x = nz(-9, 9), d = a * (x + c); if (Math.abs(d) > 60) continue; return { form, a, c, d, x }; }
+    }
+    if (form === 'over') {
+      for (;;) { const a = rnd(2, 6), c = nz(-12, 12), d = nz(-6, 6), x = a * d - c; if (!x || Math.abs(x) > 30) continue; return { form, a, c, d, x }; }
+    }
+    if (form === 'part') {
+      for (;;) {
+        const p = rnd(2, 5), k = rnd(2, 6); if (gcd(p, k) !== 1) continue;
+        const m = nz(-Math.floor(24 / k), Math.floor(24 / k)), x = k * m, c = nz(-9, 9), d = p * m + c;
+        if (Math.abs(p * x) > 60 || Math.abs(d) > 60) continue;
+        return { form, p, k, c, d, x };
+      }
+    }
+    for (;;) { const a = rnd(2, 6), c = nz(-12, 12), x = nz(-9, 9), d = c - a * x; if (Math.abs(d) > 60 || Math.abs(x) > 9) continue; return { form, a, c, d, x }; }
+  }
   function checkTwo(it, r) {
     const X = r.x;
     if (eq(X, it.x)) return { ok: true };
+    if (it.form) return checkTwo3(it, X);
+    if (it.c === 0) { if (eq(X, -it.x)) return { code: 'sign', cue: 'Check the sign' }; return { code: 'other', cue: 'Divide by ' + it.a }; }
+    if (it.a === 1) {
+      if (eq(X, it.d + it.c)) return { code: 'inverse', cue: 'Undo ' + sg(it.c) + ' with ' + sg(-it.c) };
+      if (eq(X, -it.x)) return { code: 'sign', cue: 'Check the sign' };
+      return { code: 'other', cue: 'Undo ' + sg(it.c) + ' with ' + sg(-it.c) };
+    }
     if (eq(X, div(it.d + it.c, it.a))) return { code: 'inverse', cue: 'Undo ' + sg(it.c) + ' with ' + sg(-it.c) };
     if (eq(X, sub(div(it.d, it.a), it.c))) return { code: 'divone', cue: 'Undo ' + sg(it.c) + ' first' };
     if (eq(X, it.d - it.c)) return { code: 'nodiv', cue: 'Then divide by ' + (it.a < 0 ? '(' + sg(it.a) + ')' : it.a) };
     if (eq(X, -it.x)) return { code: 'sign', cue: 'Check the sign' };
     return { code: 'other', cue: 'Undo ' + sg(it.c) + ', then ÷ ' + (it.a < 0 ? '(' + sg(it.a) + ')' : it.a) };
   }
+  function checkTwo3(it, X) {
+    const { form, a, c, d, x } = it;
+    const m = v => eq(X, v);
+    if (form === 'like') {
+      const s = a + it.b;
+      if (m(div(d - c, a))) return { code: 'add', cue: 'Add both x terms' };
+      if (a - it.b !== 0 && m(div(d - c, a - it.b))) return { code: 'between', cue: 'Check the sign between' };
+      if (m(div(d + c, s))) return { code: 'undo', cue: 'Undo ' + sg(c) + ' with ' + sg(-c) };
+    } else if (form === 'brack') {
+      if (m(div(d - c, a))) return { code: 'inside', cue: 'Multiply every term inside' };
+      if (m(add(div(d, a), c))) return { code: 'undo', cue: 'Undo ' + sg(c) + ' with ' + sg(-c) };
+      if (m(div(d, a))) return { code: 'undotoo', cue: 'Undo ' + sg(c) + ' too' };
+    } else if (form === 'over') {
+      if (m(a * d + c)) return { code: 'undo', cue: 'Undo ' + sg(c) + ' with ' + sg(-c) };
+      if (m(a * (d - c))) return { code: 'first', cue: 'Multiply by ' + a + ' first' };
+      if (m(sub(div(d, a), c))) return { code: 'divmult', cue: '÷ ' + a + ' is undone by × ' + a };
+    } else if (form === 'part') {
+      if (m((d - c) * it.k)) return { code: 'divtoo', cue: 'Divide by ' + it.p + ' too' };
+      if (m(div(d - c, it.p))) return { code: 'multtoo', cue: 'Multiply by ' + it.k + ' too' };
+      if (m(div((d - c) * it.p, it.k))) return { code: 'order', cue: 'Multiply by ' + it.k + ', divide by ' + it.p };
+      if (m(div((d + c) * it.k, it.p))) return { code: 'undo', cue: 'Undo ' + sg(c) + ' with ' + sg(-c) };
+    } else {
+      if (m(-x)) return { code: 'negx', cue: 'The x term is negative' };
+      if (m(div(c + d, a)) || m(div(c + d, -a))) return { code: 'undo', cue: 'Undo ' + sg(c) + ' with ' + sg(-c) };
+    }
+    if (m(-x)) return { code: 'sign', cue: 'Check the sign' };
+    return { code: 'other', cue: 'Undo one step at a time' };
+  }
 
   /* LE2 expand a(p·x + c) */
-  function genBr() { return { a: pick([2, 3, 4, 5, 6, -2, -3, -4, -5, -1]), p: pick([1, 1, 1, 2, 3]), c: nz(-9, 9) }; }
+  function genBr(n, lv = 2) { if (lv === 1) return genBr1(); if (lv === 3) return genBr3(); return genBr2(); }
+  function genBr2() { return { a: pick([2, 3, 4, 5, 6, -2, -3, -4, -5, -1]), p: pick([1, 1, 1, 2, 3]), c: nz(-9, 9) }; }
+  function genBr1() { return { a: rnd(2, 6), p: 1, c: nz(-9, 9) }; }
+  function genBr3() {
+    const form = pick(['two', 'minus', 'frac']);
+    if (form === 'two') {
+      for (;;) {
+        const a = rnd(2, 5), b = rnd(2, 5), p = rnd(1, 3), s = rnd(1, 3), c = nz(-6, 6), d = nz(-6, 6), op = pick(['+', '−']);
+        const K = a * p + (op === '+' ? b * s : -b * s), C0 = a * c + (op === '+' ? b * d : -b * d);
+        if (!K || !C0 || Math.abs(K) > 60 || Math.abs(C0) > 60) continue;
+        return { form, a, p, c, op, b, s, d };
+      }
+    }
+    if (form === 'minus') {
+      for (;;) {
+        const n = rnd(2, 9), m = nz(-9, 9), a = rnd(1, 5), p = rnd(1, 3), c = (chance(.5) ? -1 : 1) * rnd(1, 6);
+        if (n - a * p === 0 || m - a * c === 0) continue;
+        return { form, n, m, a, p, c };
+      }
+    }
+    for (;;) {
+      const u = rnd(1, 3), w = rnd(2, 5); if (gcd(u, w) !== 1) continue;
+      const lim = Math.floor(24 / w), m1 = nz(-lim, lim), m2 = nz(-lim, lim), s = chance(1 / 3) ? -1 : 1;
+      const p = w * m1, c = w * m2;
+      if (!p || !c || s * u * m1 === 0 || s * u * m2 === 0 || Math.abs(s * u * m1) > 60 || Math.abs(s * u * m2) > 60) continue;
+      return { form, u, w, s, p, c };
+    }
+  }
+  function brKey(it) {
+    if (it.form === 'two') { const t = it.op === '+' ? 1 : -1; return { k: it.a * it.p + t * it.b * it.s, c0: it.a * it.c + t * it.b * it.d }; }
+    if (it.form === 'minus') return { k: it.n - it.a * it.p, c0: it.m - it.a * it.c };
+    return { k: it.s * it.u * it.p / it.w, c0: it.s * it.u * it.c / it.w };
+  }
   function checkBr(it, r) {
+    if (it.form) return checkBr3(it, r);
     const K = it.a * it.p, C0 = it.a * it.c;
     if (eq(r.k, K) && eq(r.c0, C0)) return { ok: true };
     if (eq(r.k, K) && eq(r.c0, it.c)) return { code: 'first', cue: 'Multiply every term inside' };
@@ -286,9 +391,33 @@ const MODEL = (() => {
     if (eq(r.c0, C0) && eq(r.k, it.p)) return { code: 'xterm', cue: 'Multiply the x term too' };
     return { code: 'other', cue: (it.a < 0 ? '(' + sg(it.a) + ')' : it.a) + ' × each term inside' };
   }
+  function checkBr3(it, r) {
+    const { k: K, c0: C0 } = brKey(it), cm = (k, c) => eq(r.k, k) && eq(r.c0, c);
+    if (cm(K, C0)) return { ok: true };
+    if (it.form === 'two') {
+      const t = it.op === '+' ? 1 : -1;
+      if (cm(K, it.a * it.c + t * it.d)) return { code: 'second', cue: 'Multiply every term inside' };
+      if (cm(K, it.c + t * it.b * it.d)) return { code: 'firstnum', cue: 'Multiply every term inside' };
+      if (it.op === '−' && cm(K, it.a * it.c + it.b * it.d)) return { code: 'minusone', cue: 'The minus goes to both terms' };
+      if (it.op === '−' && cm(it.a * it.p + it.b * it.s, it.a * it.c + it.b * it.d)) return { code: 'asplus', cue: 'The minus goes to both terms' };
+    } else if (it.form === 'minus') {
+      if (cm(K, it.m + it.a * it.c)) return { code: 'minusnum', cue: 'The minus goes to both terms' };
+      if (cm(it.n + it.a * it.p, it.m + it.a * it.c)) return { code: 'noplus', cue: 'The minus goes to both terms' };
+      if (it.a !== 1 && cm(K, it.m - it.c)) return { code: 'inside', cue: 'Multiply every term inside' };
+      if (cm((it.n - it.a) * it.p, (it.n - it.a) * it.c + it.m)) return { code: 'before', cue: 'Multiply before you subtract' };
+    } else {
+      if (cm(K, it.c)) return { code: 'inside', cue: 'Multiply every term inside' };
+      if (cm(it.p * it.w / it.u, it.c * it.w / it.u)) return { code: 'byfrac', cue: 'Multiply by the fraction' };
+      if (cm(-K, -C0)) return { code: 'signs', cue: 'Check the signs' };
+      if (cm(it.s * it.p * it.u, it.s * it.c * it.u)) return { code: 'dividew', cue: 'Divide by ' + it.w + ' too' };
+    }
+    if (cm(-K, -C0)) return { code: 'signs', cue: 'Check the signs' };
+    return { code: 'other', cue: 'Expand, then collect' };
+  }
 
   /* LE2 x on both sides: a·x + c = b·x + d */
-  function genBoth() {
+  function genBoth(n, lv = 2) { if (lv === 1) return genBoth1(); if (lv === 3) return genBoth3(); return genBoth2(); }
+  function genBoth2() {
     for (;;) {
       const a = rnd(2, 9), b = rnd(1, 8); if (a === b) continue;
       const x = nz(-8, 8), c = nz(-10, 10), d = a * x + c - b * x;
@@ -296,7 +425,51 @@ const MODEL = (() => {
       return { a, b, c, d, x };
     }
   }
+  function genBoth1() {
+    for (;;) {
+      const a = rnd(2, 9), b = rnd(1, 8); if (a <= b) continue;
+      const x = rnd(1, 9), c = chance(.5) ? 0 : rnd(1, 10), d = a * x + c - b * x;
+      if (!d || Math.abs(d) > 60) continue;
+      return { a, b, c, d, x };
+    }
+  }
+  function genBoth3() {
+    const form = pick(['br2', 'br1', 'like', 'neg']);
+    if (form === 'br2') {
+      for (;;) {
+        const a = (chance(.5) ? 1 : -1) * rnd(2, 6), b = (chance(.5) ? 1 : -1) * rnd(2, 6); if (a === b) continue;
+        const c = nz(-9, 9), x = nz(-9, 9), d = ((a - b) * x + a * c) / b;
+        if (!Number.isInteger(d) || !d || Math.abs(d) > 9) continue;
+        return { form, a, c, b, d, x };
+      }
+    }
+    if (form === 'br1') {
+      for (;;) {
+        const a = pick([2, 3, 4, 5, -2, -3]), p = pick([1, 2]), c = nz(-6, 6), k = nz(-9, 9), b = nz(-8, 8);
+        if (b === a * p || a * c + k === 0) continue;
+        const x = nz(-9, 9), d = a * p * x + a * c + k - b * x;
+        if (Math.abs(d) > 60) continue;
+        return { form, a, p, c, k, b, d, x };
+      }
+    }
+    if (form === 'like') {
+      for (;;) {
+        const a = chance(.5) ? -rnd(1, 6) : rnd(1, 8), e = chance(.5) ? -rnd(1, 6) : rnd(1, 8);
+        const s = a + e, b = rnd(2, 9);
+        if (!s || s === 1 || s === -1 || s === b) continue;
+        const c = nz(-12, 12), x = nz(-9, 9), d = (s - b) * x + c;
+        if (!d || Math.abs(d) > 60) continue;
+        return { form, a, e, c, b, d, x };
+      }
+    }
+    for (;;) {
+      const a = rnd(1, 7), b = rnd(1, 7), x = nz(-9, 9), d = nz(-15, 15), c = (a + b) * x + d;
+      if (!c || Math.abs(c) > 15) continue;
+      return { form, a, b, c, d, x };
+    }
+  }
   function checkBoth(it, r) {
+    if (it.form) return checkBoth3(it, r.x);
     const X = r.x;
     if (eq(X, it.x)) return { ok: true };
     const small = Math.min(it.a, it.b);
@@ -305,9 +478,33 @@ const MODEL = (() => {
     if (eq(X, div(it.d + it.c, it.a - it.b))) return { code: 'inverse', cue: 'Undo ' + sg(it.c) + ' with ' + sg(-it.c) };
     return { code: 'other', cue: 'x terms to one side first' };
   }
+  function checkBoth3(it, X) {
+    if (eq(X, it.x)) return { ok: true };
+    const m = v => eq(X, v), { form } = it;
+    if (form === 'br2') {
+      const A = it.a, B = it.b;
+      if (m(div(it.d - it.c, A - B))) return { code: 'inside', cue: 'Multiply every term inside' };
+      if (A + B !== 0 && m(div(B * it.d - A * it.c, A + B))) return { code: 'addx', cue: 'x to one side: subtract it' };
+    } else if (form === 'br1') {
+      const ap = it.a * it.p;
+      if (m(div(it.d - it.k - it.c, ap - it.b))) return { code: 'inside', cue: 'Multiply every term inside' };
+      if (m(div(it.d + it.k - it.a * it.c, ap - it.b))) return { code: 'undo', cue: 'Undo ' + sg(it.k) + ' with ' + sg(-it.k) };
+      if (ap + it.b !== 0 && m(div(it.d - it.k - it.a * it.c, ap + it.b))) return { code: 'addx', cue: 'x to one side: subtract it' };
+    } else if (form === 'like') {
+      const s = it.a + it.e;
+      if (it.a - it.b !== 0 && m(div(it.d - it.c, it.a - it.b))) return { code: 'collect', cue: 'Add both x terms first' };
+      if (s + it.b !== 0 && m(div(it.d - it.c, s + it.b))) return { code: 'addx', cue: 'x to one side: subtract it' };
+    } else {
+      if (it.a !== it.b && m(div(it.c - it.d, it.b - it.a))) return { code: 'addax', cue: 'Add ' + (it.a === 1 ? 'x' : it.a + 'x') + ' to both sides' };
+      if (m(div(it.c + it.d, it.a + it.b))) return { code: 'undo', cue: 'Undo the number with its opposite' };
+    }
+    if (m(-it.x)) return { code: 'sign', cue: 'Check the sign' };
+    return { code: 'other', cue: 'Expand, collect, then solve' };
+  }
 
   /* LE3 clear fractions: A·x + K = R, at least one a fraction. Answer: the whole-number equation. */
-  function genFrac() {
+  function genFrac(n, lv = 2) { if (lv === 1) return genFrac1(); if (lv === 3) return genFrac3(); return genFrac2(); }
+  function genFrac2() {
     for (;;) {
       const p = pick([2, 3, 4, 5, 6]), qq = pick([2, 3, 4, 6, 8]), a = pick([1, 1, 2, 3, 5]);
       if (gcd(a, p) !== 1) continue;
@@ -320,7 +517,59 @@ const MODEL = (() => {
       return { A, K, R, L, mode };
     }
   }
+  function genFrac1() { const p = rnd(2, 6); return { A: q(1, p), K: q(nz(-6, 6)), R: q(nz(-6, 6)), L: p, mode: 'kfrac' }; }
+  function genFrac3() {
+    const form = pick(['both', 'xx', 'top']);
+    if (form === 'both') {
+      for (;;) {
+        const p = pick([2, 3, 4, 5, 6]), w = pick([2, 3, 4, 5, 6]); if (p === w) continue;
+        const L = lcm(p, w); if (L > 24) continue;
+        const a = rnd(1, p - 1), b = rnd(1, w - 1); if (gcd(a, p) !== 1 || gcd(b, w) !== 1) continue;
+        const A = q(a, p), B = q(b, w); if (eq(A, B)) continue;
+        const K = q(nz(-6, 6)), R = q(nz(-6, 6)), x = div(sub(R, K), sub(A, B));
+        if (!isInt(x) || !val(x) || Math.abs(val(x)) > 9) continue;
+        if (Math.abs(val(mul(K, L))) > 60 || Math.abs(val(mul(R, L))) > 60) continue;
+        return { form, A, K, B, R, L };
+      }
+    }
+    if (form === 'xx') {
+      for (;;) {
+        const p = pick([2, 3, 4, 5, 6]), w = pick([2, 3, 4, 5, 6]); if (p === w) continue;
+        const a = rnd(1, p - 1), b = rnd(1, w - 1); if (gcd(a, p) !== 1 || gcd(b, w) !== 1) continue;
+        const A = q(a, p), B = q((chance(.5) ? 1 : -1) * b, w); if (eq(add(A, B), 0)) continue;
+        const R = chance(.5) ? q(nz(-6, 6)) : q(nz(-6, 6), pick([p, w]));
+        if (!val(R)) continue;
+        const L = [p, w, R.d].reduce((m, d) => lcm(m, d), 1); if (L > 24) continue;
+        const x = div(R, add(A, B));
+        if (!isInt(x) || !val(x) || Math.abs(val(x)) > 9) continue;
+        if (Math.abs(val(mul(add(A, B), L))) > 60 || Math.abs(val(mul(R, L))) > 60) continue;
+        return { form, A, B, R, L };
+      }
+    }
+    for (;;) {
+      const p = pick([2, 3, 4, 5, 6]), w = pick([2, 3, 4, 5, 6]); if (p === w) continue;
+      const L = lcm(p, w); if (L > 24 || L === p) continue;   // L/p at least 2, so the whole top is multiplied
+      const k = nz(-(w - 1), w - 1); if (gcd(Math.abs(k), w) !== 1) continue;
+      const K = q(k, w), c = nz(-6, 6), R = q(nz(-6, 6));
+      const Ka = add(div(mul(L, c), p), mul(K, L)), Ra = mul(R, L);
+      if (!val(Ka) || Math.abs(val(Ka)) > 60 || Math.abs(val(Ra)) > 60) continue;
+      return { form, p, c, K, R, L };
+    }
+  }
+  function fracAns(it) {
+    if (it.form === 'both') return { A: mul(it.A, it.L), K: mul(it.K, it.L), B: mul(it.B, it.L), R: mul(it.R, it.L) };
+    if (it.form === 'xx') return { A: mul(add(it.A, it.B), it.L), R: mul(it.R, it.L) };
+    if (it.form === 'top') return { A: q(it.L, it.p), K: add(div(mul(it.L, it.c), it.p), mul(it.K, it.L)), R: mul(it.R, it.L) };
+    return { A: mul(it.A, it.L), K: mul(it.K, it.L), R: mul(it.R, it.L) };
+  }
+  function fracX(it) {
+    if (it.form === 'both') return div(sub(it.R, it.K), sub(it.A, it.B));
+    if (it.form === 'xx') return div(it.R, add(it.A, it.B));
+    if (it.form === 'top') return sub(mul(it.p, sub(it.R, it.K)), it.c);
+    return null;
+  }
   function checkFrac(it, r) {
+    if (it.form) return checkFrac3(it, r);
     const got = [r.A, r.K, r.R], orig = [it.A, it.K, it.R];
     const k = div(got[0], orig[0]);
     const same = got.every((g, i) => eq(g, mul(orig[i], k)));
@@ -332,11 +581,43 @@ const MODEL = (() => {
     if (same) return { code: 'notint', cue: 'Use × ' + it.L + ' to clear them' };
     return { code: 'other', cue: 'Multiply every term by ' + it.L };
   }
+  function checkFrac3(it, r) {
+    const { form, L } = it;
+    if (form === 'both') {
+      const orig = [it.A, it.K, it.B, it.R], got = [r.A, r.K, r.B, r.R], k = div(got[0], orig[0]);
+      const same = got.every((g, i) => eq(g, mul(orig[i], k)));
+      if (same && got.every(isInt) && val(k) !== 0) return { ok: true, cue: eq(k, L) ? null : 'Works. Smallest is × ' + L };
+      for (let i = 0; i < 4; i++) {
+        const others = [0, 1, 2, 3].filter(n => n !== i), j = others[0], kj = div(got[j], orig[j]);
+        if (eq(got[i], orig[i]) && others.every(m => eq(got[m], mul(orig[m], kj))) && !eq(kj, 1)) return { code: 'lcd', miss: i, cue: 'Every term × ' + L };
+      }
+      if (same) return { code: 'notint', cue: 'Use × ' + L + ' to clear them' };
+      return { code: 'other', cue: 'Multiply every term by ' + L };
+    }
+    if (form === 'xx') {
+      const base = add(it.A, it.B), k = div(r.A, base);
+      const same = isInt(k) && val(k) !== 0 && isInt(r.A) && isInt(r.R) && eq(r.R, mul(it.R, k));
+      if (same) return { ok: true, cue: eq(k, L) ? null : 'Works. Smallest is × ' + L };
+      const Aa = mul(base, L), Rr = mul(it.R, L);
+      if (eq(r.A, Aa) && !eq(r.R, Rr)) return { code: 'rmul', cue: 'Every term × ' + L };
+      if (eq(r.A, mul(it.A, L)) && eq(r.R, Rr)) return { code: 'collect', cue: 'Collect both x terms' };
+      if (eq(r.A, add(it.A.n, it.B.n))) return { code: 'tops', cue: 'Multiply by ' + L + ' before adding' };
+      return { code: 'other', cue: 'Multiply every term by ' + L };
+    }
+    const Lp = q(L, it.p), Kb = add(div(mul(L, it.c), it.p), mul(it.K, L)), Rb = mul(it.R, L);
+    const kk = mul(r.A, it.p);
+    const sameT = isInt(r.A) && isInt(r.K) && isInt(r.R) && isInt(kk) && val(kk) !== 0 && eq(r.K, add(div(mul(kk, it.c), it.p), mul(kk, it.K))) && eq(r.R, mul(it.R, kk));
+    if (sameT) return { ok: true, cue: eq(kk, L) ? null : 'Works. Smallest is × ' + L };
+    if (!eq(Lp, 1) && eq(r.A, Lp) && eq(r.K, add(it.c, mul(it.K, L))) && eq(r.R, Rb)) return { code: 'topmul', cue: 'Multiply the whole top' };
+    if (eq(r.A, Lp) && eq(r.K, add(div(mul(L, it.c), it.p), it.K)) && eq(r.R, Rb)) return { code: 'klost', cue: 'Every term × ' + L };
+    if (eq(r.A, Lp) && eq(r.K, Kb) && eq(r.R, it.R)) return { code: 'rmul', cue: 'Every term × ' + L };
+    if (eq(r.A, Lp) && eq(r.K, div(mul(L, it.c), it.p)) && eq(r.R, Rb)) return { code: 'collect', cue: 'Collect the numbers' };
+    return { code: 'other', cue: 'Multiply every term by ' + L };
+  }
 
   /* LE4 does the sign flip? One step, pick < or >. */
-  function genFlip() {
-    const kind = pick(['divneg', 'divneg', 'mulneg', 'negone', 'divpos', 'add', 'sub']);
-    const rel = pick(['<', '>', '<=', '>=']);
+  function genFlip(n, lv = 2) { if (lv === 1) return genFlip1(); if (lv === 3) return genFlip3(); return genFlip2(); }
+  function flipBuild(kind, rel) {
     let start, op, v, flip;
     if (kind === 'divneg') { const a = -rnd(2, 6); v = nz(-6, 6); start = { lhs: sg(a).replace('+', '') + 'x', rhs: a * v }; op = '÷ (' + sg(a) + ')'; flip = true; }
     else if (kind === 'mulneg') { const a = rnd(2, 5), w = nz(-5, 5); start = { lhs: '−x/' + a, rhs: w }; op = '× (−' + a + ')'; v = -a * w; flip = true; }
@@ -347,10 +628,68 @@ const MODEL = (() => {
     const dir = ans[0] === '>' ? 1 : -1, t = v + dir * rnd(1, 3);
     return { kind, rel, start, op, v, flip, ans, t };
   }
+  function genFlip2() { return flipBuild(pick(['divneg', 'divneg', 'mulneg', 'negone', 'divpos', 'add', 'sub']), pick(['<', '>', '<=', '>='])); }
+  function genFlip1() { return flipBuild(pick(['divneg', 'divpos', 'add', 'sub']), pick(['<', '>'])); }
+  function flipAnsInline(it, v) {
+    const up = holds(it.rel, it.d, it.a * (v + 1) + it.c);
+    return up ? (it.rel.length === 2 ? '>=' : '>') : (it.rel.length === 2 ? '<=' : '<');
+  }
+  function genFlip3() {
+    const form = pick(['two', 'both', 'over', 'right']);
+    const rel = pick(['<', '>', '<=', '>=']);
+    if (form === 'two') {
+      for (;;) {
+        const a = (chance(.5) ? -1 : 1) * rnd(2, 6), c = nz(-9, 9), v = nz(-9, 9), d = a * v + c;
+        if (Math.abs(d) > 60) continue;
+        const flip = a < 0, ans = flip ? FLIP[rel] : rel, dir = ans[0] === '>' ? 1 : -1;
+        return { form, kind: 'two-step', rel, a, c, b: 0, d, v, flip, ans, t: v + dir * rnd(1, 3) };
+      }
+    }
+    if (form === 'both') {
+      for (;;) {
+        const qq = (chance(.5) ? -1 : 1) * rnd(2, 6), b = (chance(.5) ? -1 : 1) * rnd(1, 6), a = b + qq;
+        if (!a || Math.abs(a) > 6) continue;
+        const c = nz(-9, 9), v = nz(-9, 9), d = qq * v + c;
+        if (!d || Math.abs(d) > 60) continue;
+        const flip = qq < 0, ans = flip ? FLIP[rel] : rel, dir = ans[0] === '>' ? 1 : -1;
+        return { form, kind: 'two-step', rel, a, c, b, d, v, flip, ans, t: v + dir * rnd(1, 3) };
+      }
+    }
+    if (form === 'over') {
+      for (;;) {
+        const w = rnd(2, 5), s = chance(.5) ? -1 : 1, c = nz(-9, 9), m = nz(-Math.floor(9 / w), Math.floor(9 / w));
+        const v = w * m, d = s * m + c;
+        if (Math.abs(d) > 60) continue;
+        const flip = s < 0, ans = flip ? FLIP[rel] : rel, dir = ans[0] === '>' ? 1 : -1;
+        return { form, kind: 'two-step', rel, a: q(s, w), w, s, c, b: 0, d, v, flip, ans, t: v + dir * rnd(1, 3) };
+      }
+    }
+    for (;;) {
+      const a = (chance(.5) ? -1 : 1) * rnd(2, 6), c = nz(-9, 9), v = nz(-9, 9), d = a * v + c;
+      if (Math.abs(d) > 60) continue;
+      const ans = flipAnsInline({ rel, a, c, d }, v), flip = ans !== rel, dir = ans[0] === '>' ? 1 : -1;
+      return { form, kind: 'two-step', rel, a, c, b: 0, d, v, flip, ans, t: v + dir * rnd(1, 3) };
+    }
+  }
   function checkFlip(it, r) {
+    if (it.form) return checkFlip3(it, r);
     if (r.v === it.ans) return { ok: true };
     if (it.flip) return { code: 'noflip', cue: (it.kind === 'mulneg' || /×/.test(it.op) ? '× by a negative: flip it' : '÷ by a negative: flip it') };
     return { code: 'flipped', cue: it.kind === 'divpos' ? '÷ by a positive: no flip' : 'Adding or subtracting never flips' };
+  }
+  function checkFlip3(it, r) {
+    if (r.v === it.ans) return { ok: true };
+    if (it.form === 'right') return { code: 'read', cue: it.a < 0 ? 'Flip it, then read from x' : 'Read it from x' };
+    let neg = false;
+    if (it.form === 'both') neg = it.a - it.b < 0; else if (it.form === 'over') neg = val(it.a) < 0; else neg = it.a < 0;
+    return neg ? { code: 'noflip', cue: (it.form === 'over' ? '× by a negative: flip it' : '÷ by a negative: flip it') } : { code: 'flipped', cue: (it.form === 'over' ? '× by a positive: no flip' : '÷ by a positive: no flip') };
+  }
+  // Values of both sides of a Level 3 start line at x = t.
+  function startSides(it, t) {
+    const { form } = it, a = it.a, c = it.c;
+    if (form === 'right') return { l: q(it.d), r: add(mul(a, t), c) };
+    if (form === 'both') return { l: add(mul(a, t), c), r: add(mul(it.b, t), it.d) };
+    return { l: add(mul(a, t), c), r: q(it.d) };
   }
   // The value of the left side of the start line at x = t (for the test-point picture).
   function startAt(it, t) {
@@ -363,9 +702,47 @@ const MODEL = (() => {
   const holds = (rel, l, r) => ({ '<': l < r, '>': l > r, '<=': l <= r, '>=': l >= r }[rel]);
 
   /* LE4 graph an inequality: boundary, open or closed, which side. */
-  function genIneq() { const b = rnd(-6, 6), rel = pick(['<', '>', '<=', '>=']), back = chance(.35); return { b, rel, back }; }
+  function genIneq(n, lv = 2) { if (lv === 1) return genIneq1(); if (lv === 3) return genIneq3(); return genIneq2(); }
+  function genIneq2() { const b = rnd(-6, 6), rel = pick(['<', '>', '<=', '>=']), back = chance(.35); return { b, rel, back }; }
+  function genIneq1() { const b = rnd(-6, 6), rel = pick(['<', '>', '<=', '>=']); return { b, rel, back: false }; }
+  function genIneq3() {
+    const form = pick(['two', 'right', 'both', 'brack']), srel = pick(['<', '>', '<=', '>=']);
+    if (form === 'two') {
+      for (;;) {
+        const a = (chance(.5) ? 1 : -1) * rnd(2, 5), c = nz(-9, 9), b = nz(-6, 6), d = a * b + c;
+        if (Math.abs(d) > 60) continue;
+        const flip = a < 0, rel = flip ? FLIP[srel] : srel;
+        return { form, a, c, d, b, rel, srel, flip, back: false };
+      }
+    }
+    if (form === 'right') {
+      for (;;) {
+        const a = (chance(.5) ? 1 : -1) * rnd(2, 5), c = nz(-9, 9), b = nz(-6, 6), d = a * b + c;
+        if (Math.abs(d) > 60) continue;
+        const flip = a > 0, rel = flip ? FLIP[srel] : srel;
+        return { form, a, c, d, b, rel, srel, flip, back: false };
+      }
+    }
+    if (form === 'both') {
+      for (;;) {
+        const qq = (chance(.5) ? 1 : -1) * rnd(2, 6), e = (chance(.5) ? -1 : 1) * rnd(1, 6), a = e + qq;
+        if (!a || Math.abs(a) > 6) continue;
+        const b = nz(-6, 6), c = nz(-9, 9), d = qq * b + c;
+        if (!d || Math.abs(d) > 60) continue;
+        const flip = qq < 0, rel = flip ? FLIP[srel] : srel;
+        return { form, a, c, e, d, b, rel, srel, flip, back: false };
+      }
+    }
+    for (;;) {
+      const a = (chance(.5) ? 1 : -1) * rnd(2, 5), c = nz(-6, 6), b = nz(-6, 6), d = a * (b + c);
+      if (Math.abs(d) > 60) continue;
+      const flip = a < 0, rel = flip ? FLIP[srel] : srel;
+      return { form, a, c, d, b, rel, srel, flip, back: false };
+    }
+  }
   function ineqAnswer(it) { return { at: it.b, closed: it.rel.length === 2, dir: it.rel[0] === '>' ? 'R' : 'L' }; }
   function checkIneq(it, r) {
+    if (it.form) return checkIneq3(it, r);
     const A = ineqAnswer(it), atOk = r.at === A.at, dotOk = r.closed === A.closed, dirOk = r.dir === A.dir;
     if (atOk && dotOk && dirOk) return { ok: true };
     if (!atOk) return { code: 'bnd', cue: 'The dot goes on ' + (it.b < 0 ? '−' + (-it.b) : it.b) };
@@ -373,8 +750,21 @@ const MODEL = (() => {
     if (!dotOk && dirOk) return { code: 'dot', cue: A.closed ? '≤ or ≥: closed dot ●' : '< or >: open dot ○' };
     return { code: 'both', cue: 'Check the dot and the side' };
   }
+  function checkIneq3(it, r) {
+    const A = ineqAnswer(it), atOk = r.at === A.at, dotOk = r.closed === A.closed, dirOk = r.dir === A.dir;
+    if (atOk && dotOk && dirOk) return { ok: true };
+    if (atOk && dotOk && !dirOk) {
+      if (it.form === 'right') return { code: 'read', cue: it.a < 0 ? 'Flip it, then read from x' : 'Read it from x' };
+      if (it.flip) return { code: 'flip', cue: '÷ by a negative: flip it' };
+      return { code: 'dir', cue: 'Test a point: which side works?' };
+    }
+    if (r.at === -it.b) return { code: 'bndsign', cue: 'Check the sign of the boundary' };
+    if (!atOk) return { code: 'solve', cue: 'Solve it: boundary first' };
+    if (!dotOk && dirOk) return { code: 'dot', cue: A.closed ? '≤ or ≥: closed dot ●' : '< or >: open dot ○' };
+    return { code: 'both', cue: 'Check the dot and the side' };
+  }
 
-  return { SYM, FLIP, sg, steps, genTwo, checkTwo, genBr, checkBr, genBoth, checkBoth, genFrac, checkFrac, genFlip, checkFlip, startAt, holds, genIneq, ineqAnswer, checkIneq };
+  return { SYM, FLIP, sg, steps, genTwo, checkTwo, genBr, brKey, checkBr, genBoth, checkBoth, genFrac, fracAns, fracX, checkFrac, genFlip, checkFlip, startAt, startSides, holds, genIneq, ineqAnswer, checkIneq };
 })();
 /* ===================== MODEL END ===================== */
 
@@ -993,7 +1383,7 @@ function rowHTML(parts) {
     if (sym(parts[i]) !== '−') return false;
     if (i === 0) return true;
     const q = sym(parts[i - 1]);
-    return q != null && OPS.indexOf(q) >= 0;
+    return q === '(' || q != null && OPS.indexOf(q) >= 0;
   };
   let out = '';
   parts.forEach((p, i) => {
@@ -1047,6 +1437,7 @@ return api;
 
 /* ===================== PAGE: pictures and tabs ===================== */
 const { C, qHTML, fracHTML, mathHTML } = DRILL;
+const { S, NUM } = ROWS;
 const { sg, SYM } = MODEL;
 const fm = v => Q.str(v);
 const coef = a => a === 1 ? 'x' : a === -1 ? '−x' : fm(a) + 'x';
@@ -1064,6 +1455,31 @@ function pill(A, p, x, y, s, col) {
   A.mtx(g, x, y + 1, s, { 'font-size': 21, fill: col || C.gold });
   return g;
 }
+
+/* ---------- parts helpers for the rows kit (Level 3) ---------- */
+function pushX(P, a, col) {
+  if (!a) return P;
+  const c = (Math.abs(a) === 1 ? '' : Math.abs(a)) + 'x';
+  if (!P.length) { if (a < 0) P.push(S('−', col), S(c, col)); else P.push(S(c, col)); }
+  else P.push(S(a < 0 ? '−' : '+', col), S(c, col));
+  return P;
+}
+function pushNum(P, v, col) {
+  if (!v) { if (!P.length) P.push(S('0', col)); return P; }
+  if (!P.length) { if (v < 0) P.push(S('−', col), S(-v, col)); else P.push(S(v, col)); }
+  else P.push(S(v < 0 ? '−' : '+', col), S(Math.abs(v), col));
+  return P;
+}
+function lin(a, c) { const P = []; pushX(P, a); pushNum(P, c); return P; }
+function br(a, p, c) {
+  const P = [];
+  if (a !== 1) { if (a === -1) P.push(S('−')); else if (a < 0) P.push(S('−'), S(-a)); else P.push(S(a)); }
+  P.push({ open: true }); P.push(...lin(p, c)); P.push({ close: true });
+  return P;
+}
+const opMove = c => c > 0 ? '−' + c : '+' + (-c);
+const opDiv = a => a < 0 ? '÷ (' + sg(a) + ')' : '÷ ' + a;
+const ansRow = (k, c0) => { const P = []; pushX(P, k); pushNum(P, c0); return P; };
 
 /* ---------- the balance, with the written steps beside it ---------- */
 function blocks(A, p, cx, baseY, s) {
@@ -1110,20 +1526,73 @@ function playSteps(A, S, upto, anim) {
 }
 
 /* LE1 two-step */
+function rowsTwo(it) {
+  const { form, a, c, d, x } = it;
+  if (form === 'like') {
+    const s = a + it.b, L0 = lin(a, 0); pushNum(L0, c); pushX(L0, it.b);
+    const L1 = []; pushX(L1, s); pushNum(L1, c);
+    const L2 = []; pushX(L2, s);
+    return [{ L: L0, rel: '=', R: [NUM(d)] }, { L: L1, rel: '=', R: [NUM(d)] }, { L: L2, rel: '=', R: [NUM(d - c)], op: opMove(c) }, { L: [S('x')], rel: '=', R: [NUM(x)], op: opDiv(s) }];
+  }
+  if (form === 'brack') {
+    const L2 = []; pushX(L2, a);
+    return [{ L: br(a, 1, c), rel: '=', R: [NUM(d)] }, { L: lin(a, a * c), rel: '=', R: [NUM(d)] }, { L: L2, rel: '=', R: [NUM(d - a * c)], op: opMove(a * c) }, { L: [S('x')], rel: '=', R: [NUM(x)], op: opDiv(a) }];
+  }
+  if (form === 'over') {
+    const F = [{ top: lin(1, c), bot: [S(a)] }];
+    return [{ L: F, rel: '=', R: [NUM(d)] }, { L: lin(1, c), rel: '=', R: [NUM(a * d)], op: '× ' + a }, { L: [S('x')], rel: '=', R: [NUM(x)], op: opMove(c) }];
+  }
+  if (form === 'part') {
+    const F = [{ top: lin(it.p, 0), bot: [S(it.k)] }], L0 = [F[0]]; pushNum(L0, c);
+    return [{ L: L0, rel: '=', R: [NUM(d)] }, { L: [F[0]], rel: '=', R: [NUM(d - c)], op: opMove(c) }, { L: lin(it.p, 0), rel: '=', R: [NUM((d - c) * it.k)], op: '× ' + it.k }, { L: [S('x')], rel: '=', R: [NUM(x)], op: opDiv(it.p) }];
+  }
+  const L0 = []; pushNum(L0, c); L0.push(S('−'), S(a + 'x'));
+  return [{ L: L0, rel: '=', R: [NUM(d)] }, { L: [S('−'), S(a + 'x')], rel: '=', R: [NUM(d - c)], op: opMove(c) }, { L: [S('x')], rel: '=', R: [NUM(x)], op: opDiv(-a) }];
+}
+function startTwo(it) { const r = rowsTwo(it)[0]; return r.L.concat([S(r.rel)], r.R); }
+function drawTwo3(A, it, V) { const rows = rowsTwo(it), n = rows.length, gap = it.form === 'part' || it.form === 'over' ? 92 : 72, y = 210 - (n - 1) * gap / 2; ROWS.drawEq(A, rows, V, { y, gap, fs: it.form === 'part' ? 32 : 36 }); }
 const T_TWO = {
   id: 'two', code: 'LE1', name: 'Two-step', sec: 1, q: 'Solve', kind: 'slots',
-  gen: MODEL.genTwo, typeOf: it => it.a < 0 ? "neg" : "pos", prompt: it => mathHTML(cHTML(it.a) + 'x') + kHTML(it.c) + ' = ' + kHTML(it.d, true),
+  gen: MODEL.genTwo, typeOf: it => it.form || (it.a < 0 ? "neg" : "pos"), prompt: it => it.form ? ROWS.rowHTML(startTwo(it)) : mathHTML(cHTML(it.a) + 'x') + kHTML(it.c) + ' = ' + kHTML(it.d, true),
   slots: () => ['x =', { k: 'x', label: 'x' }], check: MODEL.checkTwo, answer: it => ({ x: Q.q(it.x) }),
-  draw(A, it, V) { const S = MODEL.steps(it.a, it.c, 0, it.d); playSteps(A, S, V.phase === 'ask' ? 0 : V.phase === 'wrong' ? 1 : S.length - 1, V.anim); }
+  draw(A, it, V) {
+    if (it.form) return drawTwo3(A, it, V);
+    const St = MODEL.steps(it.a, it.c, 0, it.d);
+    if ((it.c === 0 || it.a === 1) && V.phase === 'wrong') { playSteps(A, St, 0, false); pill(A, A.svg, 92, 78, St[1].op); pill(A, A.svg, 328, 78, St[1].op); return; }
+    playSteps(A, St, V.phase === 'ask' ? 0 : V.phase === 'wrong' ? 1 : St.length - 1, V.anim);
+  }
 };
 
 /* LE2 expand a(px + c) */
+const LV3_BR = new Set(['two', 'minus', 'frac']);
+function exprBr(it) {
+  if (it.form === 'two') { const P = br(it.a, it.p, it.c); P.push(S(it.op)); P.push(...br(it.b, it.s, it.d)); return P; }
+  if (it.form === 'minus') { const P = lin(it.n, it.m); P.push(S('−')); P.push(...br(it.a, it.p, it.c)); return P; }
+  const P = []; if (it.s < 0) P.push(S('−'));
+  P.push({ top: [S(it.u)], bot: [S(it.w)] }, ...br(1, it.p, it.c));
+  return P;
+}
+function expBr(it) {
+  const P = [];
+  if (it.form === 'two') { const t = it.op === '+' ? 1 : -1; pushX(P, it.a * it.p); pushNum(P, it.a * it.c); pushX(P, t * it.b * it.s, C.gold); pushNum(P, t * it.b * it.d, C.gold); }
+  else if (it.form === 'minus') { pushX(P, it.n); pushNum(P, it.m); pushX(P, -it.a * it.p, C.gold); pushNum(P, -it.a * it.c, C.gold); }
+  else {
+    const neg1 = it.s * it.p < 0, neg2 = it.s * it.c < 0;
+    if (neg1) P.push(S('−'));
+    P.push({ top: [S(it.u)], bot: [S(it.w)] }, S('·'), S(Math.abs(it.p) + 'x'));
+    P.push(S(neg2 ? '−' : '+'));
+    P.push({ top: [S(it.u)], bot: [S(it.w)] }, S('·'), S(Math.abs(it.c)));
+  }
+  return P;
+}
+function drawBr3(A, it, V) { const b = MODEL.brKey(it); ROWS.drawRows(A, [{ p: exprBr(it) }, { p: expBr(it) }, { p: ansRow(b.k, b.c0), col: C.green }], V); }
 const T_BR = {
-  id: 'br', code: 'LE2', name: 'Brackets', sec: 2, q: 'Expand', kind: 'slots',
-  gen: MODEL.genBr, typeOf: it => (it.a < 0 ? "neg" : "pos") + (it.p > 1 ? "p" : "") + (it.c < 0 ? "-" : "+"), prompt: it => cHTML(it.a) + '(' + mathHTML(cHTML(it.p) + 'x') + kHTML(it.c) + ')',
+  id: 'br', code: 'LE2', name: 'Brackets', sec: 2, q: it => it.form ? 'Expand and simplify' : 'Expand', kind: 'slots',
+  gen: MODEL.genBr, typeOf: it => it.form || (it.a < 0 ? "neg" : "pos") + (it.p > 1 ? "p" : "") + (it.c < 0 ? "-" : "+"), prompt: it => it.form ? ROWS.rowHTML(exprBr(it)) : cHTML(it.a) + '(' + mathHTML(cHTML(it.p) + 'x') + kHTML(it.c) + ')',
   slots: () => [{ k: 'k', label: 'x coefficient' }, 'x +', { k: 'c0', label: 'number' }], check: MODEL.checkBr,
-  answer: it => ({ k: Q.q(it.a * it.p), c0: Q.q(it.a * it.c) }),
+  answer: it => { if (it.form) { const b = MODEL.brKey(it); return { k: Q.q(b.k), c0: Q.q(b.c0) }; } return { k: Q.q(it.a * it.p), c0: Q.q(it.a * it.c) }; },
   draw(A, it, V) {
+    if (it.form) return drawBr3(A, it, V);
     const done = V.phase === 'right' || V.phase === 'show', code = V.res && V.res.code, aS = it.a === -1 ? '−' : fm(it.a);
     const t1 = coef(it.p), t2 = (it.c < 0 ? '− ' : '+ ') + Math.abs(it.c);
     // the bracket, with arrows from the outside number to each term
@@ -1154,11 +1623,40 @@ const T_BR = {
 };
 
 /* LE2 x on both sides */
+const opMoveX = b => b > 0 ? '−' + (b === 1 ? '' : b) + 'x' : '+' + (-b === 1 ? '' : -b) + 'x';
+function rowsBoth(it) {
+  const { form, x } = it;
+  if (form === 'br2') {
+    const A = it.a, B = it.b;
+    const L1 = lin(A, A * it.c), R1 = lin(B, B * it.d);
+    const L2 = []; pushX(L2, A - B); pushNum(L2, A * it.c);
+    const L3 = []; pushX(L3, A - B);
+    return [{ L: br(A, 1, it.c), rel: '=', R: br(B, 1, it.d) }, { L: L1, rel: '=', R: R1 }, { L: L2, rel: '=', R: [NUM(B * it.d)], op: opMoveX(B) }, { L: L3, rel: '=', R: [NUM(B * it.d - A * it.c)], op: opMove(A * it.c) }, { L: [S('x')], rel: '=', R: [NUM(x)], op: opDiv(A - B) }];
+  }
+  if (form === 'br1') {
+    const ap = it.a * it.p, L0 = br(it.a, it.p, it.c); pushNum(L0, it.k);
+    const L1 = []; pushX(L1, ap); pushNum(L1, it.a * it.c + it.k);
+    const L2 = []; pushX(L2, ap - it.b); pushNum(L2, it.a * it.c + it.k);
+    const L3 = []; pushX(L3, ap - it.b);
+    return [{ L: L0, rel: '=', R: lin(it.b, it.d) }, { L: L1, rel: '=', R: lin(it.b, it.d) }, { L: L2, rel: '=', R: [NUM(it.d)], op: opMoveX(it.b) }, { L: L3, rel: '=', R: [NUM(it.d - it.a * it.c - it.k)], op: opMove(it.a * it.c + it.k) }, { L: [S('x')], rel: '=', R: [NUM(x)], op: opDiv(ap - it.b) }];
+  }
+  if (form === 'like') {
+    const s = it.a + it.e, L0 = lin(it.a, 0); pushNum(L0, it.c); pushX(L0, it.e);
+    const L1 = []; pushX(L1, s); pushNum(L1, it.c);
+    const L2 = []; pushX(L2, s - it.b); pushNum(L2, it.c);
+    const L3 = []; pushX(L3, s - it.b);
+    return [{ L: L0, rel: '=', R: lin(it.b, it.d) }, { L: L1, rel: '=', R: lin(it.b, it.d) }, { L: L2, rel: '=', R: [NUM(it.d)], op: opMoveX(it.b) }, { L: L3, rel: '=', R: [NUM(it.d - it.c)], op: opMove(it.c) }, { L: [S('x')], rel: '=', R: [NUM(x)], op: opDiv(s - it.b) }];
+  }
+  const L0 = []; pushNum(L0, it.c); L0.push(S('−'), S(it.a + 'x'));
+  const R1 = []; pushX(R1, it.a + it.b); pushNum(R1, it.d);
+  return [{ L: L0, rel: '=', R: lin(it.b, it.d) }, { L: [NUM(it.c)], rel: '=', R: R1, op: '+' + (it.a === 1 ? 'x' : it.a + 'x') }, { L: [NUM(it.c - it.d)], rel: '=', R: lin(it.a + it.b, 0), op: opMove(it.d) }, { L: [S('x')], rel: '=', R: [NUM(x)], op: opDiv(it.a + it.b) }];
+}
+function drawBoth3(A, it, V) { const rows = rowsBoth(it), n = rows.length, gap = n === 5 ? 64 : 72, y = 210 - (n - 1) * gap / 2; ROWS.drawEq(A, rows, V, { y, gap, fs: 36 }); }
 const T_BOTH = {
   id: 'both', code: 'LE2', name: 'Both sides', sec: 2, q: 'Solve', kind: 'slots',
-  gen: MODEL.genBoth, typeOf: it => it.a > it.b ? "left" : "right", prompt: it => mathHTML(cHTML(it.a) + 'x') + kHTML(it.c) + ' = ' + mathHTML(cHTML(it.b) + 'x') + kHTML(it.d),
+  gen: MODEL.genBoth, typeOf: it => it.form || (it.a > it.b ? "left" : "right"), prompt: it => it.form ? ROWS.rowHTML(rowsBoth(it)[0].L.concat([S('=')], rowsBoth(it)[0].R)) : mathHTML(cHTML(it.a) + 'x') + kHTML(it.c) + ' = ' + mathHTML(cHTML(it.b) + 'x') + kHTML(it.d),
   slots: () => ['x =', { k: 'x', label: 'x' }], check: MODEL.checkBoth, answer: it => ({ x: Q.q(it.x) }),
-  draw(A, it, V) { const S = MODEL.steps(it.a, it.c, it.b, it.d); playSteps(A, S, V.phase === 'ask' ? 0 : V.phase === 'wrong' ? 1 : S.length - 1, V.anim); }
+  draw(A, it, V) { if (it.form) return drawBoth3(A, it, V); const St = MODEL.steps(it.a, it.c, it.b, it.d); playSteps(A, St, V.phase === 'ask' ? 0 : V.phase === 'wrong' ? 1 : St.length - 1, V.anim); }
 };
 
 /* LE3 clear the fractions */
@@ -1173,14 +1671,78 @@ function termTile(A, x, y, v, isX, signed, o) {
   else A.frac(g, x + off, y, isX ? (abs.n === 1 ? 'x' : abs.n + 'x') : String(abs.n), String(abs.d), { 'font-size': 26, fill: col });
   return g;
 }
+function tileTop(A, x, y, it, o) {
+  o = o || {}; const g = A.el('g', { class: o.cls || null, style: o.delay ? 'animation-delay:' + o.delay + 'ms' : null }, A.svg);
+  A.el('rect', { x: x - 58, y: y - 44, width: 116, height: 88, rx: 12, fill: C.stage, stroke: o.stroke || C.edge, 'stroke-width': o.stroke ? 3 : 1.5, class: o.pulse ? 'pulse' : null }, g);
+  A.frac(g, x, y, (it.c < 0 ? 'x − ' : 'x + ') + Math.abs(it.c), String(it.p), { 'font-size': 24, fill: o.fill || C.teal });
+  return g;
+}
+function tileTopMul(A, x, y, it, o) {
+  o = o || {}; const g = A.el('g', { class: o.cls || null }, A.svg);
+  A.el('rect', { x: x - 66, y: y - 44, width: 132, height: 88, rx: 12, fill: C.stage, stroke: o.stroke || C.edge, 'stroke-width': o.stroke ? 3 : 1.5 }, g);
+  A.frac(g, x, y, it.L + '(x ' + (it.c < 0 ? '− ' : '+ ') + Math.abs(it.c) + ')', String(it.p), { 'font-size': 18, fill: o.fill || C.green });
+  return g;
+}
+const xOver = A => ({ top: [S((Math.abs(A.n) === 1 ? '' : Math.abs(A.n)) + 'x')], bot: [S(A.d)] });
+function fracXCoeff(A) {
+  A = Q.of(A); const P = [];
+  if (A.d === 1) pushX(P, A.n);
+  else { if (A.n < 0) P.push(S('−')); P.push(xOver(A)); }
+  return P;
+}
+function addFracX(P, B) {
+  B = Q.of(B);
+  if (B.d === 1) { pushX(P, B.n); return P; }
+  P.push(S(B.n < 0 ? '−' : '+')); P.push(xOver(B));
+  return P;
+}
+function pushVal(P, v) {
+  v = Q.of(v);
+  if (v.d === 1) return pushNum(P, v.n);
+  if (!P.length) { if (v.n < 0) P.push(S('−')); }
+  else P.push(S(v.n < 0 ? '−' : '+'));
+  P.push({ top: [S(Math.abs(v.n))], bot: [S(v.d)] });
+  return P;
+}
+function startFrac(it) {
+  if (it.form === 'both') { const L = fracXCoeff(it.A); pushVal(L, it.K); const R = fracXCoeff(it.B); pushVal(R, it.R); return L.concat([S('=')], R); }
+  if (it.form === 'xx') { const L = fracXCoeff(it.A); addFracX(L, it.B); const R = []; pushVal(R, it.R); return L.concat([S('=')], R); }
+  const L = [{ top: lin(1, it.c), bot: [S(it.p)] }]; pushVal(L, it.K); const R = []; pushVal(R, it.R); return L.concat([S('=')], R);
+}
+function drawFrac3(A, it, V) {
+  const done = V.phase === 'right' || V.phase === 'show', wrong = V.phase === 'wrong', ans = MODEL.fracAns(it), form = it.form;
+  const xs = form === 'both' ? [80, 220, 400, 540] : [130, 310, 490], eqx = form === 'both' ? 310 : 400;
+  if (form === 'both') [it.A, it.K, it.B, it.R].forEach((v, i) => termTile(A, xs[i], 80, v, i === 0 || i === 2, i % 2 === 1, {}));
+  else if (form === 'xx') [it.A, it.B, it.R].forEach((v, i) => termTile(A, xs[i], 80, v, i < 2, i === 1, {}));
+  else { tileTop(A, xs[0], 80, it, {}); termTile(A, xs[1], 80, it.K, false, true, {}); termTile(A, xs[2], 80, it.R, false, false, {}); }
+  A.mtx(A.svg, eqx, 80, '=', { 'font-size': 34 });
+  if (V.phase !== 'ask') {
+    A.tx(A.svg, 40, 24, 'LCD = ' + it.L, { fill: C.gold, 'font-size': 18, 'text-anchor': 'start', class: 'fade' });
+    xs.forEach(x => {
+      A.el('path', { d: 'M' + x + ' 142V218', stroke: C.gold, 'stroke-width': 2.5, 'marker-end': 'url(#aG)', class: 'fade' }, A.svg);
+      pill(A, A.svg, x + 44, 180, '×' + it.L);
+    });
+  }
+  if (done) {
+    if (form === 'both') { [ans.A, ans.K, ans.B, ans.R].forEach((v, i) => termTile(A, xs[i], 276, v, i === 0 || i === 2, i % 2 === 1, { fill: C.green, cls: V.anim ? 'pop' : null, delay: i * 120 })); A.mtx(A.svg, eqx, 276, '=', { 'font-size': 34, fill: C.green }); }
+    else if (form === 'xx') { [Q.mul(it.A, it.L), Q.mul(it.B, it.L), Q.mul(it.R, it.L)].forEach((v, i) => termTile(A, xs[i], 276, v, i < 2, i === 1, { fill: C.green, cls: V.anim ? 'pop' : null, delay: i * 120 })); A.mtx(A.svg, eqx, 276, '=', { 'font-size': 34, fill: C.green }); }
+    else { tileTopMul(A, xs[0], 276, it, {}); termTile(A, xs[1], 276, Q.mul(it.K, it.L), false, true, { fill: C.green }); termTile(A, xs[2], 276, Q.mul(it.R, it.L), false, false, { fill: C.green }); A.mtx(A.svg, eqx, 276, '=', { 'font-size': 34, fill: C.green }); }
+    if (form !== 'both') {
+      const P = form === 'xx' ? ansRow(Q.val(ans.A), 0) : ansRow(Q.val(ans.A), Q.val(ans.K));
+      P.push(S('='), NUM(Q.val(ans.R)));
+      ROWS.row(A, 320, 380, P, 30, null, C.green);
+    }
+  } else if (wrong) xs.forEach(x => A.mtx(A.svg, x, 262, '?', { 'font-size': 34, fill: C.muted }));
+}
 const T_FRAC = {
-  id: 'frac', code: 'LE3', name: 'Fractions', sec: 3, q: 'Clear the fractions', kind: 'slots',
+  id: 'frac', code: 'LE3', name: 'Fractions', sec: 3, q: it => it.form === 'xx' || it.form === 'top' ? 'Clear and collect' : 'Clear the fractions', kind: 'slots',
   gen: MODEL.genFrac,
-  prompt: it => { const A_ = it.A; return (A_.n === 1 ? fracHTML('<i>x</i>', A_.d) : fracHTML(A_.n + '<i>x</i>', A_.d)) + kHTML(it.K) + ' = ' + kHTML(it.R, true); },
-  slots: () => [{ k: 'A', label: 'x coefficient', narrow: true }, 'x +', { k: 'K', label: 'number on the left', narrow: true }, '=', { k: 'R', label: 'number on the right', narrow: true }],
+  prompt: it => it.form ? ROWS.rowHTML(startFrac(it)) : (it.A.n === 1 ? fracHTML('<i>x</i>', it.A.d) : fracHTML(it.A.n + '<i>x</i>', it.A.d)) + kHTML(it.K) + ' = ' + kHTML(it.R, true),
+  slots: it => it.form === 'both' ? [{ k: 'A', label: 'x coefficient', narrow: true }, { h: '<span style="font-size:18px"><i>x</i>+</span>' }, { k: 'K', label: 'number on the left', narrow: true }, { h: '<span style="font-size:18px">=</span>' }, { k: 'B', label: 'x coefficient', narrow: true }, { h: '<span style="font-size:18px"><i>x</i>+</span>' }, { k: 'R', label: 'number on the right', narrow: true }] : it.form === 'xx' ? [{ k: 'A', label: 'x coefficient' }, 'x =', { k: 'R', label: 'number' }] : it.form === 'top' ? [{ k: 'A', label: 'x coefficient', narrow: true }, 'x +', { k: 'K', label: 'number on the left', narrow: true }, '=', { k: 'R', label: 'number on the right', narrow: true }] : [{ k: 'A', label: 'x coefficient', narrow: true }, 'x +', { k: 'K', label: 'number on the left', narrow: true }, '=', { k: 'R', label: 'number on the right', narrow: true }],
   check: MODEL.checkFrac,
-  answer: it => ({ A: Q.mul(it.A, it.L), K: Q.mul(it.K, it.L), R: Q.mul(it.R, it.L) }),
+  answer: it => MODEL.fracAns(it),
   draw(A, it, V) {
+    if (it.form) return drawFrac3(A, it, V);
     const xs = [130, 290, 470], code = V.res && V.res.code, done = V.phase === 'right' || V.phase === 'show', ans = this.answer(it);
     const vals = [it.A, it.K, it.R];
     vals.forEach((v, i) => termTile(A, xs[i], 92, v, i === 0, i === 1, { stroke: V.phase === 'wrong' && code === 'lcd' && V.res.miss === i ? C.red : null, pulse: V.phase === 'wrong' && code === 'lcd' && V.res.miss === i }));
@@ -1201,12 +1763,39 @@ const T_FRAC = {
 };
 
 /* LE4 does the sign flip? */
+function flipRow(it) {
+  if (it.form === 'two') return { L: lin(it.a, it.c), rel: SYM[it.rel], R: [NUM(it.d)] };
+  if (it.form === 'both') return { L: lin(it.a, it.c), rel: SYM[it.rel], R: lin(it.b, it.d) };
+  if (it.form === 'over') { const L = []; if (it.s < 0) L.push(S('−')); L.push({ top: [S('x')], bot: [S(it.w)] }); pushNum(L, it.c); return { L, rel: SYM[it.rel], R: [NUM(it.d)] }; }
+  return { L: [NUM(it.d)], rel: SYM[it.rel], R: lin(it.a, it.c) };
+}
+function startFlip(it) { const r = flipRow(it); return r.L.concat([S(r.rel)], r.R); }
+function drawFlip3(A, it, V) {
+  const row = flipRow(it), done = V.phase !== 'ask';
+  ROWS.drawEq(A, [row], V, { y: 62, fs: 30, left: 20, right: 420, show: 1 });
+  A.mtx(A.svg, 200, 190, 'x', { 'font-size': 44 });
+  if (!done) A.el('rect', { x: 228, y: 166, width: 44, height: 48, rx: 8, fill: 'none', stroke: C.yellow, 'stroke-width': 2.5, 'stroke-dasharray': '6 5' }, A.svg);
+  else A.mtx(A.svg, 250, 190, SYM[it.ans], { 'font-size': 44, fill: C.green, class: V.anim ? 'pop' : null });
+  A.mtx(A.svg, 290, 190, fm(it.v), { 'font-size': 44, 'text-anchor': 'start' });
+  const lo = it.v - 10, N = A.numLine(A.svg, { x0: 60, x1: 580, y: 320, min: lo, max: it.v + 10, every: 2 });
+  if (done) {
+    const right = it.ans[0] === '>', X = N.X(it.v);
+    A.el('path', { d: 'M' + X + ' 320H' + (right ? 598 : 42), stroke: C.blue, 'stroke-width': 7, 'stroke-linecap': 'round', 'marker-end': 'url(#aL)', class: V.anim ? 'draw' : null, pathLength: 1 }, A.svg);
+    A.el('circle', { cx: X, cy: 320, r: 9, fill: it.ans.length === 2 ? C.blue : C.stage, stroke: C.blue, 'stroke-width': 3 }, A.svg);
+    const t = it.t, sides = MODEL.startSides(it, t), l1 = MODEL.holds(it.rel, Q.val(sides.l), Q.val(sides.r));
+    A.el('circle', { cx: N.X(t), cy: 320, r: 8, fill: C.yellow, stroke: C.stage, 'stroke-width': 2, class: 'pop' }, A.svg);
+    A.mtx(A.svg, N.X(t), 288, 'x = ' + fm(t), { 'font-size': 18, fill: C.yellow, class: 'fade' });
+    A.mtx(A.svg, 455, 62, fm(sides.l) + ' ' + SYM[it.rel] + ' ' + fm(sides.r) + (l1 ? ' ✓' : ' ✗'), { 'font-size': 22, fill: l1 ? C.green : C.red, class: 'fade', 'text-anchor': 'start' });
+    A.mtx(A.svg, 455, 178, fm(t) + ' ' + SYM[it.ans] + ' ' + fm(it.v) + ' ✓', { 'font-size': 22, fill: C.green, class: 'fade', 'text-anchor': 'start' });
+  }
+}
 const T_FLIP = {
   id: 'flip', code: 'LE4', name: 'Flip?', sec: 4, q: 'Which sign?', kind: 'choice',
-  gen: MODEL.genFlip,
+  gen: MODEL.genFlip, prompt: it => it.form ? ROWS.rowHTML(startFlip(it)) : '',
   choices: it => it.rel.length === 2 ? [{ v: '<=', label: '≤', math: true, aria: 'less than or equal' }, { v: '>=', label: '≥', math: true, aria: 'greater than or equal' }] : [{ v: '<', label: '<', math: true, aria: 'less than' }, { v: '>', label: '>', math: true, aria: 'greater than' }],
   check: MODEL.checkFlip, answer: it => ({ v: it.ans }),
   draw(A, it, V) {
+    if (it.form) return drawFlip3(A, it, V);
     const done = V.phase !== 'ask', pickd = V.resp.v, wrongPick = V.phase === 'show' && pickd && pickd !== it.ans;
     A.mtx(A.svg, 250, 62, it.start.lhs + ' ' + SYM[it.rel] + ' ' + fm(it.start.rhs), { 'font-size': 44 });
     A.el('path', { d: 'M250 98V150', stroke: C.gold, 'stroke-width': 3, 'marker-end': 'url(#aG)' }, A.svg);
@@ -1233,10 +1822,42 @@ const T_FLIP = {
 };
 
 /* LE4 graph an inequality */
+function ineqStart(it) {
+  if (it.form === 'two') return { L: lin(it.a, it.c), rel: SYM[it.srel], R: [NUM(it.d)] };
+  if (it.form === 'right') return { L: [NUM(it.d)], rel: SYM[it.srel], R: lin(it.a, it.c) };
+  if (it.form === 'both') return { L: lin(it.a, it.c), rel: SYM[it.srel], R: lin(it.e, it.d) };
+  return { L: br(it.a, 1, it.c), rel: SYM[it.srel], R: [NUM(it.d)] };
+}
+function rowsIneq(it) {
+  const st = ineqStart(it), rs = SYM[it.srel], rl = SYM[it.rel];
+  if (it.form === 'two') { const L1 = []; pushX(L1, it.a); return [st, { L: L1, rel: rs, R: [NUM(it.d - it.c)], op: opMove(it.c) }, { L: [S('x')], rel: rl, R: [NUM(it.b)], op: opDiv(it.a) }]; }
+  if (it.form === 'right') { const R1 = []; pushX(R1, it.a); return [st, { L: [NUM(it.d - it.c)], rel: rs, R: R1, op: opMove(it.c) }, { L: [S('x')], rel: rl, R: [NUM(it.b)], op: opDiv(it.a) }]; }
+  if (it.form === 'both') {
+    const q = it.a - it.e, L1 = []; pushX(L1, q); pushNum(L1, it.c); const L2 = []; pushX(L2, q);
+    return [st, { L: L1, rel: rs, R: [NUM(it.d)], op: opMoveX(it.e) }, { L: L2, rel: rs, R: [NUM(it.d - it.c)], op: opMove(it.c) }, { L: [S('x')], rel: rl, R: [NUM(it.b)], op: opDiv(q) }];
+  }
+  return [st, { L: lin(1, it.c), rel: rl, R: [NUM(it.d / it.a)], op: opDiv(it.a) }, { L: [S('x')], rel: rl, R: [NUM(it.b)], op: opMove(it.c) }];
+}
+function drawIneq3(A, it, V) {
+  const N = A.numLine(A.svg, { x0: 70, x1: 570, y: 320, min: -8, max: 8, every: 1 }), r = V.resp;
+  ROWS.drawEq(A, rowsIneq(it), V, { y: 40, gap: 54, fs: 30, left: 20, right: 540, show: V.phase === 'ask' || V.phase === 'wrong' ? 1 : undefined });
+  const graph = (g, y, col, dash, anim) => {
+    if (g.at == null) return;
+    const X = N.X(g.at);
+    if (g.dir) A.el('path', { d: 'M' + X + ' ' + y + 'H' + (g.dir === 'R' ? 588 : 52), stroke: col, 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-dasharray': dash || null, 'marker-end': col === C.red ? 'url(#aR)' : col === C.blue ? 'url(#aL)' : 'url(#aY)', class: anim ? 'draw' : null, pathLength: dash ? null : 1 }, A.svg);
+    A.el('circle', { cx: X, cy: y, r: 10, fill: g.closed ? col : C.stage, stroke: col, 'stroke-width': 3.5, 'stroke-dasharray': g.closed == null ? '4 3' : null }, A.svg);
+  };
+  if (V.phase === 'show') { if (r.at != null) graph(r, 262, C.red, '9 7'); graph(MODEL.ineqAnswer(it), 320, C.blue, null, V.anim); }
+  else graph(r, 320, V.phase === 'right' ? C.blue : C.yellow, null, V.phase === 'right' && V.anim);
+  if (!A.locked) for (let v = -8; v <= 8; v++) {
+    const h = A.el('circle', { cx: N.X(v), cy: 320, r: 15, fill: 'transparent', class: 'hit' }, A.svg);
+    h.addEventListener('click', () => A.set('at', v));
+  }
+}
 const T_INEQ = {
-  id: 'ineq', code: 'LE4', name: 'Graph it', sec: 4, q: 'Graph it', kind: 'custom',
+  id: 'ineq', code: 'LE4', name: 'Graph it', sec: 4, q: it => it.form ? 'Solve, then graph' : 'Graph it', kind: 'custom',
   gen: MODEL.genIneq,
-  prompt: it => it.back ? fm(it.b) + ' ' + SYM[MODEL.FLIP[it.rel]] + ' <i>x</i>' : '<i>x</i> ' + SYM[it.rel] + ' ' + fm(it.b),
+  prompt: it => it.form ? ROWS.rowHTML(ineqStart(it).L.concat([S(ineqStart(it).rel)], ineqStart(it).R)) : it.back ? fm(it.b) + ' ' + SYM[MODEL.FLIP[it.rel]] + ' <i>x</i>' : '<i>x</i> ' + SYM[it.rel] + ' ' + fm(it.b),
   panel(box, it, A) {
     const mk = (k, opts) => {
       const s = document.createElement('div'); s.className = 'seg';
@@ -1253,6 +1874,7 @@ const T_INEQ = {
   ready: r => r.at == null ? 'Tap the number line' : r.closed == null ? 'Pick ● or ○' : r.dir == null ? 'Pick ← or →' : '',
   check: MODEL.checkIneq, answer: it => MODEL.ineqAnswer(it),
   draw(A, it, V) {
+    if (it.form) return drawIneq3(A, it, V);
     const N = A.numLine(A.svg, { x0: 70, x1: 570, y: 230, min: -8, max: 8, every: 1 }), r = V.resp, done = V.phase === 'right' || V.phase === 'show', code = V.res && V.res.code;
     const graph = (g, y, col, dash, anim) => {
       if (g.at == null) return;
@@ -1280,6 +1902,7 @@ const T_INEQ = {
 const PAGE = {
   key: 'math9-linear-equations-trainer-v2', course: 'Math 9 · Algebra', title: 'Equations & Inequalities',
   notes: '../notes/linear-equations/math9-linear-equations-notes-v1.html',
+  levels: 3,
   tabs: [T_TWO, T_BR, T_BOTH, T_FRAC, T_FLIP, T_INEQ]
 };
 DRILL.boot(PAGE);
