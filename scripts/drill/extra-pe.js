@@ -374,7 +374,7 @@ window.EXTRA = ok => {
       const sum = () => { let v = prod(); while (s[k] === '+' || s[k] === '-') { const o = s[k++]; const w = prod(); v = o === '+' ? v + w : v - w; } return v; };
       const v = sum(); if (k !== s.length) throw Error('left over in ' + s); return v;
     };
-    const real = drawRows; let rows = null; drawRows = (A, r, V) => { rows = r; return real(A, r, V); };
+    const real = ROWS.drawRows; let rows = null; ROWS.drawRows = (A, r, V) => { rows = r; return real(A, r, V); };
     ['base', 'zero', 'prod', 'quot', 'pow', 'br', 'neg', 'which'].forEach(id => {
       D.setTab(id); D.setLevel(3); const tab = D.PAGE.tabs.find(x => x.id === id); let bad = 0, seen = 0, msg = '';
       for (let i = 0; i < 300; i++) {
@@ -400,6 +400,6 @@ window.EXTRA = ok => {
       }
       ok(bad === 0 && seen > 500, id + ' L3: what is shown works out to the answer, ' + seen + ' lines, ' + bad + ' bad ' + msg.slice(0, 300));
     });
-    drawRows = real; }
+    ROWS.drawRows = real; }
 };
 </script>

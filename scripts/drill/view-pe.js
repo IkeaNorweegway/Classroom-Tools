@@ -1,8 +1,7 @@
 
 /* ===================== PAGE: pictures and tabs ===================== */
 const { C, qHTML, fracHTML, mathHTML } = DRILL;
-const SUP = s => '<sup>' + s + '</sup>';
-const neg = n => (n < 0 ? '−' : '') + Math.abs(n);
+const { SUP, neg, S, PW, FR, NUM, rowHTML } = ROWS;
 const bH = b => b.letter ? '<i>' + b.s + '</i>' : b.s;
 const pH = (b, e) => bH(b) + (e === 1 ? '' : SUP(neg(e)));
 // A power drawn in SVG: base with a raised exponent.
@@ -36,185 +35,7 @@ const lawAns = it => it.b.letter ? { e: Q.q(it.e) } : { b: Q.q(it.b.v), e: Q.q(i
 const TYPE_FIELDS = ['form', 'kind', 'shape', 'type', 'rep', 'ask', 'what', 'mode', 'rule', 'ans', 'useD', 'back', 'direct', 'flip', 'rat', 'idCol'];
 const defKey = it => TYPE_FIELDS.filter(k => typeof it[k] === 'string' || typeof it[k] === 'boolean').map(k => k + ':' + it[k]).join('|');
 const typeKey = (it, set, today) => set.has(it.form) ? it.form : today(it);
-const S = (s, col) => ({ s, col });
-const PW = (b, e, col, ecol) => ({ b: String(b), e: e === 1 || e == null ? null : (typeof e === 'number' ? neg(e) : e), col, ecol });
-const FR = (n, d, negative, e, col) => ({ n, d, neg: !!negative, e: e === 1 || e == null ? null : e, col });
-const NUM = (v, col) => ({ num: v, col });
 
-/* One row layout for every Level 3 picture. */
-function textW(A, s, fs) {
-  const e = A.mtx(A.svg, -9999, -9999, s, { 'font-size': fs }); let w = 0;
-  try { w = e.getComputedTextLength ? e.getComputedTextLength() : 0; } catch (x) { /* not rendered */ }
-  if (!w) w = String(s).length * fs * .55;
-  if (e.parentNode) e.parentNode.removeChild(e); return w;
-}
-function paren(A, g, x, y, H, dir, col) {
-  A.el('path', { d: 'M' + x + ' ' + (y - H / 2) + 'Q' + (x + dir * H * .34) + ' ' + y + ' ' + x + ' ' + (y + H / 2), stroke: col || C.text, 'stroke-width': 2.4, fill: 'none' }, g);
-}
-function drawSup(A, g, parts, fs, col, x, y) {
-  const gg = A.el('g', {}, g), w = drawParts(A, gg, parts, fs, col);
-  gg.setAttribute('transform', 'translate(' + x + ',' + y + ')');
-  return w;
-}
-function drawPart(A, g, p, fs, afterOp, dc) {
-  const col = p.col || dc || C.text;
-  if (p.num != null) {
-    const ns = neg(p.num), tw = textW(A, ns, fs);
-    if (p.num < 0 && afterOp) { A.mtx(g, -tw / 2 - fs * .18, 0, '(', { 'font-size': fs, fill: col }); A.mtx(g, 0, 0, ns, { 'font-size': fs, fill: col }); A.mtx(g, tw / 2 + fs * .18, 0, ')', { 'font-size': fs, fill: col }); }
-    else A.mtx(g, 0, 0, ns, { 'font-size': fs, fill: col });
-    return;
-  }
-  if (p.b != null) {
-    const bw = textW(A, p.b, fs);
-    A.mtx(g, 0, 0, p.b, { 'font-size': fs, fill: col, 'text-anchor': 'start' });
-    if (p.eparts) drawSup(A, g, p.eparts, fs * .62, p.ecol || col, bw + fs * .05, -fs * .42);
-    else if (p.e != null) A.mtx(g, bw + fs * .06, -fs * .42, String(p.e), { 'font-size': fs * .62, fill: p.ecol || col, 'text-anchor': 'start' });
-    return;
-  }
-  if (p.s != null) { A.mtx(g, 0, 0, p.s, { 'font-size': fs, fill: col }); return; }
-  if (p.n != null) {
-    const num = String(p.n), den = String(p.d), fw = Math.max(num.length, den.length) * fs * .55 + 8;
-    let left = -fw / 2;
-    if (p.neg) { A.mtx(g, left - fs * .5, 0, '−', { 'font-size': fs, fill: col }); left -= fs * .8; }
-    A.frac(g, 0, 0, num, den, { 'font-size': fs, fill: col });
-    const right = fw / 2;
-    if (p.e != null || (p.neg && afterOp)) {
-      paren(A, g, left - fs * .14, 0, fs * 2.45, -1, col); paren(A, g, right + fs * .14, 0, fs * 2.45, 1, col);
-    }
-    if (p.e != null) A.mtx(g, right + fs * .14 + fs * 2.45 * .17 + 4, -fs * .8, String(p.e), { 'font-size': fs * .62, fill: p.ecol || col, 'text-anchor': 'start' });
-    return;
-  }
-  if (p.top != null) {
-    const gt = A.el('g', {}, g), gb = A.el('g', {}, g);
-    const wt = drawParts(A, gt, p.top, fs * .8, dc), wb = drawParts(A, gb, p.bot, fs * .8, dc), w = Math.max(wt, wb);
-    gt.setAttribute('transform', 'translate(' + (-wt / 2) + ',' + (-fs * .72) + ')'); gb.setAttribute('transform', 'translate(' + (-wb / 2) + ',' + (fs * .72) + ')');
-    A.el('line', { x1: -w / 2 - 4, x2: w / 2 + 4, y1: 0, y2: 0, stroke: col, 'stroke-width': 2 }, g);
-    if (p.e != null) {
-      paren(A, g, -w / 2 - fs * .14, 0, fs * 2.6, -1, col); paren(A, g, w / 2 + fs * .14, 0, fs * 2.6, 1, col);
-      A.mtx(g, w / 2 + fs * .14 + fs * 2.6 * .17 + 4, -fs * .8, String(p.e), { 'font-size': fs * .62, fill: p.ecol || col, 'text-anchor': 'start' });
-    }
-  }
-}
-function bboxOf(gp, p, fs) {
-  try { const b = gp.getBBox(); if (b && (b.width > 0 || b.height > 0)) return { x: b.x, y: b.y, width: b.width, height: b.height }; } catch (e) { /* fallback */ }
-  return { x: -fs * .6, y: -fs * .6, width: fs * 1.2, height: fs * 1.2 };
-}
-const OPS = ['+', '−', '×', '÷', '·', '='];
-function hasStack(parts) {
-  let st = false;
-  const scan = ps => ps.forEach(p => { if (p.n != null || p.top != null) st = true; if (p.top) { scan(p.top); scan(p.bot); } if (p.eparts) scan(p.eparts); });
-  scan(parts); return st;
-}
-function drawParts(A, parent, parts, fs, dc) {
-  const toks = [];
-  for (let i = 0; i < parts.length; i++) {
-    const p = parts[i];
-    if (p.open) {
-      let depth = 1, j = i + 1;
-      while (j < parts.length && depth) { if (parts[j].open) depth++; else if (parts[j].close) depth--; j++; }
-      toks.push({ group: parts.slice(i + 1, j - 1), close: parts[j - 1] }); i = j - 1;
-    } else if (!p.close) toks.push({ part: p });
-  }
-  const sym = t => t.part && t.part.s;
-  const isOp = v => v != null && OPS.indexOf(v) >= 0;
-  const unaryMinus = i => {
-    if (sym(toks[i]) !== '−') return false;
-    if (i === 0) return true;
-    const q = sym(toks[i - 1]);
-    return q != null && OPS.indexOf(q) >= 0;
-  };
-  const gapAt = i => {
-    if (i === 0) return 0;
-    if (unaryMinus(i - 1)) return 2;
-    const a = sym(toks[i - 1]), b = sym(toks[i]);
-    return !isOp(a) && !isOp(b) ? 2 : fs * .28;
-  };
-  const gaps = toks.map((t, i) => gapAt(i));
-  const items = toks.map((tok, ti) => {
-    const gp = A.el('g', {}, parent);
-    if (tok.group) {
-      const gi = A.el('g', {}, gp), w = drawParts(A, gi, tok.group, fs, dc);
-      gi.setAttribute('transform', 'translate(' + (-w / 2) + ',0)');
-      const stack = hasStack(tok.group), H = stack ? fs * 2.5 : fs * 1.5, col = (tok.close && tok.close.col) || dc || C.text;
-      if (stack) { paren(A, gp, -w / 2 - fs * .14, 0, H, -1, col); paren(A, gp, w / 2 + fs * .14, 0, H, 1, col); }
-      else { A.mtx(gp, -w / 2 - fs * .16, 0, '(', { 'font-size': fs, fill: col }); A.mtx(gp, w / 2 + fs * .16, 0, ')', { 'font-size': fs, fill: col }); }
-      if (tok.close && tok.close.e != null) {
-        const e = typeof tok.close.e === 'number' ? neg(tok.close.e) : String(tok.close.e);
-        const x = stack ? w / 2 + fs * .14 + H * .17 + 4 : w / 2 + fs * .16 + textW(A, ')', fs) / 2 + 1;
-        const y = stack ? -H / 4 - fs * .31 : -fs * .48;
-        A.mtx(gp, x, y, e, { 'font-size': fs * .62, fill: tok.close.ecol || col, 'text-anchor': 'start' });
-      }
-      return { gp, bb: bboxOf(gp, { s: '(' }, fs) };
-    }
-    const ps = ti ? sym(toks[ti - 1]) : null;
-    drawPart(A, gp, tok.part, fs, ps != null && ['+', '−', '×', '÷', '·'].indexOf(ps) >= 0, dc);
-    return { gp, bb: bboxOf(gp, tok.part, fs) };
-  });
-  let x = 0;
-  items.forEach((it, i) => { x += i ? gaps[i] : 0; it.gp.setAttribute('transform', 'translate(' + (x - it.bb.x) + ',0)'); x += it.bb.width; });
-  return x;
-}
-function row(A, cx, y, parts, fs, cls, col) {
-  fs = fs || 40;
-  const g = A.el('g', { class: cls || null }, A.svg), w = drawParts(A, g, parts, fs, col);
-  const sc = w > 600 ? 600 / w : 1, rw = w * sc;
-  let left = cx - rw / 2; left = Math.min(626 - rw, Math.max(14, left));
-  g.setAttribute('transform', 'translate(' + left + ',' + y + ') scale(' + sc + ')');
-  return rw;
-}
-function rowHasStack(parts) { return hasStack(parts); }
-function drawRows(A, rows, V) {
-  const n = rows.length, show = V.phase === 'ask' ? 1 : V.phase === 'wrong' ? Math.min(2, n) : n;
-  const fsOf = i => i === 0 ? 44 : i === 1 ? 34 : i === n - 1 ? 40 : 38;
-  const stack = rows.map(r => rowHasStack(r.p));
-  let gaps = []; for (let i = 1; i < n; i++) gaps.push(stack[i - 1] || stack[i] ? 112 : 88);
-  let span = gaps.reduce((a, b) => a + b, 0), first = 210 - span / 2;
-  if (n >= 4 && (first - 30 < 24 || 210 + span / 2 + 30 > 396)) { gaps = gaps.map(() => 80); span = 80 * (n - 1); first = 210 - span / 2; }
-  if (first - 30 < 24) first = 54;
-  if (first + span + 30 > 396) first = 366 - span;
-  let y = first;
-  for (let i = 0; i < n; i++) {
-    if (i < show) row(A, 320, y, rows[i].p, fsOf(i), i ? (rows[i].cls || 'fade') : null, rows[i].col);
-    y += i < n - 1 ? gaps[i] : 0;
-  }
-}
-function powH(base, e) { return mathHTML(String(base)) + (e != null && e !== 1 ? SUP(e) : ''); }
-function htmlPart(p) {
-  if (p.open) return '(';
-  if (p.close) return ')' + (p.eparts ? '<sup>' + rowHTML(p.eparts) + '</sup>' : p.e != null && p.e !== 1 ? SUP(p.e) : '');
-  if (p.num != null) return neg(p.num);
-  if (p.b != null) return powH(p.b, p.e) + (p.eparts ? '<sup>' + rowHTML(p.eparts) + '</sup>' : '');
-  if (p.n != null) { const core = (p.neg ? '−' : '') + fracHTML(Math.abs(p.n), p.d); return p.e != null ? '(' + core + ')' + SUP(p.e) : core; }
-  if (p.top != null) { const core = fracHTML(rowHTML(p.top), rowHTML(p.bot)); return p.e != null ? '(' + core + ')' + SUP(p.e) : core; }
-  if (p.s != null) return p.s;
-  return '';
-}
-function rowHTML(parts) {
-  const sym = p => p.s != null ? p.s : p.open ? '(' : p.close ? ')' : null;
-  const isOp = v => v != null && OPS.indexOf(v) >= 0;
-  const unary = i => {
-    if (sym(parts[i]) !== '−') return false;
-    if (i === 0) return true;
-    const q = sym(parts[i - 1]);
-    return q != null && OPS.indexOf(q) >= 0;
-  };
-  let out = '';
-  parts.forEach((p, i) => {
-    let s = htmlPart(p);
-    const ps = i ? sym(parts[i - 1]) : null;
-    if (p.num != null && p.num < 0 && ps && OPS.indexOf(ps) >= 0 && ps !== '=') s = '(' + s + ')';
-    if (p.n != null && p.neg && p.e == null && ps && OPS.indexOf(ps) >= 0 && ps !== '=') s = '(' + s + ')';
-    if (i) {
-      let sep = ' ';
-      if (unary(i - 1)) sep = '';
-      else if (parts[i - 1].open || p.close) sep = '';
-      else if (!isOp(sym(parts[i - 1])) && !isOp(sym(p))) sep = '';
-      out += sep;
-    }
-    out += s;
-  });
-  return out;
-}
 /* PE1 what a power means */
 const LV3_BASE = new Set(['minus', 'sum', 'coef', 'frac']);
 const baseTerm = t => t.f === 'neg' ? [S('−'), PW(t.a, t.n)] : [PW(t.f === 'paren' ? '(−' + t.a + ')' : t.a, t.n)];
@@ -254,7 +75,7 @@ function drawBase3(A, it, V) {
     rows.push({ p: factors, fs: 30, col: C.gold });
     rows.push({ p: [S('='), FR(Math.abs(it.v.n), it.v.d, it.v.n < 0)], fs: 34, col: C.green });
   }
-  drawRows(A, rows, V);
+  ROWS.drawRows(A, rows, V);
 }
 const T_BASE = {
   id: 'base', code: 'PE1', name: 'Base', sec: 1, q: 'Evaluate', kind: 'slots',
@@ -319,7 +140,7 @@ function drawZero3(A, it, V) {
     done = [S(1), S(it.op), S(1), S('×'), S(it.k), S('='), S(neg(it.v))];
   }
   rows.push({ p: hi, fs: 32 }, { p: done, fs: 32, col: C.green });
-  drawRows(A, rows, V);
+  ROWS.drawRows(A, rows, V);
 }
 function ladder(A, B, top, bottom, V, target) {
   const rows = [], h = Math.min(54, 330 / (top - bottom + 1)), y0 = 210 - (top - bottom) * h / 2;
@@ -410,7 +231,7 @@ function drawProd3(A, it, V) {
     rows.push({ p: [PW(it.b, it.r, C.gold), S('×'), PW(it.b, it.n)], fs: 32, col: C.gold });
     rows.push({ p: [PW(it.b, it.e)], fs: 34, col: C.green });
   }
-  drawRows(A, rows, V);
+  ROWS.drawRows(A, rows, V);
 }
 function prodSlots(it) { return it.form === 'miss' ? ['? =', { k: 'e', label: 'missing exponent' }] : it.form === 'rew' ? [{ h: String(it.b) }, { k: 'e', sup: true }] : it.form === 'coef' ? [{ k: 'c', label: 'number' }, { h: '<i>' + it.L + '</i>' }, { k: 'e', sup: true, label: 'exponent' }] : lawSlots(it); }
 const T_PROD = {
@@ -446,7 +267,7 @@ function drawQuot3(A, it, V) {
     rows.push({ p: [FR(Math.abs(it.k), Math.abs(it.j), negc, null), S('·'), { b: it.L, eparts: [NUM(it.m), S('−'), NUM(it.n)], col: C.teal }], fs: 32, col: C.text });
     rows.push({ p: [S(neg(it.c)), PW(it.L, it.e)], fs: 34, col: C.green });
   }
-  drawRows(A, rows, V);
+  ROWS.drawRows(A, rows, V);
 }
 const T_QUOT = {
   id: 'quot', code: 'PE4', name: 'Divide', sec: 4, q: it => it.form === 'miss' ? 'Missing exponent' : it.form === 'coef' ? 'Simplify' : 'One power', kind: 'slots',
@@ -480,7 +301,7 @@ function drawPow3(A, it, V) {
     rows.push({ p: [PW(it.b, it.r + ' × ' + it.n)], fs: 32, col: C.gold });
     rows.push({ p: [PW(it.b, it.e)], fs: 34, col: C.green });
   }
-  drawRows(A, rows, V);
+  ROWS.drawRows(A, rows, V);
 }
 const T_POW = {
   id: 'pow', code: 'PE5', name: 'Power of a power', sec: 5, q: it => it.form === 'miss' ? 'Missing exponent' : it.form === 'rew' ? 'One power of ' + it.b : 'One power', kind: 'slots',
@@ -523,7 +344,7 @@ function drawBr3(A, it, V) {
     rows.push({ p: [{ top: [NUM(Math.pow(it.k, it.n), C.gold), PW(it.L, it.m * it.n, C.teal)], bot: [S(it.j), PW(it.L, it.p, C.teal)] }], fs: 32, col: C.gold });
     rows.push({ p: [S(neg(it.c)), PW(it.L, it.e)], fs: 34, col: C.green });
   }
-  drawRows(A, rows, V);
+  ROWS.drawRows(A, rows, V);
 }
 const T_BR = {
   id: 'br', code: 'PE6', name: 'Brackets', sec: 6, q: 'Simplify', kind: 'slots',
@@ -579,7 +400,7 @@ function drawNeg3(A, it, V) {
     rows.push({ p: it.k === 1 ? [PW(it.a, it.n)] : [S(it.k), S('×'), PW(it.a, it.n)], fs: 32, col: C.gold });
     rows.push({ p: [qP(it.v)], fs: 34, col: C.green });
   }
-  drawRows(A, rows, V);
+  ROWS.drawRows(A, rows, V);
 }
 const T_NEG = {
   id: 'neg', code: 'PE7', name: 'Negative', sec: 7, q: 'Evaluate', kind: 'slots',
@@ -612,7 +433,7 @@ function drawWhich3(A, it, V) {
   else if (it.form === 'prodpow') { rows.push({ p: [{ open: true }, PW(x, it.m + ' + ' + it.n), { close: true, e: it.p }], fs: 32, col: C.gold }, { p: [PW(x, (it.m + it.n) * it.p)], fs: 34, col: C.green }); }
   else if (it.form === 'quotpow') { rows.push({ p: [{ open: true }, PW(x, it.m + ' − ' + it.n), { close: true, e: it.p }], fs: 32, col: C.gold }, { p: [PW(x, (it.m - it.n) * it.p)], fs: 34, col: C.green }); }
   else rows.push({ p: [S(it.sub === 'a' ? 'plus: no law' : 'different bases: no law')], fs: 30, col: C.gold });
-  drawRows(A, rows, V);
+  ROWS.drawRows(A, rows, V);
 }
 const T_WHICH = {
   id: 'which', code: 'PE3–5', name: 'Which law?', sec: 3, q: it => LV3_W.has(it.form) ? 'Which laws, in order?' : 'The exponents…', kind: 'choice', cols: 2,

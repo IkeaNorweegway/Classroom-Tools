@@ -1342,50 +1342,24 @@ const DRILL = (() => {
 })();
 /* ===== DRILL SHELL END ===== */
 
-
-/* ===================== PAGE: pictures and tabs ===================== */
-const { C, qHTML, fracHTML, mathHTML } = DRILL;
+/* ===== ROWS KIT START (shared by Powers, Equations, Polynomials, Linear Relations) =====
+   Lines of working, drawn in the stage and written as prompt HTML from the same parts.
+   A part: S('×') or S('3x²') text · PW(base, exp) a power · FR(n, d, negative) a stacked fraction · NUM(v) a number, in
+   brackets when negative after an operation · { top: parts, bot: parts } a stacked fraction of two rows ·
+   { open: true } … { close: true, e } brackets. Every + − × ÷ · = < > ≤ ≥ is its own part; a leading minus too.
+   row(A, cx, y, parts, fs, cls, col) one line · drawRows(A, [{ p, col }], V) a centred set (ask 1 row, wrong 2, done all)
+   · drawEq(A, [{ L, rel, R, op }], V, o) lines lined up on the relation sign · rowHTML(parts) the prompt.
+   For tests: while ROWS.log is an array, every line drawn is pushed to it as HTML. */
+const ROWS = (() => {
+const { C, fracHTML, mathHTML } = DRILL;
+const REL = ['=', '<', '>', '≤', '≥'];
+const api = { log: null };
 const SUP = s => '<sup>' + s + '</sup>';
 const neg = n => (n < 0 ? '−' : '') + Math.abs(n);
-const bH = b => b.letter ? '<i>' + b.s + '</i>' : b.s;
-const pH = (b, e) => bH(b) + (e === 1 ? '' : SUP(neg(e)));
-// A power drawn in SVG: base with a raised exponent.
-function pw(A, p, x, y, base, exp, a) {
-  a = Object.assign({ 'font-size': 40 }, a || {});
-  const fs = +a['font-size'], t = A.el('text', Object.assign({ x, y, 'text-anchor': 'middle', 'dominant-baseline': 'central', class: 'm', fill: C.text }, a), p);
-  const sp = (s, at) => { const e = A.el('tspan', at || {}, t); e.textContent = s; return e; };
-  String(base).split(/([a-z])/).forEach(s => { if (s) sp(s, /^[a-z]$/.test(s) ? { 'font-style': 'italic' } : {}); });
-  if (exp !== '' && exp != null) sp(String(exp), { dy: -fs * .42, 'font-size': fs * .62, fill: a.expFill || a.fill || C.text });
-  return t;
-}
-// A row of factor chips centred on cx. Returns the chip centres.
-function chipRow(A, p, cx, y, labels, o) {
-  o = o || {}; const n = labels.length, gap = 6, maxW = o.maxW || 560;
-  let w = Math.max(...labels.map(s => 18 + String(s).length * 14)); w = Math.min(w, (maxW - gap * (n - 1)) / n);
-  const fs = Math.min(24, w * .55), total = n * w + gap * (n - 1), xs = [];
-  labels.forEach((s, i) => {
-    const x = cx - total / 2 + i * (w + gap) + w / 2, col = Array.isArray(o.col) ? o.col[i] : (o.col || C.blue);
-    const g = A.el('g', { class: o.cls || null, style: o.cls ? 'animation-delay:' + (i * (o.step || 50)) + 'ms' : null }, p);
-    A.el('rect', { x: x - w / 2, y: y - 22, width: w, height: 44, rx: 9, fill: col, 'fill-opacity': .16, stroke: col, 'stroke-width': 2 }, g);
-    A.mtx(g, x, y + 1, s, { 'font-size': fs, fill: col });
-    xs.push(x);
-  });
-  return { xs, w };
-}
-const strike = (A, x, y, w) => A.el('path', { d: 'M' + (x - w / 2 + 4) + ' ' + (y + 18) + 'L' + (x + w / 2 - 4) + ' ' + (y - 18), stroke: C.red, 'stroke-width': 3, class: 'fade' }, A.svg);
-const done = V => V.phase === 'right' || V.phase === 'show';
-const valSlot = () => ['=', { k: 'v', label: 'value', wide: true }];
-const lawSlots = it => it.b.letter ? [{ h: '<i>' + it.b.s + '</i>' }, { k: 'e', sup: true, label: 'exponent' }] : [{ k: 'b', label: 'base' }, { k: 'e', sup: true, label: 'exponent' }];
-const lawAns = it => it.b.letter ? { e: Q.q(it.e) } : { b: Q.q(it.b.v), e: Q.q(it.e) };
-const TYPE_FIELDS = ['form', 'kind', 'shape', 'type', 'rep', 'ask', 'what', 'mode', 'rule', 'ans', 'useD', 'back', 'direct', 'flip', 'rat', 'idCol'];
-const defKey = it => TYPE_FIELDS.filter(k => typeof it[k] === 'string' || typeof it[k] === 'boolean').map(k => k + ':' + it[k]).join('|');
-const typeKey = (it, set, today) => set.has(it.form) ? it.form : today(it);
 const S = (s, col) => ({ s, col });
 const PW = (b, e, col, ecol) => ({ b: String(b), e: e === 1 || e == null ? null : (typeof e === 'number' ? neg(e) : e), col, ecol });
 const FR = (n, d, negative, e, col) => ({ n, d, neg: !!negative, e: e === 1 || e == null ? null : e, col });
 const NUM = (v, col) => ({ num: v, col });
-
-/* One row layout for every Level 3 picture. */
 function textW(A, s, fs) {
   const e = A.mtx(A.svg, -9999, -9999, s, { 'font-size': fs }); let w = 0;
   try { w = e.getComputedTextLength ? e.getComputedTextLength() : 0; } catch (x) { /* not rendered */ }
@@ -1443,7 +1417,7 @@ function bboxOf(gp, p, fs) {
   try { const b = gp.getBBox(); if (b && (b.width > 0 || b.height > 0)) return { x: b.x, y: b.y, width: b.width, height: b.height }; } catch (e) { /* fallback */ }
   return { x: -fs * .6, y: -fs * .6, width: fs * 1.2, height: fs * 1.2 };
 }
-const OPS = ['+', '−', '×', '÷', '·', '='];
+const OPS = ['+', '−', '×', '÷', '·', '=', '<', '>', '≤', '≥'];
 function hasStack(parts) {
   let st = false;
   const scan = ps => ps.forEach(p => { if (p.n != null || p.top != null) st = true; if (p.top) { scan(p.top); scan(p.bot); } if (p.eparts) scan(p.eparts); });
@@ -1491,7 +1465,7 @@ function drawParts(A, parent, parts, fs, dc) {
       return { gp, bb: bboxOf(gp, { s: '(' }, fs) };
     }
     const ps = ti ? sym(toks[ti - 1]) : null;
-    drawPart(A, gp, tok.part, fs, ps != null && ['+', '−', '×', '÷', '·'].indexOf(ps) >= 0, dc);
+    drawPart(A, gp, tok.part, fs, ps != null && isOp(ps) && REL.indexOf(ps) < 0, dc);
     return { gp, bb: bboxOf(gp, tok.part, fs) };
   });
   let x = 0;
@@ -1499,7 +1473,7 @@ function drawParts(A, parent, parts, fs, dc) {
   return x;
 }
 function row(A, cx, y, parts, fs, cls, col) {
-  fs = fs || 40;
+  fs = fs || 40; if (api.log) api.log.push(rowHTML(parts));
   const g = A.el('g', { class: cls || null }, A.svg), w = drawParts(A, g, parts, fs, col);
   const sc = w > 600 ? 600 / w : 1, rw = w * sc;
   let left = cx - rw / 2; left = Math.min(626 - rw, Math.max(14, left));
@@ -1518,7 +1492,7 @@ function drawRows(A, rows, V) {
   if (first + span + 30 > 396) first = 366 - span;
   let y = first;
   for (let i = 0; i < n; i++) {
-    if (i < show) row(A, 320, y, rows[i].p, fsOf(i), i ? (rows[i].cls || 'fade') : null, rows[i].col);
+    if (i < show) api.row(A, 320, y, rows[i].p, fsOf(i), i ? (rows[i].cls || 'fade') : null, rows[i].col);
     y += i < n - 1 ? gaps[i] : 0;
   }
 }
@@ -1530,7 +1504,7 @@ function htmlPart(p) {
   if (p.b != null) return powH(p.b, p.e) + (p.eparts ? '<sup>' + rowHTML(p.eparts) + '</sup>' : '');
   if (p.n != null) { const core = (p.neg ? '−' : '') + fracHTML(Math.abs(p.n), p.d); return p.e != null ? '(' + core + ')' + SUP(p.e) : core; }
   if (p.top != null) { const core = fracHTML(rowHTML(p.top), rowHTML(p.bot)); return p.e != null ? '(' + core + ')' + SUP(p.e) : core; }
-  if (p.s != null) return p.s;
+  if (p.s != null) return mathHTML(String(p.s).replace('<', '&lt;'));
   return '';
 }
 function rowHTML(parts) {
@@ -1546,8 +1520,8 @@ function rowHTML(parts) {
   parts.forEach((p, i) => {
     let s = htmlPart(p);
     const ps = i ? sym(parts[i - 1]) : null;
-    if (p.num != null && p.num < 0 && ps && OPS.indexOf(ps) >= 0 && ps !== '=') s = '(' + s + ')';
-    if (p.n != null && p.neg && p.e == null && ps && OPS.indexOf(ps) >= 0 && ps !== '=') s = '(' + s + ')';
+    if (p.num != null && p.num < 0 && ps && OPS.indexOf(ps) >= 0 && REL.indexOf(ps) < 0) s = '(' + s + ')';
+    if (p.n != null && p.neg && p.e == null && ps && OPS.indexOf(ps) >= 0 && REL.indexOf(ps) < 0) s = '(' + s + ')';
     if (i) {
       let sep = ' ';
       if (unary(i - 1)) sep = '';
@@ -1559,6 +1533,76 @@ function rowHTML(parts) {
   });
   return out;
 }
+// Lines of an equation or inequality, lined up on the relation sign, with what was done to both sides in a pill.
+// rows: [{ L, rel, R, op, col }]; L and R are parts, op is text such as '−2x' (what turned the row before into this one).
+// o: { y (first row), gap, fs, opx, left, right }. ask shows row 1, wrong rows 1 and 2, done every row.
+function drawEq(A, rows, V, o) {
+  o = Object.assign({ y: 70, gap: 72, fs: 36, left: 20, right: 520 }, o || {});
+  const n = rows.length, show = o.show != null ? o.show : V.phase === 'ask' ? 1 : V.phase === 'wrong' ? Math.min(2, n) : n;
+  const made = rows.map((r, i) => {
+    const g = A.el('g', { class: i ? 'fade' : null }, A.svg), col = r.col || (i === n - 1 && i ? C.green : null);
+    const gl = A.el('g', {}, g), gr = A.el('g', {}, g);
+    const wl = drawParts(A, gl, r.L, o.fs, col), wr = drawParts(A, gr, r.R, o.fs, col);
+    if (i < show && api.log) api.log.push(rowHTML(r.L.concat([S(r.rel || '=')], r.R)));
+    return { g, gl, gr, wl, wr, col };
+  });
+  const pad = o.fs * .62, WL = Math.max(...made.map(m => m.wl)), WR = Math.max(...made.map(m => m.wr));
+  const room = o.right - o.left, sc = Math.min(1, room / (WL + WR + 2 * pad)), x = (o.left + o.right) / 2 + (WL - WR) / 2 * sc;
+  made.forEach((m, i) => {
+    if (i >= show) { m.g.remove(); return; }
+    m.gl.setAttribute('transform', 'translate(' + (-pad - m.wl) + ',0)'); m.gr.setAttribute('transform', 'translate(' + pad + ',0)');
+    A.mtx(m.g, 0, 0, rows[i].rel || '=', { 'font-size': o.fs, fill: m.col || C.text });
+    m.g.setAttribute('transform', 'translate(' + x + ',' + (o.y + i * o.gap) + ') scale(' + sc + ')');
+    if (rows[i].op) {
+      const s = String(rows[i].op), w = 18 + s.length * 11, ox = o.opx || 572, oy = o.y + (i - .5) * o.gap, pg = A.el('g', { class: 'fade' }, A.svg);
+      A.el('rect', { x: ox - w / 2, y: oy - 16, width: w, height: 32, rx: 16, fill: '#2a2110', stroke: C.gold, 'stroke-width': 2 }, pg);
+      A.mtx(pg, ox, oy + 1, s, { 'font-size': 20, fill: C.gold });
+    }
+  });
+}
+Object.assign(api, { SUP, neg, S, PW, FR, NUM, textW, paren, drawParts, row, drawRows, drawEq, rowHTML, OPS, REL });
+return api;
+})();
+/* ===== ROWS KIT END ===== */
+
+
+/* ===================== PAGE: pictures and tabs ===================== */
+const { C, qHTML, fracHTML, mathHTML } = DRILL;
+const { SUP, neg, S, PW, FR, NUM, rowHTML } = ROWS;
+const bH = b => b.letter ? '<i>' + b.s + '</i>' : b.s;
+const pH = (b, e) => bH(b) + (e === 1 ? '' : SUP(neg(e)));
+// A power drawn in SVG: base with a raised exponent.
+function pw(A, p, x, y, base, exp, a) {
+  a = Object.assign({ 'font-size': 40 }, a || {});
+  const fs = +a['font-size'], t = A.el('text', Object.assign({ x, y, 'text-anchor': 'middle', 'dominant-baseline': 'central', class: 'm', fill: C.text }, a), p);
+  const sp = (s, at) => { const e = A.el('tspan', at || {}, t); e.textContent = s; return e; };
+  String(base).split(/([a-z])/).forEach(s => { if (s) sp(s, /^[a-z]$/.test(s) ? { 'font-style': 'italic' } : {}); });
+  if (exp !== '' && exp != null) sp(String(exp), { dy: -fs * .42, 'font-size': fs * .62, fill: a.expFill || a.fill || C.text });
+  return t;
+}
+// A row of factor chips centred on cx. Returns the chip centres.
+function chipRow(A, p, cx, y, labels, o) {
+  o = o || {}; const n = labels.length, gap = 6, maxW = o.maxW || 560;
+  let w = Math.max(...labels.map(s => 18 + String(s).length * 14)); w = Math.min(w, (maxW - gap * (n - 1)) / n);
+  const fs = Math.min(24, w * .55), total = n * w + gap * (n - 1), xs = [];
+  labels.forEach((s, i) => {
+    const x = cx - total / 2 + i * (w + gap) + w / 2, col = Array.isArray(o.col) ? o.col[i] : (o.col || C.blue);
+    const g = A.el('g', { class: o.cls || null, style: o.cls ? 'animation-delay:' + (i * (o.step || 50)) + 'ms' : null }, p);
+    A.el('rect', { x: x - w / 2, y: y - 22, width: w, height: 44, rx: 9, fill: col, 'fill-opacity': .16, stroke: col, 'stroke-width': 2 }, g);
+    A.mtx(g, x, y + 1, s, { 'font-size': fs, fill: col });
+    xs.push(x);
+  });
+  return { xs, w };
+}
+const strike = (A, x, y, w) => A.el('path', { d: 'M' + (x - w / 2 + 4) + ' ' + (y + 18) + 'L' + (x + w / 2 - 4) + ' ' + (y - 18), stroke: C.red, 'stroke-width': 3, class: 'fade' }, A.svg);
+const done = V => V.phase === 'right' || V.phase === 'show';
+const valSlot = () => ['=', { k: 'v', label: 'value', wide: true }];
+const lawSlots = it => it.b.letter ? [{ h: '<i>' + it.b.s + '</i>' }, { k: 'e', sup: true, label: 'exponent' }] : [{ k: 'b', label: 'base' }, { k: 'e', sup: true, label: 'exponent' }];
+const lawAns = it => it.b.letter ? { e: Q.q(it.e) } : { b: Q.q(it.b.v), e: Q.q(it.e) };
+const TYPE_FIELDS = ['form', 'kind', 'shape', 'type', 'rep', 'ask', 'what', 'mode', 'rule', 'ans', 'useD', 'back', 'direct', 'flip', 'rat', 'idCol'];
+const defKey = it => TYPE_FIELDS.filter(k => typeof it[k] === 'string' || typeof it[k] === 'boolean').map(k => k + ':' + it[k]).join('|');
+const typeKey = (it, set, today) => set.has(it.form) ? it.form : today(it);
+
 /* PE1 what a power means */
 const LV3_BASE = new Set(['minus', 'sum', 'coef', 'frac']);
 const baseTerm = t => t.f === 'neg' ? [S('−'), PW(t.a, t.n)] : [PW(t.f === 'paren' ? '(−' + t.a + ')' : t.a, t.n)];
@@ -1598,7 +1642,7 @@ function drawBase3(A, it, V) {
     rows.push({ p: factors, fs: 30, col: C.gold });
     rows.push({ p: [S('='), FR(Math.abs(it.v.n), it.v.d, it.v.n < 0)], fs: 34, col: C.green });
   }
-  drawRows(A, rows, V);
+  ROWS.drawRows(A, rows, V);
 }
 const T_BASE = {
   id: 'base', code: 'PE1', name: 'Base', sec: 1, q: 'Evaluate', kind: 'slots',
@@ -1663,7 +1707,7 @@ function drawZero3(A, it, V) {
     done = [S(1), S(it.op), S(1), S('×'), S(it.k), S('='), S(neg(it.v))];
   }
   rows.push({ p: hi, fs: 32 }, { p: done, fs: 32, col: C.green });
-  drawRows(A, rows, V);
+  ROWS.drawRows(A, rows, V);
 }
 function ladder(A, B, top, bottom, V, target) {
   const rows = [], h = Math.min(54, 330 / (top - bottom + 1)), y0 = 210 - (top - bottom) * h / 2;
@@ -1754,7 +1798,7 @@ function drawProd3(A, it, V) {
     rows.push({ p: [PW(it.b, it.r, C.gold), S('×'), PW(it.b, it.n)], fs: 32, col: C.gold });
     rows.push({ p: [PW(it.b, it.e)], fs: 34, col: C.green });
   }
-  drawRows(A, rows, V);
+  ROWS.drawRows(A, rows, V);
 }
 function prodSlots(it) { return it.form === 'miss' ? ['? =', { k: 'e', label: 'missing exponent' }] : it.form === 'rew' ? [{ h: String(it.b) }, { k: 'e', sup: true }] : it.form === 'coef' ? [{ k: 'c', label: 'number' }, { h: '<i>' + it.L + '</i>' }, { k: 'e', sup: true, label: 'exponent' }] : lawSlots(it); }
 const T_PROD = {
@@ -1790,7 +1834,7 @@ function drawQuot3(A, it, V) {
     rows.push({ p: [FR(Math.abs(it.k), Math.abs(it.j), negc, null), S('·'), { b: it.L, eparts: [NUM(it.m), S('−'), NUM(it.n)], col: C.teal }], fs: 32, col: C.text });
     rows.push({ p: [S(neg(it.c)), PW(it.L, it.e)], fs: 34, col: C.green });
   }
-  drawRows(A, rows, V);
+  ROWS.drawRows(A, rows, V);
 }
 const T_QUOT = {
   id: 'quot', code: 'PE4', name: 'Divide', sec: 4, q: it => it.form === 'miss' ? 'Missing exponent' : it.form === 'coef' ? 'Simplify' : 'One power', kind: 'slots',
@@ -1824,7 +1868,7 @@ function drawPow3(A, it, V) {
     rows.push({ p: [PW(it.b, it.r + ' × ' + it.n)], fs: 32, col: C.gold });
     rows.push({ p: [PW(it.b, it.e)], fs: 34, col: C.green });
   }
-  drawRows(A, rows, V);
+  ROWS.drawRows(A, rows, V);
 }
 const T_POW = {
   id: 'pow', code: 'PE5', name: 'Power of a power', sec: 5, q: it => it.form === 'miss' ? 'Missing exponent' : it.form === 'rew' ? 'One power of ' + it.b : 'One power', kind: 'slots',
@@ -1867,7 +1911,7 @@ function drawBr3(A, it, V) {
     rows.push({ p: [{ top: [NUM(Math.pow(it.k, it.n), C.gold), PW(it.L, it.m * it.n, C.teal)], bot: [S(it.j), PW(it.L, it.p, C.teal)] }], fs: 32, col: C.gold });
     rows.push({ p: [S(neg(it.c)), PW(it.L, it.e)], fs: 34, col: C.green });
   }
-  drawRows(A, rows, V);
+  ROWS.drawRows(A, rows, V);
 }
 const T_BR = {
   id: 'br', code: 'PE6', name: 'Brackets', sec: 6, q: 'Simplify', kind: 'slots',
@@ -1923,7 +1967,7 @@ function drawNeg3(A, it, V) {
     rows.push({ p: it.k === 1 ? [PW(it.a, it.n)] : [S(it.k), S('×'), PW(it.a, it.n)], fs: 32, col: C.gold });
     rows.push({ p: [qP(it.v)], fs: 34, col: C.green });
   }
-  drawRows(A, rows, V);
+  ROWS.drawRows(A, rows, V);
 }
 const T_NEG = {
   id: 'neg', code: 'PE7', name: 'Negative', sec: 7, q: 'Evaluate', kind: 'slots',
@@ -1956,7 +2000,7 @@ function drawWhich3(A, it, V) {
   else if (it.form === 'prodpow') { rows.push({ p: [{ open: true }, PW(x, it.m + ' + ' + it.n), { close: true, e: it.p }], fs: 32, col: C.gold }, { p: [PW(x, (it.m + it.n) * it.p)], fs: 34, col: C.green }); }
   else if (it.form === 'quotpow') { rows.push({ p: [{ open: true }, PW(x, it.m + ' − ' + it.n), { close: true, e: it.p }], fs: 32, col: C.gold }, { p: [PW(x, (it.m - it.n) * it.p)], fs: 34, col: C.green }); }
   else rows.push({ p: [S(it.sub === 'a' ? 'plus: no law' : 'different bases: no law')], fs: 30, col: C.gold });
-  drawRows(A, rows, V);
+  ROWS.drawRows(A, rows, V);
 }
 const T_WHICH = {
   id: 'which', code: 'PE3–5', name: 'Which law?', sec: 3, q: it => LV3_W.has(it.form) ? 'Which laws, in order?' : 'The exponents…', kind: 'choice', cols: 2,

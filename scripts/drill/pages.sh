@@ -15,6 +15,6 @@ name() { case $1 in
 esac; }
 # Science 7 and Social 9 pages go flat in public/materials and add the science kit (icon cards, arrows, sorting bins).
 dir() { case $1 in wp7|sc7|eco|pla|hea|str|ear|urb|ind|ww2|pwc|mec|gov|cit) echo ../../public/materials;; *) echo ../../public/materials/math-9/practice;; esac; }
-libs() { case $1 in wp9) echo wp.js;; wp7) echo sci.js sw.js;; sc7) echo sci.js sw.js sws.js;; eco|pla|hea|str|ear) echo sci.js;; urb|ind|ww2|pwc|mec|gov|cit) echo sci.js soc.js;; esac; }
+libs() { case $1 in pe|le|po|lr) echo rows.js;; wp9) echo wp.js;; wp7) echo sci.js sw.js;; sc7) echo sci.js sw.js sws.js;; eco|pla|hea|str|ear) echo sci.js;; urb|ind|ww2|pwc|mec|gov|cit) echo sci.js soc.js;; esac; }
 # Extra test parts (Social 9 adds its shared checks).
-tlibs() { case $1 in urb|ind|ww2|pwc|mec|gov|cit) echo test-soc.js;; esac; }
+tlibs() { case $1 in pe|le|po|lr) echo test-rows.js;; urb|ind|ww2|pwc|mec|gov|cit) echo test-soc.js;; esac; }
