@@ -2,14 +2,14 @@
 ## "The Sealed Gates" · the lines, step by step
 *Written 2026-11-30 for the build (board T-065). Goes with `math9-realm-ch5-design-v1.md`: the design has every check, answer, option, named error and hint; this file has the story lines around them, in step order, plus the feedback, "why" lines, praise and labels the build needs. Where both give a line, they match. Speaker `""` is the narrator. `{name}`, `{they}`, `{them}`, `{their}`, `{cat}` as in Chapters 1 to 4. A `/` between quoted lines means a new box. Narrator boxes stay under about 25 words.*
 
-**Design §14, open points 1–4: not answered by the teacher yet.** The script takes the design's first reading of each. Where each one lives, so it can be changed alone:
+**Design §14, points 1–4: decided by the teacher (2026-11-30).** All four keep the script as written:
 
-| Point | Taken here | To change it |
+| Point | Decision | Where it is |
 |---|---|---|
-| 1 The secret names M. as Orrin's apprentice | Kept, in this chapter | §15, "Taddeus's press" (three boxes, one Journal line) |
-| 2 Sefa's `watch` choice | Sefa is out by morning; Act III works for every save | §12, `watch` row, and §14, first `watch` line |
-| 3 Sefa's face | The `sefa` model's own tint; no line describes skin, hair or eyes | Nothing in the script; the voxel-people task only |
-| 4 `le4_both`, either route | Both accepted, and the success line says so | §8, the box after `le4_both` |
+| 1 The secret names M. as Orrin's apprentice | Not too early: kept in this chapter | §15, "Taddeus's press" (three boxes, one Journal line) |
+| 2 Sefa's `watch` choice | Does not close Sefa's path: Sefa is out by morning, and Act III works for every save | §12, `watch` row, and §14, first `watch` line |
+| 3 Sefa's face | Keep the `sefa` model's colouring; no line describes skin, hair or eyes | The voxel-people task only |
+| 4 `le4_both`, either route | A flip is not required: both accepted, and the success line says so | §8, the box after `le4_both` |
 
 **Choices made here that the design left open:**
 - **Sefa gives a name.** No one in the game has said it yet, so §12 has Sefa say it. The speaker label is "A grey-cloaked figure" until then, and "Sefa" after (flag `sefa_named`).

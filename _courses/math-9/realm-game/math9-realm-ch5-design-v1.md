@@ -411,11 +411,11 @@ Not recorded: the verify boxes, the test keys, "is 0 no solution?", "minus three
 
 ## 14. Open points
 
-Not blocking the script; the design takes the first reading of each. *2026-11-30: not answered yet. The script is written on these readings and says where each can be changed (top of the script).*
-1. **The secret** names M. as Orrin's apprentice in Taddeus's hand (§8). The bible has Orrin say only "was a student once". Is this the right chapter for it?
-2. **Sefa's `watch` choice** (§7): Sefa is out by morning, so Act III works for every save. Or should the choice close the path?
-3. **Sefa's face.** The hood is down for the first time. The voxel-people task needs a look, or takes the `sefa` model's tint as written.
-4. **Le4_both** accepts either route (with a flip or without). Keep, or ask for one?
+Points 1–4 decided by the teacher, 2026-11-30. All four keep the design as written; none is open.
+1. **The secret** names M. as Orrin's apprentice in Taddeus's hand (§8): not too early, kept in this chapter.
+2. **Sefa's `watch` choice** (§7) does not close the path: Sefa is out by morning, so Act III works for every save.
+3. **Sefa's face:** keep the `sefa` model's colouring (§10).
+4. **`le4_both`** does not require a flip: either route is accepted.
 5. **The latch** (§7, `rune5_zero`; found while writing the script): 0 also comes out if 2x is added instead of taken away (5x + 3 = 3), so that slip is not caught. Any latch that opens to 0 has this; kept, because the point is x = 0 as a solution, and `le2_both` catches the slip.
 
 **Next:** the build, from the script (`math9-realm-ch5-script-v1.md`, 2026-11-30).
