@@ -31,6 +31,9 @@ var hud_goal: Label
 var hud_buttons: HBoxContainer
 var say_box: PanelContainer
 var say_portrait
+var say_model = null          # the speaker's 3D model (when model_portraits is on), made on first use
+var say_model_box: Panel
+var model_portraits := false  # a game with model "look"s (Realm) shows the speaker's real model, not the drawn head
 var say_name: Label
 var say_text: RichTextLabel
 var say_actions: Container
@@ -318,6 +321,15 @@ func _build_say() -> void:
 	say_portrait = pic("portrait", 76)
 	say_portrait.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	row.add_child(say_portrait)
+	say_model_box = Panel.new()
+	var mb := _box(Color("#fbf3e6"), LINE, 38, 2, 0)
+	say_model_box.add_theme_stylebox_override("panel", mb)
+	say_model_box.custom_minimum_size = Vector2(76, 76)
+	say_model_box.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	say_model_box.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	say_model_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	say_model_box.visible = false
+	row.add_child(say_model_box)
 	var col := vbox(6)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(col)
@@ -343,7 +355,16 @@ func show_say(who_name: String, look: Dictionary, text: String, choices: Array) 
 	say_box.visible = true
 	say_name.text = who_name.to_upper()
 	say_name.visible = who_name != ""
-	say_portrait.visible = not look.is_empty()
+	var as_model := model_portraits and str(look.get("model", "")) != ""
+	say_portrait.visible = not look.is_empty() and not as_model
+	say_model_box.visible = as_model
+	if as_model:
+		if say_model == null:
+			say_model = load("res://engine/ui/model_view.gd").portrait(look, Vector2(76, 76))
+			say_model.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			say_model_box.add_child(say_model)
+		elif say_model.look != look:
+			say_model.set_look(look)
 	say_portrait.look = look
 	say_portrait.queue_redraw()
 	say_text.text = text

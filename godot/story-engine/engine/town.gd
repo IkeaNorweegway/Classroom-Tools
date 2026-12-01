@@ -76,6 +76,18 @@ var live                               # the live-shift runner (engine/live_shif
 var cutscene                           # the cut-scene runner (engine/cutscene.gd)
 var chamber                            # the puzzle-chamber runner (engine/chamber.gd)
 var _auto_wait := 0
+# Music (a game that has `music_dir` gets it; CEFL Town has none): one looping track at a time, crossfaded. The area cue plays
+# while you walk; a scene cue (a stack) takes over and hands back when the scene ends. Preference saved in the profile.
+const MUSIC_DB := -14.0
+const MUSIC_FADE := 1.0
+var _mus_players: Array = []
+var _mus_cur := -1                     # index of the player that holds the track now
+var _mus_playing := ""                 # the track that is playing (or fading in)
+var _mus_cue := ""                     # the cue in force (the last scene cue, else the area cue), also when muted
+var _mus_area := ""
+var _mus_scenes: Array = []
+var _mus_tween: Tween = null
+var _mus_btn: Button = null
 var _hold_seen := 0
 
 var S: Dictionary:
@@ -101,6 +113,7 @@ func start(def) -> void:
 	move_child(world, 0)
 	reduce_motion = _reduced_motion()
 	ui.reduce_motion = reduce_motion
+	ui.model_portraits = "model_portraits" in D and D.model_portraits
 	world.reduce_motion = reduce_motion
 	world.life_on = not debug or args.has("life")
 	world.interacted.connect(_on_interact)
@@ -121,11 +134,14 @@ func start(def) -> void:
 	ui.add_hud_button("Bag", open_bag)
 	ui.add_hud_button("Journal", open_journal)
 	ui.add_hud_button("Menu", open_menu)
+	if "music_dir" in D:
+		_mus_btn = ui.add_hud_button(_music_label(), toggle_music)
 	var prof = _load(_profile_path())
 	if prof is Dictionary and int(prof.get("v", 0)) == 1 and prof.has("name") and prof.has("look"):
 		P = prof
 	else:
 		P = {"v": 1, "name": "", "look": {"skin": 1, "hair": 0, "hair_style": 0, "shirt": 2, "pants": 0}}
+	_music_sync_button()
 	var saved = _load(_save_path())
 	if auto != "":
 		if args.has("resume") and _valid_game(saved):
@@ -137,6 +153,8 @@ func start(def) -> void:
 		new_game(nm, P.look, args.get("mode", "gentle"))
 		return
 	world.load_map(maps[D.start_map], D.start_at, "down")   # the town shows behind the title card
+	if "title_music" in D:
+		music(str(D.title_music))
 	_show_title(saved if _valid_game(saved) else null)
 
 
@@ -213,10 +231,17 @@ func _run_steps() -> void:
 			get_tree().quit()
 			return
 		var sp: PackedStringArray = str(steps[int(G.si)]).split(":", true, 1)
+		var depth := _mus_scenes.size()
+		if D.has_method("step_music"):   # a game's whole-step scene cue ("" for none)
+			var sc: String = D.step_music(sp[0])
+			if sc != "":
+				music_scene(sc)
 		if sp.size() > 1:
 			await D.call(sp[0], self, sp[1])
 		else:
 			await D.call(sp[0], self)
+		_mus_scenes.resize(depth)       # whatever the step left on, the area cue is back now
+		_music_sync()
 		G.si = int(G.si) + 1
 		save()
 	G.done = true
@@ -282,8 +307,13 @@ func _load(path: String) -> Variant:
 
 
 func _valid_game(g) -> bool:
-	return g is Dictionary and int(g.get("v", 0)) == 1 and g.get("mode") in ["gentle", "real"] and g.has("si") and g.has("x") \
-		and maps.has(g.get("map", "")) and Story.validate(g.get("S")) and (not D.has_method("validate") or D.validate(g.S))
+	if not (g is Dictionary and int(g.get("v", 0)) == 1 and g.get("mode") in ["gentle", "real"] and g.has("si") and g.has("x") \
+			and g.get("S") is Dictionary):
+		return false
+	var allowed: Dictionary = maps   # a game whose maps change with the story validates against its own map set
+	if D.has_method("maps_for"):
+		allowed = D.maps_for(g.S)
+	return allowed.has(g.get("map", "")) and Story.validate(g.get("S")) and (not D.has_method("validate") or D.validate(g.S))
 
 
 func save() -> void:
@@ -319,6 +349,10 @@ func _enter(id: String, at: Vector2i, dir: String, fade := true) -> void:
 		tw.tween_interval(0.12)                         # the next area builds its first squares under this
 		tw.tween_property(r, "modulate:a", 0.0, 0.3)
 		tw.tween_callback(r.queue_free)
+	if D.has_method("area_music"):   # "" keeps the current area cue (a room has no cue of its own)
+		var cue: String = D.area_music(id)
+		if cue != "":
+			music(cue)
 	_refresh()
 	save()
 	_goal_hit.emit("map:" + id)
@@ -422,6 +456,9 @@ func go(id: String, x: int, y: int, dir := "down") -> void:
 
 
 func _on_link(l: Dictionary) -> void:
+	if not maps.has(l.to):
+		push_warning("link to a map that does not exist here: %s" % l.to)
+		return
 	var m: MapData = maps[l.to]
 	if l.at == null:
 		_enter(l.to, m.arrive, "up")
@@ -1404,8 +1441,11 @@ func open_menu() -> void:
 		return
 	var v = await panel("Menu", func(body):
 		body.add_child(ui.label("%s · %s mode · %s played" % [P.name, G.mode.capitalize(), played_text()], "Muted")), [
-		["Report", "report", true], ["How to play", "help"], ["Start over", "restart"], ["Close", "close"]])
+		["Report", "report", true], ["How to play", "help"]] + ([["Music: " + ("on" if music_on() else "off"), "music"]] if "music_dir" in D else []) + [["Start over", "restart"], ["Close", "close"]])
 	match v:
+		"music":
+			toggle_music()
+			open_menu()
 		"report":
 			open_report()
 		"help":
@@ -1419,6 +1459,9 @@ func open_menu() -> void:
 
 
 func _reset_for_reload() -> void:
+	stop_music()
+	_mus_players.clear()
+	_mus_btn = null
 	G = {}
 	finished = false
 	goal_target = ""
@@ -1482,6 +1525,9 @@ func _log_name(l: Dictionary) -> String:
 
 func open_report() -> void:
 	var secs := report_sections()
+	var depth := _mus_scenes.size()
+	if "report_music" in D:
+		music_scene(str(D.report_music))
 	var v = await panel("Report", func(body):
 		body.add_child(ui.label("%s · %s · %s mode · %s played" % [P.name, D.title, G.mode.capitalize(), played_text()], "Muted"))
 		for s in secs:
@@ -1490,6 +1536,8 @@ func open_report() -> void:
 				body.add_child(ui.label(s.text))
 			for r in s.get("rows", []):
 				body.add_child(ui.rich("[b]%s[/b]   %s" % [r[0], r[1]])), [["Download report", "download", true], ["Close", "close"]], "For your teacher", true)
+	_mus_scenes.resize(depth)
+	_music_sync()
 	if v == "download":
 		var html := report_html()
 		if OS.has_feature("web"):
@@ -1768,3 +1816,108 @@ func _auto_summary() -> void:
 			f.close()
 	if args.has("quit"):
 		get_tree().quit()
+
+
+# ── Music ──
+func music_on() -> bool:
+	return not bool(P.get("music_off", false))
+
+
+func _music_label() -> String:
+	return "Music: " + ("on" if music_on() else "off")
+
+
+func _music_sync_button() -> void:
+	if _mus_btn != null:
+		_mus_btn.text = _music_label()
+
+
+func toggle_music() -> void:
+	P["music_off"] = music_on()
+	_music_sync_button()
+	_store(_profile_path(), P)
+	_music_sync()
+
+
+## The area cue: plays while you walk, until another area cue. `track` is a file name in the game's music_dir (no extension).
+func music(track: String, _loop := true) -> void:
+	_mus_area = track
+	_music_sync()
+
+
+## A scene cue takes over from the area cue; music_scene_end() hands back (the step runner also hands back when a step ends).
+func music_scene(track: String) -> void:
+	_mus_scenes.append(track)
+	_music_sync()
+
+
+func music_scene_end() -> void:
+	if not _mus_scenes.is_empty():
+		_mus_scenes.pop_back()
+	_music_sync()
+
+
+func stop_music() -> void:
+	_mus_area = ""
+	_mus_scenes.clear()
+	_mus_cue = ""
+	if _mus_tween != null:
+		_mus_tween.kill()
+	for p in _mus_players:
+		if is_instance_valid(p):
+			p.stop()
+	_mus_playing = ""
+	_mus_cur = -1
+
+
+func _music_audible() -> bool:
+	return DisplayServer.get_name() != "headless" and (auto == "" or args.has("music"))
+
+
+func _music_sync() -> void:
+	if D == null or not ("music_dir" in D):
+		return
+	var cue: String = _mus_scenes.back() if not _mus_scenes.is_empty() else _mus_area
+	if cue != _mus_cue:
+		_mus_cue = cue
+		if args.has("musiclog"):
+			print("[music] cue %s%s" % [cue if cue != "" else "(none)", "" if music_on() else " (muted)"])
+	if not _music_audible():
+		return
+	var want: String = cue if music_on() else ""
+	if want == _mus_playing:
+		return
+	_mus_playing = want
+	if _mus_players.is_empty():
+		for i in 2:
+			var pl := AudioStreamPlayer.new()
+			pl.name = "Music%d" % i
+			pl.volume_db = -80.0
+			add_child(pl)
+			_mus_players.append(pl)
+	var st = null
+	if want != "":
+		var path := "%s/%s.ogg" % [str(D.music_dir).trim_suffix("/"), want]
+		st = load(path) if ResourceLoader.exists(path) else null
+		if st == null:
+			push_warning("[music] track not found: " + path)
+			_mus_playing = ""
+	if st != null and "loop" in st:
+		st.loop = true
+	if _mus_tween != null:
+		_mus_tween.kill()
+	_mus_tween = create_tween().set_parallel(true)
+	var old: AudioStreamPlayer = _mus_players[_mus_cur] if _mus_cur >= 0 else null
+	var nxt := -1
+	if st != null:
+		nxt = 1 - _mus_cur if _mus_cur >= 0 else 0
+		var np: AudioStreamPlayer = _mus_players[nxt]
+		np.stop()
+		np.stream = st
+		np.volume_db = -80.0
+		np.play()
+		_mus_tween.tween_property(np, "volume_db", MUSIC_DB, MUSIC_FADE)
+	if old != null and old.playing:
+		_mus_tween.tween_property(old, "volume_db", -80.0, MUSIC_FADE)
+		_mus_tween.chain().tween_callback(old.stop)
+	_mus_cur = nxt
