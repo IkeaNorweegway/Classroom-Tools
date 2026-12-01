@@ -45,12 +45,16 @@
   /* top bar: name, concept tabs, notes link */
   .top { display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--edge); flex-shrink: 0; }
   .brand { display: flex; flex-direction: column; line-height: 1.15; flex-shrink: 0; }
+  .brand .bt { display: flex; align-items: baseline; gap: 7px; }
   .brand small { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); }
   .brand b { font-size: 17px; font-weight: 650; }
+  #total { color: var(--gold); font-size: 11px; font-weight: 700; letter-spacing: .02em; text-transform: none; white-space: nowrap; }
   .tabs { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; justify-content: center; }
   .tabs::-webkit-scrollbar { display: none; }
   .tab { flex-shrink: 0; min-height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px 14px; border: 1px solid var(--edge); border-radius: 12px; background: var(--panel2); font-weight: 650; font-size: 15px; line-height: 1.1; color: var(--muted); position: relative; }
   .tab small { font-size: 10px; font-weight: 700; letter-spacing: .08em; opacity: .75; }
+  .tab .tstars { color: var(--gold); letter-spacing: 0; opacity: 1; }
+  .tab[aria-selected="true"] .tstars { color: inherit; }
   .tab:hover { border-color: var(--blue); color: var(--text); }
   .tab[aria-selected="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
   .tab .star { position: absolute; top: 4px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
@@ -109,7 +113,12 @@
   .fb { display: flex; align-items: center; gap: 10px; min-height: 54px; font-size: 17px; font-weight: 600; }
   .fb .mark { font-size: 32px; font-weight: 800; width: 38px; text-align: center; flex-shrink: 0; }
   .fb.ok { color: var(--green); } .fb.bad { color: #ff9a90; } .fb.info { color: var(--muted); }
-  .dots { display: flex; gap: 7px; justify-content: center; margin-top: auto; padding-top: 4px; }
+  .rank { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; margin-top: auto; font-size: 14px; color: var(--muted); white-space: nowrap; }
+  .rank .lvb { min-width: 40px; height: 44px; padding: 0 6px; border: 1px solid var(--edge); border-radius: 10px; background: var(--panel2); color: var(--gold); font-size: 18px; line-height: 1; }
+  .rank .lvb[aria-pressed="true"] { border-color: var(--gold); }
+  .rank .lvb:disabled { opacity: .35; }
+  .rank .rtxt { overflow: hidden; text-overflow: ellipsis; }
+  .dots { display: flex; gap: 7px; justify-content: center; padding-top: 4px; }
   .dots span { width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--edge); }
   .dots span.now { border-color: var(--text); }
   .dots .g { background: var(--green); border-color: var(--green); }
@@ -118,6 +127,7 @@
   .done { text-align: center; display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
   .done .score { font-family: var(--math); font-size: 64px; line-height: 1; }
   .done .score small { font-size: 30px; color: var(--muted); }
+  .done .won { font-size: 18px; font-weight: 700; color: var(--gold); }
   .keypad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
   .keypad button { min-height: 46px; border: 1px solid var(--edge); border-radius: 10px; background: var(--stage); font-family: var(--math); font-size: 22px; }
 
@@ -138,6 +148,13 @@
     .top { padding: 5px 12px; } .tab, .notes { min-height: 42px; }
     .stage { padding: 8px; } .side { padding: 12px 14px; gap: 10px; }
     .prompt { font-size: 30px; } .slot { min-height: 50px; } .choice { min-height: 58px; } .btn { min-height: 48px; } .fb { min-height: 46px; }
+    .rank { min-height: 36px; } .rank .lvb { height: 36px; }
+  }
+  @media (max-height: 640px) {
+    .side { padding: 8px 12px; gap: 6px; }
+  }
+  @media (max-height: 560px) {
+    .side { padding: 6px 10px; gap: 4px; } .fb { min-height: 32px; } .btn { min-height: 44px; } .dots { padding-top: 0; }
   }
   @media (max-width: 760px) {
     html, body { height: auto; } body { overflow: auto; display: block; }
@@ -155,7 +172,7 @@
 <body>
 
 <header class="top">
-  <div class="brand"><small id="course"></small><b id="title"></b></div>
+  <div class="brand"><small id="course"></small><span class="bt"><b id="title"></b><small id="total"></small></span></div>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Skills"></nav>
   <a class="notes" id="notes" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg><span id="notesTxt"></span></a>
 </header>
@@ -174,6 +191,7 @@
     </div>
     <div class="fb" id="fb" aria-live="polite"></div>
     <div class="done" id="done" hidden></div>
+    <div class="rank" id="rank"></div>
     <div class="dots" id="dots" aria-label="This round"></div>
   </aside>
 </div>
@@ -352,9 +370,11 @@ const MODEL = (() => {
    A page gives PAGE = { key, course, title, notes, tabs: [TAB, …] } and calls DRILL.boot(PAGE).
    Optional: PAGE.sep (heading separator after "Section N", default —), PAGE.secText(tab) (the whole heading text
    for the 📖 link), PAGE.sans (prompts in the plain font, for science). TAB.cols (2 or 3) sets the choice grid.
+   PAGE.levels (2 or 3) turns on levels: a level opens when the one before it is done, and a star is earned with 9 of
+   10 first try. The first-try streak is kept per tab, counting only at the open level, so a lower level cannot break it.
    A TAB is one narrow skill:
      id, code (local outcome), name (1–2 words), sec (notes section number), q (short label above the prompt)
-     gen(n)                -> a new item (from MODEL); n is its place in the round (0–9), for a round that ramps up
+     gen(n, level)         -> a new item (from MODEL); n is its place in the round (0–9), level is 1–3 on a levelled page
      prompt(item)          -> HTML for the prompt (optional)
      kind: 'slots' | 'choice' | 'custom', or kind(item) -> one of those (a page that mixes typed and tap answers)
        slots(item)         -> ['y =', {k:'m', tint:'M'}, 'x +', {k:'b', tint:'B'}]   answer boxes inside the math
@@ -367,6 +387,8 @@ const MODEL = (() => {
      link(item)            -> {notes, sec, sep} for this item's 📖 link (optional; a tab whose items span topics)
      typeOf(item)          -> the question type, for weighting (optional; default: the item's form/kind/shape/... fields)
    Rounds are 10 items. A dot is green (first try), yellow (second try) or red (shown).
+   Stars: on a levelled page a round of 9 or 10 first try earns the level's star and opens the next level.
+   Streak: first-try rights in a row, counted only at the open level (a lower level cannot break it); the best is kept.
    Weighting: each question type has a score, saved per tab. A first-try right answer lowers it (to half weight at
    most), a miss or Show me raises it (to about 2.5× at most). Each new item is picked from 8 generated candidates
    by weight, so missed types come back more often and types answered right still appear, less often. */
@@ -375,12 +397,30 @@ const DRILL = (() => {
   const NS = 'http://www.w3.org/2000/svg';
   const RM = DEBUG || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const COARSE = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
-  const ROUND = 10;
+  const ROUND = 10, MASTER = 9;
   const C = { stage: '#0b0f17', grid: '#18212f', grid2: '#222d3e', axis: '#c9d3e1', tick: '#8d9bb0', text: '#f5f7fb', muted: '#a7b4c8',
     blue: '#58c4dd', yellow: '#f7d96f', teal: '#5cd0b3', gold: '#f0ac5f', green: '#83c167', red: '#fc6255', pink: '#ef7fc6', edge: '#263246', panel: '#151d2b' };
   let PAGE, tab, item, resp = {}, att = 0, resolved = false, marks = [], phase = 'ask', lastRes = null, gen = 0, timers = [], lastKey = '';
-  let save = { tab: null, best: {}, w: {} };
-  function load() { if (DEBUG) return; try { const s = JSON.parse(localStorage.getItem(PAGE.key) || 'null'); if (s && typeof s === 'object') save = Object.assign(save, s); if (!save.w || typeof save.w !== 'object') save.w = {}; } catch (e) { /* storage blocked */ } }
+  const blank = () => ({ v: 2, tab: null, best: {}, w: {}, lv: {}, stars: {}, bests: {}, streak: {} });
+  let save = blank();
+  // Saved data -> a save that is safe to use. Old saves (no v) of a levelled page: a best of 9 or 10 earns the first star.
+  function clean(raw, P) {
+    const s = blank(), obj = o => o && typeof o === 'object' && !Array.isArray(o) ? o : {};
+    const num = (x, lo, hi) => Number.isFinite(x) ? Math.min(hi, Math.max(lo, Math.floor(x))) : lo;
+    const r = obj(raw); s.tab = typeof r.tab === 'string' ? r.tab : null;
+    Object.keys(obj(r.w)).forEach(k => { const o = {}; Object.entries(obj(r.w[k])).forEach(([t, x]) => { if (Number.isFinite(x)) o[t] = Math.max(-1, Math.min(1.3, x)); }); s.w[k] = o; });
+    P.tabs.forEach(({ id }) => {
+      const b = num(obj(r.best)[id], 0, ROUND); if (b) s.best[id] = b;
+      const st = obj(obj(r.streak)[id]), c = num(st.c, 0, 1e6); s.streak[id] = { c, b: Math.max(c, num(st.b, 0, 1e6)) };
+      if (!P.levels) return;
+      s.stars[id] = r.v === 2 ? num(obj(r.stars)[id], 0, P.levels) : b >= MASTER ? 1 : 0;
+      const open = Math.min(P.levels, s.stars[id] + 1);
+      s.lv[id] = r.v === 2 ? num(obj(r.lv)[id], 1, open) : open;
+      s.bests[id] = {}; for (let n = 1; n <= P.levels; n++) { const x = num(obj(obj(r.bests)[id])[n], 0, ROUND); if (x) s.bests[id][n] = x; }
+    });
+    return s;
+  }
+  function load() { if (DEBUG) { save = clean(null, PAGE); return; } try { save = clean(JSON.parse(localStorage.getItem(PAGE.key) || 'null'), PAGE); } catch (e) { save = clean(null, PAGE); } }
   function store() { if (DEBUG) return; try { localStorage.setItem(PAGE.key, JSON.stringify(save)); } catch (e) { /* storage blocked */ } }
 
   /* ---------- SVG drawing kit ---------- */
@@ -539,25 +579,33 @@ const DRILL = (() => {
   }
 
   /* ---------- one item ---------- */
+  const level = () => PAGE.levels ? save.lv[tab.id] : 0;
+  const openLevel = () => Math.min(PAGE.levels, save.stars[tab.id] + 1);   // the highest level unlocked on this tab
+  const bestNow = () => PAGE.levels ? (save.bests[tab.id][level()] || 0) : (save.best[tab.id] || 0);
   /* ---------- weighting: missed question types come back more often ---------- */
   const TYPE_FIELDS = ['form', 'kind', 'shape', 'type', 'rep', 'ask', 'what', 'mode', 'rule', 'ans', 'useD', 'back', 'direct', 'flip', 'rat', 'idCol'];
   function keyOf(it) {
     if (tab.typeOf) return String(tab.typeOf(it));
     return TYPE_FIELDS.filter(k => typeof it[k] === 'string' || typeof it[k] === 'boolean').map(k => k + ':' + it[k]).join('|');
   }
-  const scores = () => (save.w[tab.id] = save.w[tab.id] || {});
+  const wKey = () => !PAGE.levels || level() === 2 ? tab.id : tab.id + '@' + level();
+  const scores = () => (save.w[wKey()] = save.w[wKey()] || {});
   const weightOf = k => Math.pow(2, scores()[k] || 0);
   function record(right) {
-    const s = scores(), k = item.__key; if (k == null) return;
-    s[k] = right ? Math.max(-1, (s[k] || 0) - .5) : Math.min(1.3, (s[k] || 0) + 1);
-    store();
+    if (!PAGE.levels || level() === openLevel()) {
+      const st = save.streak[tab.id] = save.streak[tab.id] || { c: 0, b: 0 };
+      if (right) { st.c += 1; st.b = Math.max(st.b, st.c); } else st.c = 0;
+    }
+    const s = scores(), k = item.__key;
+    if (k != null) s[k] = right ? Math.max(-1, (s[k] || 0) - .5) : Math.min(1.3, (s[k] || 0) + 1);
+    store(); rankLine();
   }
   function newItem(given) {
     let it = given, key = '';
     if (!it) {
       const cands = [];
-      for (let i = 0; i < 40 && cands.length < 8; i++) { const c = tab.gen(marks.length), k = JSON.stringify(c); if (k !== lastKey) cands.push(c); }
-      if (!cands.length) cands.push(tab.gen(marks.length));
+      for (let i = 0; i < 40 && cands.length < 8; i++) { const c = tab.gen(marks.length, level() || undefined), k = JSON.stringify(c); if (k !== lastKey) cands.push(c); }
+      if (!cands.length) cands.push(tab.gen(marks.length, level() || undefined));
       const ws = cands.map(c => weightOf(keyOf(c))), total = ws.reduce((a, b) => a + b, 0);
       let r = Q.rnd(0, 999999) / 1e6 * total, i = 0; while (i < cands.length - 1 && r >= ws[i]) { r -= ws[i]; i++; }
       it = cands[i]; key = JSON.stringify(it);
@@ -572,7 +620,7 @@ const DRILL = (() => {
     const plen = pr.textContent.length; pr.style.fontSize = plen > 24 ? '23px' : plen > 17 ? '27px' : '';
     buildAnswer(); setFb('', '');
     const bc = $('bCheck'); bc.textContent = 'Check'; bc.classList.remove('go'); $('bShow').disabled = false;
-    dots(); draw('ask', null, true);
+    dots(); rankLine(); draw('ask', null, true);
     const first = $('ans').querySelector('.slot');
     if (first && !COARSE) first.focus();
   }
@@ -637,20 +685,36 @@ const DRILL = (() => {
     setFb('info', 'Watch');
     draw('show', { ok: false, code: 'shown' }, true); afterResolve();
   }
-  function nextOrFinish() { if (marks.length >= ROUND) finish(); else newItem(); }
+  function nextOrFinish() { if (!$('done').hidden) return; if (marks.length >= ROUND) finish(); else newItem(); }
   function dots() {
     const d = $('dots'); d.innerHTML = '';
     for (let i = 0; i < ROUND; i++) { const s = document.createElement('span'); if (marks[i]) s.className = marks[i]; else if (i === marks.length) s.className = 'now'; d.appendChild(s); }
     d.setAttribute('aria-label', 'This round: ' + marks.filter(m => m === 'g').length + ' first try out of ' + marks.length);
   }
   function finish() {
-    const score = marks.filter(m => m === 'g').length;
-    save.best[tab.id] = Math.max(save.best[tab.id] || 0, score); store(); tabsBar();
+    const score = marks.filter(m => m === 'g').length, played = level();
+    let earned = false, newBest = false;
+    if (!PAGE.levels) {
+      const old = save.best[tab.id] || 0;
+      save.best[tab.id] = Math.max(old, score);
+      newBest = score > old && old > 0;
+    } else {
+      const bests = save.bests[tab.id], old = bests[played] || 0;
+      if (score > old) bests[played] = score;
+      newBest = score > old && old > 0;
+      if (score >= MASTER && played === openLevel() && save.stars[tab.id] < played) {
+        save.stars[tab.id] = played; earned = true;
+        if (played < PAGE.levels) save.lv[tab.id] = played + 1;
+      }
+    }
+    store(); tabsBar(); rankLine();
     $('askBox').hidden = true; $('ans').hidden = true; $('acts').hidden = true; $('fb').hidden = true;
     const i = PAGE.tabs.indexOf(tab), nx = PAGE.tabs[i + 1];
     const d = $('done'); d.hidden = false;
+    const won = earned ? '★ Level ' + played + ' done' : newBest ? 'New best!' : '';
     d.innerHTML = '<div class="score">' + score + '<small>/' + ROUND + '</small></div>' +
-      '<button type="button" class="btn primary" id="bAgain">↻ Again</button>' +
+      (won ? '<div class="won">' + won + '</div>' : '') +
+      '<button type="button" class="btn primary" id="bAgain">' + (earned && played < PAGE.levels ? 'Level ' + (played + 1) + ' →' : '↻ Again') + '</button>' +
       (nx ? '<button type="button" class="btn" id="bNextTab">' + nx.name + ' →</button>' : '') +
       (score < 7 ? '<a class="notes" style="justify-content:center" href="' + notesHref(linkOf()) + '" target="_blank" rel="noopener">📖 Notes §' + linkOf().sec + '</a>' : '');
     $('bAgain').onclick = () => setTab(tab.id);
@@ -663,15 +727,49 @@ const DRILL = (() => {
   const notesHref = t => (t.notes || PAGE.notes) + '#:~:text=' + encodeURIComponent(PAGE.secText ? PAGE.secText(t) : 'Section ' + t.sec + ' ' + (t.sep || PAGE.sep || '—'));
 
   /* ---------- tabs ---------- */
+  function rankLine() {
+    const r = $('rank'); if (!r) return;
+    r.innerHTML = '';
+    if (PAGE.levels) {
+      const stars = save.stars[tab.id] || 0, open = openLevel(), cur = level();
+      for (let n = 1; n <= PAGE.levels; n++) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'lvb';
+        b.textContent = n <= stars ? '★' : '☆';
+        b.disabled = n > open;
+        b.setAttribute('aria-pressed', n === cur ? 'true' : 'false');
+        b.setAttribute('aria-label', 'Level ' + n + (n > open ? ', locked' : n <= stars ? ', done' : ''));
+        b.onclick = () => setLevel(n);
+        r.appendChild(b);
+      }
+    }
+    const txt = document.createElement('span'); txt.className = 'rtxt';
+    const st = save.streak[tab.id] || { c: 0, b: 0 };
+    txt.textContent = 'Best ' + bestNow() + '/' + ROUND + ' · Streak ' + st.c + (st.b > st.c ? ' (best ' + st.b + ')' : '');
+    r.appendChild(txt);
+  }
+  function setLevel(n) {
+    if (PAGE.levels) {
+      if (n === level() && $('done').hidden) return;   // tapping the level you are on does not restart the round
+      const hi = DEBUG ? PAGE.levels : openLevel();
+      if (n >= 1 && n <= hi) { save.lv[tab.id] = n; store(); }
+    }
+    setTab(tab.id);
+  }
   function tabsBar() {
     const bar = $('tabs'); bar.innerHTML = '';
     PAGE.tabs.forEach(t => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', t === tab ? 'true' : 'false');
-      b.innerHTML = '<small>' + t.code + '</small>' + t.name + ((save.best[t.id] || 0) >= 8 ? '<span class="star" aria-label="8 or more"></span>' : '');
+      const stars = PAGE.levels ? (save.stars[t.id] || 0) : 0;
+      b.innerHTML = '<small>' + t.code + (stars ? ' <span class="tstars" aria-label="' + stars + (stars === 1 ? ' star' : ' stars') + '">' + '★'.repeat(stars) + '</span>' : '') + '</small>' + t.name +
+        (!PAGE.levels && (save.best[t.id] || 0) >= 8 ? '<span class="star" aria-label="8 or more"></span>' : '');
       b.addEventListener('click', () => setTab(t.id));
       bar.appendChild(b);
     });
+    const tot = $('total');
+    if (tot) tot.textContent = PAGE.levels
+      ? PAGE.tabs.reduce((a, t) => a + (save.stars[t.id] || 0), 0) + '/' + (PAGE.tabs.length * PAGE.levels) + ' ★'
+      : PAGE.tabs.reduce((a, t) => a + (save.best[t.id] || 0), 0) + '/' + (PAGE.tabs.length * ROUND);
   }
   function setNotes(t) {
     const n = $('notes'); n.href = notesHref(t); $('notesTxt').textContent = '§' + t.sec;
@@ -698,16 +796,240 @@ const DRILL = (() => {
       e.preventDefault(); check();
     });
     setTab(save.tab);
-    if (DEBUG) window.DRILL = { PAGE, MODEL: typeof MODEL !== 'undefined' ? MODEL : null, setTab, newItem, check, show,
+    if (DEBUG) window.DRILL = { PAGE, MODEL: typeof MODEL !== 'undefined' ? MODEL : null, setTab, setLevel, level, newItem, check, show,
+      clean: raw => clean(raw, PAGE), getSave: () => JSON.parse(JSON.stringify(save)), putSave: raw => { save = clean(raw, PAGE); setTab(save.tab); },
       fill: vals => { $('ans').querySelectorAll('.slot').forEach(inp => { inp.value = vals[inp.dataset.k] != null ? vals[inp.dataset.k] : ''; }); },
       pickChoice: v => { const b = [...$('ans').querySelectorAll('.choice')].find(x => x.dataset.v === String(v)); if (b) b.click(); },
       setResp: o => { Object.assign(resp, o); draw(phase, lastRes, false); },
       state: () => ({ tab: tab.id, item, att, resolved, marks: marks.slice(), phase, fb: $('fb').textContent, resp }),
-      keyOf: (it, t) => { const cur = tab; if (t) tab = t; try { return keyOf(it); } finally { tab = cur; } }, weights: () => Object.assign({}, scores()), resetWeights: () => { save.w[tab.id] = {}; }, setScore: (k, s) => { scores()[k] = s; } };
+      keyOf: (it, t) => { const cur = tab; if (t) tab = t; try { return keyOf(it); } finally { tab = cur; } }, weights: () => Object.assign({}, scores()), resetWeights: () => { save.w[wKey()] = {}; }, setScore: (k, s) => { scores()[k] = s; } };
   }
   return { boot, kindOf, C, el, tx, mtx, frac, mathHTML, fracHTML, qHTML };
 })();
 /* ===== DRILL SHELL END ===== */
+
+/* ===== ROWS KIT START (shared by Powers, Equations, Polynomials, Linear Relations, Circle Geometry, Measurement, Similarity) =====
+   Lines of working, drawn in the stage and written as prompt HTML from the same parts.
+   A part: S('×') or S('3x²') text · PW(base, exp) a power · FR(n, d, negative) a stacked fraction · NUM(v) a number, in
+   brackets when negative after an operation · { top: parts, bot: parts } a stacked fraction of two rows ·
+   { open: true } … { close: true, e } brackets. Every + − × ÷ · = < > ≤ ≥ is its own part; a leading minus too.
+   row(A, cx, y, parts, fs, cls, col) one line · drawRows(A, [{ p, col }], V) a centred set (ask 1 row, wrong 2, done all)
+   · drawEq(A, [{ L, rel, R, op }], V, o) lines lined up on the relation sign · rowHTML(parts) the prompt.
+   For tests: while ROWS.log is an array, every line drawn is pushed to it as HTML. */
+const ROWS = (() => {
+const { C, fracHTML, mathHTML } = DRILL;
+const REL = ['=', '<', '>', '≤', '≥'];
+const api = { log: null };
+const SUP = s => '<sup>' + s + '</sup>';
+const neg = n => (n < 0 ? '−' : '') + Math.abs(n);
+const S = (s, col) => ({ s, col });
+const PW = (b, e, col, ecol) => ({ b: String(b), e: e === 1 || e == null ? null : (typeof e === 'number' ? neg(e) : e), col, ecol });
+const FR = (n, d, negative, e, col) => ({ n, d, neg: !!negative, e: e === 1 || e == null ? null : e, col });
+const NUM = (v, col) => ({ num: v, col });
+function textW(A, s, fs) {
+  const e = A.mtx(A.svg, -9999, -9999, s, { 'font-size': fs }); let w = 0;
+  try { w = e.getComputedTextLength ? e.getComputedTextLength() : 0; } catch (x) { /* not rendered */ }
+  if (!w) w = String(s).length * fs * .55;
+  if (e.parentNode) e.parentNode.removeChild(e); return w;
+}
+function paren(A, g, x, y, H, dir, col) {
+  A.el('path', { d: 'M' + x + ' ' + (y - H / 2) + 'Q' + (x + dir * H * .34) + ' ' + y + ' ' + x + ' ' + (y + H / 2), stroke: col || C.text, 'stroke-width': 2.4, fill: 'none' }, g);
+}
+function drawSup(A, g, parts, fs, col, x, y) {
+  const gg = A.el('g', {}, g), w = drawParts(A, gg, parts, fs, col);
+  gg.setAttribute('transform', 'translate(' + x + ',' + y + ')');
+  return w;
+}
+function drawPart(A, g, p, fs, afterOp, dc) {
+  const col = p.col || dc || C.text;
+  if (p.num != null) {
+    const ns = neg(p.num), tw = textW(A, ns, fs);
+    if (p.num < 0 && afterOp) { A.mtx(g, -tw / 2 - fs * .18, 0, '(', { 'font-size': fs, fill: col }); A.mtx(g, 0, 0, ns, { 'font-size': fs, fill: col }); A.mtx(g, tw / 2 + fs * .18, 0, ')', { 'font-size': fs, fill: col }); }
+    else A.mtx(g, 0, 0, ns, { 'font-size': fs, fill: col });
+    return;
+  }
+  if (p.b != null) {
+    const bw = textW(A, p.b, fs);
+    A.mtx(g, 0, 0, p.b, { 'font-size': fs, fill: col, 'text-anchor': 'start' });
+    if (p.eparts) drawSup(A, g, p.eparts, fs * .62, p.ecol || col, bw + fs * .05, -fs * .42);
+    else if (p.e != null) A.mtx(g, bw + fs * .06, -fs * .42, String(p.e), { 'font-size': fs * .62, fill: p.ecol || col, 'text-anchor': 'start' });
+    return;
+  }
+  if (p.s != null) { A.mtx(g, 0, 0, p.s, { 'font-size': fs, fill: col }); return; }
+  if (p.n != null) {
+    const num = String(p.n), den = String(p.d), fw = Math.max(num.length, den.length) * fs * .55 + 8;
+    let left = -fw / 2;
+    if (p.neg) { A.mtx(g, left - fs * .5, 0, '−', { 'font-size': fs, fill: col }); left -= fs * .8; }
+    A.frac(g, 0, 0, num, den, { 'font-size': fs, fill: col });
+    const right = fw / 2;
+    if (p.e != null || (p.neg && afterOp)) {
+      paren(A, g, left - fs * .14, 0, fs * 2.45, -1, col); paren(A, g, right + fs * .14, 0, fs * 2.45, 1, col);
+    }
+    if (p.e != null) A.mtx(g, right + fs * .14 + fs * 2.45 * .17 + 4, -fs * .8, String(p.e), { 'font-size': fs * .62, fill: p.ecol || col, 'text-anchor': 'start' });
+    return;
+  }
+  if (p.top != null) {
+    const gt = A.el('g', {}, g), gb = A.el('g', {}, g);
+    const wt = drawParts(A, gt, p.top, fs * .8, dc), wb = drawParts(A, gb, p.bot, fs * .8, dc), w = Math.max(wt, wb);
+    gt.setAttribute('transform', 'translate(' + (-wt / 2) + ',' + (-fs * .72) + ')'); gb.setAttribute('transform', 'translate(' + (-wb / 2) + ',' + (fs * .72) + ')');
+    A.el('line', { x1: -w / 2 - 4, x2: w / 2 + 4, y1: 0, y2: 0, stroke: col, 'stroke-width': 2 }, g);
+    if (p.e != null) {
+      paren(A, g, -w / 2 - fs * .14, 0, fs * 2.6, -1, col); paren(A, g, w / 2 + fs * .14, 0, fs * 2.6, 1, col);
+      A.mtx(g, w / 2 + fs * .14 + fs * 2.6 * .17 + 4, -fs * .8, String(p.e), { 'font-size': fs * .62, fill: p.ecol || col, 'text-anchor': 'start' });
+    }
+  }
+}
+function bboxOf(gp, p, fs) {
+  try { const b = gp.getBBox(); if (b && (b.width > 0 || b.height > 0)) return { x: b.x, y: b.y, width: b.width, height: b.height }; } catch (e) { /* fallback */ }
+  return { x: -fs * .6, y: -fs * .6, width: fs * 1.2, height: fs * 1.2 };
+}
+const OPS = ['+', '−', '×', '÷', '·', '=', '<', '>', '≤', '≥'];
+function hasStack(parts) {
+  let st = false;
+  const scan = ps => ps.forEach(p => { if (p.n != null || p.top != null) st = true; if (p.top) { scan(p.top); scan(p.bot); } if (p.eparts) scan(p.eparts); });
+  scan(parts); return st;
+}
+function drawParts(A, parent, parts, fs, dc) {
+  const toks = [];
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i];
+    if (p.open) {
+      let depth = 1, j = i + 1;
+      while (j < parts.length && depth) { if (parts[j].open) depth++; else if (parts[j].close) depth--; j++; }
+      toks.push({ group: parts.slice(i + 1, j - 1), close: parts[j - 1] }); i = j - 1;
+    } else if (!p.close) toks.push({ part: p });
+  }
+  const sym = t => t.part && t.part.s;
+  const isOp = v => v != null && OPS.indexOf(v) >= 0;
+  const unaryMinus = i => {
+    if (sym(toks[i]) !== '−') return false;
+    if (i === 0) return true;
+    const q = sym(toks[i - 1]);
+    return q != null && OPS.indexOf(q) >= 0;
+  };
+  const gapAt = i => {
+    if (i === 0) return 0;
+    if (unaryMinus(i - 1)) return 2;
+    const a = sym(toks[i - 1]), b = sym(toks[i]);
+    return !isOp(a) && !isOp(b) ? 2 : fs * .28;
+  };
+  const gaps = toks.map((t, i) => gapAt(i));
+  const items = toks.map((tok, ti) => {
+    const gp = A.el('g', {}, parent);
+    if (tok.group) {
+      const gi = A.el('g', {}, gp), w = drawParts(A, gi, tok.group, fs, dc);
+      gi.setAttribute('transform', 'translate(' + (-w / 2) + ',0)');
+      const stack = hasStack(tok.group), H = stack ? fs * 2.5 : fs * 1.5, col = (tok.close && tok.close.col) || dc || C.text;
+      if (stack) { paren(A, gp, -w / 2 - fs * .14, 0, H, -1, col); paren(A, gp, w / 2 + fs * .14, 0, H, 1, col); }
+      else { A.mtx(gp, -w / 2 - fs * .16, 0, '(', { 'font-size': fs, fill: col }); A.mtx(gp, w / 2 + fs * .16, 0, ')', { 'font-size': fs, fill: col }); }
+      if (tok.close && tok.close.e != null) {
+        const e = typeof tok.close.e === 'number' ? neg(tok.close.e) : String(tok.close.e);
+        const x = stack ? w / 2 + fs * .14 + H * .17 + 4 : w / 2 + fs * .16 + textW(A, ')', fs) / 2 + 1;
+        const y = stack ? -H / 4 - fs * .31 : -fs * .48;
+        A.mtx(gp, x, y, e, { 'font-size': fs * .62, fill: tok.close.ecol || col, 'text-anchor': 'start' });
+      }
+      return { gp, bb: bboxOf(gp, { s: '(' }, fs) };
+    }
+    const ps = ti ? sym(toks[ti - 1]) : null;
+    drawPart(A, gp, tok.part, fs, ps != null && isOp(ps) && REL.indexOf(ps) < 0, dc);
+    return { gp, bb: bboxOf(gp, tok.part, fs) };
+  });
+  let x = 0;
+  items.forEach((it, i) => { x += i ? gaps[i] : 0; it.gp.setAttribute('transform', 'translate(' + (x - it.bb.x) + ',0)'); x += it.bb.width; });
+  return x;
+}
+function row(A, cx, y, parts, fs, cls, col) {
+  fs = fs || 40; if (api.log) api.log.push(rowHTML(parts));
+  const g = A.el('g', { class: cls || null }, A.svg), w = drawParts(A, g, parts, fs, col);
+  const sc = w > 600 ? 600 / w : 1, rw = w * sc;
+  let left = cx - rw / 2; left = Math.min(626 - rw, Math.max(14, left));
+  g.setAttribute('transform', 'translate(' + left + ',' + y + ') scale(' + sc + ')');
+  return rw;
+}
+function rowHasStack(parts) { return hasStack(parts); }
+function drawRows(A, rows, V) {
+  const n = rows.length, show = V.phase === 'ask' ? 1 : V.phase === 'wrong' ? Math.min(2, n) : n;
+  const fsOf = i => i === 0 ? 44 : i === 1 ? 34 : i === n - 1 ? 40 : 38;
+  const stack = rows.map(r => rowHasStack(r.p));
+  let gaps = []; for (let i = 1; i < n; i++) gaps.push(stack[i - 1] || stack[i] ? 112 : 88);
+  let span = gaps.reduce((a, b) => a + b, 0), first = 210 - span / 2;
+  if (n >= 4 && (first - 30 < 24 || 210 + span / 2 + 30 > 396)) { gaps = gaps.map(() => 80); span = 80 * (n - 1); first = 210 - span / 2; }
+  if (first - 30 < 24) first = 54;
+  if (first + span + 30 > 396) first = 366 - span;
+  let y = first;
+  for (let i = 0; i < n; i++) {
+    if (i < show) api.row(A, 320, y, rows[i].p, fsOf(i), i ? (rows[i].cls || 'fade') : null, rows[i].col);
+    y += i < n - 1 ? gaps[i] : 0;
+  }
+}
+function powH(base, e) { return mathHTML(String(base)) + (e != null && e !== 1 ? SUP(e) : ''); }
+function htmlPart(p) {
+  if (p.open) return '(';
+  if (p.close) return ')' + (p.eparts ? '<sup>' + rowHTML(p.eparts) + '</sup>' : p.e != null && p.e !== 1 ? SUP(p.e) : '');
+  if (p.num != null) return neg(p.num);
+  if (p.b != null) return powH(p.b, p.e) + (p.eparts ? '<sup>' + rowHTML(p.eparts) + '</sup>' : '');
+  if (p.n != null) { const core = (p.neg ? '−' : '') + fracHTML(Math.abs(p.n), p.d); return p.e != null ? '(' + core + ')' + SUP(p.e) : core; }
+  if (p.top != null) { const core = fracHTML(rowHTML(p.top), rowHTML(p.bot)); return p.e != null ? '(' + core + ')' + SUP(p.e) : core; }
+  if (p.s != null) return mathHTML(String(p.s).replace('<', '&lt;'));
+  return '';
+}
+function rowHTML(parts) {
+  const sym = p => p.s != null ? p.s : p.open ? '(' : p.close ? ')' : null;
+  const isOp = v => v != null && OPS.indexOf(v) >= 0;
+  const unary = i => {
+    if (sym(parts[i]) !== '−') return false;
+    if (i === 0) return true;
+    const q = sym(parts[i - 1]);
+    return q === '(' || q != null && OPS.indexOf(q) >= 0;
+  };
+  let out = '';
+  parts.forEach((p, i) => {
+    let s = htmlPart(p);
+    const ps = i ? sym(parts[i - 1]) : null;
+    if (p.num != null && p.num < 0 && ps && OPS.indexOf(ps) >= 0 && REL.indexOf(ps) < 0) s = '(' + s + ')';
+    if (p.n != null && p.neg && p.e == null && ps && OPS.indexOf(ps) >= 0 && REL.indexOf(ps) < 0) s = '(' + s + ')';
+    if (i) {
+      let sep = ' ';
+      if (unary(i - 1)) sep = '';
+      else if (parts[i - 1].open || p.close) sep = '';
+      else if (!isOp(sym(parts[i - 1])) && !isOp(sym(p))) sep = '';
+      out += sep;
+    }
+    out += s;
+  });
+  return out;
+}
+// Lines of an equation or inequality, lined up on the relation sign, with what was done to both sides in a pill.
+// rows: [{ L, rel, R, op, col }]; L and R are parts, op is text such as '−2x' (what turned the row before into this one).
+// o: { y (first row), gap, fs, opx, left, right }. ask shows row 1, wrong rows 1 and 2, done every row.
+function drawEq(A, rows, V, o) {
+  o = Object.assign({ y: 70, gap: 72, fs: 36, left: 20, right: 520 }, o || {});
+  const n = rows.length, show = o.show != null ? o.show : V.phase === 'ask' ? 1 : V.phase === 'wrong' ? Math.min(2, n) : n;
+  const made = rows.map((r, i) => {
+    const g = A.el('g', { class: i ? 'fade' : null }, A.svg), col = r.col || (i === n - 1 && i ? C.green : null);
+    const gl = A.el('g', {}, g), gr = A.el('g', {}, g);
+    const wl = drawParts(A, gl, r.L, o.fs, col), wr = drawParts(A, gr, r.R, o.fs, col);
+    if (i < show && api.log) api.log.push(rowHTML(r.L.concat([S(r.rel || '=')], r.R)));
+    return { g, gl, gr, wl, wr, col };
+  });
+  const pad = o.fs * .62, WL = Math.max(...made.map(m => m.wl)), WR = Math.max(...made.map(m => m.wr));
+  const room = o.right - o.left, sc = Math.min(1, room / (WL + WR + 2 * pad)), x = (o.left + o.right) / 2 + (WL - WR) / 2 * sc;
+  made.forEach((m, i) => {
+    if (i >= show) { m.g.remove(); return; }
+    m.gl.setAttribute('transform', 'translate(' + (-pad - m.wl) + ',0)'); m.gr.setAttribute('transform', 'translate(' + pad + ',0)');
+    A.mtx(m.g, 0, 0, rows[i].rel || '=', { 'font-size': o.fs, fill: m.col || C.text });
+    m.g.setAttribute('transform', 'translate(' + x + ',' + (o.y + i * o.gap) + ') scale(' + sc + ')');
+    if (rows[i].op) {
+      const s = String(rows[i].op), w = 18 + s.length * 11, ox = o.opx || 572, oy = o.y + (i - .5) * o.gap, pg = A.el('g', { class: 'fade' }, A.svg);
+      A.el('rect', { x: ox - w / 2, y: oy - 16, width: w, height: 32, rx: 16, fill: '#2a2110', stroke: C.gold, 'stroke-width': 2 }, pg);
+      A.mtx(pg, ox, oy + 1, s, { 'font-size': 20, fill: C.gold });
+    }
+  });
+}
+Object.assign(api, { SUP, neg, S, PW, FR, NUM, textW, paren, drawParts, row, drawRows, drawEq, rowHTML, OPS, REL });
+return api;
+})();
+/* ===== ROWS KIT END ===== */
 
 
 /* ===================== PAGE: pictures and tabs ===================== */

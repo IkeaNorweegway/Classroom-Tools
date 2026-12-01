@@ -18,6 +18,14 @@
    Named mistakes: degree read from the first term or the coefficient, terms counted wrong, constant sign,
    leading coefficient from the first-written term, unlike terms combined, the minus applied to the first term
    only or not at all, x · x = x, the outside term on the first term only, the middle term dropped or half added.
+   Three levels per tab. Level 1 is small positive numbers and one clear idea; Level 2 is the original set;
+   Level 3 adds unsimplified expressions, mixed letters and missing parts, with the working drawn a row at a time:
+     PO1 Parts        L1: degree 1–2, 2–3 terms in order. L3: simplify first — cancelling like terms, then the degree, count, constant or leading coefficient
+     PO2 Like terms   L1: 3–4 positive terms on two neighbouring exponents. L3: algebra tiles, x and y together, or a hidden coefficient
+     PO3 Add          L1: two terms in each bracket, the same exponents. L3: k(A) + m(B), a perimeter, or a missing polynomial
+     PO4 Subtract     L1: two terms in each bracket, the same exponents. L3: k(A) − m(B), three brackets, or a missing polynomial
+     PO5 Monomial ×   L1: a number or x–3x times a linear bracket. L3: a three-term monomial product, two brackets, or a cut corner
+     PO6 Binomial ×   L1: (x + a)(x + b), 1–9. L3: a square, two coefficients, k outside, or a subtracted bracket
    Model: integer coefficients. ?debug=1 puts DRILL (and MODEL) on window, turns off saving and motion.
    ===================================================================== -->
 <style>
@@ -45,12 +53,16 @@
   /* top bar: name, concept tabs, notes link */
   .top { display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--edge); flex-shrink: 0; }
   .brand { display: flex; flex-direction: column; line-height: 1.15; flex-shrink: 0; }
+  .brand .bt { display: flex; align-items: baseline; gap: 7px; }
   .brand small { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); }
   .brand b { font-size: 17px; font-weight: 650; }
+  #total { color: var(--gold); font-size: 11px; font-weight: 700; letter-spacing: .02em; text-transform: none; white-space: nowrap; }
   .tabs { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; justify-content: center; }
   .tabs::-webkit-scrollbar { display: none; }
   .tab { flex-shrink: 0; min-height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px 14px; border: 1px solid var(--edge); border-radius: 12px; background: var(--panel2); font-weight: 650; font-size: 15px; line-height: 1.1; color: var(--muted); position: relative; }
   .tab small { font-size: 10px; font-weight: 700; letter-spacing: .08em; opacity: .75; }
+  .tab .tstars { color: var(--gold); letter-spacing: 0; opacity: 1; }
+  .tab[aria-selected="true"] .tstars { color: inherit; }
   .tab:hover { border-color: var(--blue); color: var(--text); }
   .tab[aria-selected="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
   .tab .star { position: absolute; top: 4px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
@@ -109,7 +121,12 @@
   .fb { display: flex; align-items: center; gap: 10px; min-height: 54px; font-size: 17px; font-weight: 600; }
   .fb .mark { font-size: 32px; font-weight: 800; width: 38px; text-align: center; flex-shrink: 0; }
   .fb.ok { color: var(--green); } .fb.bad { color: #ff9a90; } .fb.info { color: var(--muted); }
-  .dots { display: flex; gap: 7px; justify-content: center; margin-top: auto; padding-top: 4px; }
+  .rank { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; margin-top: auto; font-size: 14px; color: var(--muted); white-space: nowrap; }
+  .rank .lvb { min-width: 40px; height: 44px; padding: 0 6px; border: 1px solid var(--edge); border-radius: 10px; background: var(--panel2); color: var(--gold); font-size: 18px; line-height: 1; }
+  .rank .lvb[aria-pressed="true"] { border-color: var(--gold); }
+  .rank .lvb:disabled { opacity: .35; }
+  .rank .rtxt { overflow: hidden; text-overflow: ellipsis; }
+  .dots { display: flex; gap: 7px; justify-content: center; padding-top: 4px; }
   .dots span { width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--edge); }
   .dots span.now { border-color: var(--text); }
   .dots .g { background: var(--green); border-color: var(--green); }
@@ -118,6 +135,7 @@
   .done { text-align: center; display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
   .done .score { font-family: var(--math); font-size: 64px; line-height: 1; }
   .done .score small { font-size: 30px; color: var(--muted); }
+  .done .won { font-size: 18px; font-weight: 700; color: var(--gold); }
   .keypad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
   .keypad button { min-height: 46px; border: 1px solid var(--edge); border-radius: 10px; background: var(--stage); font-family: var(--math); font-size: 22px; }
 
@@ -138,6 +156,13 @@
     .top { padding: 5px 12px; } .tab, .notes { min-height: 42px; }
     .stage { padding: 8px; } .side { padding: 12px 14px; gap: 10px; }
     .prompt { font-size: 30px; } .slot { min-height: 50px; } .choice { min-height: 58px; } .btn { min-height: 48px; } .fb { min-height: 46px; }
+    .rank { min-height: 36px; } .rank .lvb { height: 36px; }
+  }
+  @media (max-height: 640px) {
+    .side { padding: 8px 12px; gap: 6px; }
+  }
+  @media (max-height: 560px) {
+    .side { padding: 6px 10px; gap: 4px; } .fb { min-height: 32px; } .btn { min-height: 44px; } .dots { padding-top: 0; }
   }
   @media (max-width: 760px) {
     html, body { height: auto; } body { overflow: auto; display: block; }
@@ -155,7 +180,7 @@
 <body>
 
 <header class="top">
-  <div class="brand"><small id="course"></small><b id="title"></b></div>
+  <div class="brand"><small id="course"></small><span class="bt"><b id="title"></b><small id="total"></small></span></div>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Skills"></nav>
   <a class="notes" id="notes" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg><span id="notesTxt"></span></a>
 </header>
@@ -174,6 +199,7 @@
     </div>
     <div class="fb" id="fb" aria-live="polite"></div>
     <div class="done" id="done" hidden></div>
+    <div class="rank" id="rank"></div>
     <div class="dots" id="dots" aria-label="This round"></div>
   </aside>
 </div>
@@ -226,6 +252,7 @@ const MODEL = (() => {
   const fromTerms = ts => ts.reduce((p, t) => { p[t.e] += t.c; return p; }, Z());
   const addP = (a, b) => a.map((v, i) => v + b[i]);
   const subP = (a, b) => a.map((v, i) => v - b[i]);
+  const mulP = (a, b) => { const o = Z(); for (let i = 0; i < 4; i++) for (let j = 0; i + j < 4; j++) o[i + j] += a[i] * b[j]; return o; };
   const sameP = (a, r) => [0, 1, 2, 3].every(i => eq(r['c' + i] || q(0), a[i]));
   const toResp = p => ({ c0: q(p[0]), c1: q(p[1]), c2: q(p[2]), c3: q(p[3]) });
   const degree = ts => Math.max(...ts.map(t => t.e));
@@ -236,11 +263,15 @@ const MODEL = (() => {
     return es.sort((a, b) => b - a).map(e => ({ c: nz(-k, k), e }));
   }
   const absSum = ts => ts.reduce((p, t) => { p[t.e] += Math.abs(t.c); return p; }, Z());
+  const pTerms = p => [3, 2, 1, 0].filter(e => p[e]).map(e => ({ c: p[e], e }));
+  const nstr = n => (n < 0 ? '−' : '') + Math.abs(n);
 
   /* PO1 parts: degree, number of terms, constant, leading coefficient, a coefficient */
-  function genParts() {
-    const D = rnd(1, 3), n = rnd(Math.min(2, D + 1), Math.min(4, D + 1));
-    let ts = terms(n, D, 9, true);
+  function genParts(n, lv = 2) {
+    if (lv === 1) return genParts1();
+    if (lv === 3) return genParts3();
+    const D = rnd(1, 3), cnt = rnd(Math.min(2, D + 1), Math.min(4, D + 1));
+    let ts = terms(cnt, D, 9, true);
     const kind = pick(['degree', 'degree', 'terms', 'constant', 'lead', 'lead', 'coef']);
     if (kind === 'constant' && !ts.some(t => t.e === 0)) ts[ts.length - 1] = { c: nz(-9, 9), e: 0 };
     if (chance(.4) && ts.length > 1) { const s = ts.slice(1).concat(ts[0]); ts = s; }   // highest term not written first
@@ -248,11 +279,112 @@ const MODEL = (() => {
     if (kind === 'coef') { const withX = ts.filter(t => t.e > 0); it.k = pick(withX).e; }
     return it;
   }
+  function genParts1() {
+    const D = rnd(1, 2), n = rnd(2, Math.min(3, D + 1));
+    const ts = terms(n, D, 9, true);
+    const kind = pick(['degree', 'degree', 'terms', 'constant', 'lead', 'lead', 'coef']);
+    if (kind === 'constant' && !ts.some(t => t.e === 0)) ts[ts.length - 1] = { c: nz(-9, 9), e: 0 };
+    const it = { ts, kind };
+    if (kind === 'coef') { const withX = ts.filter(t => t.e > 0); it.k = pick(withX).e; }
+    return it;
+  }
+  const kindOfForm = { udegree: 'degree', uterms: 'terms', uconst: 'constant', ulead: 'lead' };
+  function genParts3() {
+    const form = pick(['udegree', 'uterms', 'uconst', 'ulead']), kind = kindOfForm[form], cancel = chance(.5);
+    for (;;) {
+      const n = rnd(4, 6);
+      let ts;
+      if (form === 'udegree') {
+        if (cancel) {
+          const c = nz(-9, 9);
+          ts = [{ c, e: 2 }, { c: -c, e: 2 }];
+          for (let i = 2; i < n; i++) ts.push({ c: nz(-9, 9), e: rnd(0, 1) });
+        } else {
+          const c1 = nz(-9, 9); let c2; do { c2 = nz(-9, 9); } while (c2 === -c1);
+          ts = [{ c: c1, e: 2 }, { c: c2, e: 2 }];
+          for (let i = 2; i < n; i++) ts.push({ c: nz(-9, 9), e: rnd(0, 1) });
+        }
+        ts = shuffle(ts);
+        const p = fromTerms(ts);
+        if (!p.some(v => v)) continue;
+        if (cancel ? p[2] !== 0 || p[1] === 0 : p[2] === 0) continue;
+        return { ts, kind, form, p };
+      }
+      if (form === 'uterms') {
+        let ce = null;
+        if (cancel) {
+          ce = pick([0, 1]);
+          const c = nz(-9, 9);
+          ts = [{ c, e: ce }, { c: -c, e: ce }];
+          for (let i = 2; i < n; i++) ts.push({ c: nz(-9, 9), e: ce === 1 ? pick([0, 2]) : pick([1, 2]) });
+        } else {
+          ts = [];
+          for (let i = 0; i < n; i++) ts.push({ c: nz(-9, 9), e: rnd(0, 2) });
+        }
+        ts = shuffle(ts);
+        const p = fromTerms(ts), cnt = p.filter(v => v).length;
+        if (cnt < 1 || cnt > 3 || !p.some(v => v)) continue;
+        if (cancel ? p[ce] !== 0 : p[0] === 0 || p[1] === 0) continue;
+        return { ts, kind, form, p };
+      }
+      if (form === 'uconst') {
+        const c1 = nz(-9, 9); let c2; do { c2 = nz(-9, 9); } while (c2 === c1 || c1 + c2 === 0);
+        ts = [{ c: c1, e: 0 }, { c: c2, e: 0 }];
+        for (let i = 2; i < n; i++) ts.push({ c: nz(-9, 9), e: pick([1, 2]) });
+        ts = shuffle(ts);
+        const p = fromTerms(ts);
+        if (p[0] === 0 || !p.some(v => v)) continue;
+        return { ts, kind, form, p };
+      }
+      if (cancel) {
+        const c = nz(-9, 9);
+        ts = [{ c, e: 2 }, { c: -c, e: 2 }];
+        const d1 = nz(-9, 9); let d2; do { d2 = nz(-9, 9); } while (d1 + d2 === 0);
+        ts.push({ c: d1, e: 1 }, { c: d2, e: 1 });
+        for (let i = 4; i < n; i++) ts.push({ c: nz(-9, 9), e: 0 });
+      } else {
+        const c1 = nz(-9, 9); let c2; do { c2 = nz(-9, 9); } while (c2 === -c1);
+        ts = [{ c: c1, e: 2 }, { c: c2, e: 2 }];
+        for (let i = 2; i < n; i++) ts.push({ c: nz(-9, 9), e: rnd(0, 1) });
+      }
+      ts = shuffle(ts);
+      const p = fromTerms(ts);
+      if (!p.some(v => v)) continue;
+      if (cancel ? p[2] !== 0 || p[1] === 0 : p[2] === 0) continue;
+      return { ts, kind, form, p };
+    }
+  }
   function partsAnswer(it) {
-    const ts = it.ts, top = ts.reduce((a, t) => t.e > a.e ? t : a);
+    const ts = it.p ? pTerms(it.p) : it.ts, top = ts.reduce((a, t) => t.e > a.e ? t : a);
     return { degree: top.e, terms: ts.length, constant: (ts.find(t => t.e === 0) || { c: 0 }).c, lead: top.c, coef: it.k ? ts.find(t => t.e === it.k).c : null }[it.kind];
   }
+  function checkParts3(it, r) {
+    const want = partsAnswer(it), v = r.n, p = it.p;
+    if (eq(v, want)) return { ok: true };
+    if (it.form === 'udegree') {
+      if (p[2] === 0 && eq(v, 2)) return { code: 'cancel', cue: 'Simplify first: x² cancels' };
+      if (eq(v, p.filter(x => x).length)) return { code: 'count', cue: 'Degree is an exponent, not a count' };
+      return { code: 'other', cue: 'Simplify, then the highest exponent' };
+    }
+    if (it.form === 'uterms') {
+      if (eq(v, it.ts.length)) return { code: 'written', cue: 'Collect like terms first' };
+      if ((p[0] === 0 || p[1] === 0) && eq(v, want + 1)) return { code: 'pair', cue: 'A pair that cancels is gone' };
+      return { code: 'other', cue: 'Simplify, then count' };
+    }
+    if (it.form === 'uconst') {
+      const cs = it.ts.filter(t => t.e === 0);
+      if (eq(v, cs[0].c) || eq(v, cs[1].c)) return { code: 'one', cue: 'Add both constants' };
+      if (eq(v, -want)) return { code: 'sign', cue: 'Keep its sign' };
+      return { code: 'other', cue: 'Collect the numbers' };
+    }
+    const xs = it.ts.filter(t => t.e === 2);
+    if (xs.length > 1 && eq(v, xs[0].c)) return { code: 'onex', cue: 'Collect the like terms first' };
+    if (eq(v, it.ts[0].c)) return { code: 'first', cue: 'Leading = highest degree term' };
+    if (eq(v, -want)) return { code: 'sign', cue: 'Keep its sign' };
+    return { code: 'other', cue: 'Simplify, then the highest degree' };
+  }
   function checkParts(it, r) {
+    if (it.form) return checkParts3(it, r);
     const want = partsAnswer(it), v = r.n, ts = it.ts, top = ts.reduce((a, t) => t.e > a.e ? t : a);
     if (eq(v, want)) return { ok: true };
     if (it.kind === 'degree') {
@@ -281,7 +413,9 @@ const MODEL = (() => {
   }
 
   /* PO2 like terms (one expression) and PO3 add (two brackets). Degree 2 at most; small numbers for tiles. */
-  function genLike() {
+  function genLike(n, lv = 2) {
+    if (lv === 1) return genLike1();
+    if (lv === 3) return genLike3();
     for (;;) {
       const n = rnd(4, 6), ts = [];
       for (let i = 0; i < n; i++) ts.push({ c: nz(-4, 4), e: pick([0, 1, 2]) });
@@ -291,14 +425,155 @@ const MODEL = (() => {
       return { groups: [ts], p };
     }
   }
-  function genAdd() {
+  function genLike1() {
+    for (;;) {
+      const pair = pick([[0, 1], [1, 2]]), n = rnd(3, 4), ts = [];
+      for (let i = 0; i < n; i++) ts.push({ c: rnd(1, 5), e: pick(pair) });
+      if (new Set(ts.map(t => t.e)).size !== 2) continue;
+      if (ts.reduce((s, t) => s + t.c, 0) > 18) continue;
+      return { groups: [ts], p: fromTerms(ts) };
+    }
+  }
+  function genLike3() {
+    const form = pick(['tiles', 'xy', 'miss']);
+    if (form === 'tiles') {
+      for (;;) {
+        const n = rnd(4, 6), ts = [];
+        [2, 1, 0].forEach(e => ts.push({ c: nz(-4, 4), e }));
+        for (let i = 3; i < n; i++) ts.push({ c: nz(-4, 4), e: pick([0, 1, 2]) });
+        if (![0, 1, 2].every(e => ts.some(t => t.e === e))) continue;
+        if (![0, 1, 2].some(e => ts.some(t => t.e === e && t.c > 0) && ts.some(t => t.e === e && t.c < 0))) continue;
+        const tiles = ts.reduce((s, t) => s + Math.abs(t.c), 0);
+        if (tiles < 8 || tiles > 18) continue;
+        const p = fromTerms(ts); if (!p.some(v => v)) continue;
+        return { form, groups: [ts], p };
+      }
+    }
+    if (form === 'xy') {
+      for (;;) {
+        const n = rnd(5, 6), vs = shuffle(['x', 'x', 'y', 'y'].concat(n === 6 ? ['', ''] : ['']));
+        const ts = vs.map(v => ({ c: nz(-9, 9), v }));
+        const sum = v => ts.filter(t => t.v === v).reduce((s, t) => s + t.c, 0);
+        const a = sum('x'), b = sum('y'), k = sum('');
+        if (!a || !b || !k) continue;
+        return { form, ts, a, b, k, p: [k, a, b] };
+      }
+    }
+    for (;;) {
+      const hide = pick([1, 2]), c1 = nz(-9, 9), c2 = nz(-9, 9), others = rnd(2, 3);
+      const ts = [{ c: c1, e: hide }, { c: c2, e: hide }];
+      for (let i = 0; i < others; i++) ts.push({ c: nz(-9, 9), e: hide === 1 ? pick([0, 2]) : pick([0, 1]) });
+      const sh = shuffle(ts), p = fromTerms(sh);
+      if (!p.some(v => v) || !p[hide]) continue;
+      const n = sh.filter(t => t.e === hide)[1].c;
+      return { form, ts: sh, hide, n, p };
+    }
+  }
+  function genAdd(n, lv = 2) {
+    if (lv === 1) return genAdd1();
+    if (lv === 3) return genAdd3();
     for (;;) {
       const a = terms(rnd(2, 3), 2, 4), b = terms(rnd(2, 3), 2, 4);
       const p = addP(fromTerms(a), fromTerms(b)); if (p.every(v => v === 0)) continue;
       return { groups: [a, b], p };
     }
   }
+  function genAdd1() {
+    const pair = shuffle([0, 1, 2]).slice(0, 2);
+    const a = pair.map(e => ({ c: rnd(1, 4), e })), b = pair.map(e => ({ c: rnd(1, 4), e }));
+    return { groups: [a, b], p: addP(fromTerms(a), fromTerms(b)) };
+  }
+  function genAdd3() {
+    const form = pick(['mult', 'peri', 'miss']);
+    if (form === 'mult') {
+      for (;;) {
+        const k = rnd(2, 5), m = rnd(1, 4);
+        if (k === m) continue;
+        const a = terms(rnd(2, 3), 2, 6), b = terms(rnd(2, 3), 2, 6);
+        const p = addP(fromTerms(a).map(v => v * k), fromTerms(b).map(v => v * m));
+        if (!p.some(v => v)) continue;
+        return { form, k, m, groups: [a, b], p };
+      }
+    }
+    if (form === 'peri') {
+      for (;;) {
+        const shape = pick(['rect', 'tri']), sides = shape === 'rect' ? 2 : 3, x2 = chance(.25), groups = [];
+        for (let i = 0; i < sides; i++) groups.push([{ c: rnd(1, 6), e: x2 && i === 0 ? 2 : 1 }, { c: nz(-5, 9), e: 0 }]);
+        let p = Z();
+        groups.forEach(g => { const f = shape === 'rect' ? 2 : 1; p = addP(p, fromTerms(g).map(v => v * f)); });
+        if (!p.some(v => v)) continue;
+        return { form, shape, groups, p };
+      }
+    }
+    for (;;) {
+      const A = terms(rnd(2, 3), 2, 6), P = terms(rnd(2, 3), 2, 6);
+      const C = addP(fromTerms(A), fromTerms(P));
+      if (!C.some(v => v)) continue;
+      return { form, A, C: pTerms(C), first: chance(.5), p: fromTerms(P) };
+    }
+  }
+  function checkXY(it, r) {
+    const a = Q.val(r.a || q(0)), b = Q.val(r.b || q(0)), k = Q.val(r.k || q(0));
+    if (a === it.a && b === it.b && k === it.k) return { ok: true };
+    if ((a === it.a + it.b && b === 0 && k === it.k) || (a === 0 && b === it.a + it.b && k === it.k)) return { code: 'together', cue: 'x and y are not alike' };
+    const sum = v => it.ts.filter(t => t.v === v).reduce((s, t) => s + Math.abs(t.c), 0);
+    if (a === sum('x') && b === sum('y') && k === sum('')) return { code: 'abs', cue: 'Keep each sign' };
+    if ((a === it.a && b === -it.b && k === it.k) || (a === -it.a && b === it.b && k === it.k)) return { code: 'sign', cue: 'Check each sign' };
+    return { code: 'other', cue: 'Same letter, then add' };
+  }
+  function checkMiss(it, r) {
+    const v = Q.val(r.n || q(0));
+    if (v === it.n) return { ok: true };
+    const vis = it.ts.filter(t => t.e === it.hide)[0].c, res = it.p[it.hide];
+    if (v === res) return { code: 'result', cue: 'Take away the terms you can see' };
+    if (v === res + vis) return { code: 'addvis', cue: 'Take away the terms you can see' };
+    if (v === -it.n) return { code: 'sign', cue: 'Check the sign' };
+    const o = it.hide === 1 ? 2 : 1;
+    if (v === it.p[o] - vis) return { code: 'otherpow', cue: 'Use the same power of x' };
+    return { code: 'other', cue: 'Match the same power on both sides' };
+  }
+  function checkAdd3(it, r) {
+    if (sameP(it.p, r)) return { ok: true };
+    const g = [0, 1, 2, 3].map(i => Q.val(r['c' + i] || q(0)));
+    const arrs = it.groups.map(fromTerms);
+    if (it.form === 'mult') {
+      if (sameP(addP(arrs[0], arrs[1]), r)) return { code: 'add', cue: 'Multiply each bracket first' };
+      const fo = Z();
+      it.groups.forEach((ts, gi) => ts.forEach((t, i) => { fo[t.e] += i === 0 ? t.c * (gi ? it.m : it.k) : t.c; }));
+      if (sameP(fo, r)) return { code: 'firstonly', cue: 'Multiply every term inside' };
+      if (sameP(addP(arrs[0].map(v => v * it.k), arrs[1]), r)) return { code: 'second', cue: 'Multiply the second bracket too' };
+      if ([0, 1, 2, 3].every(i => Math.abs(g[i]) === Math.abs(it.p[i]))) return { code: 'sign', cue: 'Check each sign' };
+      return { code: 'other', cue: 'Multiply, then collect' };
+    }
+    const two = shape => {
+      if (shape === 'rect') {
+        const a = arrs[0], b = arrs[1];
+        if (sameP(addP(a, b), r)) return 'Four sides: two of each';
+        if (sameP(addP(a.map(v => v * 2), b), r) || sameP(addP(a, b.map(v => v * 2)), r)) return 'Four sides: two of each';
+      } else {
+        const pairs = [[0, 1], [0, 2], [1, 2]];
+        if (pairs.some(([i, j]) => sameP(addP(arrs[i], arrs[j]), r))) return 'Add all three sides';
+      }
+      return null;
+    };
+    const cue = two(it.shape);
+    if (cue) return { code: 'sides', cue };
+    return { code: 'other', cue: 'Add every side' };
+  }
+  function checkAddMiss(it, r) {
+    if (sameP(it.p, r)) return { ok: true };
+    const a = fromTerms(it.A), c = fromTerms(it.C);
+    if (sameP(addP(c, a), r)) return { code: 'add', cue: 'Subtract to find the missing one' };
+    if (sameP(subP(a, c), r)) return { code: 'reversed', cue: 'Start from the total' };
+    const fo = c.slice(); it.A.forEach((t, i) => { fo[t.e] += i === 0 ? -t.c : t.c; });
+    if (sameP(fo, r)) return { code: 'firstonly', cue: 'Subtract every term' };
+    return { code: 'other', cue: 'Total minus the part you know' };
+  }
   function checkCollect(it, r) {
+    if (it.form === 'xy') return checkXY(it, r);
+    if (it.form === 'miss' && it.ts) return checkMiss(it, r);
+    if (it.form === 'mult' || it.form === 'peri') return checkAdd3(it, r);
+    if (it.form === 'miss') return checkAddMiss(it, r);
     if (sameP(it.p, r)) return { ok: true };
     const g = [0, 1, 2].map(i => Q.val(r['c' + i] || q(0))), p = it.p;
     const ab = absSum(it.groups.flat());
@@ -309,7 +584,9 @@ const MODEL = (() => {
   }
 
   /* PO4 subtract: (A) − (B) */
-  function genSub() {
+  function genSub(n, lv = 2) {
+    if (lv === 1) return genSub1();
+    if (lv === 3) return genSub3();
     for (;;) {
       const a = terms(rnd(2, 3), 2, 4), b = terms(rnd(2, 3), 2, 4);
       if (b.length < 2) continue;
@@ -317,7 +594,75 @@ const MODEL = (() => {
       return { groups: [a, b], p, sub: true };
     }
   }
+  function genSub1() {
+    for (;;) {
+      const pair = shuffle([0, 1, 2]).slice(0, 2);
+      const a = pair.map(e => ({ c: rnd(1, 4), e })), b = pair.map(e => ({ c: rnd(1, 4), e }));
+      const p = subP(fromTerms(a), fromTerms(b));
+      if (!p.some(v => v)) continue;
+      return { groups: [a, b], p, sub: true };
+    }
+  }
+  function genSub3() {
+    const form = pick(['mult', 'three', 'miss']);
+    if (form === 'mult') {
+      for (;;) {
+        const k = rnd(1, 4), m = rnd(2, 5);
+        const A = terms(rnd(2, 3), 2, 6), B = terms(rnd(2, 3), 2, 6);
+        if (!B.some(t => t.c < 0)) continue;
+        const p = subP(fromTerms(A).map(v => v * k), fromTerms(B).map(v => v * m));
+        if (!p.some(v => v)) continue;
+        return { form, k, m, groups: [A, B], p };
+      }
+    }
+    if (form === 'three') {
+      for (;;) {
+        const A = terms(2, 2, 6), B = terms(2, 2, 6), C = terms(2, 2, 6);
+        if (!(B.some(t => t.c < 0) || C.some(t => t.c < 0))) continue;
+        const p = subP(subP(fromTerms(A), fromTerms(B)), fromTerms(C));
+        if (!p.some(v => v)) continue;
+        return { form, groups: [A, B, C], p };
+      }
+    }
+    for (;;) {
+      const A = terms(rnd(2, 3), 2, 6), P = terms(rnd(2, 3), 2, 6);
+      if (!P.some(t => t.c < 0)) continue;
+      const C = subP(fromTerms(A), fromTerms(P));
+      if (!C.some(v => v)) continue;
+      return { form, A, C: pTerms(C), p: fromTerms(P) };
+    }
+  }
+  function checkSub3(it, r) {
+    if (sameP(it.p, r)) return { ok: true };
+    const arrs = it.groups.map(fromTerms);
+    if (it.form === 'mult') {
+      const A = arrs[0].map(v => v * it.k), B = arrs[1].map(v => v * it.m);
+      if (sameP(addP(A, B), r)) return { code: 'plus', cue: 'The minus goes to every term' };
+      const fo = A.slice();
+      it.groups[1].forEach((t, i) => { fo[t.e] += (i === 0 ? -1 : 1) * it.m * t.c; });
+      if (sameP(fo, r)) return { code: 'firstonly', cue: 'The minus goes to every term' };
+      if (sameP(subP(A, arrs[1]), r)) return { code: 'unscaled', cue: 'Multiply the second bracket too' };
+      if (sameP(subP(arrs[0], arrs[1]), r)) return { code: 'raw', cue: 'Multiply each bracket first' };
+      return { code: 'other', cue: 'Flip the signs, then collect' };
+    }
+    const A = arrs[0], B = arrs[1], C = arrs[2];
+    if (sameP(addP(subP(A, B), C), r)) return { code: 'both', cue: 'Both brackets change sign' };
+    if (sameP(addP(addP(A, B), C), r)) return { code: 'plus', cue: 'The minus goes to every term' };
+    const fo = A.slice();
+    [[B, 1], [C, 2]].forEach(([arr, gi]) => it.groups[gi].forEach((t, i) => { fo[t.e] += (i === 0 ? -1 : 1) * t.c; }));
+    if (sameP(fo, r)) return { code: 'firstonly', cue: 'The minus goes to every term' };
+    return { code: 'other', cue: 'Flip the signs, then collect' };
+  }
+  function checkSubMiss(it, r) {
+    if (sameP(it.p, r)) return { ok: true };
+    const a = fromTerms(it.A), c = fromTerms(it.C);
+    if (sameP(subP(c, a), r)) return { code: 'reversed', cue: 'First minus answer, not the reverse' };
+    if (sameP(addP(a, c), r)) return { code: 'add', cue: 'Subtract to find the missing one' };
+    return { code: 'other', cue: 'Take the result from the first' };
+  }
   function checkSub(it, r) {
+    if (it.form === 'mult' || it.form === 'three') return checkSub3(it, r);
+    if (it.form === 'miss') return checkSubMiss(it, r);
     if (sameP(it.p, r)) return { ok: true };
     const A = fromTerms(it.groups[0]), B = it.groups[1];
     if (sameP(addP(A, fromTerms(B)), r)) return { code: 'added', cue: 'The minus flips every term' };
@@ -327,7 +672,9 @@ const MODEL = (() => {
   }
 
   /* PO5 monomial × polynomial */
-  function genMono() {
+  function genMono(n, lv = 2) {
+    if (lv === 1) return genMono1();
+    if (lv === 3) return genMono3();
     for (;;) {
       const m = { c: nz(-5, 5), e: pick([0, 1, 1]) };
       if (m.e === 0 && Math.abs(m.c) === 1) continue;
@@ -336,7 +683,80 @@ const MODEL = (() => {
       return { m, P, p };
     }
   }
+  function genMono1() {
+    if (chance(.5)) {
+      const m = { c: rnd(2, 6), e: 0 }, P = [{ c: rnd(1, 9), e: 1 }, { c: rnd(1, 9), e: 0 }];
+      return { m, P, p: mulP(fromTerms([m]), fromTerms(P)) };
+    }
+    const m = { c: pick([1, 2, 3]), e: 1 }, P = [{ c: rnd(1, 5), e: 1 }, { c: rnd(1, 9), e: 0 }];
+    return { m, P, p: mulP(fromTerms([m]), fromTerms(P)) };
+  }
+  function genMono3() {
+    const form = pick(['tri', 'two', 'cut']);
+    if (form === 'tri') {
+      for (;;) {
+        let mc; do { mc = nz(-5, 5); } while (mc === 1 || mc === -1);
+        const m = { c: mc, e: 1 }, P = terms(3, 2, 6, true);
+        if (!P.some(t => t.c < 0)) continue;
+        const p = mulP(fromTerms([m]), fromTerms(P));
+        if (!p.some(v => v)) continue;
+        return { form, m, P, p };
+      }
+    }
+    if (form === 'two') {
+      for (;;) {
+        const m1 = { c: rnd(2, 5), e: 1 };
+        const m2 = chance(.5) ? { c: pick([-5, -4, -3, -2, 2, 3, 4, 5]), e: 0 } : { c: rnd(2, 5), e: 1 };
+        const P1 = [{ c: nz(-6, 6), e: 1 }, { c: nz(-6, 6), e: 0 }], P2 = [{ c: nz(-6, 6), e: 1 }, { c: nz(-6, 6), e: 0 }];
+        const a = mulP(fromTerms([m1]), fromTerms(P1)), b = mulP(fromTerms([m2]), fromTerms(P2));
+        const op = pick(['+', '−']), p = op === '+' ? addP(a, b) : subP(a, b);
+        if (!p.some(v => v)) continue;
+        return { form, m: [m1, m2], P: [P1, P2], op, p };
+      }
+    }
+    for (;;) {
+      const W = [{ c: rnd(2, 5), e: 1 }, { c: rnd(2, 9), e: 0 }], H = [{ c: rnd(2, 5), e: 1 }];
+      const w = [{ c: pick([1, 2]), e: 1 }], h = chance(.5) ? [{ c: rnd(2, 5), e: 0 }] : [{ c: 1, e: 1 }];
+      const p = subP(mulP(fromTerms(W), fromTerms(H)), mulP(fromTerms(w), fromTerms(h)));
+      if (h[0].e === 1 && W[0].c * H[0].c - w[0].c * h[0].c <= 0) continue;
+      if (h[0].e === 0 && W[1].c * H[0].c - w[0].c * h[0].c <= 0) continue;
+      if (!p.some(v => v)) continue;
+      return { form, W, H, w, h, p };
+    }
+  }
+  function checkMonoTwo(it, r) {
+    if (sameP(it.p, r)) return { ok: true };
+    const m1 = it.m[0], m2 = it.m[1], P1 = it.P[0], P2 = it.P[1];
+    const a = mulP(fromTerms([m1]), fromTerms(P1)), b = mulP(fromTerms([m2]), fromTerms(P2));
+    const f1 = Z(), f2 = Z();
+    P1.forEach((t, i) => { f1[i === 0 ? t.e + m1.e : t.e] += i === 0 ? m1.c * t.c : t.c; });
+    P2.forEach((t, i) => { f2[i === 0 ? t.e + m2.e : t.e] += i === 0 ? m2.c * t.c : t.c; });
+    if (sameP(it.op === '+' ? addP(f1, f2) : subP(f1, f2), r)) return { code: 'firstonly', cue: 'Multiply every term inside' };
+    if (it.op === '−' && sameP(addP(a, b), r)) return { code: 'plus', cue: 'The minus goes to every term' };
+    if (it.op === '−') {
+      const bf = Z(); P2.forEach((t, i) => { bf[t.e + m2.e] += (i === 0 ? -1 : 1) * m2.c * t.c; });
+      if (sameP(addP(a, bf), r)) return { code: 'firstturn', cue: 'The minus goes to every term' };
+    }
+    const slow = Z();
+    [[m1, P1, 1], [m2, P2, it.op === '+' ? 1 : -1]].forEach(([m, P, s]) => { const tmp = Z(); P.forEach(t => { tmp[Math.max(t.e, m.e)] += m.c * t.c; }); for (let e = 0; e < 4; e++) slow[e] += s * tmp[e]; });
+    if (sameP(slow, r)) return { code: 'xx', cue: 'x · x = x², exponents add' };
+    const g = [0, 1, 2, 3].map(i => Q.val(r['c' + i] || q(0)));
+    if ([0, 1, 2, 3].every(i => Math.abs(g[i]) === Math.abs(it.p[i]))) return { code: 'sign', cue: 'Check signs: − × − = +' };
+    return { code: 'other', cue: 'Multiply, then collect' };
+  }
+  function checkMonoCut(it, r) {
+    if (sameP(it.p, r)) return { ok: true };
+    const W = fromTerms(it.W), H = fromTerms(it.H), w = fromTerms(it.w), h = fromTerms(it.h);
+    const WH = mulP(W, H), wh = mulP(w, h);
+    if (sameP(WH, r)) return { code: 'whole', cue: 'Take away the cut corner' };
+    if (sameP(addP(WH, wh), r)) return { code: 'added', cue: 'Cut out: subtract' };
+    const fo = Z(); fo[0] = W[0]; fo[2] = W[1] * H[1];
+    if (sameP(subP(fo, wh), r)) return { code: 'firstonly', cue: 'Multiply every term inside' };
+    return { code: 'other', cue: 'Whole area minus the cut' };
+  }
   function checkMono(it, r) {
+    if (it.form === 'two') return checkMonoTwo(it, r);
+    if (it.form === 'cut') return checkMonoCut(it, r);
     if (sameP(it.p, r)) return { ok: true };
     const m = it.m, P = it.P;
     if (m.e > 0) { const noAdd = Z(); P.forEach(t => { noAdd[Math.max(t.e, m.e)] += m.c * t.c; }); if (sameP(noAdd, r)) return { code: 'xx', cue: 'x · x = x², exponents add' }; }
@@ -347,8 +767,65 @@ const MODEL = (() => {
   }
 
   /* PO6 binomial × binomial: (p·x + a)(s·x + b) */
-  function genBin() { const p = pick([1, 1, 1, 2, 3]), s = pick([1, 1, 2]), a = nz(-6, 6), b = nz(-6, 6); return { p, s, a, b, r: [a * b, p * b + a * s, p * s, 0] }; }
+  function genBin(n, lv = 2) {
+    if (lv === 1) { const a = rnd(1, 9), b = rnd(1, 9); return { p: 1, s: 1, a, b, r: [a * b, a + b, 1, 0] }; }
+    if (lv === 3) return genBin3();
+    const p = pick([1, 1, 1, 2, 3]), s = pick([1, 1, 2]), a = nz(-6, 6), b = nz(-6, 6); return { p, s, a, b, r: [a * b, p * b + a * s, p * s, 0] };
+  }
+  function genBin3() {
+    const form = pick(['sq', 'coef', 'mult', 'less']);
+    if (form === 'sq') {
+      const p = chance(1 / 3) ? 1 : rnd(2, 5), a = nz(-9, 9);
+      return { form, p, a, r: [a * a, 2 * p * a, p * p, 0] };
+    }
+    if (form === 'coef') {
+      for (;;) {
+        const p = rnd(2, 5), s = rnd(2, 5), a = nz(-6, 6), b = nz(-6, 6);
+        if (a > 0 && b > 0) continue;
+        return { form, p, s, a, b, r: [a * b, p * b + a * s, p * s, 0] };
+      }
+    }
+    if (form === 'mult') {
+      const k = pick([2, 3, -2, -3, -1]), a = nz(-6, 6), b = nz(-6, 6);
+      return { form, k, a, b, r: [k * a * b, k * (a + b), k, 0] };
+    }
+    const a = nz(-6, 6), b = nz(-6, 6), c = rnd(1, 6), d = nz(-9, 9);
+    return { form, a, b, c, d, r: [a * b - d, a + b - c, 1, 0] };
+  }
+  function checkBinSq(it, r) {
+    const R = it.r;
+    if (sameP(R, r)) return { ok: true };
+    const g = [0, 1, 2].map(i => Q.val(r['c' + i] || q(0)));
+    if (g[2] === R[2] && g[0] === R[0] && g[1] === 0) return { code: 'dropped', cue: 'Square means two brackets' };
+    if (g[2] === R[2] && g[0] === R[0] && (g[1] === it.p * it.a || g[1] === -it.p * it.a)) return { code: 'onemid', cue: 'Add both x boxes' };
+    if (g[0] === R[0] && g[1] === R[1] && g[2] === it.p) return { code: 'pnotsq', cue: 'Square the ' + it.p + ' too' };
+    if ([0, 1, 2].every(i => Math.abs(g[i]) === Math.abs(R[i]))) return { code: 'sign', cue: 'Check signs: − × − = +' };
+    return { code: 'other', cue: 'Fill all four boxes, then add' };
+  }
+  function checkBinMult(it, r) {
+    const R = it.r;
+    if (sameP(R, r)) return { ok: true };
+    const g = [0, 1, 2].map(i => Q.val(r['c' + i] || q(0))), one = [it.a * it.b, it.a + it.b, 1, 0];
+    if (sameP(one, r)) return { code: 'noK', cue: 'Multiply by ' + nstr(it.k) + ' too' };
+    if (sameP([one[0], one[1], it.k, 0], r)) return { code: 'onlyx2', cue: 'Every term × ' + nstr(it.k) };
+    if (sameP(one.map(v => v * it.k * it.k), r)) return { code: 'k2', cue: 'Multiply only one bracket' };
+    if (g[2] === R[2] && g[0] === R[0] && g[1] === 0) return { code: 'dropped', cue: 'Four boxes: keep the middle' };
+    if ([0, 1, 2].every(i => Math.abs(g[i]) === Math.abs(R[i]))) return { code: 'sign', cue: 'Check each sign' };
+    return { code: 'other', cue: 'Fill all four boxes, then add' };
+  }
+  function checkBinLess(it, r) {
+    const R = it.r;
+    if (sameP(R, r)) return { ok: true };
+    const base = [it.a * it.b, it.a + it.b, 1, 0];
+    if (sameP([base[0] + it.d, base[1] + it.c, 1, 0], r)) return { code: 'added', cue: 'The minus goes to every term' };
+    if (sameP([base[0] + it.d, base[1] - it.c, 1, 0], r)) return { code: 'dnot', cue: 'The minus goes to every term' };
+    if (sameP([base[0] - it.d, -it.c, 1, 0], r)) return { code: 'dropped', cue: 'Four boxes: keep the middle' };
+    return { code: 'other', cue: 'Fill all four boxes, then add' };
+  }
   function checkBin(it, r) {
+    if (it.form === 'sq') return checkBinSq(it, r);
+    if (it.form === 'mult') return checkBinMult(it, r);
+    if (it.form === 'less') return checkBinLess(it, r);
     if (sameP(it.r, r)) return { ok: true };
     const g = [0, 1, 2].map(i => Q.val(r['c' + i] || q(0))), R = it.r;
     if (g[2] === R[2] && g[0] === R[0] && g[1] === 0) return { code: 'middle', cue: 'Four boxes: keep the middle' };
@@ -357,7 +834,7 @@ const MODEL = (() => {
     return { code: 'other', cue: 'Fill all four boxes, then add' };
   }
 
-  return { fromTerms, addP, subP, sameP, toResp, degree, genParts, partsAnswer, checkParts, genLike, genAdd, checkCollect, genSub, checkSub, genMono, checkMono, genBin, checkBin };
+  return { fromTerms, addP, subP, sameP, toResp, degree, pTerms, genParts, partsAnswer, checkParts, genLike, genAdd, checkCollect, genSub, checkSub, genMono, checkMono, genBin, checkBin };
 })();
 /* ===================== MODEL END ===================== */
 
@@ -366,9 +843,11 @@ const MODEL = (() => {
    A page gives PAGE = { key, course, title, notes, tabs: [TAB, …] } and calls DRILL.boot(PAGE).
    Optional: PAGE.sep (heading separator after "Section N", default —), PAGE.secText(tab) (the whole heading text
    for the 📖 link), PAGE.sans (prompts in the plain font, for science). TAB.cols (2 or 3) sets the choice grid.
+   PAGE.levels (2 or 3) turns on levels: a level opens when the one before it is done, and a star is earned with 9 of
+   10 first try. The first-try streak is kept per tab, counting only at the open level, so a lower level cannot break it.
    A TAB is one narrow skill:
      id, code (local outcome), name (1–2 words), sec (notes section number), q (short label above the prompt)
-     gen(n)                -> a new item (from MODEL); n is its place in the round (0–9), for a round that ramps up
+     gen(n, level)         -> a new item (from MODEL); n is its place in the round (0–9), level is 1–3 on a levelled page
      prompt(item)          -> HTML for the prompt (optional)
      kind: 'slots' | 'choice' | 'custom', or kind(item) -> one of those (a page that mixes typed and tap answers)
        slots(item)         -> ['y =', {k:'m', tint:'M'}, 'x +', {k:'b', tint:'B'}]   answer boxes inside the math
@@ -381,6 +860,8 @@ const MODEL = (() => {
      link(item)            -> {notes, sec, sep} for this item's 📖 link (optional; a tab whose items span topics)
      typeOf(item)          -> the question type, for weighting (optional; default: the item's form/kind/shape/... fields)
    Rounds are 10 items. A dot is green (first try), yellow (second try) or red (shown).
+   Stars: on a levelled page a round of 9 or 10 first try earns the level's star and opens the next level.
+   Streak: first-try rights in a row, counted only at the open level (a lower level cannot break it); the best is kept.
    Weighting: each question type has a score, saved per tab. A first-try right answer lowers it (to half weight at
    most), a miss or Show me raises it (to about 2.5× at most). Each new item is picked from 8 generated candidates
    by weight, so missed types come back more often and types answered right still appear, less often. */
@@ -389,12 +870,30 @@ const DRILL = (() => {
   const NS = 'http://www.w3.org/2000/svg';
   const RM = DEBUG || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const COARSE = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
-  const ROUND = 10;
+  const ROUND = 10, MASTER = 9;
   const C = { stage: '#0b0f17', grid: '#18212f', grid2: '#222d3e', axis: '#c9d3e1', tick: '#8d9bb0', text: '#f5f7fb', muted: '#a7b4c8',
     blue: '#58c4dd', yellow: '#f7d96f', teal: '#5cd0b3', gold: '#f0ac5f', green: '#83c167', red: '#fc6255', pink: '#ef7fc6', edge: '#263246', panel: '#151d2b' };
   let PAGE, tab, item, resp = {}, att = 0, resolved = false, marks = [], phase = 'ask', lastRes = null, gen = 0, timers = [], lastKey = '';
-  let save = { tab: null, best: {}, w: {} };
-  function load() { if (DEBUG) return; try { const s = JSON.parse(localStorage.getItem(PAGE.key) || 'null'); if (s && typeof s === 'object') save = Object.assign(save, s); if (!save.w || typeof save.w !== 'object') save.w = {}; } catch (e) { /* storage blocked */ } }
+  const blank = () => ({ v: 2, tab: null, best: {}, w: {}, lv: {}, stars: {}, bests: {}, streak: {} });
+  let save = blank();
+  // Saved data -> a save that is safe to use. Old saves (no v) of a levelled page: a best of 9 or 10 earns the first star.
+  function clean(raw, P) {
+    const s = blank(), obj = o => o && typeof o === 'object' && !Array.isArray(o) ? o : {};
+    const num = (x, lo, hi) => Number.isFinite(x) ? Math.min(hi, Math.max(lo, Math.floor(x))) : lo;
+    const r = obj(raw); s.tab = typeof r.tab === 'string' ? r.tab : null;
+    Object.keys(obj(r.w)).forEach(k => { const o = {}; Object.entries(obj(r.w[k])).forEach(([t, x]) => { if (Number.isFinite(x)) o[t] = Math.max(-1, Math.min(1.3, x)); }); s.w[k] = o; });
+    P.tabs.forEach(({ id }) => {
+      const b = num(obj(r.best)[id], 0, ROUND); if (b) s.best[id] = b;
+      const st = obj(obj(r.streak)[id]), c = num(st.c, 0, 1e6); s.streak[id] = { c, b: Math.max(c, num(st.b, 0, 1e6)) };
+      if (!P.levels) return;
+      s.stars[id] = r.v === 2 ? num(obj(r.stars)[id], 0, P.levels) : b >= MASTER ? 1 : 0;
+      const open = Math.min(P.levels, s.stars[id] + 1);
+      s.lv[id] = r.v === 2 ? num(obj(r.lv)[id], 1, open) : open;
+      s.bests[id] = {}; for (let n = 1; n <= P.levels; n++) { const x = num(obj(obj(r.bests)[id])[n], 0, ROUND); if (x) s.bests[id][n] = x; }
+    });
+    return s;
+  }
+  function load() { if (DEBUG) { save = clean(null, PAGE); return; } try { save = clean(JSON.parse(localStorage.getItem(PAGE.key) || 'null'), PAGE); } catch (e) { save = clean(null, PAGE); } }
   function store() { if (DEBUG) return; try { localStorage.setItem(PAGE.key, JSON.stringify(save)); } catch (e) { /* storage blocked */ } }
 
   /* ---------- SVG drawing kit ---------- */
@@ -553,25 +1052,33 @@ const DRILL = (() => {
   }
 
   /* ---------- one item ---------- */
+  const level = () => PAGE.levels ? save.lv[tab.id] : 0;
+  const openLevel = () => Math.min(PAGE.levels, save.stars[tab.id] + 1);   // the highest level unlocked on this tab
+  const bestNow = () => PAGE.levels ? (save.bests[tab.id][level()] || 0) : (save.best[tab.id] || 0);
   /* ---------- weighting: missed question types come back more often ---------- */
   const TYPE_FIELDS = ['form', 'kind', 'shape', 'type', 'rep', 'ask', 'what', 'mode', 'rule', 'ans', 'useD', 'back', 'direct', 'flip', 'rat', 'idCol'];
   function keyOf(it) {
     if (tab.typeOf) return String(tab.typeOf(it));
     return TYPE_FIELDS.filter(k => typeof it[k] === 'string' || typeof it[k] === 'boolean').map(k => k + ':' + it[k]).join('|');
   }
-  const scores = () => (save.w[tab.id] = save.w[tab.id] || {});
+  const wKey = () => !PAGE.levels || level() === 2 ? tab.id : tab.id + '@' + level();
+  const scores = () => (save.w[wKey()] = save.w[wKey()] || {});
   const weightOf = k => Math.pow(2, scores()[k] || 0);
   function record(right) {
-    const s = scores(), k = item.__key; if (k == null) return;
-    s[k] = right ? Math.max(-1, (s[k] || 0) - .5) : Math.min(1.3, (s[k] || 0) + 1);
-    store();
+    if (!PAGE.levels || level() === openLevel()) {
+      const st = save.streak[tab.id] = save.streak[tab.id] || { c: 0, b: 0 };
+      if (right) { st.c += 1; st.b = Math.max(st.b, st.c); } else st.c = 0;
+    }
+    const s = scores(), k = item.__key;
+    if (k != null) s[k] = right ? Math.max(-1, (s[k] || 0) - .5) : Math.min(1.3, (s[k] || 0) + 1);
+    store(); rankLine();
   }
   function newItem(given) {
     let it = given, key = '';
     if (!it) {
       const cands = [];
-      for (let i = 0; i < 40 && cands.length < 8; i++) { const c = tab.gen(marks.length), k = JSON.stringify(c); if (k !== lastKey) cands.push(c); }
-      if (!cands.length) cands.push(tab.gen(marks.length));
+      for (let i = 0; i < 40 && cands.length < 8; i++) { const c = tab.gen(marks.length, level() || undefined), k = JSON.stringify(c); if (k !== lastKey) cands.push(c); }
+      if (!cands.length) cands.push(tab.gen(marks.length, level() || undefined));
       const ws = cands.map(c => weightOf(keyOf(c))), total = ws.reduce((a, b) => a + b, 0);
       let r = Q.rnd(0, 999999) / 1e6 * total, i = 0; while (i < cands.length - 1 && r >= ws[i]) { r -= ws[i]; i++; }
       it = cands[i]; key = JSON.stringify(it);
@@ -586,7 +1093,7 @@ const DRILL = (() => {
     const plen = pr.textContent.length; pr.style.fontSize = plen > 24 ? '23px' : plen > 17 ? '27px' : '';
     buildAnswer(); setFb('', '');
     const bc = $('bCheck'); bc.textContent = 'Check'; bc.classList.remove('go'); $('bShow').disabled = false;
-    dots(); draw('ask', null, true);
+    dots(); rankLine(); draw('ask', null, true);
     const first = $('ans').querySelector('.slot');
     if (first && !COARSE) first.focus();
   }
@@ -651,20 +1158,36 @@ const DRILL = (() => {
     setFb('info', 'Watch');
     draw('show', { ok: false, code: 'shown' }, true); afterResolve();
   }
-  function nextOrFinish() { if (marks.length >= ROUND) finish(); else newItem(); }
+  function nextOrFinish() { if (!$('done').hidden) return; if (marks.length >= ROUND) finish(); else newItem(); }
   function dots() {
     const d = $('dots'); d.innerHTML = '';
     for (let i = 0; i < ROUND; i++) { const s = document.createElement('span'); if (marks[i]) s.className = marks[i]; else if (i === marks.length) s.className = 'now'; d.appendChild(s); }
     d.setAttribute('aria-label', 'This round: ' + marks.filter(m => m === 'g').length + ' first try out of ' + marks.length);
   }
   function finish() {
-    const score = marks.filter(m => m === 'g').length;
-    save.best[tab.id] = Math.max(save.best[tab.id] || 0, score); store(); tabsBar();
+    const score = marks.filter(m => m === 'g').length, played = level();
+    let earned = false, newBest = false;
+    if (!PAGE.levels) {
+      const old = save.best[tab.id] || 0;
+      save.best[tab.id] = Math.max(old, score);
+      newBest = score > old && old > 0;
+    } else {
+      const bests = save.bests[tab.id], old = bests[played] || 0;
+      if (score > old) bests[played] = score;
+      newBest = score > old && old > 0;
+      if (score >= MASTER && played === openLevel() && save.stars[tab.id] < played) {
+        save.stars[tab.id] = played; earned = true;
+        if (played < PAGE.levels) save.lv[tab.id] = played + 1;
+      }
+    }
+    store(); tabsBar(); rankLine();
     $('askBox').hidden = true; $('ans').hidden = true; $('acts').hidden = true; $('fb').hidden = true;
     const i = PAGE.tabs.indexOf(tab), nx = PAGE.tabs[i + 1];
     const d = $('done'); d.hidden = false;
+    const won = earned ? '★ Level ' + played + ' done' : newBest ? 'New best!' : '';
     d.innerHTML = '<div class="score">' + score + '<small>/' + ROUND + '</small></div>' +
-      '<button type="button" class="btn primary" id="bAgain">↻ Again</button>' +
+      (won ? '<div class="won">' + won + '</div>' : '') +
+      '<button type="button" class="btn primary" id="bAgain">' + (earned && played < PAGE.levels ? 'Level ' + (played + 1) + ' →' : '↻ Again') + '</button>' +
       (nx ? '<button type="button" class="btn" id="bNextTab">' + nx.name + ' →</button>' : '') +
       (score < 7 ? '<a class="notes" style="justify-content:center" href="' + notesHref(linkOf()) + '" target="_blank" rel="noopener">📖 Notes §' + linkOf().sec + '</a>' : '');
     $('bAgain').onclick = () => setTab(tab.id);
@@ -677,15 +1200,49 @@ const DRILL = (() => {
   const notesHref = t => (t.notes || PAGE.notes) + '#:~:text=' + encodeURIComponent(PAGE.secText ? PAGE.secText(t) : 'Section ' + t.sec + ' ' + (t.sep || PAGE.sep || '—'));
 
   /* ---------- tabs ---------- */
+  function rankLine() {
+    const r = $('rank'); if (!r) return;
+    r.innerHTML = '';
+    if (PAGE.levels) {
+      const stars = save.stars[tab.id] || 0, open = openLevel(), cur = level();
+      for (let n = 1; n <= PAGE.levels; n++) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'lvb';
+        b.textContent = n <= stars ? '★' : '☆';
+        b.disabled = n > open;
+        b.setAttribute('aria-pressed', n === cur ? 'true' : 'false');
+        b.setAttribute('aria-label', 'Level ' + n + (n > open ? ', locked' : n <= stars ? ', done' : ''));
+        b.onclick = () => setLevel(n);
+        r.appendChild(b);
+      }
+    }
+    const txt = document.createElement('span'); txt.className = 'rtxt';
+    const st = save.streak[tab.id] || { c: 0, b: 0 };
+    txt.textContent = 'Best ' + bestNow() + '/' + ROUND + ' · Streak ' + st.c + (st.b > st.c ? ' (best ' + st.b + ')' : '');
+    r.appendChild(txt);
+  }
+  function setLevel(n) {
+    if (PAGE.levels) {
+      if (n === level() && $('done').hidden) return;   // tapping the level you are on does not restart the round
+      const hi = DEBUG ? PAGE.levels : openLevel();
+      if (n >= 1 && n <= hi) { save.lv[tab.id] = n; store(); }
+    }
+    setTab(tab.id);
+  }
   function tabsBar() {
     const bar = $('tabs'); bar.innerHTML = '';
     PAGE.tabs.forEach(t => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', t === tab ? 'true' : 'false');
-      b.innerHTML = '<small>' + t.code + '</small>' + t.name + ((save.best[t.id] || 0) >= 8 ? '<span class="star" aria-label="8 or more"></span>' : '');
+      const stars = PAGE.levels ? (save.stars[t.id] || 0) : 0;
+      b.innerHTML = '<small>' + t.code + (stars ? ' <span class="tstars" aria-label="' + stars + (stars === 1 ? ' star' : ' stars') + '">' + '★'.repeat(stars) + '</span>' : '') + '</small>' + t.name +
+        (!PAGE.levels && (save.best[t.id] || 0) >= 8 ? '<span class="star" aria-label="8 or more"></span>' : '');
       b.addEventListener('click', () => setTab(t.id));
       bar.appendChild(b);
     });
+    const tot = $('total');
+    if (tot) tot.textContent = PAGE.levels
+      ? PAGE.tabs.reduce((a, t) => a + (save.stars[t.id] || 0), 0) + '/' + (PAGE.tabs.length * PAGE.levels) + ' ★'
+      : PAGE.tabs.reduce((a, t) => a + (save.best[t.id] || 0), 0) + '/' + (PAGE.tabs.length * ROUND);
   }
   function setNotes(t) {
     const n = $('notes'); n.href = notesHref(t); $('notesTxt').textContent = '§' + t.sec;
@@ -712,26 +1269,263 @@ const DRILL = (() => {
       e.preventDefault(); check();
     });
     setTab(save.tab);
-    if (DEBUG) window.DRILL = { PAGE, MODEL: typeof MODEL !== 'undefined' ? MODEL : null, setTab, newItem, check, show,
+    if (DEBUG) window.DRILL = { PAGE, MODEL: typeof MODEL !== 'undefined' ? MODEL : null, setTab, setLevel, level, newItem, check, show,
+      clean: raw => clean(raw, PAGE), getSave: () => JSON.parse(JSON.stringify(save)), putSave: raw => { save = clean(raw, PAGE); setTab(save.tab); },
       fill: vals => { $('ans').querySelectorAll('.slot').forEach(inp => { inp.value = vals[inp.dataset.k] != null ? vals[inp.dataset.k] : ''; }); },
       pickChoice: v => { const b = [...$('ans').querySelectorAll('.choice')].find(x => x.dataset.v === String(v)); if (b) b.click(); },
       setResp: o => { Object.assign(resp, o); draw(phase, lastRes, false); },
       state: () => ({ tab: tab.id, item, att, resolved, marks: marks.slice(), phase, fb: $('fb').textContent, resp }),
-      keyOf: (it, t) => { const cur = tab; if (t) tab = t; try { return keyOf(it); } finally { tab = cur; } }, weights: () => Object.assign({}, scores()), resetWeights: () => { save.w[tab.id] = {}; }, setScore: (k, s) => { scores()[k] = s; } };
+      keyOf: (it, t) => { const cur = tab; if (t) tab = t; try { return keyOf(it); } finally { tab = cur; } }, weights: () => Object.assign({}, scores()), resetWeights: () => { save.w[wKey()] = {}; }, setScore: (k, s) => { scores()[k] = s; } };
   }
   return { boot, kindOf, C, el, tx, mtx, frac, mathHTML, fracHTML, qHTML };
 })();
 /* ===== DRILL SHELL END ===== */
 
+/* ===== ROWS KIT START (shared by Powers, Equations, Polynomials, Linear Relations, Circle Geometry, Measurement, Similarity) =====
+   Lines of working, drawn in the stage and written as prompt HTML from the same parts.
+   A part: S('×') or S('3x²') text · PW(base, exp) a power · FR(n, d, negative) a stacked fraction · NUM(v) a number, in
+   brackets when negative after an operation · { top: parts, bot: parts } a stacked fraction of two rows ·
+   { open: true } … { close: true, e } brackets. Every + − × ÷ · = < > ≤ ≥ is its own part; a leading minus too.
+   row(A, cx, y, parts, fs, cls, col) one line · drawRows(A, [{ p, col }], V) a centred set (ask 1 row, wrong 2, done all)
+   · drawEq(A, [{ L, rel, R, op }], V, o) lines lined up on the relation sign · rowHTML(parts) the prompt.
+   For tests: while ROWS.log is an array, every line drawn is pushed to it as HTML. */
+const ROWS = (() => {
+const { C, fracHTML, mathHTML } = DRILL;
+const REL = ['=', '<', '>', '≤', '≥'];
+const api = { log: null };
+const SUP = s => '<sup>' + s + '</sup>';
+const neg = n => (n < 0 ? '−' : '') + Math.abs(n);
+const S = (s, col) => ({ s, col });
+const PW = (b, e, col, ecol) => ({ b: String(b), e: e === 1 || e == null ? null : (typeof e === 'number' ? neg(e) : e), col, ecol });
+const FR = (n, d, negative, e, col) => ({ n, d, neg: !!negative, e: e === 1 || e == null ? null : e, col });
+const NUM = (v, col) => ({ num: v, col });
+function textW(A, s, fs) {
+  const e = A.mtx(A.svg, -9999, -9999, s, { 'font-size': fs }); let w = 0;
+  try { w = e.getComputedTextLength ? e.getComputedTextLength() : 0; } catch (x) { /* not rendered */ }
+  if (!w) w = String(s).length * fs * .55;
+  if (e.parentNode) e.parentNode.removeChild(e); return w;
+}
+function paren(A, g, x, y, H, dir, col) {
+  A.el('path', { d: 'M' + x + ' ' + (y - H / 2) + 'Q' + (x + dir * H * .34) + ' ' + y + ' ' + x + ' ' + (y + H / 2), stroke: col || C.text, 'stroke-width': 2.4, fill: 'none' }, g);
+}
+function drawSup(A, g, parts, fs, col, x, y) {
+  const gg = A.el('g', {}, g), w = drawParts(A, gg, parts, fs, col);
+  gg.setAttribute('transform', 'translate(' + x + ',' + y + ')');
+  return w;
+}
+function drawPart(A, g, p, fs, afterOp, dc) {
+  const col = p.col || dc || C.text;
+  if (p.num != null) {
+    const ns = neg(p.num), tw = textW(A, ns, fs);
+    if (p.num < 0 && afterOp) { A.mtx(g, -tw / 2 - fs * .18, 0, '(', { 'font-size': fs, fill: col }); A.mtx(g, 0, 0, ns, { 'font-size': fs, fill: col }); A.mtx(g, tw / 2 + fs * .18, 0, ')', { 'font-size': fs, fill: col }); }
+    else A.mtx(g, 0, 0, ns, { 'font-size': fs, fill: col });
+    return;
+  }
+  if (p.b != null) {
+    const bw = textW(A, p.b, fs);
+    A.mtx(g, 0, 0, p.b, { 'font-size': fs, fill: col, 'text-anchor': 'start' });
+    if (p.eparts) drawSup(A, g, p.eparts, fs * .62, p.ecol || col, bw + fs * .05, -fs * .42);
+    else if (p.e != null) A.mtx(g, bw + fs * .06, -fs * .42, String(p.e), { 'font-size': fs * .62, fill: p.ecol || col, 'text-anchor': 'start' });
+    return;
+  }
+  if (p.s != null) { A.mtx(g, 0, 0, p.s, { 'font-size': fs, fill: col }); return; }
+  if (p.n != null) {
+    const num = String(p.n), den = String(p.d), fw = Math.max(num.length, den.length) * fs * .55 + 8;
+    let left = -fw / 2;
+    if (p.neg) { A.mtx(g, left - fs * .5, 0, '−', { 'font-size': fs, fill: col }); left -= fs * .8; }
+    A.frac(g, 0, 0, num, den, { 'font-size': fs, fill: col });
+    const right = fw / 2;
+    if (p.e != null || (p.neg && afterOp)) {
+      paren(A, g, left - fs * .14, 0, fs * 2.45, -1, col); paren(A, g, right + fs * .14, 0, fs * 2.45, 1, col);
+    }
+    if (p.e != null) A.mtx(g, right + fs * .14 + fs * 2.45 * .17 + 4, -fs * .8, String(p.e), { 'font-size': fs * .62, fill: p.ecol || col, 'text-anchor': 'start' });
+    return;
+  }
+  if (p.top != null) {
+    const gt = A.el('g', {}, g), gb = A.el('g', {}, g);
+    const wt = drawParts(A, gt, p.top, fs * .8, dc), wb = drawParts(A, gb, p.bot, fs * .8, dc), w = Math.max(wt, wb);
+    gt.setAttribute('transform', 'translate(' + (-wt / 2) + ',' + (-fs * .72) + ')'); gb.setAttribute('transform', 'translate(' + (-wb / 2) + ',' + (fs * .72) + ')');
+    A.el('line', { x1: -w / 2 - 4, x2: w / 2 + 4, y1: 0, y2: 0, stroke: col, 'stroke-width': 2 }, g);
+    if (p.e != null) {
+      paren(A, g, -w / 2 - fs * .14, 0, fs * 2.6, -1, col); paren(A, g, w / 2 + fs * .14, 0, fs * 2.6, 1, col);
+      A.mtx(g, w / 2 + fs * .14 + fs * 2.6 * .17 + 4, -fs * .8, String(p.e), { 'font-size': fs * .62, fill: p.ecol || col, 'text-anchor': 'start' });
+    }
+  }
+}
+function bboxOf(gp, p, fs) {
+  try { const b = gp.getBBox(); if (b && (b.width > 0 || b.height > 0)) return { x: b.x, y: b.y, width: b.width, height: b.height }; } catch (e) { /* fallback */ }
+  return { x: -fs * .6, y: -fs * .6, width: fs * 1.2, height: fs * 1.2 };
+}
+const OPS = ['+', '−', '×', '÷', '·', '=', '<', '>', '≤', '≥'];
+function hasStack(parts) {
+  let st = false;
+  const scan = ps => ps.forEach(p => { if (p.n != null || p.top != null) st = true; if (p.top) { scan(p.top); scan(p.bot); } if (p.eparts) scan(p.eparts); });
+  scan(parts); return st;
+}
+function drawParts(A, parent, parts, fs, dc) {
+  const toks = [];
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i];
+    if (p.open) {
+      let depth = 1, j = i + 1;
+      while (j < parts.length && depth) { if (parts[j].open) depth++; else if (parts[j].close) depth--; j++; }
+      toks.push({ group: parts.slice(i + 1, j - 1), close: parts[j - 1] }); i = j - 1;
+    } else if (!p.close) toks.push({ part: p });
+  }
+  const sym = t => t.part && t.part.s;
+  const isOp = v => v != null && OPS.indexOf(v) >= 0;
+  const unaryMinus = i => {
+    if (sym(toks[i]) !== '−') return false;
+    if (i === 0) return true;
+    const q = sym(toks[i - 1]);
+    return q != null && OPS.indexOf(q) >= 0;
+  };
+  const gapAt = i => {
+    if (i === 0) return 0;
+    if (unaryMinus(i - 1)) return 2;
+    const a = sym(toks[i - 1]), b = sym(toks[i]);
+    return !isOp(a) && !isOp(b) ? 2 : fs * .28;
+  };
+  const gaps = toks.map((t, i) => gapAt(i));
+  const items = toks.map((tok, ti) => {
+    const gp = A.el('g', {}, parent);
+    if (tok.group) {
+      const gi = A.el('g', {}, gp), w = drawParts(A, gi, tok.group, fs, dc);
+      gi.setAttribute('transform', 'translate(' + (-w / 2) + ',0)');
+      const stack = hasStack(tok.group), H = stack ? fs * 2.5 : fs * 1.5, col = (tok.close && tok.close.col) || dc || C.text;
+      if (stack) { paren(A, gp, -w / 2 - fs * .14, 0, H, -1, col); paren(A, gp, w / 2 + fs * .14, 0, H, 1, col); }
+      else { A.mtx(gp, -w / 2 - fs * .16, 0, '(', { 'font-size': fs, fill: col }); A.mtx(gp, w / 2 + fs * .16, 0, ')', { 'font-size': fs, fill: col }); }
+      if (tok.close && tok.close.e != null) {
+        const e = typeof tok.close.e === 'number' ? neg(tok.close.e) : String(tok.close.e);
+        const x = stack ? w / 2 + fs * .14 + H * .17 + 4 : w / 2 + fs * .16 + textW(A, ')', fs) / 2 + 1;
+        const y = stack ? -H / 4 - fs * .31 : -fs * .48;
+        A.mtx(gp, x, y, e, { 'font-size': fs * .62, fill: tok.close.ecol || col, 'text-anchor': 'start' });
+      }
+      return { gp, bb: bboxOf(gp, { s: '(' }, fs) };
+    }
+    const ps = ti ? sym(toks[ti - 1]) : null;
+    drawPart(A, gp, tok.part, fs, ps != null && isOp(ps) && REL.indexOf(ps) < 0, dc);
+    return { gp, bb: bboxOf(gp, tok.part, fs) };
+  });
+  let x = 0;
+  items.forEach((it, i) => { x += i ? gaps[i] : 0; it.gp.setAttribute('transform', 'translate(' + (x - it.bb.x) + ',0)'); x += it.bb.width; });
+  return x;
+}
+function row(A, cx, y, parts, fs, cls, col) {
+  fs = fs || 40; if (api.log) api.log.push(rowHTML(parts));
+  const g = A.el('g', { class: cls || null }, A.svg), w = drawParts(A, g, parts, fs, col);
+  const sc = w > 600 ? 600 / w : 1, rw = w * sc;
+  let left = cx - rw / 2; left = Math.min(626 - rw, Math.max(14, left));
+  g.setAttribute('transform', 'translate(' + left + ',' + y + ') scale(' + sc + ')');
+  return rw;
+}
+function rowHasStack(parts) { return hasStack(parts); }
+function drawRows(A, rows, V) {
+  const n = rows.length, show = V.phase === 'ask' ? 1 : V.phase === 'wrong' ? Math.min(2, n) : n;
+  const fsOf = i => i === 0 ? 44 : i === 1 ? 34 : i === n - 1 ? 40 : 38;
+  const stack = rows.map(r => rowHasStack(r.p));
+  let gaps = []; for (let i = 1; i < n; i++) gaps.push(stack[i - 1] || stack[i] ? 112 : 88);
+  let span = gaps.reduce((a, b) => a + b, 0), first = 210 - span / 2;
+  if (n >= 4 && (first - 30 < 24 || 210 + span / 2 + 30 > 396)) { gaps = gaps.map(() => 80); span = 80 * (n - 1); first = 210 - span / 2; }
+  if (first - 30 < 24) first = 54;
+  if (first + span + 30 > 396) first = 366 - span;
+  let y = first;
+  for (let i = 0; i < n; i++) {
+    if (i < show) api.row(A, 320, y, rows[i].p, fsOf(i), i ? (rows[i].cls || 'fade') : null, rows[i].col);
+    y += i < n - 1 ? gaps[i] : 0;
+  }
+}
+function powH(base, e) { return mathHTML(String(base)) + (e != null && e !== 1 ? SUP(e) : ''); }
+function htmlPart(p) {
+  if (p.open) return '(';
+  if (p.close) return ')' + (p.eparts ? '<sup>' + rowHTML(p.eparts) + '</sup>' : p.e != null && p.e !== 1 ? SUP(p.e) : '');
+  if (p.num != null) return neg(p.num);
+  if (p.b != null) return powH(p.b, p.e) + (p.eparts ? '<sup>' + rowHTML(p.eparts) + '</sup>' : '');
+  if (p.n != null) { const core = (p.neg ? '−' : '') + fracHTML(Math.abs(p.n), p.d); return p.e != null ? '(' + core + ')' + SUP(p.e) : core; }
+  if (p.top != null) { const core = fracHTML(rowHTML(p.top), rowHTML(p.bot)); return p.e != null ? '(' + core + ')' + SUP(p.e) : core; }
+  if (p.s != null) return mathHTML(String(p.s).replace('<', '&lt;'));
+  return '';
+}
+function rowHTML(parts) {
+  const sym = p => p.s != null ? p.s : p.open ? '(' : p.close ? ')' : null;
+  const isOp = v => v != null && OPS.indexOf(v) >= 0;
+  const unary = i => {
+    if (sym(parts[i]) !== '−') return false;
+    if (i === 0) return true;
+    const q = sym(parts[i - 1]);
+    return q === '(' || q != null && OPS.indexOf(q) >= 0;
+  };
+  let out = '';
+  parts.forEach((p, i) => {
+    let s = htmlPart(p);
+    const ps = i ? sym(parts[i - 1]) : null;
+    if (p.num != null && p.num < 0 && ps && OPS.indexOf(ps) >= 0 && REL.indexOf(ps) < 0) s = '(' + s + ')';
+    if (p.n != null && p.neg && p.e == null && ps && OPS.indexOf(ps) >= 0 && REL.indexOf(ps) < 0) s = '(' + s + ')';
+    if (i) {
+      let sep = ' ';
+      if (unary(i - 1)) sep = '';
+      else if (parts[i - 1].open || p.close) sep = '';
+      else if (!isOp(sym(parts[i - 1])) && !isOp(sym(p))) sep = '';
+      out += sep;
+    }
+    out += s;
+  });
+  return out;
+}
+// Lines of an equation or inequality, lined up on the relation sign, with what was done to both sides in a pill.
+// rows: [{ L, rel, R, op, col }]; L and R are parts, op is text such as '−2x' (what turned the row before into this one).
+// o: { y (first row), gap, fs, opx, left, right }. ask shows row 1, wrong rows 1 and 2, done every row.
+function drawEq(A, rows, V, o) {
+  o = Object.assign({ y: 70, gap: 72, fs: 36, left: 20, right: 520 }, o || {});
+  const n = rows.length, show = o.show != null ? o.show : V.phase === 'ask' ? 1 : V.phase === 'wrong' ? Math.min(2, n) : n;
+  const made = rows.map((r, i) => {
+    const g = A.el('g', { class: i ? 'fade' : null }, A.svg), col = r.col || (i === n - 1 && i ? C.green : null);
+    const gl = A.el('g', {}, g), gr = A.el('g', {}, g);
+    const wl = drawParts(A, gl, r.L, o.fs, col), wr = drawParts(A, gr, r.R, o.fs, col);
+    if (i < show && api.log) api.log.push(rowHTML(r.L.concat([S(r.rel || '=')], r.R)));
+    return { g, gl, gr, wl, wr, col };
+  });
+  const pad = o.fs * .62, WL = Math.max(...made.map(m => m.wl)), WR = Math.max(...made.map(m => m.wr));
+  const room = o.right - o.left, sc = Math.min(1, room / (WL + WR + 2 * pad)), x = (o.left + o.right) / 2 + (WL - WR) / 2 * sc;
+  made.forEach((m, i) => {
+    if (i >= show) { m.g.remove(); return; }
+    m.gl.setAttribute('transform', 'translate(' + (-pad - m.wl) + ',0)'); m.gr.setAttribute('transform', 'translate(' + pad + ',0)');
+    A.mtx(m.g, 0, 0, rows[i].rel || '=', { 'font-size': o.fs, fill: m.col || C.text });
+    m.g.setAttribute('transform', 'translate(' + x + ',' + (o.y + i * o.gap) + ') scale(' + sc + ')');
+    if (rows[i].op) {
+      const s = String(rows[i].op), w = 18 + s.length * 11, ox = o.opx || 572, oy = o.y + (i - .5) * o.gap, pg = A.el('g', { class: 'fade' }, A.svg);
+      A.el('rect', { x: ox - w / 2, y: oy - 16, width: w, height: 32, rx: 16, fill: '#2a2110', stroke: C.gold, 'stroke-width': 2 }, pg);
+      A.mtx(pg, ox, oy + 1, s, { 'font-size': 20, fill: C.gold });
+    }
+  });
+}
+Object.assign(api, { SUP, neg, S, PW, FR, NUM, textW, paren, drawParts, row, drawRows, drawEq, rowHTML, OPS, REL });
+return api;
+})();
+/* ===== ROWS KIT END ===== */
+
 
 /* ===================== PAGE: pictures and tabs ===================== */
 const { C, mathHTML } = DRILL;
+const { S, NUM, rowHTML } = ROWS;
+// a long prompt breaks only before = or before a bracket, never inside one
+const rowNB = parts => rowHTML(parts).split(/ (?== )| (?=[+−] \d*\()/).map(s => '<span style="white-space:nowrap">' + s + '</span>').join(' ');
 const SUP = ['', '', '²', '³'], DCOL = { 3: C.pink, 2: C.blue, 1: C.teal, 0: C.yellow };
 const vr = e => e === 0 ? '' : 'x' + SUP[e];
 function termStr(t, first) { const a = Math.abs(t.c), body = (a === 1 && t.e > 0 ? '' : a) + vr(t.e); return first ? (t.c < 0 ? '−' : '') + body : (t.c < 0 ? '− ' : '+ ') + body; }
 const polyStr = ts => ts.map((t, i) => termStr(t, i === 0)).join(' ');
 const pStr = p => { const ts = [3, 2, 1, 0].filter(e => p[e]).map(e => ({ c: p[e], e })); return ts.length ? polyStr(ts) : '0'; };
 const stdSlots = () => [{ k: 'c2', label: 'x squared coefficient', narrow: true }, 'x² +', { k: 'c1', label: 'x coefficient', narrow: true }, 'x +', { k: 'c0', label: 'constant', narrow: true }];
+function pp(terms, first, colOf) {
+  const out = [];
+  terms.forEach((t, i) => {
+    const col = colOf ? colOf(t) : undefined, a = Math.abs(t.c);
+    const body = (a === 1 && t.e > 0 ? '' : String(a)) + vr(t.e);
+    if (i === 0 && first) { if (t.c < 0) out.push(S('−', col)); out.push(S(body, col)); }
+    else { out.push(S(t.c < 0 ? '−' : '+', col)); out.push(S(body, col)); }
+  });
+  return out;
+}
 
 /* ---------- algebra tiles ---------- */
 const SH = { 2: { w: 58, h: 58 }, 1: { w: 16, h: 58 }, 0: { w: 16, h: 16 } };
@@ -771,7 +1565,7 @@ function tileScene(A, it, V, mode) {
   const flip = mode === 'sub' && (wrong || done), sortIt = (mode !== 'sub' && wrong) || done;
   let tiles = [], labels = [];
   const signs = [];
-  if (mode === 'like') ({ tiles, labels } = flowTerms(it.groups[0], 40, 600, 110, 112, true));
+  if (mode === 'like' || mode === 'tiles3') ({ tiles, labels } = flowTerms(it.groups[0], 40, 600, 110, 112, true));
   else {
     it.groups.forEach((ts, gi) => { const r = flowTerms(ts, 90, 610, gi ? 270 : 130, 0, true); r.tiles.forEach(t => { t.group = gi; }); tiles = tiles.concat(r.tiles); labels = labels.concat(r.labels); });
     signs.push({ x: 50, y: 240, s: mode === 'sub' ? '−' : '+' });
@@ -780,7 +1574,7 @@ function tileScene(A, it, V, mode) {
   }
   const g = A.el('g', {}, A.svg), labG = A.el('g', {}, A.svg);
   tiles.forEach(t => { t.v = tileEl(A, g, t.e, t.neg); t.v.g.setAttribute('transform', 'translate(' + t.x + ' ' + t.y + ')'); });
-  if (!sortIt) labels.forEach(l => A.mtx(labG, l.x, l.y + 6, l.s, { 'font-size': 20, fill: C.muted }));
+  if (!sortIt && !(mode === 'tiles3' && V.phase === 'ask')) labels.forEach(l => A.mtx(labG, l.x, l.y + 6, l.s, { 'font-size': 20, fill: C.muted }));
   const signEls = signs.map(s => A.mtx(A.svg, s.x, s.y - 10, s.s, { 'font-size': 52, fill: mode === 'sub' ? C.gold : C.text }));
   // flip the second bracket's tiles
   const doFlip = () => {
@@ -831,12 +1625,22 @@ function areaModel(A, tops, lefts, V, opt) {
 
 /* ---------- term chips (parts of a polynomial) ---------- */
 const PQ = { degree: 'Degree?', terms: 'How many terms?', constant: 'Constant term?', lead: 'Leading coefficient?' };
+const PQ3 = { degree: 'Degree, simplified?', terms: 'How many terms, simplified?', constant: 'Constant term, simplified?', lead: 'Leading coefficient, simplified?' };
+function parts3(A, it, V) {
+  const grouped = [2, 1, 0].reduce((a, e) => a.concat(it.ts.filter(t => t.e === e)), []);
+  ROWS.drawRows(A, [
+    { p: pp(it.ts, true) },
+    { p: pp(grouped, true, t => DCOL[t.e]) },
+    { p: pp(MODEL.pTerms(it.p), true, () => C.green) }
+  ], V);
+}
 const T_PARTS = {
   id: 'parts', code: 'PO1', name: 'Parts', sec: 1, q: 'Parts', kind: 'slots',
-  gen: MODEL.genParts,
-  prompt: it => '<span style="font-family:inherit;font-size:25px;font-weight:650">' + (it.kind === 'coef' ? 'Coefficient of ' + mathHTML(vr(it.k)) + '?' : PQ[it.kind]) + '</span>',
+  gen: MODEL.genParts, typeOf: it => it.form || ('kind:' + it.kind),
+  prompt: it => it.form ? '<span style="font-family:inherit;font-size:25px;font-weight:650">' + PQ3[it.kind] + '</span>' : '<span style="font-family:inherit;font-size:25px;font-weight:650">' + (it.kind === 'coef' ? 'Coefficient of ' + mathHTML(vr(it.k)) + '?' : PQ[it.kind]) + '</span>',
   slots: () => [{ k: 'n', label: 'answer' }], check: MODEL.checkParts, answer: it => ({ n: Q.q(MODEL.partsAnswer(it)) }),
   draw(A, it, V) {
+    if (it.form) return parts3(A, it, V);
     const done = V.phase === 'right' || V.phase === 'show', wrong = V.phase === 'wrong', ts = it.ts, top = ts.reduce((a, t) => t.e > a.e ? t : a);
     const g = A.el('g', {}, A.svg), parts = ts.map((t, i) => ({ t, el: A.mtx(g, 0, 210, termStr(t, i === 0), { 'font-size': 50 }) }));
     let total = 0; parts.forEach(p => { p.w = (p.el.getComputedTextLength ? p.el.getComputedTextLength() : 80) + 26; total += p.w + 10; });
@@ -863,41 +1667,233 @@ const T_PARTS = {
 };
 
 /* PO2 like terms, PO3 add, PO4 subtract (algebra tiles) */
+function hidIdx(it) { let c = 0; for (let i = 0; i < it.ts.length; i++) { if (it.ts[i].e === it.hide) { c++; if (c === 2) return i; } } return -1; }
+function termBody(c, e) { const a = Math.abs(c); return (a === 1 && e > 0 ? '' : String(a)) + vr(e); }
+function xyParts(ts, first, colOf) {
+  const out = [];
+  ts.forEach((t, i) => {
+    const col = colOf ? colOf(t) : undefined, a = Math.abs(t.c), body = (a === 1 && t.v ? '' : String(a)) + t.v;
+    if (i === 0 && first) { if (t.c < 0) out.push(S('−', col)); out.push(S(body, col)); }
+    else { out.push(S(t.c < 0 ? '−' : '+', col)); out.push(S(body, col)); }
+  });
+  return out;
+}
+function missParts(it) {
+  const hi = hidIdx(it), out = [];
+  it.ts.forEach((t, i) => {
+    if (i === hi) { out.push(S('+')); out.push(S(it.hide === 1 ? '?x' : '?x²')); return; }
+    if (!out.length) { if (t.c < 0) out.push(S('−')); }
+    else out.push(S(t.c < 0 ? '−' : '+'));
+    out.push(S(termBody(t.c, t.e)));
+  });
+  out.push(S('='));
+  return out.concat(pp(MODEL.pTerms(it.p), true));
+}
+const xySlots = () => [{ k: 'a', label: 'x coefficient', narrow: true }, 'x +', { k: 'b', label: 'y coefficient', narrow: true }, 'y +', { k: 'k', label: 'constant', narrow: true }];
+function drawLike3(A, it, V) {
+  if (it.form === 'xy') {
+    const grp = ['x', 'y', ''].reduce((a, v) => a.concat(it.ts.filter(t => t.v === v)), []);
+    const col = t => t.v === 'x' ? C.teal : t.v === 'y' ? C.blue : C.yellow;
+    ROWS.drawRows(A, [
+      { p: xyParts(it.ts, true) },
+      { p: xyParts(grp, true, col) },
+      { p: xyParts([{ c: it.a, v: 'x' }, { c: it.b, v: 'y' }, { c: it.k, v: '' }], true, () => C.green) }
+    ], V);
+    return;
+  }
+  const hs = it.ts.filter(t => t.e === it.hide), vis = hs[0].c, pv = it.p[it.hide];
+  const one = [S(it.hide === 1 ? '?x' : '?x²'), S(vis < 0 ? '−' : '+'), S(termBody(vis, it.hide)), S('=')].concat(pp([{ c: pv, e: it.hide }], true));
+  const two = [S('?'), S(vis < 0 ? '−' : '+'), NUM(Math.abs(vis)), S('='), NUM(pv)];
+  const three = [S('?'), S('='), NUM(pv), S(vis < 0 ? '+' : '−'), NUM(Math.abs(vis)), S('='), NUM(it.n)];
+  ROWS.drawRows(A, [{ p: missParts(it) }, { p: one }, { p: two }, { p: three }], V);
+}
 const T_LIKE = {
-  id: 'like', code: 'PO2', name: 'Like terms', sec: 2, q: 'Simplify', kind: 'slots',
-  gen: MODEL.genLike, prompt: it => mathHTML(polyStr(it.groups[0])), slots: stdSlots, check: MODEL.checkCollect,
-  answer: it => MODEL.toResp(it.p), draw: (A, it, V) => tileScene(A, it, V, 'like')
+  id: 'like', code: 'PO2', name: 'Like terms', sec: 2, q: it => it.form === 'tiles' ? 'Write it, simplified' : it.form === 'miss' ? 'Find the missing number' : 'Simplify', kind: 'slots',
+  gen: MODEL.genLike,
+  prompt: it => it.form === 'tiles' ? '' : it.form === 'xy' ? rowHTML(xyParts(it.ts, true)) : it.form === 'miss' ? rowNB(missParts(it)) : mathHTML(polyStr(it.groups[0])),
+  slots: it => it.form === 'xy' ? xySlots() : it.form === 'miss' ? ['? =', { k: 'n', label: 'missing number' }] : stdSlots(),
+  check: MODEL.checkCollect,
+  answer: it => it.form === 'xy' ? { a: Q.q(it.a), b: Q.q(it.b), k: Q.q(it.k) } : it.form === 'miss' ? { n: Q.q(it.n) } : MODEL.toResp(it.p),
+  draw(A, it, V) { if (it.form === 'xy' || it.form === 'miss') return drawLike3(A, it, V); tileScene(A, it, V, it.form === 'tiles' ? 'tiles3' : 'like'); }
 };
+function addMultParts(it) {
+  const A = it.groups[0], B = it.groups[1], out = [S(String(it.k)), { open: true }].concat(pp(A, true), [{ close: true }, S('+')]);
+  if (it.m === 1) out.push({ open: true }, ...pp(B, true), { close: true });
+  else out.push(S(String(it.m)), { open: true }, ...pp(B, true), { close: true });
+  return out;
+}
+function addMissParts(it) {
+  if (it.first) return [S('?'), S('+'), { open: true }].concat(pp(it.A, true), [{ close: true }, S('=')], pp(it.C, true));
+  return [{ open: true }].concat(pp(it.A, true), [{ close: true }, S('+'), S('?'), S('=')], pp(it.C, true));
+}
+function drawAddMult(A, it, V) {
+  const prod = it.groups[0].map(t => ({ c: t.c * it.k, e: t.e })).concat(it.groups[1].map(t => ({ c: t.c * it.m, e: t.e })));
+  ROWS.drawRows(A, [{ p: addMultParts(it) }, { p: pp(prod, true) }, { p: pp(MODEL.pTerms(it.p), true, () => C.green) }], V);
+}
+function drawAddMiss(A, it, V) {
+  const cf = it.C, one = addMissParts(it);
+  const two = [S('?'), S('=')].concat(pp(cf, true), [S('−'), { open: true }], pp(it.A, true), [{ close: true }]);
+  const three = [S('?'), S('=')].concat(pp(cf, true), it.A.map(t => { const c = -t.c; return [S(c < 0 ? '−' : '+'), S(termBody(c, t.e))]; }).reduce((a, b) => a.concat(b), []));
+  const four = [S('?'), S('=')].concat(pp(MODEL.pTerms(it.p), true, () => C.green));
+  ROWS.drawRows(A, [{ p: one }, { p: two }, { p: three }, { p: four }], V);
+}
+function drawPeri(A, it, V) {
+  const g = it.groups, done = V.phase === 'right' || V.phase === 'show';
+  if (it.shape === 'rect') {
+    A.el('rect', { x: 180, y: 60, width: 280, height: 150, fill: 'none', stroke: C.text, 'stroke-width': 2 }, A.svg);
+    A.mtx(A.svg, 320, 34, polyStr(g[0]), { 'font-size': 24, fill: C.text });
+    A.mtx(A.svg, 472, 135, polyStr(g[1]), { 'font-size': 24, fill: C.text, 'text-anchor': 'start' });
+  } else {
+    A.el('path', { d: 'M320 50 L170 215 L470 215 Z', fill: 'none', stroke: C.text, 'stroke-width': 2 }, A.svg);
+    A.mtx(A.svg, 195, 132, polyStr(g[0]), { 'font-size': 24, fill: C.text });
+    A.mtx(A.svg, 445, 132, polyStr(g[1]), { 'font-size': 24, fill: C.text });
+    A.mtx(A.svg, 320, 237, polyStr(g[2]), { 'font-size': 24, fill: C.text });
+  }
+  const hint = [];
+  if (it.shape === 'rect') hint.push(S('2'), { open: true }, ...pp(g[0], true), { close: true }, S('+'), S('2'), { open: true }, ...pp(g[1], true), { close: true });
+  else g.forEach((ts, i) => { if (i) hint.push(S('+')); hint.push({ open: true }, ...pp(ts, true), { close: true }); });
+  if (V.phase !== 'ask') ROWS.row(A, 320, 310, hint, 30, 'fade');
+  if (done) ROWS.row(A, 320, 375, pp(MODEL.pTerms(it.p), true), 28, 'fade', C.green);
+}
 const T_ADD = {
-  id: 'add', code: 'PO3', name: 'Add', sec: 3, q: 'Add', kind: 'slots',
-  gen: MODEL.genAdd, prompt: it => it.groups.map(ts => '(' + mathHTML(polyStr(ts)) + ')').join(' + '), slots: stdSlots, check: MODEL.checkCollect,
-  answer: it => MODEL.toResp(it.p), draw: (A, it, V) => tileScene(A, it, V, 'add')
+  id: 'add', code: 'PO3', name: 'Add', sec: 3, q: it => it.form === 'peri' ? 'Perimeter' : it.form === 'miss' ? 'Missing polynomial' : it.form === 'mult' ? 'Simplify' : 'Add', kind: 'slots',
+  gen: MODEL.genAdd, typeOf: it => it.form || '',
+  prompt: it => it.form === 'mult' ? rowNB(addMultParts(it)) : it.form === 'miss' ? rowNB(addMissParts(it)) : it.form === 'peri' ? '' : it.groups.map(ts => '(' + mathHTML(polyStr(ts)) + ')').join(' + '), slots: stdSlots, check: MODEL.checkCollect,
+  answer: it => MODEL.toResp(it.p),
+  draw(A, it, V) {
+    if (it.form === 'mult') return drawAddMult(A, it, V);
+    if (it.form === 'miss') return drawAddMiss(A, it, V);
+    if (it.form === 'peri') return drawPeri(A, it, V);
+    tileScene(A, it, V, 'add');
+  }
 };
+function subMultParts(it) {
+  const A = it.groups[0], B = it.groups[1], out = [];
+  if (it.k === 1) out.push({ open: true }, ...pp(A, true), { close: true });
+  else out.push(S(String(it.k)), { open: true }, ...pp(A, true), { close: true });
+  out.push(S('−'), S(String(it.m)), { open: true }, ...pp(B, true), { close: true });
+  return out;
+}
+function subThreeParts(it) {
+  const out = [];
+  it.groups.forEach((ts, i) => { if (i) out.push(S('−')); out.push({ open: true }, ...pp(ts, true), { close: true }); });
+  return out;
+}
+function subMissParts(it) {
+  return [{ open: true }].concat(pp(it.A, true), [{ close: true }, S('−'), S('?'), S('=')], pp(it.C, true));
+}
+function drawSubMult(A, it, V) {
+  const ap = it.groups[0].map(t => ({ c: t.c * it.k, e: t.e })), bp = it.groups[1].map(t => ({ c: -t.c * it.m, e: t.e }));
+  ROWS.drawRows(A, [{ p: subMultParts(it) }, { p: pp(ap, true).concat(pp(bp, false, () => C.gold)) }, { p: pp(MODEL.pTerms(it.p), true, () => C.green) }], V);
+}
+function drawSubThree(A, it, V) {
+  const g = it.groups, bp = g[1].map(t => ({ c: -t.c, e: t.e })), cp = g[2].map(t => ({ c: -t.c, e: t.e }));
+  ROWS.drawRows(A, [{ p: subThreeParts(it) }, { p: pp(g[0], true).concat(pp(bp, false, () => C.gold), pp(cp, false, () => C.gold)) }, { p: pp(MODEL.pTerms(it.p), true, () => C.green) }], V);
+}
+function drawSubMiss(A, it, V) {
+  const one = subMissParts(it);
+  const two = [S('?'), S('='), { open: true }].concat(pp(it.A, true), [{ close: true }, S('−'), { open: true }], pp(it.C, true), [{ close: true }]);
+  const cp = it.C.map(t => ({ c: -t.c, e: t.e }));
+  const three = [S('?'), S('=')].concat(pp(it.A, true), cp.map(t => [S(t.c < 0 ? '−' : '+'), S(termBody(t.c, t.e))]).reduce((a, b) => a.concat(b), []));
+  const four = [S('?'), S('=')].concat(pp(MODEL.pTerms(it.p), true, () => C.green));
+  ROWS.drawRows(A, [{ p: one }, { p: two }, { p: three }, { p: four }], V);
+}
 const T_SUB = {
-  id: 'sub', code: 'PO4', name: 'Subtract', sec: 4, q: 'Subtract', kind: 'slots',
-  gen: MODEL.genSub, prompt: it => it.groups.map(ts => '(' + mathHTML(polyStr(ts)) + ')').join(' − '), slots: stdSlots, check: MODEL.checkSub,
-  answer: it => MODEL.toResp(it.p), draw: (A, it, V) => tileScene(A, it, V, 'sub')
+  id: 'sub', code: 'PO4', name: 'Subtract', sec: 4, q: it => it.form === 'mult' ? 'Simplify' : it.form === 'miss' ? 'Missing polynomial' : 'Subtract', kind: 'slots',
+  gen: MODEL.genSub,
+  prompt: it => it.form === 'mult' ? rowNB(subMultParts(it)) : it.form === 'three' ? rowNB(subThreeParts(it)) : it.form === 'miss' ? rowNB(subMissParts(it)) : it.groups.map(ts => '(' + mathHTML(polyStr(ts)) + ')').join(' − '), slots: stdSlots, check: MODEL.checkSub,
+  answer: it => MODEL.toResp(it.p),
+  draw(A, it, V) {
+    if (it.form === 'mult') return drawSubMult(A, it, V);
+    if (it.form === 'three') return drawSubThree(A, it, V);
+    if (it.form === 'miss') return drawSubMiss(A, it, V);
+    tileScene(A, it, V, 'sub');
+  }
 };
 
 /* PO5 monomial × polynomial, PO6 binomial × binomial (area model) */
+function monoTwoParts(it) {
+  const m1 = it.m[0], m2 = it.m[1], P1 = it.P[0], P2 = it.P[1];
+  const sgn = (it.op === '+' ? 1 : -1) * m2.c, m2d = { c: Math.abs(m2.c), e: m2.e };
+  return pp([m1], true).concat([{ open: true }], pp(P1, true), [{ close: true }, S(sgn < 0 ? '−' : '+')], pp([m2d], true), [{ open: true }], pp(P2, true), [{ close: true }]);
+}
+function drawMonoTwo(A, it, V) {
+  const m1 = it.m[0], m2 = it.m[1], P1 = it.P[0], P2 = it.P[1], se = it.op === '+' ? 1 : -1;
+  const p1 = P1.map(t => ({ c: m1.c * t.c, e: t.e + m1.e })), p2 = P2.map(t => ({ c: se * m2.c * t.c, e: t.e + m2.e }));
+  ROWS.drawRows(A, [{ p: monoTwoParts(it) }, { p: pp(p1, true).concat(pp(p2, false, () => C.gold)) }, { p: pp(MODEL.pTerms(it.p), true, () => C.green) }], V);
+}
+function crossT(A, B) { const out = []; A.forEach(a => B.forEach(b => out.push({ c: a.c * b.c, e: a.e + b.e }))); return out; }
+function drawMonoCut(A, it, V) {
+  const done = V.phase === 'right' || V.phase === 'show';
+  A.el('path', { d: 'M110 40H360V120H470V240H110Z', fill: C.blue, 'fill-opacity': .13, stroke: C.blue, 'stroke-width': 2 }, A.svg);
+  A.el('rect', { x: 360, y: 40, width: 110, height: 80, fill: 'none', stroke: C.muted, 'stroke-width': 2, 'stroke-dasharray': '7 6' }, A.svg);
+  A.mtx(A.svg, 290, 268, polyStr(it.W), { 'font-size': 24, fill: C.text });
+  A.mtx(A.svg, 98, 140, polyStr(it.H), { 'font-size': 24, fill: C.text, 'text-anchor': 'end' });
+  A.mtx(A.svg, 415, 24, polyStr(it.w), { 'font-size': 24, fill: C.text });
+  A.mtx(A.svg, 482, 80, polyStr(it.h), { 'font-size': 24, fill: C.text, 'text-anchor': 'start' });
+  const hint = pp(it.H, true).concat([{ open: true }], pp(it.W, true), [{ close: true }, S('−')], pp(it.w, true), [S('·')], pp(it.h, true));
+  if (V.phase !== 'ask') ROWS.row(A, 320, 320, hint, 30, 'fade');
+  if (done) {
+    const wh = crossT(it.w, it.h).map(t => ({ c: -t.c, e: t.e }));
+    const parts = pp(crossT(it.W, it.H), true).concat(pp(wh, false), [S('=')], pp(MODEL.pTerms(it.p), true));
+    ROWS.row(A, 320, 385, parts, 28, 'fade', C.green);
+  }
+}
 const T_MONO = {
-  id: 'mono', code: 'PO5', name: 'Monomial ×', sec: 5, q: 'Multiply', kind: 'slots',
-  gen: MODEL.genMono, typeOf: it => "e" + it.m.e + (it.m.c < 0 ? "-" : "+"), prompt: it => mathHTML(termStr(it.m, true)) + '(' + mathHTML(polyStr(it.P)) + ')',
+  id: 'mono', code: 'PO5', name: 'Monomial ×', sec: 5, q: it => it.form === 'cut' ? 'Area left' : it.form === 'two' ? 'Expand and simplify' : 'Multiply', kind: 'slots',
+  gen: MODEL.genMono, typeOf: it => it.form || "e" + it.m.e + (it.m.c < 0 ? "-" : "+"),
+  prompt: it => it.form === 'two' ? rowHTML(monoTwoParts(it)) : it.form === 'cut' ? '' : mathHTML(termStr(it.m, true)) + '(' + mathHTML(polyStr(it.P)) + ')',
   slots: () => [{ k: 'c3', label: 'x cubed coefficient', narrow: true }, 'x³ +', { k: 'c2', label: 'x squared coefficient', narrow: true }, 'x² +', { k: 'c1', label: 'x coefficient', narrow: true }, 'x +', { k: 'c0', label: 'constant', narrow: true }],
   check: MODEL.checkMono, answer: it => MODEL.toResp(it.p),
-  draw: (A, it, V) => areaModel(A, it.P, [it.m], V, { result: it.p, hot: (e, code) => code === 'xx' && e >= 2 || code === 'firstonly' })
+  draw(A, it, V) {
+    if (it.form === 'two') return drawMonoTwo(A, it, V);
+    if (it.form === 'cut') return drawMonoCut(A, it, V);
+    areaModel(A, it.P, [it.m], V, { result: it.p, hot: (e, code) => code === 'xx' && e >= 2 || code === 'firstonly' });
+  }
 };
+function coefParts(c) { if (c === 1) return []; if (c === -1) return [S('−')]; return c < 0 ? [S('−'), S(String(-c))] : [S(String(c))]; }
+function binMultParts(it) {
+  const xa = [{ c: 1, e: 1 }, { c: it.a, e: 0 }], xb = [{ c: 1, e: 1 }, { c: it.b, e: 0 }];
+  return coefParts(it.k).concat([{ open: true }], pp(xa, true), [{ close: true }, { open: true }], pp(xb, true), [{ close: true }]);
+}
+function binLessParts(it) {
+  const xa = [{ c: 1, e: 1 }, { c: it.a, e: 0 }], xb = [{ c: 1, e: 1 }, { c: it.b, e: 0 }], xc = [{ c: it.c, e: 1 }, { c: it.d, e: 0 }];
+  return [{ open: true }].concat(pp(xa, true), [{ close: true }, { open: true }], pp(xb, true), [{ close: true }, S('−'), { open: true }], pp(xc, true), [{ close: true }]);
+}
+function drawBinMult(A, it, V) {
+  const q = [it.a * it.b, it.a + it.b, 1];
+  ROWS.drawRows(A, [
+    { p: binMultParts(it) },
+    { p: coefParts(it.k).concat([{ open: true }], pp(MODEL.pTerms(q), true), [{ close: true }]) },
+    { p: pp(MODEL.pTerms(it.r), true, () => C.green) }
+  ], V);
+}
+function drawBinLess(A, it, V) {
+  const base = [{ c: 1, e: 2 }, { c: it.a, e: 1 }, { c: it.b, e: 1 }, { c: it.a * it.b, e: 0 }];
+  const turned = [{ c: -it.c, e: 1 }, { c: -it.d, e: 0 }];
+  ROWS.drawRows(A, [
+    { p: binLessParts(it) },
+    { p: pp(base, true).concat(pp(turned, false, () => C.gold)) },
+    { p: pp(MODEL.pTerms(it.r), true, () => C.green) }
+  ], V);
+}
 const T_BIN = {
-  id: 'bin', code: 'PO6', name: 'Binomial ×', sec: 6, q: 'Multiply', kind: 'slots',
-  gen: MODEL.genBin, typeOf: it => (it.p * it.s > 1 ? "coef" : "plain") + (it.a < 0 || it.b < 0 ? "-" : "+"),
-  prompt: it => '(' + mathHTML(termStr({ c: it.p, e: 1 }, true) + ' ' + termStr({ c: it.a, e: 0 })) + ')(' + mathHTML(termStr({ c: it.s, e: 1 }, true) + ' ' + termStr({ c: it.b, e: 0 })) + ')',
+  id: 'bin', code: 'PO6', name: 'Binomial ×', sec: 6, q: it => it.form === 'less' ? 'Expand and simplify' : 'Multiply', kind: 'slots',
+  gen: MODEL.genBin, typeOf: it => it.form || ((it.p * it.s > 1 ? "coef" : "plain") + (it.a < 0 || it.b < 0 ? "-" : "+")),
+  prompt: it => it.form === 'sq' ? '(' + mathHTML(termStr({ c: it.p, e: 1 }, true) + ' ' + termStr({ c: it.a, e: 0 }, false)) + ')<sup>2</sup>' : it.form === 'mult' ? rowHTML(binMultParts(it)) : it.form === 'less' ? rowHTML(binLessParts(it)) : '(' + mathHTML(termStr({ c: it.p, e: 1 }, true) + ' ' + termStr({ c: it.a, e: 0 }, false)) + ')(' + mathHTML(termStr({ c: it.s, e: 1 }, true) + ' ' + termStr({ c: it.b, e: 0 }, false)) + ')',
   slots: stdSlots, check: MODEL.checkBin, answer: it => MODEL.toResp(it.r),
-  draw: (A, it, V) => areaModel(A, [{ c: it.p, e: 1 }, { c: it.a, e: 0 }], [{ c: it.s, e: 1 }, { c: it.b, e: 0 }], V, { result: it.r, hot: (e, code) => (code === 'middle' || code === 'onemid') && e === 1 })
+  draw(A, it, V) {
+    if (it.form === 'mult') return drawBinMult(A, it, V);
+    if (it.form === 'less') return drawBinLess(A, it, V);
+    if (it.form === 'sq') return areaModel(A, [{ c: it.p, e: 1 }, { c: it.a, e: 0 }], [{ c: it.p, e: 1 }, { c: it.a, e: 0 }], V, { result: it.r, hot: (e, code) => code === 'onemid' && e === 1 });
+    areaModel(A, [{ c: it.p, e: 1 }, { c: it.a, e: 0 }], [{ c: it.s, e: 1 }, { c: it.b, e: 0 }], V, { result: it.r, hot: (e, code) => (code === 'middle' || code === 'onemid') && e === 1 });
+  }
 };
 
 const PAGE = {
   key: 'math9-polynomials-trainer-v2', course: 'Math 9 · Algebra', title: 'Polynomials',
   notes: '../notes/polynomials/math9-polynomials-notes-v1.html',
+  levels: 3,
   tabs: [T_PARTS, T_LIKE, T_ADD, T_SUB, T_MONO, T_BIN]
 };
 DRILL.boot(PAGE);

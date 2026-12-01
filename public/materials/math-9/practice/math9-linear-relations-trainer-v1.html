@@ -13,6 +13,12 @@
      LR3 Graph it   tap two grid points for y = mx + b
      LR3 Equation   write y = mx + b for a line with two grid points marked
      LR4 Direct?    direct or partial variation from a graph, table or equation
+   Levels 1, 2 and 3, one line per tab:
+     LR1 Table       L1 table from x = 0; L3 skips, uneven gaps, shuffled rows and fraction steps
+     LR2 Slope       L1 whole slopes on small runs; L3 axis scales, signed coordinates and a missing y
+     LR3 Graph it    L1 small whole slopes; L3 rearranged, standard and reversed equations, or slope and point
+     LR3 Equation    L1 m from 1 to 3 in size; L3 scaled axes, a window past 0, two points, or slope and point
+     LR4 Direct?     L1 whole positive direct or partial; L3 brackets, moved terms, standard form, tables, points
    Colour code throughout: m and the rise are gold, b is teal, lines blue, given points yellow.
    Wrong answers are matched to named mistakes (swap m and b, sign of m, run over rise, b read on the x-axis,
    b read as the first y in a table). The first wrong try shows a picture hint; the second shows the answer.
@@ -43,12 +49,16 @@
   /* top bar: name, concept tabs, notes link */
   .top { display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--edge); flex-shrink: 0; }
   .brand { display: flex; flex-direction: column; line-height: 1.15; flex-shrink: 0; }
+  .brand .bt { display: flex; align-items: baseline; gap: 7px; }
   .brand small { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); }
   .brand b { font-size: 17px; font-weight: 650; }
+  #total { color: var(--gold); font-size: 11px; font-weight: 700; letter-spacing: .02em; text-transform: none; white-space: nowrap; }
   .tabs { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; justify-content: center; }
   .tabs::-webkit-scrollbar { display: none; }
   .tab { flex-shrink: 0; min-height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px 14px; border: 1px solid var(--edge); border-radius: 12px; background: var(--panel2); font-weight: 650; font-size: 15px; line-height: 1.1; color: var(--muted); position: relative; }
   .tab small { font-size: 10px; font-weight: 700; letter-spacing: .08em; opacity: .75; }
+  .tab .tstars { color: var(--gold); letter-spacing: 0; opacity: 1; }
+  .tab[aria-selected="true"] .tstars { color: inherit; }
   .tab:hover { border-color: var(--blue); color: var(--text); }
   .tab[aria-selected="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
   .tab .star { position: absolute; top: 4px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
@@ -107,7 +117,12 @@
   .fb { display: flex; align-items: center; gap: 10px; min-height: 54px; font-size: 17px; font-weight: 600; }
   .fb .mark { font-size: 32px; font-weight: 800; width: 38px; text-align: center; flex-shrink: 0; }
   .fb.ok { color: var(--green); } .fb.bad { color: #ff9a90; } .fb.info { color: var(--muted); }
-  .dots { display: flex; gap: 7px; justify-content: center; margin-top: auto; padding-top: 4px; }
+  .rank { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; margin-top: auto; font-size: 14px; color: var(--muted); white-space: nowrap; }
+  .rank .lvb { min-width: 40px; height: 44px; padding: 0 6px; border: 1px solid var(--edge); border-radius: 10px; background: var(--panel2); color: var(--gold); font-size: 18px; line-height: 1; }
+  .rank .lvb[aria-pressed="true"] { border-color: var(--gold); }
+  .rank .lvb:disabled { opacity: .35; }
+  .rank .rtxt { overflow: hidden; text-overflow: ellipsis; }
+  .dots { display: flex; gap: 7px; justify-content: center; padding-top: 4px; }
   .dots span { width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--edge); }
   .dots span.now { border-color: var(--text); }
   .dots .g { background: var(--green); border-color: var(--green); }
@@ -116,6 +131,7 @@
   .done { text-align: center; display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
   .done .score { font-family: var(--math); font-size: 64px; line-height: 1; }
   .done .score small { font-size: 30px; color: var(--muted); }
+  .done .won { font-size: 18px; font-weight: 700; color: var(--gold); }
   .keypad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
   .keypad button { min-height: 46px; border: 1px solid var(--edge); border-radius: 10px; background: var(--stage); font-family: var(--math); font-size: 22px; }
 
@@ -136,6 +152,13 @@
     .top { padding: 5px 12px; } .tab, .notes { min-height: 42px; }
     .stage { padding: 8px; } .side { padding: 12px 14px; gap: 10px; }
     .prompt { font-size: 30px; } .slot { min-height: 50px; } .choice { min-height: 58px; } .btn { min-height: 48px; } .fb { min-height: 46px; }
+    .rank { min-height: 36px; } .rank .lvb { height: 36px; }
+  }
+  @media (max-height: 640px) {
+    .side { padding: 8px 12px; gap: 6px; }
+  }
+  @media (max-height: 560px) {
+    .side { padding: 6px 10px; gap: 4px; } .fb { min-height: 32px; } .btn { min-height: 44px; } .dots { padding-top: 0; }
   }
   @media (max-width: 760px) {
     html, body { height: auto; } body { overflow: auto; display: block; }
@@ -153,7 +176,7 @@
 <body>
 
 <header class="top">
-  <div class="brand"><small id="course"></small><b id="title"></b></div>
+  <div class="brand"><small id="course"></small><span class="bt"><b id="title"></b><small id="total"></small></span></div>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Skills"></nav>
   <a class="notes" id="notes" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg><span id="notesTxt"></span></a>
 </header>
@@ -172,6 +195,7 @@
     </div>
     <div class="fb" id="fb" aria-live="polite"></div>
     <div class="done" id="done" hidden></div>
+    <div class="rank" id="rank"></div>
     <div class="dots" id="dots" aria-label="This round"></div>
   </aside>
 </div>
@@ -218,19 +242,98 @@ const Q = (() => {
 
 /* ===================== MODEL START (no DOM) ===================== */
 const MODEL = (() => {
-  const { q, of, add, sub, mul, div, neg, eq, val, rnd, pick, nz, chance } = Q;
+  const { q, of, add, sub, mul, div, neg, eq, val, rnd, pick, nz, chance, shuffle } = Q;
   const SLOPES = [1, 2, 3, -1, -2, -3, q(1, 2), q(-1, 2), q(2, 3), q(-2, 3), q(3, 2), q(-3, 2), q(1, 3), q(-1, 3), q(3, 4), q(-3, 4)];
+  const SL = [1, 2, 3, -1, -2, -3, q(1, 2), q(-1, 2), q(3, 2), q(-3, 2), q(2, 3), q(-2, 3), q(1, 3), q(-1, 3)];
 
   /* LR1 table -> rule. Five columns, x up by 1, sometimes starting past 0. */
-  function genTable() {
+  function genTable(n, lv = 2) {
+    if (lv === 1) return genTable1();
+    if (lv === 3) return genTable3();
+    return genTable2();
+  }
+  function genTable2() {
     const m = nz(-4, 5), b = rnd(-6, 9), x0 = pick([0, 0, 1, 2]);
     const xs = [0, 1, 2, 3, 4].map(i => x0 + i);
     return { m, b, x0, xs, ys: xs.map(x => m * x + b) };
   }
+  function genTable1() {
+    const m = nz(-3, 5), b = rnd(0, 9), xs = [0, 1, 2, 3, 4];
+    return { m, b, x0: 0, xs, ys: xs.map(x => m * x + b) };
+  }
+  const wholeYs = (M, b, xs) => xs.every(x => { const y = add(mul(M, x), b); return y.d === 1 && y.n >= -40 && y.n <= 60; });
+  function genTable3() {
+    const form = pick(['skip', 'gap', 'side', 'frac']);
+    for (;;) {
+      const b = nz(-6, 9);
+      if (form === 'skip') {
+        const s = pick([2, 3]), m = nz(-5, 5), x0 = rnd(1, 4);
+        if (Math.abs(m) < 2) continue;
+        const M = q(m), xs = [0, 1, 2, 3, 4].map(i => x0 + i * s);
+        if (!wholeYs(M, b, xs)) continue;
+        return { form, m: M, b, x0, xs, ys: xs.map(x => val(add(mul(M, x), b))), s };
+      }
+      if (form === 'gap') {
+        const m = nz(-5, 5), x0 = rnd(1, 3);
+        if (Math.abs(m) < 2) continue;
+        let gs;
+        do { gs = [rnd(2, 4), rnd(2, 4), rnd(2, 4)]; } while (gs[0] === gs[1] && gs[1] === gs[2]);
+        const xs = [x0]; gs.forEach(g => xs.push(xs[xs.length - 1] + g));
+        const M = q(m);
+        if (!wholeYs(M, b, xs)) continue;
+        return { form, m: M, b, x0, xs, ys: xs.map(x => val(add(mul(M, x), b))) };
+      }
+      if (form === 'side') {
+        const m = nz(-5, 5);
+        if (Math.abs(m) < 2) continue;
+        const xs = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 4);
+        let bad = false;
+        for (let i = 0; i < 3; i++) if (Math.abs(xs[i + 1] - xs[i]) === 1) bad = true;
+        if (xs[1] > xs[0] && xs[2] > xs[1] && xs[3] > xs[2]) bad = true;
+        if (xs[1] < xs[0] && xs[2] < xs[1] && xs[3] < xs[2]) bad = true;
+        if (bad) continue;
+        const M = q(m), x0 = xs[0];
+        if (!wholeYs(M, b, xs)) continue;
+        return { form, m: M, b, x0, xs, ys: xs.map(x => val(add(mul(M, x), b))) };
+      }
+      const d = pick([2, 3, 4]), n2 = nz(-3, 3);
+      if (Math.abs(n2) > 3 || Q.gcd(Math.abs(n2), d) !== 1) continue;
+      const M = q(n2, d), xs = [d, 2 * d, 3 * d, 4 * d];
+      if (!wholeYs(M, b, xs)) continue;
+      return { form, m: M, b, x0: d, xs, ys: xs.map(x => val(add(mul(M, x), b))), s: d };
+    }
+  }
   // Shared by "Table -> rule" and "Graph -> equation". r = {m, b} as fractions.
   function checkRule(it, r) {
-    const M = of(it.m), B = of(it.b);
-    if (eq(r.m, M) && eq(r.b, B)) return { ok: true };
+    const M = of(it.m), B = of(it.b), form = it.form;
+    if (form === 'mpt') { if (eq(r.b, B)) return { ok: true }; }
+    else if (eq(r.m, M) && eq(r.b, B)) return { ok: true };
+    if (form) {
+      if (form === 'skip' || form === 'frac') { const w = mul(M, it.s); if (!eq(w, M) && eq(r.m, w)) return { code: 'step', cue: 'Divide by the change in x' }; }
+      if (form === 'gap' || form === 'side') { const w = sub(of(it.ys[1]), of(it.ys[0])); if (!eq(w, M) && eq(r.m, w)) return { code: 'step', cue: 'Divide by the change in x' }; }
+      if (Array.isArray(it.ys) && eq(r.m, M) && eq(r.b, of(it.ys[0]))) return { code: 'yval', cue: 'b is y when x = 0' };
+      if (form === 'scale') {
+        const rise = sub(of(it.pts[1].y), of(it.pts[0].y)), run = sub(of(it.pts[1].x), of(it.pts[0].x));
+        const w = div(div(rise, it.ys), div(run, it.xs));
+        if (!eq(w, M) && eq(r.m, w)) return { code: 'scale', cue: 'Read the axis scales' };
+        if (eq(r.m, M)) { const wb = div(B, it.ys); if (!eq(wb, B) && eq(r.b, wb)) return { code: 'scale', cue: 'Read the axis scales' }; }
+      }
+      if (form === 'win') {
+        const at2 = add(mul(M, 2), B);
+        if (eq(r.m, M) && !eq(at2, B) && eq(r.b, at2)) return { code: 'win', cue: 'The y-axis is not shown' };
+      }
+      if (form === 'two') {
+        if (eq(r.m, M) && eq(r.b, of(it.pts[0].y))) return { code: 'yval', cue: 'b is y when x = 0' };
+      }
+      if (form === 'mpt') {
+        const P = it.p, mx = mul(M, P.x), y = of(P.y);
+        if (eq(r.b, y)) return { code: 'yval', cue: 'b is y when x = 0' };
+        const w1 = add(y, mx); if (!eq(w1, B) && eq(r.b, w1)) return { code: 'nomul', cue: 'Subtract m × x' };
+        if (!eq(mx, B) && eq(r.b, mx)) return { code: 'noadd', cue: 'Subtract it from y' };
+        if (!eq(neg(B), B) && eq(r.b, neg(B))) return { code: 'bsign', cue: 'Check the sign of b' };
+        return { code: 'other', cue: 'b = y − m × x' };
+      }
+    }
     if (eq(r.m, B) && eq(r.b, M)) return { code: 'swap', cue: 'm = change. b = start.' };
     if (eq(r.m, M)) {
       if (it.x0 > 0 && eq(r.b, it.ys[0])) return { code: 'yval', cue: 'b is y when x = 0' };
@@ -245,7 +348,12 @@ const MODEL = (() => {
   }
 
   /* LR2 slope from two points. */
-  function genSlope() {
+  function genSlope(n, lv = 2) {
+    if (lv === 1) return genSlope1();
+    if (lv === 3) return genSlope3();
+    return genSlope2();
+  }
+  function genSlope2() {
     for (;;) {
       const ax = rnd(-6, 3), ay = rnd(-5, 5), run = rnd(1, 6), rise = chance(.08) ? 0 : nz(-8, 8);
       const bx = ax + run, by = ay + rise;
@@ -254,9 +362,77 @@ const MODEL = (() => {
       return chance(.5) ? { P: L, Q: R, rise, run } : { P: R, Q: L, rise, run };
     }
   }
+  function genSlope1() {
+    for (;;) {
+      const run = rnd(1, 3), k = nz(-3, 3), rise = run * k;
+      const ax = rnd(-6, 6 - run), ay = rnd(-5, 5), bx = ax + run, by = ay + rise;
+      if (by < -5 || by > 5) continue;
+      const L = { x: ax, y: ay }, R = { x: bx, y: by };
+      return chance(.5) ? { P: L, Q: R, rise, run } : { P: R, Q: L, rise, run };
+    }
+  }
+  const MS = [-5, -4, -3, -2, 2, 3, 4, 5, q(1, 2), q(-1, 2), q(1, 3), q(-1, 3), q(2, 3), q(-2, 3), q(3, 2), q(-3, 2), q(4, 3), q(-4, 3), q(5, 2), q(-5, 2), q(5, 3), q(-5, 3)];
+  function genSlope3() {
+    const form = pick(['scale', 'coords', 'miss']);
+    if (form === 'scale') {
+      for (;;) {
+        const xs = pick([1, 2, 5]), ys = pick([2, 5, 10]);
+        if (xs === ys) continue;
+        const iP = rnd(1, 7), jP = rnd(1, 7), iQ = rnd(1, 7), jQ = rnd(1, 7);
+        if (Math.abs(iQ - iP) < 2 || jQ === jP) continue;
+        const P = { x: iP * xs, y: jP * ys }, Q = { x: iQ * xs, y: jQ * ys };
+        const run = Q.x - P.x, rise = Q.y - P.y, s = q(rise, run);
+        if (Math.abs(s.n) > 10 || s.d > 5) continue;
+        return { form, P, Q, rise, run, xs, ys };
+      }
+    }
+    if (form === 'coords') {
+      for (;;) {
+        const m = pick(MS), mag = rnd(1, 12), r = mag * (m.d > 1 ? m.d : 1);
+        if (r > 12) continue;
+        const run = chance(.5) ? r : -r, rise = Q.val(Q.mul(m, run));
+        const lo = Math.max(-9, -9 - run), hi = Math.min(9, 9 - run);
+        const P = { x: rnd(lo, hi), y: rnd(-9, 9) };
+        const Qp = { x: P.x + run, y: P.y + rise };
+        if (Qp.x < -9 || Qp.x > 9 || Qp.y < -9 || Qp.y > 9) continue;
+        const neg = [P.x, P.y, Qp.x, Qp.y].filter(v => v < 0).length;
+        if (neg < 2) continue;
+        return { form, P, Q: Qp, rise, run };
+      }
+    }
+    const m = pick(SL.concat([q(4), q(-4)])), md = of(m).d;
+    for (;;) {
+      const run = rnd(2, 6);
+      if (run % md !== 0) continue;
+      const P = { x: rnd(1, 9), y: rnd(-5, 9) }, rise = Q.val(Q.mul(m, run)), Qp = { x: P.x + run, y: P.y + rise };
+      if (Qp.y < -15 || Qp.y > 20) continue;
+      return { form, m, P, Q: Qp, rise, run };
+    }
+  }
   function checkSlope(it, r) {
+    if (it.form === 'miss') {
+      const Y = q(it.Q.y), M = of(it.m), run = it.run;
+      if (eq(r.y, Y)) return { ok: true };
+      const w1 = add(it.P.y, M); if (!eq(w1, Y) && eq(r.y, w1)) return { code: 'nomul', cue: 'Multiply m by the change in x' };
+      const w2 = sub(it.P.y, mul(M, run)); if (!eq(w2, Y) && eq(r.y, w2)) return { code: 'sign', cue: 'Check up or down' };
+      const w3 = mul(M, run); if (!eq(w3, Y) && eq(r.y, w3)) return { code: 'noadd', cue: 'Add that to the first y' };
+      const d = div(run, M); if (Q.of(d).d === 1 && !eq(add(it.P.y, d), Y) && eq(r.y, add(it.P.y, d))) return { code: 'divm', cue: 'Rise is m times the run' };
+      return { code: 'other', cue: 'Rise = m × run' };
+    }
     const S = q(it.rise, it.run);
     if (eq(r.m, S)) return { ok: true };
+    if (it.form === 'scale') {
+      const w = div(div(q(it.rise), it.ys), div(q(it.run), it.xs));
+      if (!eq(w, S) && eq(r.m, w)) return { code: 'scale', cue: 'Read the axis scales' };
+    }
+    if (it.form === 'coords') {
+      if (it.rise !== 0 && eq(r.m, neg(S))) return { code: 'order', cue: 'Same order top and bottom' };
+      if (it.rise !== 0 && !eq(div(1, S), S) && eq(r.m, div(1, S))) return { code: 'top', cue: 'Change in y goes on top' };
+      const den = it.P.x + it.Q.x;
+      if (den !== 0) { const w = q(it.P.y + it.Q.y, den); if (!eq(w, S) && eq(r.m, w)) return { code: 'sub', cue: 'Subtract the coordinates' }; }
+      if (it.run !== 1 && !eq(q(it.rise), S) && eq(r.m, q(it.rise))) return { code: 'div', cue: 'Divide the rise by the run' };
+      return { code: 'other', cue: 'Change in y over change in x' };
+    }
     if (it.rise !== 0 && eq(r.m, neg(S))) return { code: 'sign', cue: it.rise < 0 ? 'Down to the right: negative' : 'Up to the right: positive' };
     if (it.rise !== 0 && eq(r.m, q(it.run, it.rise))) return { code: 'recip', cue: 'Rise over run: up first' };
     if (it.rise !== 0 && it.run !== 1 && eq(r.m, q(it.rise))) return { code: 'rise', cue: 'Divide the rise by the run' };
@@ -265,7 +441,12 @@ const MODEL = (() => {
   }
 
   /* LR3 equation -> graph. The student places two grid points. */
-  function genGraph() {
+  function genGraph(n, lv = 2) {
+    if (lv === 1) return genGraph1();
+    if (lv === 3) return genGraph3();
+    return genGraph2();
+  }
+  function genGraph2() {
     for (;;) {
       const m = pick(SLOPES), b = rnd(-4, 4), M = of(m);
       const p2 = { x: M.d, y: b + M.n };
@@ -273,10 +454,89 @@ const MODEL = (() => {
       return { m: M, b };
     }
   }
+  function genGraph1() {
+    for (;;) {
+      const m = pick([1, 2, 3, -1, -2]), b = rnd(-4, 4), M = of(m);
+      const p2 = { x: M.d, y: b + M.n };
+      if (Math.abs(p2.y) > 6) continue;
+      return { m: M, b };
+    }
+  }
+  function stepAt(M, b) {
+    const d = of(M).d, n = of(M).n, a = { x: 0, y: b };
+    for (const sgn of [1, -1]) { const p = { x: sgn * d, y: b + sgn * n }; if (Math.abs(p.x) <= 7 && Math.abs(p.y) <= 6) return [a, p]; }
+    return null;
+  }
+  function genGraph3() {
+    const form = pick(['rearr', 'std', 'first', 'pt']);
+    if (form === 'rearr') {
+      for (;;) {
+        const m = pick(SL), M = of(m), k = rnd(2, 4), b = nz(-4, 4);
+        if (k % M.d !== 0) continue;
+        const at = stepAt(M, b);
+        if (!at) continue;
+        return { form, m: M, b, k, flip: chance(.5), at };
+      }
+    }
+    if (form === 'std') {
+      for (;;) {
+        const p = nz(-6, 6), k = rnd(1, 3), b = nz(-4, 4);
+        if (Q.gcd(Math.abs(p), k) !== 1) continue;
+        const M = q(-p, k);
+        if (!SL.some(v => eq(of(v), M))) continue;
+        const a = { x: 0, y: b }, e1 = { x: k, y: b - p }, e2 = { x: -k, y: b + p };
+        const at = Math.abs(e1.x) <= 7 && Math.abs(e1.y) <= 6 ? [a, e1] : Math.abs(e2.x) <= 7 && Math.abs(e2.y) <= 6 ? [a, e2] : null;
+        if (!at) continue;
+        return { form, m: M, b, p, k, c: k * b, at };
+      }
+    }
+    if (form === 'first') {
+      const whole = chance(.5);
+      const m = pick(whole ? SL.filter(v => of(v).d === 1) : SL.filter(v => of(v).d > 1)), M = of(m);
+      for (;;) {
+        const b = nz(-4, 4);
+        if (eq(of(b), M)) continue;
+        const at = stepAt(M, b);
+        if (!at) continue;
+        return { form, m: M, b, at };
+      }
+    }
+    for (;;) {
+      const m = pick(SL), M = of(m), p = { x: nz(-5, 5), y: nz(-5, 5) };
+      const b = sub(of(p.y), mul(M, p.x));
+      if (b.d === 1 && Math.abs(b.n) <= 6) continue;
+      const e1 = { x: p.x + M.d, y: p.y + M.n }, e2 = { x: p.x - M.d, y: p.y - M.n };
+      const at = Math.abs(e1.x) <= 7 && Math.abs(e1.y) <= 6 ? [p, e1] : Math.abs(e2.x) <= 7 && Math.abs(e2.y) <= 6 ? [p, e2] : null;
+      if (!at) continue;
+      return { form, m: M, b, p, at };
+    }
+  }
   function onLine(it, p) { return eq(q(p.y), add(mul(it.m, p.x), it.b)); }
   function checkGraph(it, pts) {
     const [A, B] = pts;
     if (onLine(it, A) && onLine(it, B)) return { ok: true };
+    const M = of(it.m);
+    const lineOf = () => A.x === B.x ? null : { s: q(B.y - A.y, B.x - A.x), bb: sub(q(A.y), mul(q(B.y - A.y, B.x - A.x), A.x)) };
+    if (it.form === 'pt') {
+      if (!lineOf()) return { code: 'other', cue: 'Start at the point, then m' };
+      const { s, bb } = lineOf(), through = onLine({ m: s, b: bb }, it.p);
+      if (through && !eq(s, M) && eq(s, neg(M))) return { code: 'sign', cue: 'Right point. Up or down?' };
+      if (through && !eq(s, M) && !eq(div(1, M), M) && eq(s, div(1, M))) return { code: 'recip', cue: 'Right point. Rise over run.' };
+      if (through && !eq(s, M)) return { code: 'slope', cue: 'Right point. Check the slope.' };
+      if (!through && eq(s, M)) return { code: 'b', cue: 'Right slope. Start at the point.' };
+      return { code: 'other', cue: 'Start at the point, then m' };
+    }
+    if (it.form) {
+      if (lineOf()) {
+        const { s, bb } = lineOf();
+        if (it.form === 'rearr') { if (eq(s, mul(M, it.k)) || eq(bb, mul(q(it.b), it.k))) return { code: 'divk', cue: 'Divide every term by ' + it.k }; }
+        if (it.form === 'std') {
+          if (eq(bb, q(it.b)) && eq(s, neg(M))) return { code: 'xsign', cue: 'Moving x changes its sign' };
+          if (it.k !== 1 && eq(bb, q(it.c))) return { code: 'divk', cue: 'Divide every term by ' + it.k };
+        }
+        if (it.form === 'first' && M.d === 1 && eq(s, q(it.b)) && eq(bb, M)) return { code: 'swapped', cue: 'The x term gives the slope' };
+      }
+    }
     if (it.b !== 0 && pts.some(p => p.y === 0 && p.x === it.b) && !pts.some(p => p.x === 0 && p.y === it.b)) return { code: 'xaxis', cue: 'b goes on the y-axis' };
     if (A.x === B.x) return { code: 'vert', cue: 'Start at b, then rise and run' };
     const s = q(B.y - A.y, B.x - A.x), bb = sub(q(A.y), mul(s, A.x));
@@ -292,12 +552,21 @@ const MODEL = (() => {
   }
 
   /* LR3 graph -> equation. Two grid points on the line are marked. */
-  function genRead() {
+  function genRead(n, lv = 2) {
+    if (lv === 1) return genRead1();
+    if (lv === 3) return genRead3();
+    return genRead2();
+  }
+  function readLat(M, b) {
+    const lat = [];
+    for (let x = -7; x <= 7; x++) { const y = add(mul(M, x), b); if (y.d === 1 && Math.abs(y.n) <= 6) lat.push({ x, y: y.n }); }
+    return lat;
+  }
+  function genRead2() {
     for (;;) {
       const m = pick(SLOPES), M = of(m), b = rnd(-5, 5);
       if (Math.abs(M.n) > 3 || M.d > 3) continue;
-      const lat = [];
-      for (let x = -7; x <= 7; x++) { const y = add(mul(M, x), b); if (y.d === 1 && Math.abs(y.n) <= 6) lat.push({ x, y: y.n }); }
+      const lat = readLat(M, b);
       if (lat.length < 3) continue;
       let pts;
       if (chance(.5)) { const others = lat.filter(p => p.x !== 0); pts = [{ x: 0, y: b }, pick(others)]; }
@@ -307,9 +576,66 @@ const MODEL = (() => {
       return { m: M, b, pts, xint: b !== 0 && xi.d === 1 && Math.abs(xi.n) <= 7 && xi.n !== b ? xi.n : null };
     }
   }
+  function genRead1() {
+    for (;;) {
+      const M = of(pick([1, 2, 3, -1, -2, -3])), b = rnd(-5, 5), lat = readLat(M, b);
+      const others = lat.filter(p => p.x !== 0);
+      if (!others.length) continue;
+      const pts = [{ x: 0, y: b }, pick(others)].sort((u, v) => u.x - v.x);
+      const xi = div(-b, M);
+      return { m: M, b, pts, xint: b !== 0 && xi.d === 1 && Math.abs(xi.n) <= 7 && xi.n !== b ? xi.n : null };
+    }
+  }
+  function genRead3() {
+    const form = pick(['scale', 'win', 'two', 'mpt']);
+    if (form === 'scale') {
+      for (;;) {
+        const xs = pick([1, 2, 5]), ys = pick([2, 5, 10]);
+        if (xs === ys) continue;
+        const j = rnd(1, 8), b = j * ys;
+        const m = chance(.5) ? q(nz(-10, 10)) : q(nz(-20, 20), 2);
+        const pts = [];
+        for (let i = 1; i <= 8; i++) { const x = i * xs, y = add(mul(m, x), b); if (y.d === 1 && y.n > 0 && y.n < 8 * ys && y.n % ys === 0) pts.push({ x, y: y.n }); }
+        if (pts.length < 2) continue;
+        const a = pick(pts), c = pick(pts.filter(p => p.x !== a.x));
+        return { form, m, b, xs, ys, pts: [a, c].sort((u, v) => u.x - v.x) };
+      }
+    }
+    if (form === 'win') {
+      for (;;) {
+        const ymin = rnd(-6, 6), ymax = ymin + 8, m = pick(SL), M = of(m), b = rnd(-6, 12);
+        if (!(b < ymin || b > ymax)) continue;
+        const pts = [];
+        for (let x = 2; x <= 10; x++) { const y = add(mul(M, x), b); if (y.d === 1 && y.n >= ymin && y.n <= ymax) pts.push({ x, y: y.n }); }
+        if (pts.length < 2) continue;
+        const a = pick(pts), c = pick(pts.filter(p => p.x !== a.x));
+        return { form, m: M, b, ymin, pts: [a, c].sort((u, v) => u.x - v.x) };
+      }
+    }
+    if (form === 'two') {
+      const MM = [-4, -3, -2, -1, 1, 2, 3, 4].concat(SL.filter(v => of(v).d === 2 || of(v).d === 3));
+      for (;;) {
+        const m = pick(MM), M = of(m), b = nz(-8, 9), pts = [];
+        for (let x = 1; x <= 8; x++) { const y = add(mul(M, x), b); if (y.d === 1 && y.n >= -12 && y.n <= 20) pts.push({ x, y: y.n }); }
+        if (pts.length < 2) continue;
+        const a = pick(pts), c = pick(pts.filter(p => p.x !== a.x));
+        return { form, m: M, b, pts: [a, c].sort((u, v) => u.x - v.x) };
+      }
+    }
+    for (;;) {
+      const m = pick(SL), M = of(m), b = nz(-9, 9), x = pick([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6].filter(v => v % M.d === 0));
+      const y = add(mul(M, x), b);
+      return { form, m: M, b, p: { x, y: y.n } };
+    }
+  }
 
   /* LR4 direct or partial, from a graph, a table or an equation. */
-  function genVary() {
+  function genVary(n, lv = 2) {
+    if (lv === 1) return genVary1();
+    if (lv === 3) return genVary3();
+    return genVary2();
+  }
+  function genVary2() {
     const rep = pick(['graph', 'table', 'eq']), direct = chance(.5);
     const m = pick([1, 2, 3, 4, 5, 0.5, 1.5, 2.5, -2, -3]);
     const b = direct ? 0 : pick([2, 3, 4, 5, 6, 8, 10, -4]);
@@ -318,8 +644,66 @@ const MODEL = (() => {
     if (rep === 'eq') it.form = b === 0 ? 'mx' : pick(['mxb', 'mxb', 'bmx']);
     return it;
   }
+  function genVary1() {
+    const rep = pick(['graph', 'table', 'eq']), direct = chance(.5);
+    const m = pick([1, 2, 3, 4, 5]), b = direct ? 0 : pick([2, 3, 4, 5, 6, 8, 10]);
+    const it = { rep, direct, m, b };
+    if (rep === 'table') { it.xs = pick([[0, 1, 2, 3], [0, 2, 4, 6], [0, 1, 3, 5]]); it.ys = it.xs.map(x => m * x + b); }
+    if (rep === 'eq') it.form = b === 0 ? 'mx' : pick(['mxb', 'mxb', 'bmx']);
+    return it;
+  }
+  function genVary3() {
+    const form = pick(['br', 'moved', 'std', 'gap', 'two']), direct = chance(.5);
+    if (form === 'br') {
+      const m = pick([-5, -4, -3, -2, 2, 3, 4, 5]), c = nz(-6, 6);
+      for (;;) {
+        const k = direct ? -m * c : chance(.5) ? m * c : (chance(.5) ? 1 : -1) * rnd(1, 4) - m * c;
+        if (k === 0) continue;
+        if (!direct && k === -m * c) continue;
+        return { form, direct, m, b: m * c + k, c, k };
+      }
+    }
+    if (form === 'moved') {
+      const m = nz(-5, 5), c = nz(-9, 9);
+      let d;
+      if (direct) d = c;
+      else d = chance(.5) ? -c : pick([-9, -8, -7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(v => v !== c));
+      return { form, direct, m, b: d - c, c, d };
+    }
+    if (form === 'std') {
+      let p, k;
+      do { p = nz(-6, 6); k = nz(-6, 6); } while (p === k || Math.abs(p) === 1 || Math.abs(k) === 1);
+      const c = direct ? 0 : nz(-6, 6);
+      return { form, direct, m: q(-p, k), b: q(c, k), p, k, c };
+    }
+    if (form === 'gap') {
+      const m = chance(.5) ? q(pick([2, 3, 4, 5])) : q(pick([1, 3, 5, 7, 9]), 2), b = direct ? 0 : pick([-4, -3, -2, 2, 3, 4]);
+      for (;;) {
+        const pool = m.d === 2 ? [2, 4, 6, 8, 10, 12] : [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+        const xs = shuffle(pool).slice(0, 4).sort((a, c) => a - c);
+        if (xs[0] < 2) continue;
+        const gs = [xs[1] - xs[0], xs[2] - xs[1], xs[3] - xs[2]];
+        if (gs[0] === gs[1] && gs[1] === gs[2]) continue;
+        const ys = xs.map(x => val(add(mul(m, x), b)));
+        if (ys.some(y => !Number.isInteger(y))) continue;
+        if (!direct && new Set(ys.map((y, i) => { const v = q(y, xs[i]); return v.n + '/' + v.d; })).size < 4) continue;
+        return { form, direct, m, b, xs, ys };
+      }
+    }
+    const m = rnd(2, 5), b = direct ? 0 : pick([-4, -3, -2, 2, 3, 4]);
+    for (;;) {
+      const xs = shuffle([2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 2);
+      const ys = xs.map(x => m * x + b);
+      if (!direct && q(ys[0], xs[0]).n === q(ys[1], xs[1]).n && q(ys[0], xs[0]).d === q(ys[1], xs[1]).d) continue;
+      return { form, direct, m, b, pts: [{ x: xs[0], y: ys[0] }, { x: xs[1], y: ys[1] }] };
+    }
+  }
   function checkVary(it, r) {
     if ((r.v === 'direct') === it.direct) return { ok: true };
+    const wrong = it.direct ? 'saidpartial' : 'saiddirect';
+    if (it.form === 'br' || it.form === 'moved') return { code: wrong, cue: it.direct ? 'Simplify: no number is left' : 'Simplify: a number is left' };
+    if (it.form === 'std') return { code: wrong, cue: it.direct ? 'Put x = 0: y is 0' : 'Put x = 0: y is not 0' };
+    if (it.form === 'gap' || it.form === 'two') return { code: wrong, cue: it.direct ? 'y ÷ x is the same: direct' : 'y ÷ x changes: partial' };
     return it.direct ? { code: 'saidpartial', cue: 'It starts at 0: direct' } : { code: 'saiddirect', cue: 'It starts at b, not 0: partial' };
   }
 
@@ -332,9 +716,11 @@ const MODEL = (() => {
    A page gives PAGE = { key, course, title, notes, tabs: [TAB, …] } and calls DRILL.boot(PAGE).
    Optional: PAGE.sep (heading separator after "Section N", default —), PAGE.secText(tab) (the whole heading text
    for the 📖 link), PAGE.sans (prompts in the plain font, for science). TAB.cols (2 or 3) sets the choice grid.
+   PAGE.levels (2 or 3) turns on levels: a level opens when the one before it is done, and a star is earned with 9 of
+   10 first try. The first-try streak is kept per tab, counting only at the open level, so a lower level cannot break it.
    A TAB is one narrow skill:
      id, code (local outcome), name (1–2 words), sec (notes section number), q (short label above the prompt)
-     gen(n)                -> a new item (from MODEL); n is its place in the round (0–9), for a round that ramps up
+     gen(n, level)         -> a new item (from MODEL); n is its place in the round (0–9), level is 1–3 on a levelled page
      prompt(item)          -> HTML for the prompt (optional)
      kind: 'slots' | 'choice' | 'custom', or kind(item) -> one of those (a page that mixes typed and tap answers)
        slots(item)         -> ['y =', {k:'m', tint:'M'}, 'x +', {k:'b', tint:'B'}]   answer boxes inside the math
@@ -347,6 +733,8 @@ const MODEL = (() => {
      link(item)            -> {notes, sec, sep} for this item's 📖 link (optional; a tab whose items span topics)
      typeOf(item)          -> the question type, for weighting (optional; default: the item's form/kind/shape/... fields)
    Rounds are 10 items. A dot is green (first try), yellow (second try) or red (shown).
+   Stars: on a levelled page a round of 9 or 10 first try earns the level's star and opens the next level.
+   Streak: first-try rights in a row, counted only at the open level (a lower level cannot break it); the best is kept.
    Weighting: each question type has a score, saved per tab. A first-try right answer lowers it (to half weight at
    most), a miss or Show me raises it (to about 2.5× at most). Each new item is picked from 8 generated candidates
    by weight, so missed types come back more often and types answered right still appear, less often. */
@@ -355,12 +743,30 @@ const DRILL = (() => {
   const NS = 'http://www.w3.org/2000/svg';
   const RM = DEBUG || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const COARSE = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
-  const ROUND = 10;
+  const ROUND = 10, MASTER = 9;
   const C = { stage: '#0b0f17', grid: '#18212f', grid2: '#222d3e', axis: '#c9d3e1', tick: '#8d9bb0', text: '#f5f7fb', muted: '#a7b4c8',
     blue: '#58c4dd', yellow: '#f7d96f', teal: '#5cd0b3', gold: '#f0ac5f', green: '#83c167', red: '#fc6255', pink: '#ef7fc6', edge: '#263246', panel: '#151d2b' };
   let PAGE, tab, item, resp = {}, att = 0, resolved = false, marks = [], phase = 'ask', lastRes = null, gen = 0, timers = [], lastKey = '';
-  let save = { tab: null, best: {}, w: {} };
-  function load() { if (DEBUG) return; try { const s = JSON.parse(localStorage.getItem(PAGE.key) || 'null'); if (s && typeof s === 'object') save = Object.assign(save, s); if (!save.w || typeof save.w !== 'object') save.w = {}; } catch (e) { /* storage blocked */ } }
+  const blank = () => ({ v: 2, tab: null, best: {}, w: {}, lv: {}, stars: {}, bests: {}, streak: {} });
+  let save = blank();
+  // Saved data -> a save that is safe to use. Old saves (no v) of a levelled page: a best of 9 or 10 earns the first star.
+  function clean(raw, P) {
+    const s = blank(), obj = o => o && typeof o === 'object' && !Array.isArray(o) ? o : {};
+    const num = (x, lo, hi) => Number.isFinite(x) ? Math.min(hi, Math.max(lo, Math.floor(x))) : lo;
+    const r = obj(raw); s.tab = typeof r.tab === 'string' ? r.tab : null;
+    Object.keys(obj(r.w)).forEach(k => { const o = {}; Object.entries(obj(r.w[k])).forEach(([t, x]) => { if (Number.isFinite(x)) o[t] = Math.max(-1, Math.min(1.3, x)); }); s.w[k] = o; });
+    P.tabs.forEach(({ id }) => {
+      const b = num(obj(r.best)[id], 0, ROUND); if (b) s.best[id] = b;
+      const st = obj(obj(r.streak)[id]), c = num(st.c, 0, 1e6); s.streak[id] = { c, b: Math.max(c, num(st.b, 0, 1e6)) };
+      if (!P.levels) return;
+      s.stars[id] = r.v === 2 ? num(obj(r.stars)[id], 0, P.levels) : b >= MASTER ? 1 : 0;
+      const open = Math.min(P.levels, s.stars[id] + 1);
+      s.lv[id] = r.v === 2 ? num(obj(r.lv)[id], 1, open) : open;
+      s.bests[id] = {}; for (let n = 1; n <= P.levels; n++) { const x = num(obj(obj(r.bests)[id])[n], 0, ROUND); if (x) s.bests[id][n] = x; }
+    });
+    return s;
+  }
+  function load() { if (DEBUG) { save = clean(null, PAGE); return; } try { save = clean(JSON.parse(localStorage.getItem(PAGE.key) || 'null'), PAGE); } catch (e) { save = clean(null, PAGE); } }
   function store() { if (DEBUG) return; try { localStorage.setItem(PAGE.key, JSON.stringify(save)); } catch (e) { /* storage blocked */ } }
 
   /* ---------- SVG drawing kit ---------- */
@@ -519,25 +925,33 @@ const DRILL = (() => {
   }
 
   /* ---------- one item ---------- */
+  const level = () => PAGE.levels ? save.lv[tab.id] : 0;
+  const openLevel = () => Math.min(PAGE.levels, save.stars[tab.id] + 1);   // the highest level unlocked on this tab
+  const bestNow = () => PAGE.levels ? (save.bests[tab.id][level()] || 0) : (save.best[tab.id] || 0);
   /* ---------- weighting: missed question types come back more often ---------- */
   const TYPE_FIELDS = ['form', 'kind', 'shape', 'type', 'rep', 'ask', 'what', 'mode', 'rule', 'ans', 'useD', 'back', 'direct', 'flip', 'rat', 'idCol'];
   function keyOf(it) {
     if (tab.typeOf) return String(tab.typeOf(it));
     return TYPE_FIELDS.filter(k => typeof it[k] === 'string' || typeof it[k] === 'boolean').map(k => k + ':' + it[k]).join('|');
   }
-  const scores = () => (save.w[tab.id] = save.w[tab.id] || {});
+  const wKey = () => !PAGE.levels || level() === 2 ? tab.id : tab.id + '@' + level();
+  const scores = () => (save.w[wKey()] = save.w[wKey()] || {});
   const weightOf = k => Math.pow(2, scores()[k] || 0);
   function record(right) {
-    const s = scores(), k = item.__key; if (k == null) return;
-    s[k] = right ? Math.max(-1, (s[k] || 0) - .5) : Math.min(1.3, (s[k] || 0) + 1);
-    store();
+    if (!PAGE.levels || level() === openLevel()) {
+      const st = save.streak[tab.id] = save.streak[tab.id] || { c: 0, b: 0 };
+      if (right) { st.c += 1; st.b = Math.max(st.b, st.c); } else st.c = 0;
+    }
+    const s = scores(), k = item.__key;
+    if (k != null) s[k] = right ? Math.max(-1, (s[k] || 0) - .5) : Math.min(1.3, (s[k] || 0) + 1);
+    store(); rankLine();
   }
   function newItem(given) {
     let it = given, key = '';
     if (!it) {
       const cands = [];
-      for (let i = 0; i < 40 && cands.length < 8; i++) { const c = tab.gen(marks.length), k = JSON.stringify(c); if (k !== lastKey) cands.push(c); }
-      if (!cands.length) cands.push(tab.gen(marks.length));
+      for (let i = 0; i < 40 && cands.length < 8; i++) { const c = tab.gen(marks.length, level() || undefined), k = JSON.stringify(c); if (k !== lastKey) cands.push(c); }
+      if (!cands.length) cands.push(tab.gen(marks.length, level() || undefined));
       const ws = cands.map(c => weightOf(keyOf(c))), total = ws.reduce((a, b) => a + b, 0);
       let r = Q.rnd(0, 999999) / 1e6 * total, i = 0; while (i < cands.length - 1 && r >= ws[i]) { r -= ws[i]; i++; }
       it = cands[i]; key = JSON.stringify(it);
@@ -552,7 +966,7 @@ const DRILL = (() => {
     const plen = pr.textContent.length; pr.style.fontSize = plen > 24 ? '23px' : plen > 17 ? '27px' : '';
     buildAnswer(); setFb('', '');
     const bc = $('bCheck'); bc.textContent = 'Check'; bc.classList.remove('go'); $('bShow').disabled = false;
-    dots(); draw('ask', null, true);
+    dots(); rankLine(); draw('ask', null, true);
     const first = $('ans').querySelector('.slot');
     if (first && !COARSE) first.focus();
   }
@@ -617,20 +1031,36 @@ const DRILL = (() => {
     setFb('info', 'Watch');
     draw('show', { ok: false, code: 'shown' }, true); afterResolve();
   }
-  function nextOrFinish() { if (marks.length >= ROUND) finish(); else newItem(); }
+  function nextOrFinish() { if (!$('done').hidden) return; if (marks.length >= ROUND) finish(); else newItem(); }
   function dots() {
     const d = $('dots'); d.innerHTML = '';
     for (let i = 0; i < ROUND; i++) { const s = document.createElement('span'); if (marks[i]) s.className = marks[i]; else if (i === marks.length) s.className = 'now'; d.appendChild(s); }
     d.setAttribute('aria-label', 'This round: ' + marks.filter(m => m === 'g').length + ' first try out of ' + marks.length);
   }
   function finish() {
-    const score = marks.filter(m => m === 'g').length;
-    save.best[tab.id] = Math.max(save.best[tab.id] || 0, score); store(); tabsBar();
+    const score = marks.filter(m => m === 'g').length, played = level();
+    let earned = false, newBest = false;
+    if (!PAGE.levels) {
+      const old = save.best[tab.id] || 0;
+      save.best[tab.id] = Math.max(old, score);
+      newBest = score > old && old > 0;
+    } else {
+      const bests = save.bests[tab.id], old = bests[played] || 0;
+      if (score > old) bests[played] = score;
+      newBest = score > old && old > 0;
+      if (score >= MASTER && played === openLevel() && save.stars[tab.id] < played) {
+        save.stars[tab.id] = played; earned = true;
+        if (played < PAGE.levels) save.lv[tab.id] = played + 1;
+      }
+    }
+    store(); tabsBar(); rankLine();
     $('askBox').hidden = true; $('ans').hidden = true; $('acts').hidden = true; $('fb').hidden = true;
     const i = PAGE.tabs.indexOf(tab), nx = PAGE.tabs[i + 1];
     const d = $('done'); d.hidden = false;
+    const won = earned ? '★ Level ' + played + ' done' : newBest ? 'New best!' : '';
     d.innerHTML = '<div class="score">' + score + '<small>/' + ROUND + '</small></div>' +
-      '<button type="button" class="btn primary" id="bAgain">↻ Again</button>' +
+      (won ? '<div class="won">' + won + '</div>' : '') +
+      '<button type="button" class="btn primary" id="bAgain">' + (earned && played < PAGE.levels ? 'Level ' + (played + 1) + ' →' : '↻ Again') + '</button>' +
       (nx ? '<button type="button" class="btn" id="bNextTab">' + nx.name + ' →</button>' : '') +
       (score < 7 ? '<a class="notes" style="justify-content:center" href="' + notesHref(linkOf()) + '" target="_blank" rel="noopener">📖 Notes §' + linkOf().sec + '</a>' : '');
     $('bAgain').onclick = () => setTab(tab.id);
@@ -643,15 +1073,49 @@ const DRILL = (() => {
   const notesHref = t => (t.notes || PAGE.notes) + '#:~:text=' + encodeURIComponent(PAGE.secText ? PAGE.secText(t) : 'Section ' + t.sec + ' ' + (t.sep || PAGE.sep || '—'));
 
   /* ---------- tabs ---------- */
+  function rankLine() {
+    const r = $('rank'); if (!r) return;
+    r.innerHTML = '';
+    if (PAGE.levels) {
+      const stars = save.stars[tab.id] || 0, open = openLevel(), cur = level();
+      for (let n = 1; n <= PAGE.levels; n++) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'lvb';
+        b.textContent = n <= stars ? '★' : '☆';
+        b.disabled = n > open;
+        b.setAttribute('aria-pressed', n === cur ? 'true' : 'false');
+        b.setAttribute('aria-label', 'Level ' + n + (n > open ? ', locked' : n <= stars ? ', done' : ''));
+        b.onclick = () => setLevel(n);
+        r.appendChild(b);
+      }
+    }
+    const txt = document.createElement('span'); txt.className = 'rtxt';
+    const st = save.streak[tab.id] || { c: 0, b: 0 };
+    txt.textContent = 'Best ' + bestNow() + '/' + ROUND + ' · Streak ' + st.c + (st.b > st.c ? ' (best ' + st.b + ')' : '');
+    r.appendChild(txt);
+  }
+  function setLevel(n) {
+    if (PAGE.levels) {
+      if (n === level() && $('done').hidden) return;   // tapping the level you are on does not restart the round
+      const hi = DEBUG ? PAGE.levels : openLevel();
+      if (n >= 1 && n <= hi) { save.lv[tab.id] = n; store(); }
+    }
+    setTab(tab.id);
+  }
   function tabsBar() {
     const bar = $('tabs'); bar.innerHTML = '';
     PAGE.tabs.forEach(t => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', t === tab ? 'true' : 'false');
-      b.innerHTML = '<small>' + t.code + '</small>' + t.name + ((save.best[t.id] || 0) >= 8 ? '<span class="star" aria-label="8 or more"></span>' : '');
+      const stars = PAGE.levels ? (save.stars[t.id] || 0) : 0;
+      b.innerHTML = '<small>' + t.code + (stars ? ' <span class="tstars" aria-label="' + stars + (stars === 1 ? ' star' : ' stars') + '">' + '★'.repeat(stars) + '</span>' : '') + '</small>' + t.name +
+        (!PAGE.levels && (save.best[t.id] || 0) >= 8 ? '<span class="star" aria-label="8 or more"></span>' : '');
       b.addEventListener('click', () => setTab(t.id));
       bar.appendChild(b);
     });
+    const tot = $('total');
+    if (tot) tot.textContent = PAGE.levels
+      ? PAGE.tabs.reduce((a, t) => a + (save.stars[t.id] || 0), 0) + '/' + (PAGE.tabs.length * PAGE.levels) + ' ★'
+      : PAGE.tabs.reduce((a, t) => a + (save.best[t.id] || 0), 0) + '/' + (PAGE.tabs.length * ROUND);
   }
   function setNotes(t) {
     const n = $('notes'); n.href = notesHref(t); $('notesTxt').textContent = '§' + t.sec;
@@ -678,16 +1142,240 @@ const DRILL = (() => {
       e.preventDefault(); check();
     });
     setTab(save.tab);
-    if (DEBUG) window.DRILL = { PAGE, MODEL: typeof MODEL !== 'undefined' ? MODEL : null, setTab, newItem, check, show,
+    if (DEBUG) window.DRILL = { PAGE, MODEL: typeof MODEL !== 'undefined' ? MODEL : null, setTab, setLevel, level, newItem, check, show,
+      clean: raw => clean(raw, PAGE), getSave: () => JSON.parse(JSON.stringify(save)), putSave: raw => { save = clean(raw, PAGE); setTab(save.tab); },
       fill: vals => { $('ans').querySelectorAll('.slot').forEach(inp => { inp.value = vals[inp.dataset.k] != null ? vals[inp.dataset.k] : ''; }); },
       pickChoice: v => { const b = [...$('ans').querySelectorAll('.choice')].find(x => x.dataset.v === String(v)); if (b) b.click(); },
       setResp: o => { Object.assign(resp, o); draw(phase, lastRes, false); },
       state: () => ({ tab: tab.id, item, att, resolved, marks: marks.slice(), phase, fb: $('fb').textContent, resp }),
-      keyOf: (it, t) => { const cur = tab; if (t) tab = t; try { return keyOf(it); } finally { tab = cur; } }, weights: () => Object.assign({}, scores()), resetWeights: () => { save.w[tab.id] = {}; }, setScore: (k, s) => { scores()[k] = s; } };
+      keyOf: (it, t) => { const cur = tab; if (t) tab = t; try { return keyOf(it); } finally { tab = cur; } }, weights: () => Object.assign({}, scores()), resetWeights: () => { save.w[wKey()] = {}; }, setScore: (k, s) => { scores()[k] = s; } };
   }
   return { boot, kindOf, C, el, tx, mtx, frac, mathHTML, fracHTML, qHTML };
 })();
 /* ===== DRILL SHELL END ===== */
+
+/* ===== ROWS KIT START (shared by Powers, Equations, Polynomials, Linear Relations, Circle Geometry, Measurement, Similarity) =====
+   Lines of working, drawn in the stage and written as prompt HTML from the same parts.
+   A part: S('×') or S('3x²') text · PW(base, exp) a power · FR(n, d, negative) a stacked fraction · NUM(v) a number, in
+   brackets when negative after an operation · { top: parts, bot: parts } a stacked fraction of two rows ·
+   { open: true } … { close: true, e } brackets. Every + − × ÷ · = < > ≤ ≥ is its own part; a leading minus too.
+   row(A, cx, y, parts, fs, cls, col) one line · drawRows(A, [{ p, col }], V) a centred set (ask 1 row, wrong 2, done all)
+   · drawEq(A, [{ L, rel, R, op }], V, o) lines lined up on the relation sign · rowHTML(parts) the prompt.
+   For tests: while ROWS.log is an array, every line drawn is pushed to it as HTML. */
+const ROWS = (() => {
+const { C, fracHTML, mathHTML } = DRILL;
+const REL = ['=', '<', '>', '≤', '≥'];
+const api = { log: null };
+const SUP = s => '<sup>' + s + '</sup>';
+const neg = n => (n < 0 ? '−' : '') + Math.abs(n);
+const S = (s, col) => ({ s, col });
+const PW = (b, e, col, ecol) => ({ b: String(b), e: e === 1 || e == null ? null : (typeof e === 'number' ? neg(e) : e), col, ecol });
+const FR = (n, d, negative, e, col) => ({ n, d, neg: !!negative, e: e === 1 || e == null ? null : e, col });
+const NUM = (v, col) => ({ num: v, col });
+function textW(A, s, fs) {
+  const e = A.mtx(A.svg, -9999, -9999, s, { 'font-size': fs }); let w = 0;
+  try { w = e.getComputedTextLength ? e.getComputedTextLength() : 0; } catch (x) { /* not rendered */ }
+  if (!w) w = String(s).length * fs * .55;
+  if (e.parentNode) e.parentNode.removeChild(e); return w;
+}
+function paren(A, g, x, y, H, dir, col) {
+  A.el('path', { d: 'M' + x + ' ' + (y - H / 2) + 'Q' + (x + dir * H * .34) + ' ' + y + ' ' + x + ' ' + (y + H / 2), stroke: col || C.text, 'stroke-width': 2.4, fill: 'none' }, g);
+}
+function drawSup(A, g, parts, fs, col, x, y) {
+  const gg = A.el('g', {}, g), w = drawParts(A, gg, parts, fs, col);
+  gg.setAttribute('transform', 'translate(' + x + ',' + y + ')');
+  return w;
+}
+function drawPart(A, g, p, fs, afterOp, dc) {
+  const col = p.col || dc || C.text;
+  if (p.num != null) {
+    const ns = neg(p.num), tw = textW(A, ns, fs);
+    if (p.num < 0 && afterOp) { A.mtx(g, -tw / 2 - fs * .18, 0, '(', { 'font-size': fs, fill: col }); A.mtx(g, 0, 0, ns, { 'font-size': fs, fill: col }); A.mtx(g, tw / 2 + fs * .18, 0, ')', { 'font-size': fs, fill: col }); }
+    else A.mtx(g, 0, 0, ns, { 'font-size': fs, fill: col });
+    return;
+  }
+  if (p.b != null) {
+    const bw = textW(A, p.b, fs);
+    A.mtx(g, 0, 0, p.b, { 'font-size': fs, fill: col, 'text-anchor': 'start' });
+    if (p.eparts) drawSup(A, g, p.eparts, fs * .62, p.ecol || col, bw + fs * .05, -fs * .42);
+    else if (p.e != null) A.mtx(g, bw + fs * .06, -fs * .42, String(p.e), { 'font-size': fs * .62, fill: p.ecol || col, 'text-anchor': 'start' });
+    return;
+  }
+  if (p.s != null) { A.mtx(g, 0, 0, p.s, { 'font-size': fs, fill: col }); return; }
+  if (p.n != null) {
+    const num = String(p.n), den = String(p.d), fw = Math.max(num.length, den.length) * fs * .55 + 8;
+    let left = -fw / 2;
+    if (p.neg) { A.mtx(g, left - fs * .5, 0, '−', { 'font-size': fs, fill: col }); left -= fs * .8; }
+    A.frac(g, 0, 0, num, den, { 'font-size': fs, fill: col });
+    const right = fw / 2;
+    if (p.e != null || (p.neg && afterOp)) {
+      paren(A, g, left - fs * .14, 0, fs * 2.45, -1, col); paren(A, g, right + fs * .14, 0, fs * 2.45, 1, col);
+    }
+    if (p.e != null) A.mtx(g, right + fs * .14 + fs * 2.45 * .17 + 4, -fs * .8, String(p.e), { 'font-size': fs * .62, fill: p.ecol || col, 'text-anchor': 'start' });
+    return;
+  }
+  if (p.top != null) {
+    const gt = A.el('g', {}, g), gb = A.el('g', {}, g);
+    const wt = drawParts(A, gt, p.top, fs * .8, dc), wb = drawParts(A, gb, p.bot, fs * .8, dc), w = Math.max(wt, wb);
+    gt.setAttribute('transform', 'translate(' + (-wt / 2) + ',' + (-fs * .72) + ')'); gb.setAttribute('transform', 'translate(' + (-wb / 2) + ',' + (fs * .72) + ')');
+    A.el('line', { x1: -w / 2 - 4, x2: w / 2 + 4, y1: 0, y2: 0, stroke: col, 'stroke-width': 2 }, g);
+    if (p.e != null) {
+      paren(A, g, -w / 2 - fs * .14, 0, fs * 2.6, -1, col); paren(A, g, w / 2 + fs * .14, 0, fs * 2.6, 1, col);
+      A.mtx(g, w / 2 + fs * .14 + fs * 2.6 * .17 + 4, -fs * .8, String(p.e), { 'font-size': fs * .62, fill: p.ecol || col, 'text-anchor': 'start' });
+    }
+  }
+}
+function bboxOf(gp, p, fs) {
+  try { const b = gp.getBBox(); if (b && (b.width > 0 || b.height > 0)) return { x: b.x, y: b.y, width: b.width, height: b.height }; } catch (e) { /* fallback */ }
+  return { x: -fs * .6, y: -fs * .6, width: fs * 1.2, height: fs * 1.2 };
+}
+const OPS = ['+', '−', '×', '÷', '·', '=', '<', '>', '≤', '≥'];
+function hasStack(parts) {
+  let st = false;
+  const scan = ps => ps.forEach(p => { if (p.n != null || p.top != null) st = true; if (p.top) { scan(p.top); scan(p.bot); } if (p.eparts) scan(p.eparts); });
+  scan(parts); return st;
+}
+function drawParts(A, parent, parts, fs, dc) {
+  const toks = [];
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i];
+    if (p.open) {
+      let depth = 1, j = i + 1;
+      while (j < parts.length && depth) { if (parts[j].open) depth++; else if (parts[j].close) depth--; j++; }
+      toks.push({ group: parts.slice(i + 1, j - 1), close: parts[j - 1] }); i = j - 1;
+    } else if (!p.close) toks.push({ part: p });
+  }
+  const sym = t => t.part && t.part.s;
+  const isOp = v => v != null && OPS.indexOf(v) >= 0;
+  const unaryMinus = i => {
+    if (sym(toks[i]) !== '−') return false;
+    if (i === 0) return true;
+    const q = sym(toks[i - 1]);
+    return q != null && OPS.indexOf(q) >= 0;
+  };
+  const gapAt = i => {
+    if (i === 0) return 0;
+    if (unaryMinus(i - 1)) return 2;
+    const a = sym(toks[i - 1]), b = sym(toks[i]);
+    return !isOp(a) && !isOp(b) ? 2 : fs * .28;
+  };
+  const gaps = toks.map((t, i) => gapAt(i));
+  const items = toks.map((tok, ti) => {
+    const gp = A.el('g', {}, parent);
+    if (tok.group) {
+      const gi = A.el('g', {}, gp), w = drawParts(A, gi, tok.group, fs, dc);
+      gi.setAttribute('transform', 'translate(' + (-w / 2) + ',0)');
+      const stack = hasStack(tok.group), H = stack ? fs * 2.5 : fs * 1.5, col = (tok.close && tok.close.col) || dc || C.text;
+      if (stack) { paren(A, gp, -w / 2 - fs * .14, 0, H, -1, col); paren(A, gp, w / 2 + fs * .14, 0, H, 1, col); }
+      else { A.mtx(gp, -w / 2 - fs * .16, 0, '(', { 'font-size': fs, fill: col }); A.mtx(gp, w / 2 + fs * .16, 0, ')', { 'font-size': fs, fill: col }); }
+      if (tok.close && tok.close.e != null) {
+        const e = typeof tok.close.e === 'number' ? neg(tok.close.e) : String(tok.close.e);
+        const x = stack ? w / 2 + fs * .14 + H * .17 + 4 : w / 2 + fs * .16 + textW(A, ')', fs) / 2 + 1;
+        const y = stack ? -H / 4 - fs * .31 : -fs * .48;
+        A.mtx(gp, x, y, e, { 'font-size': fs * .62, fill: tok.close.ecol || col, 'text-anchor': 'start' });
+      }
+      return { gp, bb: bboxOf(gp, { s: '(' }, fs) };
+    }
+    const ps = ti ? sym(toks[ti - 1]) : null;
+    drawPart(A, gp, tok.part, fs, ps != null && isOp(ps) && REL.indexOf(ps) < 0, dc);
+    return { gp, bb: bboxOf(gp, tok.part, fs) };
+  });
+  let x = 0;
+  items.forEach((it, i) => { x += i ? gaps[i] : 0; it.gp.setAttribute('transform', 'translate(' + (x - it.bb.x) + ',0)'); x += it.bb.width; });
+  return x;
+}
+function row(A, cx, y, parts, fs, cls, col) {
+  fs = fs || 40; if (api.log) api.log.push(rowHTML(parts));
+  const g = A.el('g', { class: cls || null }, A.svg), w = drawParts(A, g, parts, fs, col);
+  const sc = w > 600 ? 600 / w : 1, rw = w * sc;
+  let left = cx - rw / 2; left = Math.min(626 - rw, Math.max(14, left));
+  g.setAttribute('transform', 'translate(' + left + ',' + y + ') scale(' + sc + ')');
+  return rw;
+}
+function rowHasStack(parts) { return hasStack(parts); }
+function drawRows(A, rows, V) {
+  const n = rows.length, show = V.phase === 'ask' ? 1 : V.phase === 'wrong' ? Math.min(2, n) : n;
+  const fsOf = i => i === 0 ? 44 : i === 1 ? 34 : i === n - 1 ? 40 : 38;
+  const stack = rows.map(r => rowHasStack(r.p));
+  let gaps = []; for (let i = 1; i < n; i++) gaps.push(stack[i - 1] || stack[i] ? 112 : 88);
+  let span = gaps.reduce((a, b) => a + b, 0), first = 210 - span / 2;
+  if (n >= 4 && (first - 30 < 24 || 210 + span / 2 + 30 > 396)) { gaps = gaps.map(() => 80); span = 80 * (n - 1); first = 210 - span / 2; }
+  if (first - 30 < 24) first = 54;
+  if (first + span + 30 > 396) first = 366 - span;
+  let y = first;
+  for (let i = 0; i < n; i++) {
+    if (i < show) api.row(A, 320, y, rows[i].p, fsOf(i), i ? (rows[i].cls || 'fade') : null, rows[i].col);
+    y += i < n - 1 ? gaps[i] : 0;
+  }
+}
+function powH(base, e) { return mathHTML(String(base)) + (e != null && e !== 1 ? SUP(e) : ''); }
+function htmlPart(p) {
+  if (p.open) return '(';
+  if (p.close) return ')' + (p.eparts ? '<sup>' + rowHTML(p.eparts) + '</sup>' : p.e != null && p.e !== 1 ? SUP(p.e) : '');
+  if (p.num != null) return neg(p.num);
+  if (p.b != null) return powH(p.b, p.e) + (p.eparts ? '<sup>' + rowHTML(p.eparts) + '</sup>' : '');
+  if (p.n != null) { const core = (p.neg ? '−' : '') + fracHTML(Math.abs(p.n), p.d); return p.e != null ? '(' + core + ')' + SUP(p.e) : core; }
+  if (p.top != null) { const core = fracHTML(rowHTML(p.top), rowHTML(p.bot)); return p.e != null ? '(' + core + ')' + SUP(p.e) : core; }
+  if (p.s != null) return mathHTML(String(p.s).replace('<', '&lt;'));
+  return '';
+}
+function rowHTML(parts) {
+  const sym = p => p.s != null ? p.s : p.open ? '(' : p.close ? ')' : null;
+  const isOp = v => v != null && OPS.indexOf(v) >= 0;
+  const unary = i => {
+    if (sym(parts[i]) !== '−') return false;
+    if (i === 0) return true;
+    const q = sym(parts[i - 1]);
+    return q === '(' || q != null && OPS.indexOf(q) >= 0;
+  };
+  let out = '';
+  parts.forEach((p, i) => {
+    let s = htmlPart(p);
+    const ps = i ? sym(parts[i - 1]) : null;
+    if (p.num != null && p.num < 0 && ps && OPS.indexOf(ps) >= 0 && REL.indexOf(ps) < 0) s = '(' + s + ')';
+    if (p.n != null && p.neg && p.e == null && ps && OPS.indexOf(ps) >= 0 && REL.indexOf(ps) < 0) s = '(' + s + ')';
+    if (i) {
+      let sep = ' ';
+      if (unary(i - 1)) sep = '';
+      else if (parts[i - 1].open || p.close) sep = '';
+      else if (!isOp(sym(parts[i - 1])) && !isOp(sym(p))) sep = '';
+      out += sep;
+    }
+    out += s;
+  });
+  return out;
+}
+// Lines of an equation or inequality, lined up on the relation sign, with what was done to both sides in a pill.
+// rows: [{ L, rel, R, op, col }]; L and R are parts, op is text such as '−2x' (what turned the row before into this one).
+// o: { y (first row), gap, fs, opx, left, right }. ask shows row 1, wrong rows 1 and 2, done every row.
+function drawEq(A, rows, V, o) {
+  o = Object.assign({ y: 70, gap: 72, fs: 36, left: 20, right: 520 }, o || {});
+  const n = rows.length, show = o.show != null ? o.show : V.phase === 'ask' ? 1 : V.phase === 'wrong' ? Math.min(2, n) : n;
+  const made = rows.map((r, i) => {
+    const g = A.el('g', { class: i ? 'fade' : null }, A.svg), col = r.col || (i === n - 1 && i ? C.green : null);
+    const gl = A.el('g', {}, g), gr = A.el('g', {}, g);
+    const wl = drawParts(A, gl, r.L, o.fs, col), wr = drawParts(A, gr, r.R, o.fs, col);
+    if (i < show && api.log) api.log.push(rowHTML(r.L.concat([S(r.rel || '=')], r.R)));
+    return { g, gl, gr, wl, wr, col };
+  });
+  const pad = o.fs * .62, WL = Math.max(...made.map(m => m.wl)), WR = Math.max(...made.map(m => m.wr));
+  const room = o.right - o.left, sc = Math.min(1, room / (WL + WR + 2 * pad)), x = (o.left + o.right) / 2 + (WL - WR) / 2 * sc;
+  made.forEach((m, i) => {
+    if (i >= show) { m.g.remove(); return; }
+    m.gl.setAttribute('transform', 'translate(' + (-pad - m.wl) + ',0)'); m.gr.setAttribute('transform', 'translate(' + pad + ',0)');
+    A.mtx(m.g, 0, 0, rows[i].rel || '=', { 'font-size': o.fs, fill: m.col || C.text });
+    m.g.setAttribute('transform', 'translate(' + x + ',' + (o.y + i * o.gap) + ') scale(' + sc + ')');
+    if (rows[i].op) {
+      const s = String(rows[i].op), w = 18 + s.length * 11, ox = o.opx || 572, oy = o.y + (i - .5) * o.gap, pg = A.el('g', { class: 'fade' }, A.svg);
+      A.el('rect', { x: ox - w / 2, y: oy - 16, width: w, height: 32, rx: 16, fill: '#2a2110', stroke: C.gold, 'stroke-width': 2 }, pg);
+      A.mtx(pg, ox, oy + 1, s, { 'font-size': 20, fill: C.gold });
+    }
+  });
+}
+Object.assign(api, { SUP, neg, S, PW, FR, NUM, textW, paren, drawParts, row, drawRows, drawEq, rowHTML, OPS, REL });
+return api;
+})();
+/* ===== ROWS KIT END ===== */
 
 
 /* ===================== PAGE: pictures and tabs ===================== */
@@ -744,13 +1432,119 @@ function arc(A, x1, x2, y, up, label, col) {
   A.tx(g, (x1 + x2) / 2, y + h * 2 + (up ? -9 : 9), label, { fill: col, 'font-size': 16 });
 }
 const sgn = n => (n < 0 ? '−' : '+') + Math.abs(n);
+const numTxt = n => (n < 0 ? '−' : '') + Math.abs(n);
+const ptTxt = (p, hide) => '(' + numTxt(p.x) + ', ' + (hide ? '?' : numTxt(p.y)) + ')';
+const RN = v => ROWS.NUM(v);
+const RS = s => ROWS.S(s);
+function fracVal(v) { v = Q.of(v); return v.d === 1 ? RN(v.n) : ROWS.FR(Math.abs(v.n), v.d, v.n < 0); }
+function valParts(v) {
+  v = Q.of(v); const out = [];
+  if (v.n < 0) out.push(RS('−'));
+  out.push(v.d === 1 ? RN(Math.abs(v.n)) : ROWS.FR(Math.abs(v.n), v.d));
+  return out;
+}
+function absCoef(m) {
+  m = Q.of(m); const a = Math.abs(m.n);
+  if (m.d === 1) return [RN(a)];
+  return [ROWS.FR(a, m.d)];
+}
+function absCoefX(m) {
+  m = Q.of(m);
+  if (m.d === 1 && Math.abs(m.n) === 1) return [RS('x')];
+  return absCoef(m).concat([RS('x')]);
+}
+function mCoefH(m) {
+  m = Q.of(m); const one = m.d === 1 && Math.abs(m.n) === 1;
+  return m.n === 0 ? '0' : one ? (m.n < 0 ? '−' : '') : qHTML(m);
+}
+function leadNum(v) { const out = []; if (v < 0) out.push(RS('−')); out.push(RN(Math.abs(v))); return out; }
+function rearrParts(it) {
+  const km = Q.mul(Q.of(it.m), it.k), kb = Q.of(it.k * it.b), out = [RN(it.k), RS('y'), RS('=')];
+  if (it.flip) {
+    out.push.apply(out, leadNum(kb.n));
+    if (km.n) { out.push(RS(km.n < 0 ? '−' : '+')); out.push.apply(out, absCoefX(km)); }
+  } else {
+    if (km.n < 0) out.push(RS('−'));
+    out.push.apply(out, absCoefX(km));
+    out.push(RS(kb.n < 0 ? '−' : '+'));
+    out.push(RN(Math.abs(kb.n)));
+  }
+  return out;
+}
+function stdParts(it) {
+  const out = [], p = it.p, k = it.k;
+  if (p < 0) out.push(RS('−'));
+  out.push.apply(out, absCoefX(p));
+  out.push(RS(k < 0 ? '−' : '+'));
+  if (Math.abs(k) !== 1) out.push(RN(Math.abs(k)));
+  out.push(RS('y'), RS('='));
+  out.push.apply(out, leadNum(it.c));
+  return out;
+}
+function firstParts(it) {
+  const M = Q.of(it.m), out = [RS('y'), RS('=')];
+  out.push.apply(out, leadNum(it.b));
+  out.push(RS(M.n < 0 ? '−' : '+'));
+  out.push.apply(out, absCoefX(M));
+  return out;
+}
+function coefX(m) {
+  m = Q.of(m); const one = m.d === 1 && Math.abs(m.n) === 1, out = [];
+  if (m.n < 0) out.push(RS('−'));
+  if (!one) { if (m.d === 1) out.push(RN(Math.abs(m.n))); else out.push(ROWS.FR(Math.abs(m.n), m.d)); }
+  out.push(RS('x'));
+  return out;
+}
+function eqParts(m, b) {
+  const out = [RS('y'), RS('=')].concat(coefX(m));
+  b = Q.of(b); if (b.n) out.push(RS(b.n < 0 ? '−' : '+'), RN(Math.abs(b.n)));
+  return out;
+}
+function productParts(m, x) {
+  m = Q.of(m); const out = [];
+  if (m.d === 1) out.push(RN(m.n)); else out.push(ROWS.FR(Math.abs(m.n), m.d, m.n < 0));
+  out.push(RS('×'), RN(x));
+  return out;
+}
+function tableCells(A, it, V) {
+  const done = V.phase === 'right' || V.phase === 'show', hint = V.phase === 'wrong' || done;
+  if (it.form === 'side') {
+    cell(A, 110, 60, 56, 'x', { head: true }); cell(A, 180, 60, 56, 'y', { head: true });
+    it.xs.forEach((x, i) => { const y = 106 + i * 46; cell(A, 110, y, 62, A.fmt(x)); cell(A, 180, y, 62, A.fmt(it.ys[i]), { fill: C.yellow }); });
+    if (hint) {
+      [0, 1].forEach(i => { const y = 106 + i * 46; A.el('rect', { x: 76, y: y - 23, width: 138, height: 46, rx: 9, fill: 'none', stroke: C.gold, 'stroke-width': 2.5, class: 'fade' }, A.svg); });
+      const dx = it.xs[1] - it.xs[0], dy = it.ys[1] - it.ys[0];
+      A.el('path', { d: 'M70 128Q50 152 70 176', stroke: C.muted, 'stroke-width': 2.5, fill: 'none', 'marker-end': 'url(#aM)' }, A.svg);
+      A.tx(A.svg, 40, 152, sgn(dx), { fill: C.muted, 'font-size': 16 });
+      A.el('path', { d: 'M220 128Q240 152 220 176', stroke: C.gold, 'stroke-width': 2.5, fill: 'none', 'marker-end': 'url(#aG)' }, A.svg);
+      A.tx(A.svg, 254, 152, sgn(dy), { fill: C.gold, 'font-size': 16 });
+    }
+  } else {
+    const n = it.xs.length + 1, cw = 70, x0 = 320 - (n - 1) * cw / 2, X = i => x0 + i * cw;
+    cell(A, X(0), 70, 56, 'x', { head: true }); cell(A, X(0), 118, 56, 'y', { head: true });
+    it.xs.forEach((x, i) => { cell(A, X(i + 1), 70, 62, A.fmt(x)); cell(A, X(i + 1), 118, 62, A.fmt(it.ys[i]), { fill: C.yellow }); });
+    if (hint) {
+      const dx = it.xs[1] - it.xs[0], dy = it.ys[1] - it.ys[0];
+      arc(A, X(1), X(2), 70 - 21, true, sgn(dx), C.muted); arc(A, X(1), X(2), 118 + 21, false, sgn(dy), C.gold);
+    }
+  }
+  if (!done) return;
+  const dx = it.xs[1] - it.xs[0], dy = it.ys[1] - it.ys[0], M = Q.of(it.m);
+  const p1 = dx === 1 || M.d === dx ? [RS('m'), RS('=')].concat(valParts(M)) : [RS('m'), RS('='), { top: [RN(dy)], bot: [RN(dx)] }, RS('=')].concat(valParts(M));
+  const p2 = [RS('b'), RS('='), RN(it.ys[0]), RS('−')].concat(productParts(M, it.xs[0]), [RS('='), RN(it.b)]);
+  const p3 = eqParts(M, it.b);
+  const sx = it.form === 'side' ? 430 : 320;
+  const ys = it.form === 'side' ? [120, 210, 300] : [208, 292, 372];
+  ROWS.row(A, sx, ys[0], p1, 24); ROWS.row(A, sx, ys[1], p2, 24); ROWS.row(A, sx, ys[2], p3, 24, null, C.green);
+}
 
 /* LR1 Table -> rule */
 const T_TABLE = {
   id: 'table', code: 'LR1', name: 'Table', sec: 1, q: 'Write the rule', kind: 'slots',
-  gen: MODEL.genTable, typeOf: it => (it.x0 > 0 ? "late" : "zero") + (it.m < 0 ? "-" : "+"), slots: ruleSlots, check: MODEL.checkRule,
-  answer: it => ({ m: Q.q(it.m), b: Q.q(it.b) }),
+  gen: MODEL.genTable, typeOf: it => it.form || ((it.x0 > 0 ? "late" : "zero") + (it.m < 0 ? "-" : "+")), slots: ruleSlots, check: MODEL.checkRule,
+  answer: it => ({ m: Q.of(it.m), b: Q.of(it.b) }),
   draw(A, it, V) {
+    if (it.form) return tableCells(A, it, V);
     const cw = 70, X = i => 260 + i * cw, r1 = 64, r2 = 110, done = V.phase === 'right' || V.phase === 'show', code = V.res && V.res.code;
     it.xs.forEach((x, i) => { cell(A, X(i), r1, 62, A.fmt(x)); cell(A, X(i), r2, 62, A.fmt(it.ys[i]), { fill: C.yellow, stroke: done && it.x0 === 0 && i === 0 ? C.teal : null }); });
     const showChange = done || (V.phase === 'wrong' && ['m', 'sign', 'recip', 'other', 'swap'].includes(code));
@@ -779,12 +1573,55 @@ const T_TABLE = {
   }
 };
 
+function drawSlope3(A, it, V) {
+  const done = V.phase === 'right' || V.phase === 'show';
+  if (it.form === 'scale') {
+    const P = A.plane(A.svg, { x0: 110, y0: 30, w: 420, h: 350, xmin: 0, xmax: 8 * it.xs, ymin: 0, ymax: 8 * it.ys, xstep: it.xs, ystep: it.ys, lab: 2 });
+    const L = it.P.x < it.Q.x ? it.P : it.Q, R = L === it.P ? it.Q : it.P;
+    if (V.phase === 'wrong') tri(A, P, L, R, { dash: true, anim: true });
+    if (done) { tri(A, P, L, R, { nums: true, anim: V.anim }); slopeNote(A, R.y - L.y, R.x - L.x); }
+    [it.P, it.Q].forEach(p => dot(A, P.X(p.x), P.Y(p.y), C.yellow, 8));
+    return;
+  }
+  if (it.form === 'coords') {
+    A.mtx(A.svg, 320, 80, ptTxt(it.P) + ' and ' + ptTxt(it.Q), { 'font-size': 38 });
+    const S = Q.q(it.rise, it.run), M = Q.of(S);
+    if (V.phase !== 'ask') ROWS.row(A, 320, 175, [RS('m'), RS('='), { top: [RN(it.Q.y), RS('−'), RN(it.P.y)], bot: [RN(it.Q.x), RS('−'), RN(it.P.x)] }], 30);
+    if (done) {
+      if (M.d !== it.run || M.n !== it.rise) ROWS.row(A, 320, 275, [RS('m'), RS('='), { top: [RN(it.rise)], bot: [RN(it.run)] }], 30);
+      ROWS.row(A, 320, M.d !== it.run || M.n !== it.rise ? 365 : 285, [RS('m'), RS('=')].concat(valParts(M)), 30, null, C.green);
+    }
+    return;
+  }
+  const M = Q.of(it.m), py = it.P.y, rise = it.rise;
+  A.mtx(A.svg, 148, 70, 'm =', { 'font-size': 26, fill: C.gold });
+  if (M.d === 1) A.mtx(A.svg, 215, 70, numTxt(M.n), { 'font-size': 26, fill: C.gold });
+  else {
+    if (M.n < 0) A.mtx(A.svg, 196, 70, '−', { 'font-size': 26, fill: C.gold });
+    A.frac(A.svg, 215, 70, numTxt(Math.abs(M.n)), String(M.d), { 'font-size': 22, fill: C.gold });
+  }
+  A.mtx(A.svg, 400, 70, ptTxt(it.P) + ' and ' + ptTxt(it.Q, true), { 'font-size': 24 });
+  if (V.phase !== 'ask') A.mtx(A.svg, 320, 160, 'run: ' + numTxt(it.Q.x) + ' − ' + numTxt(it.P.x) + ' = ' + numTxt(it.run), { 'font-size': 24 });
+  if (done) {
+    ROWS.row(A, 320, 250, valParts(M).concat([RS('×'), RN(it.run), RS('='), RN(rise)]), 26);
+    ROWS.row(A, 320, 340, [RN(py), RS(rise < 0 ? '−' : '+'), RN(Math.abs(rise)), RS('='), RN(it.Q.y)], 26, null, C.green);
+  }
+}
+
 /* LR2 Slope from two points */
 const T_SLOPE = {
-  id: 'slope', code: 'LR2', name: 'Slope', sec: 2, q: 'Find the slope', kind: 'slots',
-  gen: MODEL.genSlope, typeOf: it => it.rise < 0 ? "down" : it.rise === 0 ? "flat" : "up", slots: () => ['m =', { k: 'm', tint: 'M', wide: true, label: 'slope' }], check: MODEL.checkSlope,
-  answer: it => ({ m: Q.q(it.rise, it.run) }),
+  id: 'slope', code: 'LR2', name: 'Slope', sec: 2, q: it => it.form === 'miss' ? 'Find the missing number' : 'Find the slope', kind: 'slots',
+  gen: MODEL.genSlope, typeOf: it => it.form || (it.rise < 0 ? "down" : it.rise === 0 ? "flat" : "up"),
+  slots: it => it.form === 'miss' ? ['y =', { k: 'y', label: 'missing y' }] : ['m =', { k: 'm', tint: 'M', wide: true, label: 'slope' }],
+  check: MODEL.checkSlope,
+  answer: it => it.form === 'miss' ? ({ y: Q.q(it.Q.y) }) : ({ m: Q.q(it.rise, it.run) }),
+  prompt: it => {
+    if (it.form === 'coords') return ptTxt(it.P) + ' and ' + ptTxt(it.Q);
+    if (it.form === 'miss') return '<i>m</i> = ' + qHTML(it.m) + ', ' + ptTxt(it.P) + ' and ' + ptTxt(it.Q, true);
+    return '';
+  },
   draw(A, it, V) {
+    if (it.form) return drawSlope3(A, it, V);
     const P = A.plane(A.svg, SQ), L = it.P.x < it.Q.x ? it.P : it.Q, R = L === it.P ? it.Q : it.P, done = V.phase === 'right' || V.phase === 'show';
     if (V.phase === 'wrong') tri(A, P, L, R, { dash: true, anim: true });
     if (done) { tri(A, P, L, R, { nums: true, anim: V.anim }); slopeNote(A, it.rise, it.run); }
@@ -795,10 +1632,41 @@ const T_SLOPE = {
   }
 };
 
+function drawGraph3(A, it, V) {
+  const wide = it.form === 'rearr' || it.form === 'std';
+  const box = wide ? { x0: 110, y0: 76, w: 420, h: 314, xmin: -7, xmax: 7, ymin: -6, ymax: 6, lab: 2 } : SQ;
+  const P = A.plane(A.svg, box), pts = V.resp.pts || [], code = V.res && V.res.code, done = V.phase === 'right' || V.phase === 'show';
+  if (it.form !== 'pt' && V.phase === 'wrong' && ['xaxis', 'b', 'bsign', 'other', 'vert', 'divk', 'xsign', 'swapped'].includes(code)) yGlow(A, P);
+  if (pts.length === 2 && pts[0].x !== pts[1].x && V.phase !== 'right') {
+    const s = Q.q(pts[1].y - pts[0].y, pts[1].x - pts[0].x), b = Q.sub(Q.q(pts[0].y), Q.mul(s, pts[0].x));
+    line(A, P, s, b, { stroke: V.phase === 'ask' ? C.muted : C.red, 'stroke-width': 3, 'stroke-dasharray': '8 7', pathLength: null });
+    if (V.phase === 'wrong' && ['sign', 'recip', 'slope', 'order', 'top'].includes(code)) { const L = pts[0].x < pts[1].x ? pts[0] : pts[1], R = L === pts[0] ? pts[1] : pts[0]; tri(A, P, L, R, { red: true, nums: true, dash: true, anim: true }); }
+  }
+  if (done) {
+    line(A, P, it.m, it.b, { class: V.anim ? 'draw' : null });
+    const [O, E] = it.at;
+    const L = O.x <= E.x ? O : E, R = L === O ? E : O;
+    tri(A, P, L, R, { nums: true, anim: V.anim });
+    dot(A, P.X(O.x), P.Y(O.y), C.teal, 8, V.anim ? 'pop' : null);
+    if (wide) ROWS.row(A, 320, 36, eqParts(it.m, it.b), 22, null, C.green);
+  }
+  pts.forEach(p => dot(A, P.X(p.x), P.Y(p.y), C.yellow, 8));
+  if (!A.locked) {
+    const hit = A.el('rect', { x: box.x0 - 10, y: box.y0 - 10, width: box.w + 20, height: box.h + 20, fill: 'transparent', class: 'hit' }, A.svg);
+    hit.addEventListener('click', e => {
+      const c = A.pt(e), g = P.inv(c.x, c.y), p = { x: Math.max(-7, Math.min(7, Math.round(g.x))), y: Math.max(-6, Math.min(6, Math.round(g.y))) };
+      const list = (A.resp.pts || []).slice(), i = list.findIndex(u => u.x === p.x && u.y === p.y);
+      if (i >= 0) list.splice(i, 1); else if (list.length < 2) list.push(p); else list[1] = p;
+      A.set('pts', list);
+    });
+  }
+}
+
 /* LR3 Equation -> graph: tap two grid points */
 const T_GRAPH = {
   id: 'graph', code: 'LR3', name: 'Graph it', sec: 3, q: 'Tap two points on the line', kind: 'custom',
-  gen: MODEL.genGraph, typeOf: it => (it.m.d > 1 ? "frac" : "int") + (it.m.n < 0 ? "-" : "+"), prompt: it => eqHTML(it.m, it.b),
+  gen: MODEL.genGraph, typeOf: it => it.form || ((it.m.d > 1 ? "frac" : "int") + (it.m.n < 0 ? "-" : "+")),
+  prompt: it => !it.form ? eqHTML(it.m, it.b) : it.form === 'pt' ? '<i>m</i> = ' + qHTML(it.m) + ', ' + ptTxt(it.p) : ROWS.rowHTML(it.form === 'rearr' ? rearrParts(it) : it.form === 'std' ? stdParts(it) : firstParts(it)),
   panel(box, it, A) {
     const s = document.createElement('div'); s.className = 'seg';
     s.innerHTML = '<button type="button" aria-label="Clear points" title="Clear">⟲</button>';
@@ -807,8 +1675,9 @@ const T_GRAPH = {
   },
   ready: r => (r.pts || []).length < 2 ? 'Tap 2 points' : '',
   check: (it, r) => MODEL.checkGraph(it, r.pts),
-  answer: it => ({ pts: [{ x: 0, y: it.b }, { x: it.m.d, y: it.b + it.m.n }] }),
+  answer: it => it.form ? ({ pts: it.at }) : ({ pts: [{ x: 0, y: it.b }, { x: it.m.d, y: it.b + it.m.n }] }),
   draw(A, it, V) {
+    if (it.form) return drawGraph3(A, it, V);
     const P = A.plane(A.svg, SQ), pts = V.resp.pts || [], code = V.res && V.res.code, done = V.phase === 'right' || V.phase === 'show';
     if (V.phase === 'wrong' && ['xaxis', 'b', 'bsign', 'other', 'vert'].includes(code)) yGlow(A, P);
     if (pts.length === 2 && pts[0].x !== pts[1].x && !(V.phase === 'right')) {
@@ -835,11 +1704,77 @@ const T_GRAPH = {
 };
 
 /* LR3 Graph -> equation */
+function coefOperand(M) { M = Q.of(M); return M.d === 1 ? RN(M.n) : ROWS.FR(Math.abs(M.n), M.d, M.n < 0); }
+function drawRead3(A, it, V) {
+  const done = V.phase === 'right' || V.phase === 'show', code = V.res && V.res.code;
+  const M = Q.of(it.m);
+  if (it.form === 'scale') {
+    const P = A.plane(A.svg, { x0: 110, y0: 30, w: 420, h: 350, xmin: 0, xmax: 8 * it.xs, ymin: 0, ymax: 8 * it.ys, xstep: it.xs, ystep: it.ys, lab: 2 });
+    const [L, R] = it.pts;
+    if (V.phase === 'wrong' && ['b', 'bsign', 'other', 'yval', 'xaxis', 'swap'].includes(code)) yGlow(A, P);
+    line(A, P, M, it.b);
+    if (V.phase === 'wrong' && ['sign', 'recip', 'm', 'scale', 'other', 'swap'].includes(code)) tri(A, P, L, R, { dash: true, anim: true });
+    if (done) {
+      tri(A, P, L, R, { nums: true, anim: V.anim }); slopeNote(A, R.y - L.y, R.x - L.x);
+      dot(A, P.X(0), P.Y(it.b), C.teal, 9, V.anim ? 'pop' : null);
+      A.tx(A.svg, P.X(0) + 10, P.Y(it.b) + (M.n > 0 ? 20 : -16), 'b = ' + A.fmt(it.b), { fill: C.teal, 'font-size': 17, 'text-anchor': 'start' });
+    }
+    it.pts.forEach(p => dot(A, P.X(p.x), P.Y(p.y), C.text, 6));
+    return;
+  }
+  if (it.form === 'win') {
+    const P = A.plane(A.svg, { x0: 110, y0: 30, w: 420, h: 315, xmin: 2, xmax: 10, ymin: it.ymin, ymax: it.ymin + 8, lab: 1 });
+    [[P.X(2), P.Y(Math.max(0, it.ymin)) + 14, 2, 'middle'], [P.X(2) - 8, P.Y(it.ymin), it.ymin, 'end']].concat(it.ymin < 0 ? [[P.X(2) - 8, P.Y(0), 0, 'end']] : []).forEach(([x, y, v, a]) => A.tx(A.svg, x, y, A.fmt(v), { 'font-size': 13, fill: C.tick, 'text-anchor': a }));
+    const [L, R] = it.pts;
+    line(A, P, M, it.b);
+    if (V.phase === 'wrong' && ['sign', 'recip', 'm', 'win', 'other', 'swap'].includes(code)) tri(A, P, L, R, { dash: true, anim: true });
+    if (done) {
+      tri(A, P, L, R, { nums: true, anim: V.anim }); slopeNote(A, R.y - L.y, R.x - L.x);
+      ROWS.row(A, 320, 396, [RS('b'), RS('='), RN(L.y), RS('−'), coefOperand(M), RS('×'), RN(L.x), RS('='), RN(it.b)], 24);
+    }
+    it.pts.forEach(p => dot(A, P.X(p.x), P.Y(p.y), C.text, 6));
+    return;
+  }
+  if (it.form === 'two') {
+    const [a, c] = it.pts;
+    A.mtx(A.svg, 320, 50, ptTxt(a) + ' and ' + ptTxt(c), { 'font-size': 28 });
+    if (V.phase !== 'ask') ROWS.row(A, 320, 122, [RS('m'), RS('='), { top: [RN(c.y), RS('−'), RN(a.y)], bot: [RN(c.x), RS('−'), RN(a.x)] }], 28);
+    if (done) {
+      ROWS.row(A, 320, 204, [RS('m'), RS('=')].concat(valParts(M)), 24);
+      ROWS.row(A, 320, 288, [RS('b'), RS('='), RN(a.y), RS('−'), coefOperand(M), RS('×'), RN(a.x), RS('='), RN(it.b)], 24);
+      ROWS.row(A, 320, 368, eqParts(M, it.b), 24, null, C.green);
+    }
+    return;
+  }
+  A.mtx(A.svg, 190, 70, 'm =', { 'font-size': 26, fill: C.gold });
+  if (M.d === 1) A.mtx(A.svg, 250, 70, numTxt(M.n), { 'font-size': 26, fill: C.gold });
+  else {
+    if (M.n < 0) A.mtx(A.svg, 231, 70, '−', { 'font-size': 26, fill: C.gold });
+    A.frac(A.svg, 250, 70, numTxt(Math.abs(M.n)), String(M.d), { 'font-size': 22, fill: C.gold });
+  }
+  A.mtx(A.svg, 420, 70, ptTxt(it.p), { 'font-size': 26 });
+  if (V.phase !== 'ask') {
+    const hint = [RN(it.p.y), RS('=')];
+    if (M.n < 0) hint.push(RS('−'));
+    hint.push.apply(hint, absCoef(M));
+    hint.push(RS('×'), RN(it.p.x), RS('+'), RS('b'));
+    ROWS.row(A, 320, 160, hint, 26);
+  }
+  if (done) {
+    const mx = Q.val(Q.mul(M, it.p.x));
+    ROWS.row(A, 320, 250, [RS('b'), RS('='), RN(it.p.y), RS('−'), RN(mx), RS('='), RN(it.b)], 26);
+    ROWS.row(A, 320, 330, eqParts(M, it.b), 26, null, C.green);
+  }
+}
+
 const T_READ = {
   id: 'read', code: 'LR3', name: 'Equation', sec: 3, q: 'Write the equation', kind: 'slots',
-  gen: MODEL.genRead, typeOf: it => (it.m.d > 1 ? "frac" : "int") + (it.m.n < 0 ? "-" : "+") + (it.xint != null ? "x" : ""), slots: ruleSlots, check: MODEL.checkRule,
-  answer: it => ({ m: it.m, b: Q.q(it.b) }),
+  gen: MODEL.genRead, typeOf: it => it.form || ((it.m.d > 1 ? "frac" : "int") + (it.m.n < 0 ? "-" : "+") + (it.xint != null ? "x" : "")),
+  slots: it => it.form === 'mpt' ? ['y = ', { h: mCoefH(it.m) }, 'x +', { k: 'b', tint: 'B', label: 'b' }] : ruleSlots(), check: MODEL.checkRule,
+  answer: it => it.form === 'mpt' ? ({ b: Q.of(it.b) }) : ({ m: Q.of(it.m), b: Q.of(it.b) }),
+  prompt: it => it.form === 'mpt' ? '<i>m</i> = ' + qHTML(it.m) + ', ' + ptTxt(it.p) : '',
   draw(A, it, V) {
+    if (it.form) return drawRead3(A, it, V);
     const P = A.plane(A.svg, SQ), code = V.res && V.res.code, done = V.phase === 'right' || V.phase === 'show';
     const [L, R] = it.pts;
     if (V.phase === 'wrong' && ['xaxis', 'b', 'bsign', 'swap', 'other', 'yval'].includes(code)) yGlow(A, P);
@@ -855,6 +1790,67 @@ const T_READ = {
 };
 
 /* LR4 Direct or partial */
+function varSign(v, abs) { return [RS(v < 0 ? '−' : '+'), RN(Math.abs(v))]; }
+function drawVary3(A, it, V) {
+  const done = V.phase === 'right' || V.phase === 'show', M = Q.of(it.m);
+  if (it.form === 'br') {
+    const r1 = [RS('y'), RS('=')];
+    if (M.n < 0) r1.push(RS('−'));
+    r1.push.apply(r1, absCoef(M));
+    r1.push(RS('('), RS('x'));
+    r1.push.apply(r1, varSign(it.c));
+    r1.push(RS(')'));
+    r1.push.apply(r1, varSign(it.k));
+    const r2 = [RS('y'), RS('=')];
+    if (M.n < 0) r2.push(RS('−'));
+    r2.push.apply(r2, absCoefX(M));
+    r2.push.apply(r2, varSign(it.m * it.c));
+    r2.push.apply(r2, varSign(it.k));
+    ROWS.drawRows(A, [{ p: r1 }, { p: r2 }, { p: eqParts(M, it.b), col: C.green }], V);
+    return;
+  }
+  if (it.form === 'moved') {
+    const r1 = [RS('y')];
+    r1.push.apply(r1, varSign(it.c));
+    r1.push(RS('='));
+    if (M.n < 0) r1.push(RS('−'));
+    r1.push.apply(r1, absCoefX(M));
+    r1.push.apply(r1, varSign(it.d));
+    const r2 = [RS('y'), RS('=')];
+    if (M.n < 0) r2.push(RS('−'));
+    r2.push.apply(r2, absCoefX(M));
+    r2.push.apply(r2, varSign(it.d));
+    r2.push(RS(it.c > 0 ? '−' : '+'), RN(Math.abs(it.c)));
+    ROWS.drawRows(A, [{ p: r1 }, { p: r2 }, { p: eqParts(M, it.b), col: C.green }], V);
+    return;
+  }
+  if (it.form === 'std') {
+    const r1 = stdParts(it), r2 = [];
+    if (it.p < 0) r2.push(RS('−'));
+    r2.push(RN(Math.abs(it.p)), RS('×'), ROWS.NUM(0, C.gold), RS(it.k < 0 ? '−' : '+'));
+    if (Math.abs(it.k) !== 1) r2.push(RN(Math.abs(it.k)));
+    r2.push(RS('y'), RS('='), RN(it.c));
+    const r3 = it.direct ? [RS('y'), RS('='), RN(0)] : [RS('y'), RS('=')].concat(valParts(Q.q(it.c, it.k)));
+    ROWS.drawRows(A, [{ p: r1 }, { p: r2 }, { p: r3, col: C.green }], V);
+    return;
+  }
+  if (it.form === 'gap') {
+    const X = i => 176 + i * 120;
+    cell(A, 80, 170, 60, 'x', { head: true }); cell(A, 80, 222, 60, 'y', { head: true });
+    it.xs.forEach((x, i) => { cell(A, X(i), 170, 108, A.fmt(x)); cell(A, X(i), 222, 108, A.fmt(it.ys[i]), { fill: C.yellow }); });
+    if (done) it.xs.forEach((x, i) => {
+      const v = Q.q(it.ys[i], x);
+      ROWS.row(A, X(i), 290, v.d === x ? valParts(v) : [{ top: [RN(it.ys[i])], bot: [RN(x)] }, RS('=')].concat(valParts(v)), 22);
+    });
+    return;
+  }
+  A.mtx(A.svg, 320, 130, ptTxt(it.pts[0]) + ' and ' + ptTxt(it.pts[1]), { 'font-size': 28 });
+  if (done) it.pts.forEach((p, i) => {
+    const v = Q.q(p.y, p.x);
+    ROWS.row(A, i ? 420 : 220, 250, v.d === p.x ? valParts(v) : [{ top: [RN(p.y)], bot: [RN(p.x)] }, RS('=')].concat(valParts(v)), 26);
+  });
+}
+
 const T_VARY = {
   id: 'vary', code: 'LR4', name: 'Direct?', sec: 4, q: 'Direct or partial?', kind: 'choice',
   gen: MODEL.genVary,
@@ -862,6 +1858,7 @@ const T_VARY = {
   check: MODEL.checkVary,
   answer: it => ({ v: it.direct ? 'direct' : 'partial' }),
   draw(A, it, V) {
+    if (['br', 'moved', 'std', 'gap', 'two'].includes(it.form)) return drawVary3(A, it, V);
     const done = V.phase !== 'ask';
     if (it.rep === 'graph') {
       const ys = [0, 10].map(x => it.m * x + it.b).concat([0, it.b]);
@@ -896,7 +1893,7 @@ const T_VARY = {
 };
 
 const PAGE = {
-  key: 'math9-linear-relations-trainer-v1', course: 'Math 9 · Algebra', title: 'Linear Relations',
+  key: 'math9-linear-relations-trainer-v1', course: 'Math 9 · Algebra', title: 'Linear Relations', levels: 3,
   notes: '../notes/linear-relations/math9-linear-relations-notes-v1.html',
   tabs: [T_TABLE, T_SLOPE, T_GRAPH, T_READ, T_VARY]
 };

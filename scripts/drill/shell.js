@@ -3,9 +3,11 @@
    A page gives PAGE = { key, course, title, notes, tabs: [TAB, …] } and calls DRILL.boot(PAGE).
    Optional: PAGE.sep (heading separator after "Section N", default —), PAGE.secText(tab) (the whole heading text
    for the 📖 link), PAGE.sans (prompts in the plain font, for science). TAB.cols (2 or 3) sets the choice grid.
+   PAGE.levels (2 or 3) turns on levels: a level opens when the one before it is done, and a star is earned with 9 of
+   10 first try. The first-try streak is kept per tab, counting only at the open level, so a lower level cannot break it.
    A TAB is one narrow skill:
      id, code (local outcome), name (1–2 words), sec (notes section number), q (short label above the prompt)
-     gen(n)                -> a new item (from MODEL); n is its place in the round (0–9), for a round that ramps up
+     gen(n, level)         -> a new item (from MODEL); n is its place in the round (0–9), level is 1–3 on a levelled page
      prompt(item)          -> HTML for the prompt (optional)
      kind: 'slots' | 'choice' | 'custom', or kind(item) -> one of those (a page that mixes typed and tap answers)
        slots(item)         -> ['y =', {k:'m', tint:'M'}, 'x +', {k:'b', tint:'B'}]   answer boxes inside the math
@@ -18,6 +20,8 @@
      link(item)            -> {notes, sec, sep} for this item's 📖 link (optional; a tab whose items span topics)
      typeOf(item)          -> the question type, for weighting (optional; default: the item's form/kind/shape/... fields)
    Rounds are 10 items. A dot is green (first try), yellow (second try) or red (shown).
+   Stars: on a levelled page a round of 9 or 10 first try earns the level's star and opens the next level.
+   Streak: first-try rights in a row, counted only at the open level (a lower level cannot break it); the best is kept.
    Weighting: each question type has a score, saved per tab. A first-try right answer lowers it (to half weight at
    most), a miss or Show me raises it (to about 2.5× at most). Each new item is picked from 8 generated candidates
    by weight, so missed types come back more often and types answered right still appear, less often. */
@@ -26,12 +30,30 @@ const DRILL = (() => {
   const NS = 'http://www.w3.org/2000/svg';
   const RM = DEBUG || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const COARSE = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
-  const ROUND = 10;
+  const ROUND = 10, MASTER = 9;
   const C = { stage: '#0b0f17', grid: '#18212f', grid2: '#222d3e', axis: '#c9d3e1', tick: '#8d9bb0', text: '#f5f7fb', muted: '#a7b4c8',
     blue: '#58c4dd', yellow: '#f7d96f', teal: '#5cd0b3', gold: '#f0ac5f', green: '#83c167', red: '#fc6255', pink: '#ef7fc6', edge: '#263246', panel: '#151d2b' };
   let PAGE, tab, item, resp = {}, att = 0, resolved = false, marks = [], phase = 'ask', lastRes = null, gen = 0, timers = [], lastKey = '';
-  let save = { tab: null, best: {}, w: {} };
-  function load() { if (DEBUG) return; try { const s = JSON.parse(localStorage.getItem(PAGE.key) || 'null'); if (s && typeof s === 'object') save = Object.assign(save, s); if (!save.w || typeof save.w !== 'object') save.w = {}; } catch (e) { /* storage blocked */ } }
+  const blank = () => ({ v: 2, tab: null, best: {}, w: {}, lv: {}, stars: {}, bests: {}, streak: {} });
+  let save = blank();
+  // Saved data -> a save that is safe to use. Old saves (no v) of a levelled page: a best of 9 or 10 earns the first star.
+  function clean(raw, P) {
+    const s = blank(), obj = o => o && typeof o === 'object' && !Array.isArray(o) ? o : {};
+    const num = (x, lo, hi) => Number.isFinite(x) ? Math.min(hi, Math.max(lo, Math.floor(x))) : lo;
+    const r = obj(raw); s.tab = typeof r.tab === 'string' ? r.tab : null;
+    Object.keys(obj(r.w)).forEach(k => { const o = {}; Object.entries(obj(r.w[k])).forEach(([t, x]) => { if (Number.isFinite(x)) o[t] = Math.max(-1, Math.min(1.3, x)); }); s.w[k] = o; });
+    P.tabs.forEach(({ id }) => {
+      const b = num(obj(r.best)[id], 0, ROUND); if (b) s.best[id] = b;
+      const st = obj(obj(r.streak)[id]), c = num(st.c, 0, 1e6); s.streak[id] = { c, b: Math.max(c, num(st.b, 0, 1e6)) };
+      if (!P.levels) return;
+      s.stars[id] = r.v === 2 ? num(obj(r.stars)[id], 0, P.levels) : b >= MASTER ? 1 : 0;
+      const open = Math.min(P.levels, s.stars[id] + 1);
+      s.lv[id] = r.v === 2 ? num(obj(r.lv)[id], 1, open) : open;
+      s.bests[id] = {}; for (let n = 1; n <= P.levels; n++) { const x = num(obj(obj(r.bests)[id])[n], 0, ROUND); if (x) s.bests[id][n] = x; }
+    });
+    return s;
+  }
+  function load() { if (DEBUG) { save = clean(null, PAGE); return; } try { save = clean(JSON.parse(localStorage.getItem(PAGE.key) || 'null'), PAGE); } catch (e) { save = clean(null, PAGE); } }
   function store() { if (DEBUG) return; try { localStorage.setItem(PAGE.key, JSON.stringify(save)); } catch (e) { /* storage blocked */ } }
 
   /* ---------- SVG drawing kit ---------- */
@@ -190,25 +212,33 @@ const DRILL = (() => {
   }
 
   /* ---------- one item ---------- */
+  const level = () => PAGE.levels ? save.lv[tab.id] : 0;
+  const openLevel = () => Math.min(PAGE.levels, save.stars[tab.id] + 1);   // the highest level unlocked on this tab
+  const bestNow = () => PAGE.levels ? (save.bests[tab.id][level()] || 0) : (save.best[tab.id] || 0);
   /* ---------- weighting: missed question types come back more often ---------- */
   const TYPE_FIELDS = ['form', 'kind', 'shape', 'type', 'rep', 'ask', 'what', 'mode', 'rule', 'ans', 'useD', 'back', 'direct', 'flip', 'rat', 'idCol'];
   function keyOf(it) {
     if (tab.typeOf) return String(tab.typeOf(it));
     return TYPE_FIELDS.filter(k => typeof it[k] === 'string' || typeof it[k] === 'boolean').map(k => k + ':' + it[k]).join('|');
   }
-  const scores = () => (save.w[tab.id] = save.w[tab.id] || {});
+  const wKey = () => !PAGE.levels || level() === 2 ? tab.id : tab.id + '@' + level();
+  const scores = () => (save.w[wKey()] = save.w[wKey()] || {});
   const weightOf = k => Math.pow(2, scores()[k] || 0);
   function record(right) {
-    const s = scores(), k = item.__key; if (k == null) return;
-    s[k] = right ? Math.max(-1, (s[k] || 0) - .5) : Math.min(1.3, (s[k] || 0) + 1);
-    store();
+    if (!PAGE.levels || level() === openLevel()) {
+      const st = save.streak[tab.id] = save.streak[tab.id] || { c: 0, b: 0 };
+      if (right) { st.c += 1; st.b = Math.max(st.b, st.c); } else st.c = 0;
+    }
+    const s = scores(), k = item.__key;
+    if (k != null) s[k] = right ? Math.max(-1, (s[k] || 0) - .5) : Math.min(1.3, (s[k] || 0) + 1);
+    store(); rankLine();
   }
   function newItem(given) {
     let it = given, key = '';
     if (!it) {
       const cands = [];
-      for (let i = 0; i < 40 && cands.length < 8; i++) { const c = tab.gen(marks.length), k = JSON.stringify(c); if (k !== lastKey) cands.push(c); }
-      if (!cands.length) cands.push(tab.gen(marks.length));
+      for (let i = 0; i < 40 && cands.length < 8; i++) { const c = tab.gen(marks.length, level() || undefined), k = JSON.stringify(c); if (k !== lastKey) cands.push(c); }
+      if (!cands.length) cands.push(tab.gen(marks.length, level() || undefined));
       const ws = cands.map(c => weightOf(keyOf(c))), total = ws.reduce((a, b) => a + b, 0);
       let r = Q.rnd(0, 999999) / 1e6 * total, i = 0; while (i < cands.length - 1 && r >= ws[i]) { r -= ws[i]; i++; }
       it = cands[i]; key = JSON.stringify(it);
@@ -223,7 +253,7 @@ const DRILL = (() => {
     const plen = pr.textContent.length; pr.style.fontSize = plen > 24 ? '23px' : plen > 17 ? '27px' : '';
     buildAnswer(); setFb('', '');
     const bc = $('bCheck'); bc.textContent = 'Check'; bc.classList.remove('go'); $('bShow').disabled = false;
-    dots(); draw('ask', null, true);
+    dots(); rankLine(); draw('ask', null, true);
     const first = $('ans').querySelector('.slot');
     if (first && !COARSE) first.focus();
   }
@@ -288,20 +318,36 @@ const DRILL = (() => {
     setFb('info', 'Watch');
     draw('show', { ok: false, code: 'shown' }, true); afterResolve();
   }
-  function nextOrFinish() { if (marks.length >= ROUND) finish(); else newItem(); }
+  function nextOrFinish() { if (!$('done').hidden) return; if (marks.length >= ROUND) finish(); else newItem(); }
   function dots() {
     const d = $('dots'); d.innerHTML = '';
     for (let i = 0; i < ROUND; i++) { const s = document.createElement('span'); if (marks[i]) s.className = marks[i]; else if (i === marks.length) s.className = 'now'; d.appendChild(s); }
     d.setAttribute('aria-label', 'This round: ' + marks.filter(m => m === 'g').length + ' first try out of ' + marks.length);
   }
   function finish() {
-    const score = marks.filter(m => m === 'g').length;
-    save.best[tab.id] = Math.max(save.best[tab.id] || 0, score); store(); tabsBar();
+    const score = marks.filter(m => m === 'g').length, played = level();
+    let earned = false, newBest = false;
+    if (!PAGE.levels) {
+      const old = save.best[tab.id] || 0;
+      save.best[tab.id] = Math.max(old, score);
+      newBest = score > old && old > 0;
+    } else {
+      const bests = save.bests[tab.id], old = bests[played] || 0;
+      if (score > old) bests[played] = score;
+      newBest = score > old && old > 0;
+      if (score >= MASTER && played === openLevel() && save.stars[tab.id] < played) {
+        save.stars[tab.id] = played; earned = true;
+        if (played < PAGE.levels) save.lv[tab.id] = played + 1;
+      }
+    }
+    store(); tabsBar(); rankLine();
     $('askBox').hidden = true; $('ans').hidden = true; $('acts').hidden = true; $('fb').hidden = true;
     const i = PAGE.tabs.indexOf(tab), nx = PAGE.tabs[i + 1];
     const d = $('done'); d.hidden = false;
+    const won = earned ? '★ Level ' + played + ' done' : newBest ? 'New best!' : '';
     d.innerHTML = '<div class="score">' + score + '<small>/' + ROUND + '</small></div>' +
-      '<button type="button" class="btn primary" id="bAgain">↻ Again</button>' +
+      (won ? '<div class="won">' + won + '</div>' : '') +
+      '<button type="button" class="btn primary" id="bAgain">' + (earned && played < PAGE.levels ? 'Level ' + (played + 1) + ' →' : '↻ Again') + '</button>' +
       (nx ? '<button type="button" class="btn" id="bNextTab">' + nx.name + ' →</button>' : '') +
       (score < 7 ? '<a class="notes" style="justify-content:center" href="' + notesHref(linkOf()) + '" target="_blank" rel="noopener">📖 Notes §' + linkOf().sec + '</a>' : '');
     $('bAgain').onclick = () => setTab(tab.id);
@@ -314,15 +360,49 @@ const DRILL = (() => {
   const notesHref = t => (t.notes || PAGE.notes) + '#:~:text=' + encodeURIComponent(PAGE.secText ? PAGE.secText(t) : 'Section ' + t.sec + ' ' + (t.sep || PAGE.sep || '—'));
 
   /* ---------- tabs ---------- */
+  function rankLine() {
+    const r = $('rank'); if (!r) return;
+    r.innerHTML = '';
+    if (PAGE.levels) {
+      const stars = save.stars[tab.id] || 0, open = openLevel(), cur = level();
+      for (let n = 1; n <= PAGE.levels; n++) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'lvb';
+        b.textContent = n <= stars ? '★' : '☆';
+        b.disabled = n > open;
+        b.setAttribute('aria-pressed', n === cur ? 'true' : 'false');
+        b.setAttribute('aria-label', 'Level ' + n + (n > open ? ', locked' : n <= stars ? ', done' : ''));
+        b.onclick = () => setLevel(n);
+        r.appendChild(b);
+      }
+    }
+    const txt = document.createElement('span'); txt.className = 'rtxt';
+    const st = save.streak[tab.id] || { c: 0, b: 0 };
+    txt.textContent = 'Best ' + bestNow() + '/' + ROUND + ' · Streak ' + st.c + (st.b > st.c ? ' (best ' + st.b + ')' : '');
+    r.appendChild(txt);
+  }
+  function setLevel(n) {
+    if (PAGE.levels) {
+      if (n === level() && $('done').hidden) return;   // tapping the level you are on does not restart the round
+      const hi = DEBUG ? PAGE.levels : openLevel();
+      if (n >= 1 && n <= hi) { save.lv[tab.id] = n; store(); }
+    }
+    setTab(tab.id);
+  }
   function tabsBar() {
     const bar = $('tabs'); bar.innerHTML = '';
     PAGE.tabs.forEach(t => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', t === tab ? 'true' : 'false');
-      b.innerHTML = '<small>' + t.code + '</small>' + t.name + ((save.best[t.id] || 0) >= 8 ? '<span class="star" aria-label="8 or more"></span>' : '');
+      const stars = PAGE.levels ? (save.stars[t.id] || 0) : 0;
+      b.innerHTML = '<small>' + t.code + (stars ? ' <span class="tstars" aria-label="' + stars + (stars === 1 ? ' star' : ' stars') + '">' + '★'.repeat(stars) + '</span>' : '') + '</small>' + t.name +
+        (!PAGE.levels && (save.best[t.id] || 0) >= 8 ? '<span class="star" aria-label="8 or more"></span>' : '');
       b.addEventListener('click', () => setTab(t.id));
       bar.appendChild(b);
     });
+    const tot = $('total');
+    if (tot) tot.textContent = PAGE.levels
+      ? PAGE.tabs.reduce((a, t) => a + (save.stars[t.id] || 0), 0) + '/' + (PAGE.tabs.length * PAGE.levels) + ' ★'
+      : PAGE.tabs.reduce((a, t) => a + (save.best[t.id] || 0), 0) + '/' + (PAGE.tabs.length * ROUND);
   }
   function setNotes(t) {
     const n = $('notes'); n.href = notesHref(t); $('notesTxt').textContent = '§' + t.sec;
@@ -349,12 +429,13 @@ const DRILL = (() => {
       e.preventDefault(); check();
     });
     setTab(save.tab);
-    if (DEBUG) window.DRILL = { PAGE, MODEL: typeof MODEL !== 'undefined' ? MODEL : null, setTab, newItem, check, show,
+    if (DEBUG) window.DRILL = { PAGE, MODEL: typeof MODEL !== 'undefined' ? MODEL : null, setTab, setLevel, level, newItem, check, show,
+      clean: raw => clean(raw, PAGE), getSave: () => JSON.parse(JSON.stringify(save)), putSave: raw => { save = clean(raw, PAGE); setTab(save.tab); },
       fill: vals => { $('ans').querySelectorAll('.slot').forEach(inp => { inp.value = vals[inp.dataset.k] != null ? vals[inp.dataset.k] : ''; }); },
       pickChoice: v => { const b = [...$('ans').querySelectorAll('.choice')].find(x => x.dataset.v === String(v)); if (b) b.click(); },
       setResp: o => { Object.assign(resp, o); draw(phase, lastRes, false); },
       state: () => ({ tab: tab.id, item, att, resolved, marks: marks.slice(), phase, fb: $('fb').textContent, resp }),
-      keyOf: (it, t) => { const cur = tab; if (t) tab = t; try { return keyOf(it); } finally { tab = cur; } }, weights: () => Object.assign({}, scores()), resetWeights: () => { save.w[tab.id] = {}; }, setScore: (k, s) => { scores()[k] = s; } };
+      keyOf: (it, t) => { const cur = tab; if (t) tab = t; try { return keyOf(it); } finally { tab = cur; } }, weights: () => Object.assign({}, scores()), resetWeights: () => { save.w[wKey()] = {}; }, setScore: (k, s) => { scores()[k] = s; } };
   }
   return { boot, kindOf, C, el, tx, mtx, frac, mathHTML, fracHTML, qHTML };
 })();
