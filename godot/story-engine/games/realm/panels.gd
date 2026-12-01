@@ -1623,7 +1623,7 @@ static func _draw_graph_axes(c: Control, font: Font, g: Dictionary, xlabel: Stri
 		var show: bool = j % yevery == 0
 		if show:
 			c.draw_string(font, Vector2(g.x0 - 42, ty + 4), Frac.dec_text(val), HORIZONTAL_ALIGNMENT_RIGHT, 38, 11, INK)
-	c.draw_string(font, Vector2(g.x0, g.y0 + 32), xlabel, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, INK.darkened(0.4))
+	c.draw_string(font, Vector2(g.x0, minf(g.y0 + 32, g.h - 4)), xlabel, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, INK.darkened(0.4))
 	c.draw_string(font, Vector2(g.x0 + 60, g.y1 - 6), ylabel, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, INK.darkened(0.4))
 
 
@@ -1655,7 +1655,7 @@ static func graph_px(ix: int, iy: int, g: Dictionary, xmax: float, ymax: float, 
 static func _graph_axes(c: Control, font: Font, pts: Array, xlabel: String, ylabel: String, xmax: float, ymax: float) -> void:
 	var w := c.size.x
 	var h := c.size.y
-	var g := {"x0": 44.0, "x1": w - 14.0, "y0": h - 30.0, "y1": 16.0, "w": w, "h": h}
+	var g := {"x0": 44.0, "x1": w - 14.0, "y0": h - 34.0, "y1": 16.0, "w": w, "h": h}
 	_draw_graph_axes(c, font, g, xlabel, ylabel, xmax, ymax, [5, 1])
 	var X := func(v: float) -> float: return g.x0 + v / xmax * (g.x1 - g.x0)
 	var Y := func(v: float) -> float: return g.y0 - v / ymax * (g.y0 - g.y1)
@@ -1764,7 +1764,7 @@ static func graph_panel(T: Object, o: Dictionary) -> String:
 		var geo := func(c: Control) -> Dictionary:
 			var w := c.size.x
 			var h := c.size.y
-			return {"x0": 44.0, "x1": w - 14.0, "y0": h - 30.0, "y1": 16.0, "w": w, "h": h}
+			return {"x0": 44.0, "x1": w - 14.0, "y0": h - 38.0, "y1": 16.0, "w": w, "h": h}
 		var X := func(c: Control, v: float) -> float:
 			var g: Dictionary = geo.call(c)
 			return g.x0 + v / xmax * (g.x1 - g.x0)
@@ -1997,7 +1997,7 @@ static func graph_panel(T: Object, o: Dictionary) -> String:
 
 ## Two rules as two lines on one graph, built into a check's `show` (no new panel). The lines cross at `cross`; the crossing is
 ## marked only once the panel's Continue button shows (the student has answered or been shown the answer).
-## o: { xmax, ymax, ystep?, xlabel, ylabel, lines: [{ m, b, col, label }], cross: [x, y], cross_label }
+## o: { xmax, ymax, ystep?, xlabel, ylabel, lines: [{ m, b, col, label }], cross: [x, y], cross_label, table?: [[cells], ...] (a grid under the graph) }
 static func two_lines_show(T: Object, o: Dictionary) -> Callable:
 	return func(body: VBoxContainer):
 		var ui = T.ui
@@ -2008,6 +2008,19 @@ static func two_lines_show(T: Object, o: Dictionary) -> Callable:
 		grid.custom_minimum_size = Vector2(0, 134)
 		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		body.add_child(grid)
+		if o.has("table"):   # a real grid under the graph: one row per rule, one column per crossing count (T-059)
+			var rows: Array = o.table
+			var tg := GridContainer.new()
+			tg.columns = (rows[0] as Array).size()
+			tg.add_theme_constant_override("h_separation", 4)
+			tg.add_theme_constant_override("v_separation", 2)
+			body.add_child(tg)
+			for r in rows.size():
+				for k in (rows[r] as Array).size():
+					var cell: Label = ui.label(str(rows[r][k]), "Strong" if r == 0 or k == 0 else "", false)
+					cell.custom_minimum_size = Vector2(120 if k == 0 else 38, 0)
+					cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if k == 0 else HORIZONTAL_ALIGNMENT_RIGHT
+					tg.add_child(cell)
 		var st := {"done": false}
 		var geo := func(c: Control) -> Dictionary:
 			return {"x0": 44.0, "x1": c.size.x - 96.0, "y0": c.size.y - 38.0, "y1": 17.0, "w": c.size.x, "h": c.size.y}
@@ -2063,7 +2076,7 @@ static func line_compare(T: Object, o: Dictionary) -> String:
 		var geo := func(c: Control) -> Dictionary:
 			var w := c.size.x
 			var h := c.size.y
-			return {"x0": 44.0, "x1": w - 14.0, "y0": h - 30.0, "y1": 16.0, "w": w, "h": h}
+			return {"x0": 44.0, "x1": w - 14.0, "y0": h - 38.0, "y1": 16.0, "w": w, "h": h}
 		var X := func(c: Control, v: float) -> float:
 			var g: Dictionary = geo.call(c)
 			return g.x0 + v / xmax * (g.x1 - g.x0)
@@ -2083,8 +2096,11 @@ static func line_compare(T: Object, o: Dictionary) -> String:
 				var a := Vector2(X.call(c, 0.0), Y.call(c, b))
 				var z := Vector2(X.call(c, xe), Y.call(c, m * xe + b))
 				c.draw_line(a, z, col, 3.0, true)
-				var ly: float = z.y + (16.0 if xe < xmax else -6.0)
-				c.draw_string(ui.font, Vector2(z.x - 154, ly), str(l.get("label", "")), HORIZONTAL_ALIGNMENT_RIGHT, 150, 12, col)
+				if xe < xmax:   # a line that leaves through the top: label it above-left of its middle, clear of the line and the wall (T-058)
+					var mid := Vector2(X.call(c, xe * 0.55), Y.call(c, m * xe * 0.55 + b))
+					c.draw_string(ui.font, Vector2(mid.x - 158, mid.y - 8), str(l.get("label", "")), HORIZONTAL_ALIGNMENT_RIGHT, 150, 12, col)
+				else:
+					c.draw_string(ui.font, Vector2(z.x - 154, z.y - 6), str(l.get("label", "")), HORIZONTAL_ALIGNMENT_RIGHT, 150, 12, col)
 			if o.has("wall"):
 				var wv: Array = Frac.parse(str(o.wall))
 				var wy: float = Y.call(c, Frac.to_float(wv))
