@@ -434,80 +434,60 @@
     .sign-note { margin-top: 8px; padding: 6px 9px; }
   }
 
-  /* ── Grid legend for units with many terms ───────────────────────────── */
-  .legend-grid {
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 7px;
-    margin-top: 14px;
-  }
-  .legend-grid li {
-    display: grid;
-    grid-template-columns: 1.5rem minmax(0, 1fr);
-    column-gap: 8px;
-    align-items: baseline;
-    padding: 7px 9px;
-    border-radius: 9px;
-    background: #fff;
-    border: 1px solid var(--rule);
-  }
-  .legend-grid li:nth-child(3n+1) { background: #fcfdff; }
-  .legend-grid .legend-num { width: 1.35rem; height: 1.35rem; font-size: 8.5pt; grid-row: span 3; align-self: start; margin-top: 1px; }
-  .legend-grid .legend-term { font-size: 10pt; }
-  .legend-grid .legend-mean { font-size: 9pt; line-height: 1.35; }
-  .legend-grid .legend-eg { font-size: 8.5pt; margin-top: 2px; }
+  /* ── Figure panels ───────────────────────────────────────────────────── */
+  .panels { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; padding: 8px; }
+  .panel { margin: 0; padding: 7px 8px 6px; background: #fff; border: 1px solid var(--rule); border-radius: 11px; break-inside: avoid; }
+  .panel svg { display: block; width: 100%; height: auto; }
+  .panel figcaption { font-size: 9.5pt; font-weight: 800; letter-spacing: .01em; color: #475569; margin-bottom: 3px; line-height: 1.25; }
+  .s2 { grid-column: span 2; } .s3 { grid-column: span 3; } .s4 { grid-column: span 4; } .s6 { grid-column: span 6; }
+
+  /* ── Legend, three across ────────────────────────────────────────────── */
+  .legend.legend-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+  .legend.legend-grid li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: 0 8px; align-content: start; padding: 6px 9px; }
+  .legend-grid .legend-num { width: 1.35rem; height: 1.35rem; font-size: 8.5pt; grid-row: 1; align-self: center; }
+  .legend-grid .legend-term { grid-column: 2; font-size: 10pt; line-height: 1.3; align-self: center; }
+  .legend-grid .legend-mean { grid-column: 2; font-size: 9pt; line-height: 1.35; }
+  .legend-grid .legend-eg { grid-column: 2; justify-self: start; text-align: left; white-space: normal; font-size: 9.5pt; line-height: 1.3; }
 
   /* ── Extra important-rule band ───────────────────────────────────────── */
-  .band {
-    margin-top: 24px;
-    padding: 15px 18px 17px;
-    border: 1px solid #fcd34d;
-    border-radius: 14px;
-    background: #fffdf5;
-  }
+  .band { margin-top: 24px; padding: 15px 18px 17px; border: 1px solid #fcd34d; border-radius: 14px; background: #fffdf5; break-inside: avoid; }
   .band h2 { font-size: 13.5pt; font-weight: 800; color: #92400e; margin-bottom: 4px; }
   .band p { font-size: 10.5pt; color: #78350f; }
-  .band .band-eq {
-    margin-top: 10px;
-    padding: 9px 12px;
-    border-radius: 9px;
-    background: #fffbeb;
-    font-family: 'Cambria Math', Georgia, serif;
-    font-size: 13pt;
-    color: #0f172a;
-  }
-  .band .band-eq sup { font-size: .68em; }
+  .band .band-eq { margin-top: 10px; padding: 9px 12px; border-radius: 9px; background: #fffbeb; font-family: 'Cambria Math', Georgia, serif; font-size: 13pt; color: #0f172a; }
 
-  /* ── Rule-card mini visuals ──────────────────────────────────────────── */
-  .law-visual { margin: 4px 0 8px; }
-  .law-visual svg { display: block; width: 100%; height: auto; max-height: 132px; }
-  .law-steps { display: grid; gap: 4px; margin: 4px 0 8px; }
-  .law-step { display: flex; align-items: baseline; gap: 7px; font-size: 9.5pt; color: #334155; }
-  .law-step b { color: var(--accent-dark); }
+  .law-visual { margin: 2px 0 8px; }
+  .law-visual svg { display: block; width: 100%; height: auto; max-height: 150px; }
+  .law-eq .second { display: block; font-size: .8em; color: #475569; }
+  .law-move { border-radius: 12px; text-transform: none; letter-spacing: 0; font-size: 9.5pt; }
 
-  /* ── Generic SVG figure text ─────────────────────────────────────────── */
-  .fig-label { fill: #0f172a; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 17px; font-weight: 700; }
-  .fig-sub { fill: #64748b; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-  .fig-math { fill: #0f172a; font-family: 'Cambria Math', Georgia, serif; font-weight: 700; }
-  .fig-accent { fill: var(--accent); }
-  .fig-muted { fill: #64748b; }
-  .fig-line { fill: none; stroke: #94a3b8; stroke-width: 2; }
-  .fig-line-strong { fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round; }
-  .fig-fill { fill: var(--accent-light); }
-  .fig-fill-strong { fill: var(--accent-soft); }
-  .fig-bar { stroke: var(--accent-dark); stroke-width: 3; stroke-linecap: round; }
-
-  @media (max-width: 760px) {
-    .legend-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (max-width: 520px) {
-    .legend-grid { grid-template-columns: 1fr; }
-    .legend-grid .legend-num { grid-row: span 3; }
+  @media (max-width: 640px) {
+    .s2, .s3, .s4, .s6 { grid-column: 1 / -1; }
+    .s4 { overflow-x: auto; }
+    .s4 svg { width: 440px; max-width: none; }
+    .legend.legend-grid { grid-template-columns: 1fr; }
+    .law-visual .mini { grid-template-columns: repeat(2, 1fr) !important; }
   }
   @media print {
-    .legend-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
-    .legend-grid li { padding: 5px 7px; }
+    @page { size: letter; margin: 9mm 11mm; }
+    body { padding: 0; max-width: none; }
+    .page-head { padding: 7px 16px 8px; margin-bottom: 8px; }
+    .page-head h1 { font-size: 21pt; }
+    .page-head .dek { display: none; }
+    .section-head { margin-bottom: 6px; }
+    .panels { gap: 6px; padding: 6px; }
+    .panel { padding: 4px 6px 3px; }
+    .panel figcaption { font-size: 8.25pt; margin-bottom: 1px; }
+    .legend.legend-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 7px; }
+    .legend.legend-grid.many { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .legend.legend-grid li { padding: 3px 7px; }
+    .legend-grid .legend-term { font-size: 9.25pt; }
+    .legend-grid .legend-mean { font-size: 8.25pt; line-height: 1.25; }
+    .legend-grid .legend-eg { font-size: 8.5pt; line-height: 1.2; }
+    .big-idea { margin-top: 7px; padding: 7px 12px; }
+    .big-idea p { font-size: 9.75pt; line-height: 1.35; }
+    .big-idea .mark { font-size: 17pt; }
+    .law-move { font-size: 9pt; }
+    .rules { break-before: page; margin-top: 0; }
     .band { margin-top: 14px; padding: 11px 14px 12px; }
   }
 </style>
@@ -525,96 +505,37 @@
     <h2 id="picture-title">The big picture</h2>
     <span class="count">Numbers match the legend</span>
   </div>
-
-  <div class="figure">
-    <svg class="anatomy" viewBox="0 0 720 460" role="img" aria-label="Three circle diagrams: one labels the centre, radius, diameter, chord and arc; one shows a central angle and an inscribed angle; one shows a tangent line with its point of tangency and a right angle.">
-
-      <g>
-        <circle cx="150" cy="240" r="100" fill="#eff6ff" stroke="#1d4ed8" stroke-width="3"/>
-        <path d="M75 170 A100 100 0 0 1 225 175" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round"/>
-        <line x1="150" y1="240" x2="150" y2="140" stroke="#1d4ed8" stroke-width="3"/>
-        <line x1="50" y1="240" x2="250" y2="240" stroke="#1d4ed8" stroke-width="2.5"/>
-        <line x1="75" y1="170" x2="225" y2="190" stroke="#1d4ed8" stroke-width="2.5"/>
-        <circle cx="150" cy="240" r="5" fill="#0f172a"/>
-        <text class="fig-sub" x="160" y="260" font-size="13">O</text>
-        <text class="fig-sub" x="158" y="196" font-size="12">r</text>
-        <text class="fig-sub" x="214" y="234" font-size="12">d</text>
-        <text class="fig-sub" x="156" y="168" font-size="12">chord</text>
-        <text class="fig-accent" x="184" y="124" text-anchor="start" font-size="12" font-weight="700">arc</text>
-        <circle class="pin" cx="150" cy="272" r="18"/><text class="pin-num" x="150" y="278.5" text-anchor="middle">1</text>
-        <line class="leader" x1="150" y1="260" x2="150" y2="246"/>
-        <circle class="pin" cx="100" cy="202" r="18"/><text class="pin-num" x="100" y="208.5" text-anchor="middle">2</text>
-        <line class="leader" x1="112" y1="208" x2="146" y2="220"/>
-        <circle class="pin" cx="268" cy="250" r="18"/><text class="pin-num" x="268" y="256.5" text-anchor="middle">3</text>
-        <line class="leader" x1="254" y1="248" x2="246" y2="242"/>
-        <circle class="pin" cx="56" cy="146" r="18"/><text class="pin-num" x="56" y="152.5" text-anchor="middle">4</text>
-        <line class="leader" x1="68" y1="156" x2="82" y2="166"/>
-        <circle class="pin" cx="150" cy="96" r="18"/><text class="pin-num" x="150" y="102.5" text-anchor="middle">5</text>
-        <line class="leader" x1="150" y1="108" x2="150" y2="136"/>
-      </g>
-
-      <g>
-        <circle cx="390" cy="240" r="100" fill="#f8fafc" stroke="#1d4ed8" stroke-width="3"/>
-        <line x1="390" y1="240" x2="325" y2="165" stroke="#7c3aed" stroke-width="3"/>
-        <line x1="390" y1="240" x2="455" y2="165" stroke="#7c3aed" stroke-width="3"/>
-        <path d="M366 210 A36 36 0 0 1 414 210" fill="none" stroke="#7c3aed" stroke-width="3"/>
-        <line x1="390" y1="140" x2="315" y2="210" stroke="#0891b2" stroke-width="3"/>
-        <line x1="390" y1="140" x2="465" y2="210" stroke="#0891b2" stroke-width="3"/>
-        <path d="M370 158 A28 28 0 0 1 410 158" fill="none" stroke="#0891b2" stroke-width="3"/>
-        <text class="fig-sub" x="390" y="232" text-anchor="middle" font-size="11" fill="#7c3aed">central angle</text>
-        <text class="fig-sub" x="350" y="122" text-anchor="end" font-size="11" fill="#0891b2">inscribed angle</text>
-        <circle class="pin" cx="322" cy="250" r="18"/><text class="pin-num" x="322" y="256.5" text-anchor="middle">6</text>
-        <line class="leader" x1="334" y1="246" x2="360" y2="240"/>
-        <circle class="pin" cx="390" cy="92" r="18"/><text class="pin-num" x="390" y="98.5" text-anchor="middle">7</text>
-        <line class="leader" x1="390" y1="104" x2="390" y2="132"/>
-      </g>
-
-      <g>
-        <circle cx="620" cy="235" r="90" fill="#eff6ff" stroke="#1d4ed8" stroke-width="3"/>
-        <line x1="520" y1="325" x2="720" y2="325" stroke="#dc2626" stroke-width="4"/>
-        <line x1="620" y1="235" x2="620" y2="325" stroke="#1d4ed8" stroke-width="3"/>
-        <path d="M620 311 H634 V325" fill="none" stroke="#0f172a" stroke-width="2.5"/>
-        <circle cx="620" cy="325" r="5" fill="#dc2626"/>
-        <text class="fig-sub" x="630" y="314" font-size="12" fill="#b91c1c">tangent</text>
-        <text class="fig-sub" x="620" y="365" text-anchor="middle" font-size="12">point of tangency</text>
-        <circle class="pin" cx="700" cy="292" r="18"/><text class="pin-num" x="700" y="298.5" text-anchor="middle">8</text>
-        <line class="leader" x1="690" y1="304" x2="672" y2="320"/>
-        <circle class="pin" cx="540" cy="350" r="18"/><text class="pin-num" x="540" y="356.5" text-anchor="middle">9</text>
-        <line class="leader" x1="552" y1="344" x2="598" y2="330"/>
-      </g>
-
-    </svg>
-  </div>
-
-  <ul class="legend legend-grid">
-<li><span class="legend-num">1</span><span class="legend-term">Centre (O)</span><span class="legend-mean">The point equidistant from every point on the circle.</span><span class="legend-eg">the middle point</span></li>
+  <div class="figure panels"><figure class="panel s3"><figcaption>Parts of a circle</figcaption><svg viewBox="0 0 330 216" role="img" aria-label="A circle with centre O, radius OA, diameter BC, chord DE below the centre, and the arc from F to G in orange."><circle cx="165" cy="108" r="84" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.5"/><path d="M143.3 26.9 A84 84 0 0 0 88.9 72.5" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><line x1="81" y1="108" x2="249" y2="108" stroke="#1e3a8a" stroke-width="2.5" stroke-linecap="round"/><line x1="165" y1="108" x2="207" y2="35.3" stroke="#047857" stroke-width="3" stroke-linecap="round"/><line x1="93.8" y1="152.5" x2="236.2" y2="152.5" stroke="#7c3aed" stroke-width="3" stroke-linecap="round"/><circle cx="165" cy="108" r="4.5" fill="#0f172a"/><circle cx="207" cy="35.3" r="3.5" fill="#0f172a"/><circle cx="81" cy="108" r="3.5" fill="#0f172a"/><circle cx="249" cy="108" r="3.5" fill="#0f172a"/><circle cx="93.8" cy="152.5" r="3.5" fill="#0f172a"/><circle cx="236.2" cy="152.5" r="3.5" fill="#0f172a"/><circle cx="143.3" cy="26.9" r="3.5" fill="#0f172a"/><circle cx="88.9" cy="72.5" r="3.5" fill="#0f172a"/><text x="212.5" y="30.8" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="16" font-weight="700" fill="#0f172a">A</text><text x="69.2" y="113" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="16" font-weight="700" fill="#0f172a">B</text><text x="260.8" y="113" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="16" font-weight="700" fill="#0f172a">C</text><text x="84.5" y="163.3" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="16" font-weight="700" fill="#0f172a">D</text><text x="245.5" y="163.3" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="16" font-weight="700" fill="#0f172a">E</text><text x="143.6" y="20.5" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="16" font-weight="700" fill="#0f172a">F</text><text x="76.9" y="75.6" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="16" font-weight="700" fill="#0f172a">G</text><text x="151" y="100" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="16" font-weight="700" fill="#0f172a">O</text><text x="175" y="74" text-anchor="end" font-family="'Cambria Math', Georgia, serif" font-size="16" font-weight="600" fill="#047857">r</text><text x="119" y="126" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="16" font-weight="600" fill="#1e3a8a">d</text><line x1="150" y1="138" x2="165" y2="108" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round"/><circle cx="165" cy="108" r="2.8" fill="#3b82f6"/><circle cx="150" cy="138" r="11" fill="#1d4ed8" stroke="#fff" stroke-width="2"/><text class="pin-no" x="150" y="142.6" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="800" fill="#fff">1</text><line x1="250" y1="22" x2="192" y2="61.6" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round"/><circle cx="192" cy="61.6" r="2.8" fill="#3b82f6"/><circle cx="250" cy="22" r="11" fill="#1d4ed8" stroke="#fff" stroke-width="2"/><text class="pin-no" x="250" y="26.6" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="800" fill="#fff">2</text><line x1="296" y1="78" x2="226" y2="108" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round"/><circle cx="226" cy="108" r="2.8" fill="#3b82f6"/><circle cx="296" cy="78" r="11" fill="#1d4ed8" stroke="#fff" stroke-width="2"/><text class="pin-no" x="296" y="82.6" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="800" fill="#fff">3</text><line x1="240" y1="192" x2="190" y2="152.5" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round"/><circle cx="190" cy="152.5" r="2.8" fill="#3b82f6"/><circle cx="240" cy="192" r="11" fill="#1d4ed8" stroke="#fff" stroke-width="2"/><text class="pin-no" x="240" y="196.6" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="800" fill="#fff">4</text><line x1="60" y1="24" x2="111" y2="43.7" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round"/><circle cx="111" cy="43.7" r="2.8" fill="#3b82f6"/><circle cx="60" cy="24" r="11" fill="#1d4ed8" stroke="#fff" stroke-width="2"/><text class="pin-no" x="60" y="28.6" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="800" fill="#fff">5</text></svg></figure>
+<figure class="panel s3"><figcaption>Two angles on the same arc AB</figcaption><svg viewBox="0 0 330 216" role="img" aria-label="Points A, B and P on a circle with centre O. Central angle AOB is 110 degrees. Inscribed angle APB, on the same arc, is 55 degrees."><circle cx="165" cy="108" r="84" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.5"/><path d="M96.2 156.2 A84 84 0 0 0 233.8 156.2" fill="none" stroke="#f59e0b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><line x1="165" y1="108" x2="96.2" y2="156.2" stroke="#7c3aed" stroke-width="3" stroke-linecap="round"/><line x1="165" y1="108" x2="233.8" y2="156.2" stroke="#7c3aed" stroke-width="3" stroke-linecap="round"/><line x1="165" y1="24" x2="96.2" y2="156.2" stroke="#0e7490" stroke-width="3" stroke-linecap="round"/><line x1="165" y1="24" x2="233.8" y2="156.2" stroke="#0e7490" stroke-width="3" stroke-linecap="round"/><path d="M148.6 119.5 A20 20 0 0 0 181.4 119.5" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M153 47.1 A26 26 0 0 0 177 47.1" fill="none" stroke="#0e7490" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="165" cy="108" r="4.5" fill="#0f172a"/><circle cx="96.2" cy="156.2" r="3.5" fill="#0f172a"/><circle cx="233.8" cy="156.2" r="3.5" fill="#0f172a"/><circle cx="165" cy="24" r="3.5" fill="#0f172a"/><text x="165" y="145" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="800" fill="#7c3aed" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">110°</text><text x="165" y="68" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="800" fill="#0e7490" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">55°</text><text x="87.2" y="167.4" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="16" font-weight="700" fill="#0f172a">A</text><text x="242.8" y="167.4" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="16" font-weight="700" fill="#0f172a">B</text><text x="165" y="18" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="16" font-weight="700" fill="#0f172a">P</text><text x="180" y="104" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="16" font-weight="700" fill="#0f172a">O</text><text x="165" y="212" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#475569">arc AB</text><line x1="44" y1="140" x2="151" y2="120" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round"/><circle cx="151" cy="120" r="2.8" fill="#3b82f6"/><circle cx="44" cy="140" r="11" fill="#1d4ed8" stroke="#fff" stroke-width="2"/><text class="pin-no" x="44" y="144.6" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="800" fill="#fff">6</text><line x1="60" y1="40" x2="152" y2="46" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round"/><circle cx="152" cy="46" r="2.8" fill="#3b82f6"/><circle cx="60" cy="40" r="11" fill="#1d4ed8" stroke="#fff" stroke-width="2"/><text class="pin-no" x="60" y="44.6" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="800" fill="#fff">7</text></svg></figure>
+<figure class="panel s3"><figcaption>Tangent and point of tangency</figcaption><svg viewBox="0 0 330 176" role="img" aria-label="Line PT touches the circle at exactly one point, T. The radius OT meets the tangent at a right angle."><circle cx="130" cy="84" r="62" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.5"/><line x1="40" y1="146" x2="300" y2="146" stroke="#b91c1c" stroke-width="3.5" stroke-linecap="round"/><line x1="130" y1="84" x2="130" y2="146" stroke="#047857" stroke-width="3" stroke-linecap="round"/><path d="M130 134 L142 134 L142 146" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="130" cy="84" r="4.5" fill="#0f172a"/><circle cx="130" cy="146" r="5" fill="#b91c1c"/><circle cx="270" cy="146" r="4" fill="#0f172a"/><text x="130" y="76" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="16" font-weight="700" fill="#0f172a">O</text><text x="130" y="168" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="16" font-weight="700" fill="#0f172a">T</text><text x="270" y="168" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="16" font-weight="700" fill="#0f172a">P</text><line x1="250" y1="108" x2="226" y2="146" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round"/><circle cx="226" cy="146" r="2.8" fill="#3b82f6"/><circle cx="250" cy="108" r="11" fill="#1d4ed8" stroke="#fff" stroke-width="2"/><text class="pin-no" x="250" y="112.6" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="800" fill="#fff">8</text><line x1="72" y1="166" x2="126" y2="149" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round"/><circle cx="126" cy="149" r="2.8" fill="#3b82f6"/><circle cx="72" cy="166" r="11" fill="#1d4ed8" stroke="#fff" stroke-width="2"/><text class="pin-no" x="72" y="170.6" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="800" fill="#fff">9</text></svg></figure>
+<figure class="panel s3"><figcaption>A diameter gives a right angle</figcaption><svg viewBox="0 0 330 176" role="img" aria-label="Triangle with the diameter BC as one side and point P on the circle. The angle at P is 90 degrees."><path d="M85 108 A80 80 0 0 1 245 108" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><line x1="85" y1="108" x2="245" y2="108" stroke="#1e3a8a" stroke-width="3" stroke-linecap="round"/><line x1="85" y1="108" x2="125" y2="38.7" stroke="#0e7490" stroke-width="3" stroke-linecap="round"/><line x1="245" y1="108" x2="125" y2="38.7" stroke="#0e7490" stroke-width="3" stroke-linecap="round"/><path d="M119 49.1 L129.4 55.1 L135.4 44.7" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="165" cy="108" r="4.5" fill="#0f172a"/><circle cx="85" cy="108" r="3.5" fill="#0f172a"/><circle cx="245" cy="108" r="3.5" fill="#0f172a"/><circle cx="125" cy="38.7" r="3.5" fill="#0f172a"/><text x="165" y="130" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="16" font-weight="700" fill="#0f172a">O</text><text x="72" y="113" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="16" font-weight="700" fill="#0f172a">B</text><text x="258" y="113" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="16" font-weight="700" fill="#0f172a">C</text><text x="115" y="32.7" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="16" font-weight="700" fill="#0f172a">P</text><text x="165" y="160" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="600" fill="#475569">central angle 180°, so ∠BPC = 90°</text></svg></figure></div>
+  <ol class="legend legend-grid"><li><span class="legend-num">1</span><span class="legend-term">Centre (O)</span><span class="legend-mean">The point the same distance from every point on the circle.</span><span class="legend-eg">O</span></li>
 <li><span class="legend-num">2</span><span class="legend-term">Radius (r)</span><span class="legend-mean">Segment from the centre to any point on the circle.</span><span class="legend-eg">OA</span></li>
-<li><span class="legend-num">3</span><span class="legend-term">Diameter (d)</span><span class="legend-mean">The longest chord; passes through the centre; d = 2r.</span><span class="legend-eg">BC</span></li>
-<li><span class="legend-num">4</span><span class="legend-term">Chord</span><span class="legend-mean">Segment with both endpoints on the circle.</span><span class="legend-eg">not necessarily through the centre</span></li>
-<li><span class="legend-num">5</span><span class="legend-term">Arc</span><span class="legend-mean">Part of the circle between two points.</span><span class="legend-eg">the curved piece FG</span></li>
-<li><span class="legend-num">6</span><span class="legend-term">Central angle</span><span class="legend-mean">Angle with its vertex at the centre.</span><span class="legend-eg">∠AOB</span></li>
-<li><span class="legend-num">7</span><span class="legend-term">Inscribed angle</span><span class="legend-mean">Angle with its vertex on the circle; sides are chords.</span><span class="legend-eg">∠APB</span></li>
-<li><span class="legend-num">8</span><span class="legend-term">Tangent</span><span class="legend-mean">A line touching the circle at exactly one point.</span><span class="legend-eg">line PT</span></li>
-<li><span class="legend-num">9</span><span class="legend-term">Point of tangency</span><span class="legend-mean">The single point where the tangent meets the circle.</span><span class="legend-eg">T</span></li>
-</ul>
+<li><span class="legend-num">3</span><span class="legend-term">Diameter (d)</span><span class="legend-mean">A chord through the centre; the longest chord; d = 2r.</span><span class="legend-eg">BC</span></li>
+<li><span class="legend-num">4</span><span class="legend-term">Chord</span><span class="legend-mean">Segment with both endpoints on the circle.</span><span class="legend-eg">DE (and BC)</span></li>
+<li><span class="legend-num">5</span><span class="legend-term">Arc</span><span class="legend-mean">Part of the circle between two points.</span><span class="legend-eg">arc FG</span></li>
+<li><span class="legend-num">6</span><span class="legend-term">Central angle</span><span class="legend-mean">Angle with its vertex at the centre.</span><span class="legend-eg">∠AOB = 110°</span></li>
+<li><span class="legend-num">7</span><span class="legend-term">Inscribed angle</span><span class="legend-mean">Angle with its vertex on the circle; its sides are chords.</span><span class="legend-eg">∠APB = 55°</span></li>
+<li><span class="legend-num">8</span><span class="legend-term">Tangent</span><span class="legend-mean">A line that touches the circle at exactly one point.</span><span class="legend-eg">line PT</span></li>
+<li><span class="legend-num">9</span><span class="legend-term">Point of tangency</span><span class="legend-mean">The one point where a tangent touches the circle.</span><span class="legend-eg">T</span></li></ol>
 </section>
 
 <div class="big-idea">
-  <span class="mark">O</span>
-  <p><strong>The big idea:</strong> a circle is full of right angles and half-angles. The perpendicular from the centre bisects a chord, a tangent meets a radius at 90°, and an inscribed angle is half its central angle.</p>
+  <span class="mark" aria-hidden="true">O</span>
+  <p><strong>The big idea:</strong> a circle is full of right angles and half-angles. The perpendicular from the centre bisects a chord, a tangent meets a radius at 90°, and an inscribed angle is half the central angle on the same arc.</p>
 </div>
 
-<section class="section" aria-labelledby="rules-title">
+<section class="section rules" aria-labelledby="rules-title">
   <div class="section-head">
     <h2 id="rules-title">The four circle properties</h2>
     <span class="count">4 rules</span>
   </div>
   <p class="section-intro">Each property has a small diagram so you can see the relationship, not just read it.</p>
   <div class="law-grid">
-<article class="law"><div class="law-top"><span class="law-num">1</span><span class="law-name">Perpendicular from centre bisects a chord</span></div><div class="law-visual"><svg viewBox="0 0 220 100"><circle cx="110" cy="52" r="40" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/><line x1="78" y1="38" x2="142" y2="38" stroke="#0f172a" stroke-width="2.5"/><line x1="110" y1="52" x2="110" y2="10" stroke="#1d4ed8" stroke-width="2.5"/><path d="M110 44 H118 V38" fill="none" stroke="#0f172a" stroke-width="2"/><text x="88" y="32" font-size="12" font-family="Cambria Math, Georgia, serif">A</text><text x="146" y="32" font-size="12" font-family="Cambria Math, Georgia, serif">B</text><text x="116" y="32" font-size="12" font-family="Cambria Math, Georgia, serif">M</text></svg></div><div class="law-eq">OM ⊥ AB → AM = MB</div><span class="law-move">→ the perpendicular cuts the chord in half</span><div class="law-eg">A diameter is the closest chord (distance 0).</div></article>
-<article class="law"><div class="law-top"><span class="law-num">2</span><span class="law-name">Equal chords are equidistant from the centre</span></div><div class="law-visual"><svg viewBox="0 0 220 100"><circle cx="110" cy="52" r="40" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/><line x1="76" y1="34" x2="144" y2="34" stroke="#0f172a" stroke-width="2.5"/><line x1="76" y1="70" x2="144" y2="70" stroke="#0f172a" stroke-width="2.5"/><line x1="110" y1="52" x2="110" y2="34" stroke="#7c3aed" stroke-width="2" stroke-dasharray="3 2"/><line x1="110" y1="52" x2="110" y2="70" stroke="#7c3aed" stroke-width="2" stroke-dasharray="3 2"/></svg></div><div class="law-eq">PQ = RS → distances from O are equal</div><span class="law-move">→ equal chords sit equally far from the centre</span><div class="law-eg">The longer chord is closer to the centre.</div></article>
-<article class="law"><div class="law-top"><span class="law-num">3</span><span class="law-name">Inscribed angle theorem</span></div><div class="law-visual"><svg viewBox="0 0 220 100"><circle cx="110" cy="55" r="38" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/><line x1="110" y1="55" x2="80" y2="25" stroke="#7c3aed" stroke-width="2.5"/><line x1="110" y1="55" x2="140" y2="25" stroke="#7c3aed" stroke-width="2.5"/><line x1="110" y1="17" x2="80" y2="25" stroke="#0891b2" stroke-width="2.5"/><line x1="110" y1="17" x2="140" y2="25" stroke="#0891b2" stroke-width="2.5"/><text x="116" y="50" font-size="11" font-family="Cambria Math, Georgia, serif" fill="#7c3aed">central</text><text x="116" y="16" font-size="11" font-family="Cambria Math, Georgia, serif" fill="#0891b2">inscribed</text></svg></div><div class="law-eq">inscribed angle = ½ × central angle</div><span class="law-move">→ when both subtend the same arc</span><div class="law-eg">A diameter makes the inscribed angle 90°.</div></article>
-<article class="law"><div class="law-top"><span class="law-num">4</span><span class="law-name">Tangent–radius</span></div><div class="law-visual"><svg viewBox="0 0 220 100"><circle cx="110" cy="48" r="36" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/><line x1="56" y1="84" x2="164" y2="84" stroke="#dc2626" stroke-width="2.5"/><line x1="110" y1="48" x2="110" y2="84" stroke="#1d4ed8" stroke-width="2.5"/><path d="M110 74 H120 V84" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="110" cy="84" r="3" fill="#dc2626"/><text x="118" y="80" font-size="11" font-family="Cambria Math, Georgia, serif">T</text></svg></div><div class="law-eq">tangent ⊥ radius at T</div><span class="law-move">→ the point of tangency creates a right angle</span><div class="law-eg">This gives a right triangle for Pythagoras.</div></article>
+<article class="law"><div class="law-top"><span class="law-num">1</span><h3 class="law-name">Perpendicular from the centre bisects a chord</h3></div><div class="law-visual"><svg viewBox="0 0 220 116" role="img" aria-label="Chord AB with midpoint M. OM meets the chord at a right angle."><circle cx="110" cy="60" r="46" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/><line x1="70.2" y1="37" x2="149.8" y2="37" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/><line x1="110" y1="60" x2="110" y2="37" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round"/><path d="M117 37 L117 44 L110 44" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="110" cy="60" r="3.5" fill="#0f172a"/><text x="60.2" y="37" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="14" font-weight="700" fill="#0f172a">A</text><text x="159.8" y="37" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="14" font-weight="700" fill="#0f172a">B</text><text x="110" y="31" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="14" font-weight="700" fill="#0f172a">M</text><text x="122" y="72" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="14" font-weight="700" fill="#0f172a">O</text><line x1="90" y1="32" x2="90" y2="42" stroke="#b91c1c" stroke-width="2" stroke-linecap="round"/><line x1="130" y1="32" x2="130" y2="42" stroke="#b91c1c" stroke-width="2" stroke-linecap="round"/></svg></div><div class="law-eq">OM ⊥ AB → AM = MB</div><span class="law-move">→ the perpendicular cuts the chord in half</span><div class="law-eg">AB = 16 → AM = 8</div></article>
+<article class="law"><div class="law-top"><span class="law-num">2</span><h3 class="law-name">Equal chords are the same distance from the centre</h3></div><div class="law-visual"><svg viewBox="0 0 220 116" role="img" aria-label="Equal chords PQ and RS, each the same distance from O."><circle cx="110" cy="60" r="46" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/><line x1="72.3" y1="33.6" x2="147.7" y2="33.6" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/><line x1="72.3" y1="86.4" x2="147.7" y2="86.4" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/><line x1="110" y1="60" x2="110" y2="33.6" stroke="#7c3aed" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="4 3"/><line x1="110" y1="60" x2="110" y2="86.4" stroke="#7c3aed" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="4 3"/><circle cx="110" cy="60" r="3.5" fill="#0f172a"/><path d="M116 33.6 L116 39.6 L110 39.6" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M116 86.4 L116 80.4 L110 80.4" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="62.3" y="33.6" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="14" font-weight="700" fill="#0f172a">P</text><text x="157.7" y="33.6" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="14" font-weight="700" fill="#0f172a">Q</text><text x="62.3" y="94.4" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="14" font-weight="700" fill="#0f172a">R</text><text x="157.7" y="94.4" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="14" font-weight="700" fill="#0f172a">S</text><text x="124" y="65" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="14" font-weight="700" fill="#0f172a">O</text></svg></div><div class="law-eq">PQ = RS → equal distances from O</div><span class="law-move">→ measure at right angles to the chord</span><div class="law-eg">A longer chord is closer to the centre.</div></article>
+<article class="law"><div class="law-top"><span class="law-num">3</span><h3 class="law-name">Inscribed angle theorem</h3></div><div class="law-visual"><svg viewBox="0 0 220 122" role="img" aria-label="Central angle 90 degrees and inscribed angle 45 degrees on the same arc AB."><circle cx="110" cy="60" r="46" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/><line x1="110" y1="60" x2="77.5" y2="92.5" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round"/><line x1="110" y1="60" x2="142.5" y2="92.5" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round"/><line x1="110" y1="14" x2="77.5" y2="92.5" stroke="#0e7490" stroke-width="2.5" stroke-linecap="round"/><line x1="110" y1="14" x2="142.5" y2="92.5" stroke="#0e7490" stroke-width="2.5" stroke-linecap="round"/><circle cx="110" cy="60" r="3.5" fill="#0f172a"/><text x="110" y="88" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="800" fill="#7c3aed">90°</text><text x="110" y="50" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="800" fill="#0e7490">45°</text><text x="110" y="11" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="13" font-weight="700" fill="#0f172a">P</text><text x="68.5" y="101.5" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="13" font-weight="700" fill="#0f172a">A</text><text x="151.5" y="101.5" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="13" font-weight="700" fill="#0f172a">B</text><text x="124" y="60" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="13" font-weight="700" fill="#0f172a">O</text></svg></div><div class="law-eq">inscribed = ½ × central</div><span class="law-move">→ when both stand on the same arc</span><div class="law-eg">central 90° → inscribed 45°</div></article>
+<article class="law"><div class="law-top"><span class="law-num">4</span><h3 class="law-name">Tangent–radius</h3></div><div class="law-visual"><svg viewBox="0 0 220 116" role="img" aria-label="Radius OT meets the tangent TP at a right angle, making right triangle OTP."><circle cx="80" cy="48" r="44" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/><line x1="20" y1="92" x2="200" y2="92" stroke="#b91c1c" stroke-width="2.5" stroke-linecap="round"/><line x1="80" y1="48" x2="80" y2="92" stroke="#047857" stroke-width="2.5" stroke-linecap="round"/><line x1="80" y1="48" x2="176" y2="92" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 3"/><path d="M88 92 L88 84 L80 84" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="80" cy="48" r="3.5" fill="#0f172a"/><circle cx="80" cy="92" r="3.5" fill="#0f172a"/><circle cx="176" cy="92" r="3.5" fill="#0f172a"/><text x="80" y="41" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="14" font-weight="700" fill="#0f172a">O</text><text x="80" y="109" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="14" font-weight="700" fill="#0f172a">T</text><text x="176" y="109" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="14" font-weight="700" fill="#0f172a">P</text></svg></div><div class="law-eq">tangent ⊥ radius at T</div><span class="law-move">→ 90° at the point of tangency</span><div class="law-eg">OT² + TP² = OP²</div></article>
 </div>
 </section>
 

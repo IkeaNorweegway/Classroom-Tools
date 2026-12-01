@@ -25,6 +25,7 @@ function unit(slug: string, label: string, sheets: [string, string][], more: { h
     teacherGuide: `sci7-${slug}-teacherguide-v${guideVersion[slug] ?? 2}`,
     path: [
       { hint: 'Start here. You fill these in during class.', items: [{ label: 'Guided Notes', doc: `sci7-${slug}-notes-v1`, type: 'notes' }] },
+      { hint: 'The key ideas of the unit, in pictures.', items: [{ label: 'Concept Reference', doc: `sci7-${slug}-concepts-v1`, type: 'reference' }] },
       { hint: 'Practice that mixes up everything in the unit.', items: [{ label: 'Workbook', doc: `sci7-${slug}-workbook-v1`, type: 'workbook' }] },
       { hint: 'Quick checks to see if you’ve got it.', items: [{ label: 'Exit Tickets', doc: `sci7-${slug}-exits-v1`, badge: 'Formative', type: 'exit' }] },
     ],
