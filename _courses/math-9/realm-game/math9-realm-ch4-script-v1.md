@@ -287,3 +287,11 @@ Where the quest giver is not Taddeus, it is his voice, as in Chapters 1 to 3.
 - Graph panel: "Plot the points from the table. They snap to the grid." · the plot of a point not in the table: "That point isn't in the table." · after the line draws: "Pick two points on the line." · the rise-and-run step draws, then in Real: "Type the rise, the run and the slope." (Gentle labels the rise and run.)
 - Rule-of-Four panel: the four corners (words, table, equation, graph) filled in turn; the graph corner reuses the graph panel's drawing.
 - Kickers as before: "Quest · LR1" and so on.
+
+## Looking at things (added 2026-11-30)
+
+Every labelled thing says one line (`Ch4.LOOK_AT`): the test basin, gauge staff, Great Scales, pump, depth staff, Nell's log, the Riverholm gate, the North Road sign, the ferry sign. No line gives a number a quest asks for. After the chapter end the Great Scales say: "The two great pans hang level. One arm has a hairline grey crack."
+
+## Resuming at the rune (changed 2026-11-30)
+
+A game closed after the second flare resumes at Taddeus's worked basin (Chapters 1 to 3 the same, with their own), not a third try. In Stage 3 the explanation and the first fix are saved as they are finished and are not asked again after a reload. A flare still starts Stage 3 over.

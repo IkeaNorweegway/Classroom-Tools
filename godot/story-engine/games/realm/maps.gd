@@ -701,7 +701,7 @@ static func _riverholm(f: Dictionary) -> Dictionary:
 	var props := [
 		_prop("signpost", 2, 44, 1, 1, {"id": "riverholm_gate", "label": "The Riverholm gate"}), _prop("signpost", 6, 42, 1, 1, {"id": "north_road", "label": "The North Road sign"}),
 		_prop("north_road_sign", 7, 42),
-		_prop("lantern_post", 24, 22), _prop("lantern_post", 44, 22), _prop("signpost", 48, 42, 1, 1, {"id": "ferry_sign", "label": "The ferry sign"}),
+		_prop("lantern_post", 24, 22), _prop("lantern_post", 46, 21), _prop("signpost", 48, 42, 1, 1, {"id": "ferry_sign", "label": "The ferry sign"}),
 		_prop("riverholm_arch", 0, 42, 4, 2, {"solid": false}),
 		_prop("quay_wall", 53, 18, 1, 2, {"solid": false, "yaw": 90.0}), _prop("quay_wall", 53, 20, 1, 2, {"solid": false, "yaw": 90.0}),
 		_prop("quay_wall", 53, 28, 1, 2, {"solid": false, "yaw": 90.0}),

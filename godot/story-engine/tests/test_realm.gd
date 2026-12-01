@@ -1063,3 +1063,11 @@ func _ch4_fixes() -> void:
 	ok(under, "ch4 the Low Market's drawn tiles go under with the flood")
 	var fixed := MapData.new("riverholm", Maps.build({"ch4": true, "market_done": true, "rune4_broken": true}).riverholm)
 	ok(not fixed.blocked(46, 24), "ch4 the Low Market drains once the rune is fixed")
+	for p in wet.def.get("props", []):
+		if str(p.get("pack", "")).ends_with("lantern_post"):
+			ok(not (int(p.x) >= 40 and int(p.x) < 54 and int(p.y) >= 22 and int(p.y) < 28), "ch4 no lantern post stands in the flood")
+	for id in ["riverholm", "threemouths", "scalehall", "cistern", "lockhouse"]:
+		for p in defs4[id].get("props", []):
+			var pid := str(p.get("id", ""))
+			if pid != "":
+				ok(Ch4.SPOTS.has(pid) or Ch4.LOOK_AT.has(pid) or pid in ["warning_plate", "sefa_mark"], "ch4 %s says something when you look at it" % pid)

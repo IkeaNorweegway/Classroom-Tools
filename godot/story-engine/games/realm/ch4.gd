@@ -420,6 +420,18 @@ static func keys() -> Dictionary:
 
 # ── Second looks (design §8.1; prompts and lines from the script) ──
 # S.lr.looks = { pip key: { tries: [], passed, lock_rings, lock_date } }, as Chapters 1 to 3.
+## What you read when you look at a Chapter 4 thing (no numbers a quest asks for).
+const LOOK_AT := {
+	"test_basin": "Taddeus's test basin: glass sides, a bronze valve-wheel and a marked gauge.",
+	"gauge_staff": "The gauge staff. It is marked in centimetres, from the bottom up.",
+	"great_scales": "The Great Scales. Two bronze pans, wide as carts, hang still.",
+	"cistern_pump": "The pump. It lifts the clean water up to the high tanks.",
+	"depth_staff": "The depth staff. It shows how deep the water is, in metres.",
+	"nell_log": "Nell's log: the lock's water level, written down minute by minute.",
+	"riverholm_gate": "The Riverholm gate, where the North Road comes in.",
+	"north_road": "The sign says: North Road, to Highstead.",
+	"ferry_sign": "The ferry sign. Two boats, two ways to pay.",
+}
 const LOOK_GIVER := {"lr1_rule": "nell", "lr2_rate": "roan", "lr2_ramp": "bram", "lr3_empty": "hollis", "lr4_rule": "tamsin"}
 const LOOK_NAME := {"lr1_rule": "The lock-keeper's table", "lr2_rate": "The market steps", "lr2_ramp": "The towpath ramps",
 	"lr3_empty": "The draining cistern", "lr4_rule": "Two ferries"}
