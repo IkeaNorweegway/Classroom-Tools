@@ -3178,7 +3178,7 @@ def riverholm_arch():
     p.done()
 
 
-@model("lock_chamber", "building", 4, 8, CH4 + "A stone lock chamber along z, 4 x 8: two dressed-stone side walls (walkable coping top 1.52), a stone bed, water 'lock_water' with its surface at -0.25, timber mitre gates at both ends with balance beams, and a sluice paddle on the east wall. Place with its length along the canal; yaw 90 for a canal running east-west.")
+@model("lock_chamber", "building", 4, 8, CH4 + "A stone lock chamber along z, 4 x 8: two dressed-stone side walls (walkable coping top 1.52), a stone bed, water 'lock_water' with its surface at 0.55 (above the ground it stands on), tall planked timber mitre gates at both ends with iron bands, hinge posts and balance beams, and a sluice paddle on the east wall. Place with its length along the canal; yaw 90 for a canal running east-west.")
 def lock_chamber():
     p = Part("lock_chamber")
     W, D = 4.0, 8.0
@@ -3194,20 +3194,23 @@ def lock_chamber():
             z = -D / 2 + 0.5 + k * 0.95
             p.box(xin, -0.55, z, 0.012, 1.9, 0.03, shade("stone", -0.18))
     w = Part("lock_water")
-    w.box(-1.5, -0.62, -3.9, 3.0, 0.37, 7.8, "water", top="water_hi")
+    # surface at +0.55: above the grass the chamber stands on, so it shows from the game camera
+    w.box(-1.5, -0.62, -3.9, 3.0, 1.17, 7.8, "water", top="water_hi")
     w.done()
     for sz in (-1, 1):
         zg = sz * 3.85
-        for sx in (-1, 1):
-            p.at(sx * 0.72, 0, zg, -sx * 10)
-            p.box(-0.75, -0.62, -0.08, 1.5, 1.25, 0.16, "wood_dk")
-            for y in (0.0, 0.42):
-                p.box(-0.75, y, -0.09, 1.5, 0.07, 0.18, "iron")
-            p.box(-0.04, -0.62, -0.09, 0.08, 1.25, 0.18, "iron")
+        for sx in (-1, 1):   # two mitre leaves, planked, banded, meeting in a V pointing up the chamber
+            p.at(sx * 0.74, 0, zg, -sx * 16 * sz)
+            for k in range(5):
+                p.box(-0.75 + k * 0.3, -0.62, -0.08, 0.29, 2.0, 0.16, "wood" if k % 2 else "wood_dk", top="wood_lt")
+            for y in (-0.3, 0.3, 0.9):
+                p.box(-0.75, y, -0.1, 1.5, 0.09, 0.2, "iron")
+            p.box(-0.75, 1.3, -0.11, 1.5, 0.12, 0.22, "wood_lt", top=shade("wood_lt", 0.08))
             p.reset()
-        p.box(-1.9, 0.72, zg - 0.09, 3.8, 0.18, 0.18, "wood", top=shade("wood", 0.1))
-        for sx in (-1, 1):
-            p.cbox(sx * 1.55, 0.9, zg, 0.18, 0.5, 0.18, "wood_dk")
+            p.cbox(sx * 1.46, -0.62, zg, 0.16, 2.0, 0.2, "iron")          # hinge post
+            # balance beam: long timber arm over the wall behind the hinge, tip at the wall coping
+            p.box(sx * 1.7 - 0.3, 1.34, zg - 0.06 * sz - 0.06, 0.6, 0.1, 0.12, "wood_lt")
+        p.box(-0.04, -0.62, zg - 0.12, 0.08, 2.0, 0.24, "iron")           # meeting post
     p.box(1.42, -0.15, 0.7, 0.06, 0.9, 0.55, "wood_dk")       # sluice paddle
     p.box(1.41, -0.15, 0.68, 0.02, 0.9, 0.02, "iron")
     p.cbox(1.42, 0.75, 0.97, 0.06, 0.55, 0.06, "iron")
@@ -3367,30 +3370,31 @@ def water_wheel():
     R, n = 0.8, 12
     hx, hy, hz = hub
     wh = Part("Wheel", origin=hub)
-    for side in (-0.09, 0.09):
+    RW = 0.16   # rim width: a broad dark ring that reads as a wheel from above
+    for side in (-0.2, 0.2):
         for i in range(n):
             a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
             o0 = (hx + R * math.cos(a0), hy + R * math.sin(a0)); o1 = (hx + R * math.cos(a1), hy + R * math.sin(a1))
-            i0 = (hx + (R - 0.12) * math.cos(a0), hy + (R - 0.12) * math.sin(a0)); i1 = (hx + (R - 0.12) * math.cos(a1), hy + (R - 0.12) * math.sin(a1))
-            z0, z1 = hz + side - 0.035, hz + side + 0.035
-            wh.quad((o0[0], o0[1], z1), (o1[0], o1[1], z1), (i1[0], i1[1], z1), (i0[0], i0[1], z1), "wood", out=(0, 0, 1))
-            wh.quad((o0[0], o0[1], z0), (o1[0], o1[1], z0), (i1[0], i1[1], z0), (i0[0], i0[1], z0), "wood", out=(0, 0, -1))
+            i0 = (hx + (R - RW) * math.cos(a0), hy + (R - RW) * math.sin(a0)); i1 = (hx + (R - RW) * math.cos(a1), hy + (R - RW) * math.sin(a1))
+            z0, z1 = hz + side - 0.04, hz + side + 0.04
+            wh.quad((o0[0], o0[1], z1), (o1[0], o1[1], z1), (i1[0], i1[1], z1), (i0[0], i0[1], z1), "wood_dk", out=(0, 0, 1))
+            wh.quad((o0[0], o0[1], z0), (o1[0], o1[1], z0), (i1[0], i1[1], z0), (i0[0], i0[1], z0), "wood_dk", out=(0, 0, -1))
             wh.quad((o0[0], o0[1], z0), (o1[0], o1[1], z0), (o1[0], o1[1], z1), (o0[0], o0[1], z1), "wood_dk", ctr=hub)
-    for i in range(n):   # paddles
+    for i in range(n):   # paddles: pale boards bridging the two rims, standing a little proud of the rim
         a = 2 * math.pi * (i + 0.5) / n
-        c, s = math.cos(a), math.sin(a)
-        wh.at(hx + (R - 0.05) * c, hy + (R - 0.05) * s, hz, 0)
+        c, s_ = math.cos(a), math.sin(a)
+        wh.at(hx + (R - 0.02) * c, hy + (R - 0.02) * s_, hz, 0)
         wh.xf = wh.xf @ mathutils.Matrix.Rotation(a, 4, "Z")
-        wh.box(-0.18, -0.03, -0.24, 0.36, 0.06, 0.48, "wood_lt")
+        wh.box(-0.1, -0.04, -0.24, 0.2, 0.08, 0.48, "wood_lt", top=shade("wood_lt", 0.1))
     wh.reset()
-    for i in range(4):   # spokes
+    for i in range(4):   # eight spokes, pale against the dark rim and the stone behind
         a = math.pi * i / 4
         wh.at(hx, hy, hz, 0)
         wh.xf = wh.xf @ mathutils.Matrix.Rotation(a, 4, "Z")
-        for side in (-0.09, 0.09):
-            wh.box(-R + 0.1, -0.035, side - 0.035, 2 * R - 0.2, 0.07, 0.07, "wood_dk")
+        for side in (-0.2, 0.2):
+            wh.box(-R + RW, -0.05, side - 0.04, 2 * (R - RW), 0.1, 0.08, "wood")
     wh.reset()
-    limb(wh, (hx, hy, hz - 0.13), (hx, hy, hz + 0.13), 0.12, 0.12, "iron", seg=6)
+    limb(wh, (hx, hy, hz - 0.27), (hx, hy, hz + 0.27), 0.12, 0.12, "iron", seg=6)
     wh.done()
 
 
@@ -3501,19 +3505,18 @@ def warning_plate_recut():
 def sandbags():
     p = Part("sandbags")
 
-    def bag(x, y, yaw):
+    def bag(x, y, yaw, seed):
         p.at(x, y, 0, yaw)
-        p.box(-0.22, 0.0, -0.14, 0.44, 0.16, 0.28, "sack", top=shade("sack", 0.06))
-        p.box(-0.18, 0.16, -0.11, 0.36, 0.04, 0.22, shade("sack", 0.08), top=shade("sack", 0.12))
-        p.box(-0.25, 0.05, -0.03, 0.06, 0.06, 0.06, "rope")
+        p.blob(0, 0.095, 0, 0.225, 0.1, 0.15, "#eee5cd", seg=6, rings=3, jit=0.1, seed=seed, flat_bottom=True)
+        p.box(-0.27, 0.05, -0.04, 0.07, 0.07, 0.08, "#8a6a3a")     # the tied end
         p.reset()
 
     for k in range(4):
-        bag(-0.66 + k * 0.44, 0.0, 0)
+        bag(-0.66 + k * 0.44, 0.0, 0, 10 + k)
     for k in range(3):
-        bag(-0.44 + k * 0.44, 0.19, 4 if k % 2 else -4)
+        bag(-0.44 + k * 0.44, 0.19, 4 if k % 2 else -4, 20 + k)
     for k in range(2):
-        bag(-0.22 + k * 0.44, 0.38, -3 if k % 2 else 3)
+        bag(-0.22 + k * 0.44, 0.38, -3 if k % 2 else 3, 30 + k)
     p.done()
 
 
