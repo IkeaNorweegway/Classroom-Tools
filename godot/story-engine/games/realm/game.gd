@@ -855,6 +855,9 @@ func rune(T) -> void:
 		var stage := int(S.rn.rune_stage)
 		if _test_stop(T, "%d%s" % [stage, "b" if int(S.rn.rune_losses) > 0 else ""]):
 			await T.get_tree().create_timer(3600).timeout   # never returns before the program quits, so the step isn't marked done
+		if int(S.rn.rune_losses) >= 2:   # closed the game after the second flare: the worked example, not a third try
+			await _worked_fix(T)
+			break
 		if stage == 1:
 			await T.ask("orrin", Ch1.ASK_RUNE_PREDICT, "rune_predict", "The rune · Predict: is 1/2 + 1/3 more or less than 1/2?")
 			S.rn.rune_stage = 2
@@ -1199,7 +1202,7 @@ func _talk_lines(pid: String, T) -> void:
 
 func use(thing: String, T) -> void:
 	var f: Dictionary = T.S.flags
-	if f.get("ch4", false) and (Ch4.SPOTS.has(thing) or thing in ["warning_plate", "sefa_mark"]):
+	if f.get("ch4", false) and (Ch4.SPOTS.has(thing) or Ch4.LOOK_AT.has(thing) or thing in ["warning_plate", "sefa_mark"]):
 		await _use4(thing, T)
 		return
 	match thing:
@@ -1831,6 +1834,9 @@ func vault(T) -> void:
 		var stage := int(R.rune_stage)
 		if _test_stop2(T, "%d%s" % [stage, "b" if int(R.rune_losses) > 0 else ""]):
 			await T.get_tree().create_timer(3600).timeout   # never returns before the program quits
+		if int(R.rune_losses) >= 2:   # closed the game after the second flare: the worked example, not a third try
+			await _rune2_worked(T)
+			break
 		if stage == 1:
 			await T.ask("orrin", Ch2.ASK_RUNE_PREDICT, "rune2_predict", Ch2.label("rune2_predict"))
 			R.rune_stage = 2
@@ -2713,6 +2719,9 @@ func bridge(T) -> void:
 		var stage := int(R.rune_stage)
 		if _test_stop3(T, "%d%s" % [stage, "b" if int(R.rune_losses) > 0 else ""]):
 			await T.get_tree().create_timer(3600).timeout   # never returns before the program quits
+		if int(R.rune_losses) >= 2:   # closed the game after the second flare: the worked example, not a third try
+			await _rune3_worked(T)
+			break
 		if stage == 1:
 			await T.ask("orrin", Ch3.ASK_RUNE_PREDICT, "rune3_predict", Ch3.label("rune3_predict"))
 			R.rune_stage = 2
@@ -3454,6 +3463,10 @@ func _use4(thing: String, T) -> void:
 		"sefa_mark":
 			await T.say("", "Someone scratched this here, after the carving. Small, as if they didn't want to be seen asking.")
 			T.remember("sefa_ch4_mark", "", 1)
+		"great_scales" when T.flag("ch4_done", false):
+			await T.say("", "The two great pans hang level. One arm has a hairline grey crack.")
+		_ when Ch4.LOOK_AT.has(thing):
+			await T.say("", Ch4.LOOK_AT[thing])
 		_:
 			await T.say("", "You study it for a moment.")
 
@@ -3823,6 +3836,11 @@ func gauge(T) -> void:
 	T.music_scene("riverholm_flood")
 	while not T.flag("rune4_broken", false):
 		var stage := int(R.rune_stage)
+		if _test_stop4(T, "%d%s" % [stage, "b" if int(R.rune_losses) > 0 else ""]):
+			await T.get_tree().create_timer(3600).timeout   # never returns before the program quits
+		if int(R.rune_losses) >= 2:   # closed the game after the second flare: the worked example, not a third try
+			await _rune4_worked(T)
+			break
 		if stage == 1:
 			await T.ask("orrin", Ch4.ASK_PREDICT, "rune4_predict", Ch4.label("rune4_predict"))
 			R.rune_stage = 2
@@ -3842,6 +3860,16 @@ func gauge(T) -> void:
 				break
 			await T.say("orrin", "Which number tells you how fast: where it starts, or how much it climbs each hour?")
 	await _rune4_breaks(T)
+
+
+## Test option rune_stop=1|2|3|3b at the flood-gauge tower (as the other runes): save and quit at that stage.
+func _test_stop4(T, at: String) -> bool:
+	if T.args.get("rune_stop", "") != at:
+		return false
+	T.save()
+	print("STOPPED-AT rune4:%s losses=%d" % [at, int(T.S.lr.rune_losses)])
+	T.get_tree().quit()
+	return true
 
 
 ## Stage 2: the morning's three readings on the graph panel (steps, not recorded), the slope, and where the line meets the
@@ -3868,22 +3896,32 @@ func _rune4_test(T) -> void:
 
 ## Stage 3: explain the plate, the plain words for the watch, then the two fixes. True when both fixes are cut right.
 func _rune4_fix(T) -> bool:
-	await T.ask("orrin", Ch4.ASK_EXPLAIN, "rune4_explain", Ch4.label("rune4_explain"))
+	var R: Dictionary = T.S.lr
+	var done := int(R.get("rune_fix_at", 0))   # what this try has finished (1 explained, 2 first fix cut), saved so a reload doesn't ask again
+	if done < 1:
+		await T.ask("orrin", Ch4.ASK_EXPLAIN, "rune4_explain", Ch4.label("rune4_explain"))
+		R.rune_fix_at = 1
+		T.save()
 	if not T.S.typed.has("rune4_why"):
 		await T.say("roan", "I want it in plain words for the watch. What does the 0.4 tell you, and what does the 0.1?")
 		await T.typed({"id": "rune4_why", "title": "For the watch", "kicker": "In your own words", "min": 40,
 			"prompt": "Roan wants it in plain words for the watch. What does the 0.4 tell you, and what does the 0.1 tell you?",
 			"bot": "Test player: the 0.4 is how much it climbs each hour (the slope); the 0.1 is where it started, hour 0 (the y-intercept)."})
-	await T.say("orrin", "How many hours until the water reaches the top of the 4.1 m wall?")
-	var t1: String = await _f4(T, "rune4_fix", "gauge", "How many hours until the water reaches the top of the 4.1 m wall?", Ch4.rune_hours(),
-		{"lose": true, "hint": Ch4.FIX_HINT, "why": Ch4.FIX_WHY.rune4_fix})
-	if t1 == "lost":
-		return false
+	if done < 2:
+		await T.say("orrin", "How many hours until the water reaches the top of the 4.1 m wall?")
+		var t1: String = await _f4(T, "rune4_fix", "gauge", "How many hours until the water reaches the top of the 4.1 m wall?", Ch4.rune_hours(),
+			{"lose": true, "hint": Ch4.FIX_HINT, "why": Ch4.FIX_WHY.rune4_fix})
+		if t1 == "lost":
+			R.rune_fix_at = 0
+			return false
+		R.rune_fix_at = 2
+		T.save()
 	await T.say("", "Orrin turns over the Ashwater's plate. Same hand: Rise: 0.2 m an hour · Start: 0.3 m. Its log reads hour 0 → 0.2 m, hour 2 → 0.8 m.")
 	await T.say("orrin", "Write the true rule for the Ashwater.")
 	var t2: String = await _eq4(T, "rune4_fix2", "gauge", "Write the true rule for the Ashwater.", ["h", "t"], Ch4.rune_fix2(),
 		{"lose": true, "hint": Ch4.FIX_HINT, "why": Ch4.FIX_WHY.rune4_fix2})
 	if t2 == "lost":
+		R.rune_fix_at = 0
 		return false
 	return true
 
