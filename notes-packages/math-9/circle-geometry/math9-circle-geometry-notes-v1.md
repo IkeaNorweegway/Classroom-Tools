@@ -84,7 +84,7 @@ The **radius** (r) goes from the _______________ to any point on the circle.
 
 The **diameter** (d) is the _______________ chord — it passes through the _______________.
 
-d = ___ × r &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; r = d / ___
+d = ___ · r &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; r = d / ___
 
 A **chord** is a line segment with both endpoints on the _______________. *(The diameter is a special chord.)*
 
@@ -305,8 +305,8 @@ Two chords PQ and RS are each 24 cm long in a circle with radius 13 cm.
 
 The inscribed angle is _______________ the central angle that subtends the same arc.
 
-Inscribed angle = (1/2) × Central angle
-OR: Central angle = ___ × Inscribed angle
+Inscribed angle = (1/2) · Central angle
+OR: Central angle = ___ · Inscribed angle
 
 [SVG: Circle with inscribed angle APB at point P on the arc and central angle AOB at centre O, both subtending chord AB at the bottom]
 
@@ -327,9 +327,9 @@ A central angle AOB = 80°. Find the inscribed angle APB subtending the same arc
 
 An inscribed angle APB = 35°. Find the central angle AOB subtending the same arc.
 
-> Central angle = 2 × Inscribed angle
+> Central angle = 2 · Inscribed angle
 >
-> AOB = 2 × 35° = ___°
+> AOB = 2 · 35° = ___°
 
 **Explain:** An inscribed angle is at the circumference, while a central angle is at the centre. Why does being at the centre make it "see" the arc at twice the angle? (Think about how far each vertex is from the arc.)
 
@@ -342,7 +342,7 @@ _______________________________________________
 
 If angles APB and AQB are both inscribed in the same circle and subtend the same arc AB, then:
 
-APB = AQB = (1/2) × AOB
+APB = AQB = (1/2) · AOB
 
 No matter where P and Q are on the major arc, the inscribed angle is always the _______________ size.
 

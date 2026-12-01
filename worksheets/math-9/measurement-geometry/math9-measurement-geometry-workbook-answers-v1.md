@@ -26,9 +26,9 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 ## Q2 ★ — Surface area, rectangular prism 8×5×3 cm
 
-> Two 8×5 faces: 2 × **40** = **80 cm²**
-> Two 8×3 faces: 2 × **24** = **48 cm²**
-> Two 5×3 faces: 2 × **15** = **30 cm²**
+> Two 8·5 faces: 2 · **40** = **80 cm²**
+> Two 8·3 faces: 2 · **24** = **48 cm²**
+> Two 5·3 faces: 2 · **15** = **30 cm²**
 >
 > **Total SA = 158 cm²**
 
@@ -40,7 +40,7 @@ AB=6, BC=9, AC=12, DE=4.
 
 **(a)** Scale factor = 4/6 = **2/3**
 
-**(b)** EF = 9 × 2/3 = **6** | DF = 12 × 2/3 = **8**
+**(b)** EF = 9 · 2/3 = **6** | DF = 12 · 2/3 = **8**
 
 **(c)** Angle D = **47°** (A↔D in the similarity statement — corresponding angles are equal)
 
@@ -67,9 +67,9 @@ r=6, h=12.
 
 **(a)** V = π(36)(12) = **432π ≈ 1357.17 m³**
 
-**(b)** 432π × 1000 ≈ **1,357,168 L**
+**(b)** 432π · 1000 ≈ **1,357,168 L**
 
-**(c)** 3/4 full: 1,357,168 × 3/4 ≈ **1,017,876 L** (≈ 1.0 million litres)
+**(c)** 3/4 full: 1,357,168 · 3/4 ≈ **1,017,876 L** (≈ 1.0 million litres)
 
 ---
 
@@ -87,7 +87,7 @@ Central angle AOB = 96°.
 
 ## Q7 ★ — Scale diagram (Trans-Canada, 1:200,000)
 
-**(a)** 6.4 × 200,000 = 1,280,000 cm = **12.8 km**
+**(a)** 6.4 · 200,000 = 1,280,000 cm = **12.8 km**
 
 **(b)** 45 km = 4,500,000 cm. Map = 4,500,000/200,000 = **22.5 cm**
 
@@ -121,7 +121,7 @@ DE∥BC, AD=3, DB=5, DE=4.
 > AD/AB = 3/(3+5) = **3/8**
 
 **(c) BC:**
-> DE/BC = 3/8 → 4/BC = 3/8 → BC = 4 × 8/3 = **32/3 ≈ 10.7**
+> DE/BC = 3/8 → 4/BC = 3/8 → BC = 4 · 8/3 = **32/3 ≈ 10.7**
 
 ---
 
@@ -129,9 +129,9 @@ DE∥BC, AD=3, DB=5, DE=4.
 
 Equilateral base side=6, h=5.2, prism h=10.
 
-> (a) One triangular face = (6×5.2)/2 = **15.6 cm²**
+> (a) One triangular face = (6·5.2)/2 = **15.6 cm²**
 > (b) Perimeter = **18 cm**
-> (c) Lateral area = 18×10 = **180 cm²**
+> (c) Lateral area = 18·10 = **180 cm²**
 > (d) Total SA = 2(15.6)+180 = 31.2+180 = **211.2 cm²**
 
 ---
@@ -152,7 +152,7 @@ Tangent TP=24, radius OT=7.
 Stick 1.5 m, shadow 0.9 m. Elevator shadow 22.5 m.
 
 > Setup: h/22.5 = 1.5/0.9 = 5/3
-> h = 22.5 × 5/3 = **37.5 m**
+> h = 22.5 · 5/3 = **37.5 m**
 
 Both shadows must be measured simultaneously — sun angle changes throughout the day, so the triangles are only similar at the same moment.
 
@@ -184,7 +184,7 @@ Central AOB = 120°.
 
 ## Q15 ★ — Scale factor and perimeter
 
-ABCD: 4×6, scale factor 3.
+ABCD: 4·6, scale factor 3.
 
 > (a) EFGH: **12 cm × 18 cm**
 > (b) Perimeter ABCD: **20 cm**
@@ -201,7 +201,7 @@ r=6 (doubled):
 > SA₂ = 4π(36) = 144π. Ratio = 144/36 = **4 = 2²** ✓
 > V₂ = (4/3)π(216) = 288π. Ratio = 288/36 = **8 = 2³** ✓
 
-Prediction: SA × **4**, V × **8**.
+Prediction: SA · **4**, V · **8**.
 
 ---
 
@@ -217,7 +217,7 @@ Chords PQ=RS=16, radius=10.
 
 ## Q18 ★ — Composite volume
 
-> (a) Prism: 8×8×20 = **1280 m³**
+> (a) Prism: 8·8·20 = **1280 m³**
 > (b) Pyramid: (1/3)(64)(3) = **64 m³**
 > (c) Total: **1344 m³**
 
@@ -266,6 +266,6 @@ r=5, OP=13.
 
 **S1:** chord=24, d=5. r=√(12²+5²)=√169=**13 cm**. CD=**24 cm** (equal distance → equal chord). APB=40° → central=80°. Arc fraction=80/360=**2/9≈22.2%**.
 
-**S2:** (a) Model SA: cylinder bottom+lateral+cone lateral=4π+20π+6π=**30π cm²**. (b) Real dimensions (× 40): cylinder **r = 80 cm, h = 200 cm**; cone slant height **120 cm**. (c) Real scale 1:40. Real SA=30π×1600=**48,000π cm²**. Factor=**1600=40²** ✓ (area scales by k²).
+**S2:** (a) Model SA: cylinder bottom+lateral+cone lateral=4π+20π+6π=**30π cm²**. (b) Real dimensions (· 40): cylinder **r = 80 cm, h = 200 cm**; cone slant height **120 cm**. (c) Real scale 1:40. Real SA=30π·1600=**48,000π cm²**. Factor=**1600=40²** ✓ (area scales by k²).
 
-**S3:** (a) The tangent is perpendicular to the radius, so ∠PTO = 90°. PO = √(8² + 6²) = √100 = **10 cm**. (b) Both triangles have a right angle (∠PFT = ∠PTO = 90°) and they share ∠P: **similar by AA**, △PFT ~ △PTO. (c) Scale factor PT/PO = 8/10 = 0.8. PF = 0.8 × 8 = **6.4 cm**, TF = 0.8 × 6 = **4.8 cm**. (Check: 6.4² + 4.8² = 64 = 8².)
+**S3:** (a) The tangent is perpendicular to the radius, so ∠PTO = 90°. PO = √(8² + 6²) = √100 = **10 cm**. (b) Both triangles have a right angle (∠PFT = ∠PTO = 90°) and they share ∠P: **similar by AA**, △PFT ~ △PTO. (c) Scale factor PT/PO = 8/10 = 0.8. PF = 0.8 · 8 = **6.4 cm**, TF = 0.8 · 6 = **4.8 cm**. (Check: 6.4² + 4.8² = 64 = 8².)

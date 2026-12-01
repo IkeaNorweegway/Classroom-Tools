@@ -534,7 +534,7 @@ Flags appear in callout blocks:
 - "What happens when x = 0? y = k(0) = 0. Always zero."
 - "The graph MUST pass through the origin — the point (0, 0)."
 - "The ratio y/x is constant for all values — that's the definition of 'direct.'"
-- "Example: gas cost = price per litre × litres. When litres = 0, cost = 0. Direct variation."
+- "Example: gas cost = price per litre · litres. When litres = 0, cost = 0. Direct variation."
 **CUE:** ★ Write: "Direct variation equation: y = **[kx]** (no constant). Graph passes through **[the origin]**. Ratio y/x is **[constant]**."
 
 > **FLAG — Rule of Four:** SAY: "We're introducing both forms today. In the equation: look for whether b exists and is non-zero. In the table: look at the y-value when x = 0. In the graph: look for whether the line passes through the origin or the y-axis at some other point."
@@ -559,7 +559,7 @@ Flags appear in callout blocks:
 **SAY:**
 - "Let's put them side by side. Equation: direct = y = kx, partial = y = kx + b where b ≠ 0."
 - "Graph passes through: direct = **[origin]**, partial = **[y-axis at b]**."
-- "Example: cost = price × quantity (direct) vs. cost = monthly fee + price × quantity (partial)."
+- "Example: cost = price · quantity (direct) vs. cost = monthly fee + price · quantity (partial)."
 **CUE:** ★ Write: "Complete the comparison table — graph passes through: **[origin]** / **[(0, b)]**."
 
 ---

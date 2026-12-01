@@ -22,13 +22,13 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 | Ratio: same units | **same** |
 | Rate: ___ units | **different** |
 | Proportion: two ___ are equal | **ratios** |
-| a×___ = b×___ | **d; c** |
+| a·___ = b·___ | **d; c** |
 
 **WE — x/6 = 4/9:**
 
 > 9x = 24 → x = **8/3** (≈ 2.67)
 
-Cross-multiply works by multiplying both sides by the LCD (6×9=54), then simplifying — it's a shortcut for that multi-step process.
+Cross-multiply works by multiplying both sides by the LCD (6·9=54), then simplifying — it's a shortcut for that multi-step process.
 
 **Scale factor:**
 
@@ -47,7 +47,7 @@ Cross-multiply works by multiplying both sides by the LCD (6×9=54), then simpli
 | Blank | Answer |
 |---|---|
 | Recipe: 3/24=x/60 → x | **7.5 cups** |
-| Map Banff (1:50000): 6.4 cm → | 6.4×50000=320,000 cm = **3.2 km** |
+| Map Banff (1:50000): 6.4 cm → | 6.4·50000=320,000 cm = **3.2 km** |
 
 ### Retrieval Check — Section 1
 
@@ -55,7 +55,7 @@ Cross-multiply works by multiplying both sides by the LCD (6×9=54), then simpli
 |---|---|
 | 1. x/5=12/15 | 15x=60 → **x=4** |
 | 2. (x+2)/7=6/3 | (x+2)/7=2 → x+2=14 → **x=12** |
-| 3. Photo 10×15, enlarged to 25×? | SF=25/10=**2.5**. Missing = 15×2.5=**37.5 cm** |
+| 3. Photo 10×15, enlarged to 25×? | SF=25/10=**2.5**. Missing = 15·2.5=**37.5 cm** |
 | 4. Reduced 18→6 | SF = 6/18 = **1/3** |
 | 5. (Stretch) 3/x=x/12 | x²=36 → **x=6** (quadratic equation — x is the geometric mean) |
 
@@ -89,7 +89,7 @@ Cross-multiply works by multiplying both sides by the LCD (6×9=54), then simpli
 | Blank | Answer |
 |---|---|
 | Scale factor = DE/AB | = **4/6 = 2/3** |
-| EF = BC × (2/3) | = 9 × 2/3 = **6** |
+| EF = BC · (2/3) | = 9 · 2/3 = **6** |
 
 Scale factor is DE/AB (image over original) because DEF is the result of applying the factor to ABC.
 
@@ -117,9 +117,9 @@ Scale factor is DE/AB (image over original) because DEF is the result of applyin
 |---|---|
 | 1. Equal angles → similar? Congruent? | **Similar: yes** (AA). **Congruent: not necessarily** — same angles doesn't guarantee same size. |
 | 2. Rectangles 3×8 and 9×24 | 9/3=3, 24/8=3. Equal → **similar**. Scale factor = **3**. |
-| 3. △ABC~△DEF, AB=5, DE=10 | SF=10/5=2. EF=8×2=**16**. DF=6×2=**12**. |
+| 3. △ABC~△DEF, AB=5, DE=10 | SF=10/5=2. EF=8·2=**16**. DF=6·2=**12**. |
 | 4. Two conditions for similarity | (1) All corresponding **angles are equal**, AND (2) all corresponding **sides are proportional**. |
-| 5. (Stretch) Area scale factor | Areas scale by **k²**. Rectangles 3×8=24 and 9×24=216. 216/24=9=3²=k². ✓ |
+| 5. (Stretch) Area scale factor | Areas scale by **k²**. Rectangles 3×8=24 and 9·24=216. 216/24=9=3²=k². ✓ |
 
 ---
 
@@ -202,7 +202,7 @@ Scale factor is DE/AB (image over original) because DEF is the result of applyin
 
 **Map WE (1:25,000), road 3.2 cm:**
 
-> Real = 3.2 × 25,000 = 80,000 cm = **0.8 km**
+> Real = 3.2 · 25,000 = 80,000 cm = **0.8 km**
 
 **Pool 50×25 m, scale 1:500:**
 
@@ -213,19 +213,19 @@ Scale factor is DE/AB (image over original) because DEF is the result of applyin
 
 **Shadow WE — h/7.2 = 1.5/0.9:**
 
-> h = 7.2 × (1.5/0.9) = 7.2 × **5/3** = **12 m**
+> h = 7.2 · (1.5/0.9) = 7.2 · **5/3** = **12 m**
 
 Must measure both shadows at same time: sun angle changes throughout the day → different proportions → triangles no longer similar.
 
 **Mirror method — h/60 = 1.6/10:**
 
-> h = 60 × 0.16 = **9.6 m**
+> h = 60 · 0.16 = **9.6 m**
 
 ### Retrieval Check — Section 4
 
 | Question | Answer |
 |---|---|
-| 1. Scale 1:200, diagram wall 40 cm | 40 × 200 = 8000 cm = **80 m** |
+| 1. Scale 1:200, diagram wall 40 cm | 40 · 200 = 8000 cm = **80 m** |
 | 2. Model car 1:20, real = 4.6 m | 4.6 m = 460 cm. Model = 460/20 = **23 cm** |
 | 3. Tree shadow 12 m, pole 2 m casts 1.5 m shadow | h/12=2/1.5=4/3 → **h = 16 m** |
 | 4. Why similar? Which criterion? | Same sun angle at same time of day → same angle in both right triangles → **AA** similarity. |
@@ -242,7 +242,7 @@ Must measure both shadows at same time: sun angle changes throughout the day →
 | 1. Two conditions for similar polygons | Equal corresponding **angles** AND proportional corresponding **sides** |
 | 2. Three criteria for similar triangles | **AA** (two angles equal), **SSS** (all sides proportional), **SAS** (two sides proportional + included angle equal). AA requires least information. |
 | 3. Scale factor 3 — perimeter ratio? Area ratio? | Perimeter ratio = **3**. Area ratio = **9 (= 3²)**. |
-| 4. Map 1:100,000, 4 cm → ? km | 4 × 100,000 = 400,000 cm = **4 km** |
+| 4. Map 1:100,000, 4 cm → ? km | 4 · 100,000 = 400,000 cm = **4 km** |
 
 ### Part B — △ABC~△DEF, AB=10, BC=15, DE=6
 
@@ -250,7 +250,7 @@ Scale factor = DE/AB = 6/10 = **3/5**
 
 | Find | Work |
 |---|---|
-| EF | 15 × 3/5 = **9** |
+| EF | 15 · 3/5 = **9** |
 | Angle B | 180−40−65 = **75°** |
 | Angle E (=B) | **75°** |
 | Angle F (=C) | **65°** |

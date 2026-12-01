@@ -106,13 +106,13 @@ _______________________________________________
 
 Simplify each expression. State the rule you are using.
 
-(a) 3⁴ × 3⁵ = ___
+(a) 3⁴ · 3⁵ = ___
 
 Rule used: _______________________________________________
 
-(b) x⁶ × x³ = ___
+(b) x⁶ · x³ = ___
 
-(c) (−2)³ × (−2)⁴ = ___
+(c) (−2)³ · (−2)⁴ = ___
 
 First, simplify the exponent: (−2)^___ = ___
 
@@ -214,17 +214,17 @@ b = ___ m
 
 Find each product. Show the sign rule decision for each.
 
-(a) (−3/4) × (2/5) = ___
+(a) (−3/4) · (2/5) = ___
 
-Sign: ___ × ___ = ___
+Sign: ___ · ___ = ___
 
-(b) (−7/8) × (−4/3) = ___
+(b) (−7/8) · (−4/3) = ___
 
 Hint: Use cross-cancellation before multiplying.
 
 (c) (−5/6)²
 
-Expand: (−5/6) × (−5/6) = ___
+Expand: (−5/6) · (−5/6) = ___
 
 ---
 
@@ -288,7 +288,7 @@ Workers on a pipeline project near Leduc finished 3/4 of a section. They need to
 
 Remaining section: 1 − 3/4 = ___
 
-Each crew's share: ___ ÷ 5 = ___ × (1/5) = ___
+Each crew's share: ___ ÷ 5 = ___ · (1/5) = ___
 
 (b) If the full section is 2 km long, how many metres does each crew work on?
 
@@ -302,7 +302,7 @@ A student simplified (x³)² ÷ x⁴ this way:
 
 > "(x³)² ÷ x⁴ = x⁶ ÷ x⁴ = x²"  ← the student claims the answer is x².
 
-> A second student simplifies a different expression: 3² × 3⁴ and writes 3⁸, claiming "when powers are involved you multiply exponents."
+> A second student simplifies a different expression: 3² · 3⁴ and writes 3⁸, claiming "when powers are involved you multiply exponents."
 
 (a) Evaluate the first student's work. Is x² correct? Explain each step.
 
@@ -313,7 +313,7 @@ _______________________________________________
 
 _______________________________________________
 
-Correct: 3² × 3⁴ = ___
+Correct: 3² · 3⁴ = ___
 
 (c) Write a rule in your own words that distinguishes: when do you ADD exponents vs. MULTIPLY them?
 
@@ -350,7 +350,7 @@ Step 1 (brackets): 3/4 − 1/2 = ___
 
 Step 2 (exponent): (___) ² = ___
 
-Step 3 (divide): ___ ÷ (−3/8) = ___ × (−8/3) = ___
+Step 3 (divide): ___ ÷ (−3/8) = ___ · (−8/3) = ___
 
 Final answer: ___
 
@@ -362,7 +362,7 @@ Simplify fully. Show each step and name the rule used.
 
 (a) (2x²)³ ÷ (4x⁵)
 
-Step 1: Apply power of a product: (2x²)³ = ___ × ___ = ___
+Step 1: Apply power of a product: (2x²)³ = ___ · ___ = ___
 
 Step 2: Divide by 4x⁵: ___
 
@@ -370,9 +370,9 @@ Rule applied at each step:
 
 _______________________________________________
 
-(b) (3⁻² × 3⁴)²
+(b) (3⁻² · 3⁴)²
 
-Simplify inside first: 3⁻² × 3⁴ = 3^(___+___) = 3^___
+Simplify inside first: 3⁻² · 3⁴ = 3^(___+___) = 3^___
 
 Then apply power of a power: (3^___)² = 3^___
 
@@ -450,9 +450,9 @@ c = √(7² + 7²) = √___ = ___ √___ km
 
 _______________________________________________
 
-(c) Explain what √___ means. Can you simplify it? (Hint: √(ab) = √a × √b)
+(c) Explain what √___ means. Can you simplify it? (Hint: √(ab) = √a · √b)
 
-√98 = √(49 × ___) = 7√___
+√98 = √(49 · ___) = 7√___
 
 So the diagonal = ___km.
 
@@ -482,7 +482,7 @@ Final answer: ___
 
 Simplify completely. Every answer should have positive exponents only.
 
-(a) (x⁻³ × x⁵)²
+(a) (x⁻³ · x⁵)²
 
 (b) (4a²b⁻¹)³ ÷ (2ab)²
 
@@ -554,7 +554,7 @@ _______________________________________________
 
 **S3 ★★** — Exponent laws + negative rational bases
 
-Simplify and evaluate: [(−3/4)² × (−3/4)⁰] ÷ (−3/4)⁻²
+Simplify and evaluate: [(−3/4)² · (−3/4)⁰] ÷ (−3/4)⁻²
 
 Step 1 — Inside brackets:
 

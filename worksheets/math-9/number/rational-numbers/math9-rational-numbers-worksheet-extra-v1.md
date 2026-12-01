@@ -28,19 +28,19 @@ Least → greatest: ______, ______, ______, ______, ______
 
 **3.** Multiply. Decide the sign before calculating.
 
-(a) (−3/4) × (2/9) &nbsp;&nbsp; Sign: ___ &nbsp;&nbsp; Answer = ___
+(a) (−3/4) · (2/9) &nbsp;&nbsp; Sign: ___ &nbsp;&nbsp; Answer = ___
 
-(b) (−9/16) × (−4/3) Use cross-cancellation. &nbsp;&nbsp; Answer = ___
+(b) (−9/16) · (−4/3) Use cross-cancellation. &nbsp;&nbsp; Answer = ___
 
-(c) (−2/5)² = (−2/5) × (−2/5) = ___
+(c) (−2/5)² = (−2/5) · (−2/5) = ___
 
 **4.** Divide. Rewrite each as multiplication first.
 
-(a) (5/8) ÷ (1/4) = (5/8) × ___ = ___
+(a) (5/8) ÷ (1/4) = (5/8) · ___ = ___
 
 (b) (−7/12) ÷ (7/6) = ___
 
-(c) (−4) ÷ (−2/3) = (−4/1) × ___ = ___
+(c) (−4) ÷ (−2/3) = (−4/1) · ___ = ___
 
 **5.** Alberta context — snowpack depth.
 
@@ -55,9 +55,9 @@ Starting depth was 40.5 cm.
 
 **6.** Order of operations. Show every step and name it.
 
-(a) 3/4 × (−2/5) + 1/3
+(a) 3/4 · (−2/5) + 1/3
 
-Step 1 (×): ___ &nbsp;&nbsp; Step 2 (+): ___ &nbsp;&nbsp; Answer: ___
+Step 1 (·): ___ &nbsp;&nbsp; Step 2 (+): ___ &nbsp;&nbsp; Answer: ___
 
 (b) (1/3 + 1/6)² ÷ (−1/2)
 
@@ -79,7 +79,7 @@ Correct: ___
 
 **8.** A water tank's level changes by −5/12 m per hour while draining. Over 1¾ hours, what is the total change in level?
 
-(−5/12) × 1¾ = (−5/12) × (___ /4) = _______________________________________________
+(−5/12) · 1¾ = (−5/12) · (___ /4) = _______________________________________________
 
 Total change = ___ m
 
@@ -95,7 +95,7 @@ Total change = ___ m
 
 (a) How many full coats can you apply?
 
-4⅚ ÷ 2/3 = (___/6) × (3/2) = _______________________________________________
+4⅚ ÷ 2/3 = (___/6) · (3/2) = _______________________________________________
 
 Full coats = ___
 

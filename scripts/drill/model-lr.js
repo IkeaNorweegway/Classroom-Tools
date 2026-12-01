@@ -86,10 +86,10 @@ const MODEL = (() => {
       if (form === 'mpt') {
         const P = it.p, mx = mul(M, P.x), y = of(P.y);
         if (eq(r.b, y)) return { code: 'yval', cue: 'b is y when x = 0' };
-        const w1 = add(y, mx); if (!eq(w1, B) && eq(r.b, w1)) return { code: 'nomul', cue: 'Subtract m × x' };
+        const w1 = add(y, mx); if (!eq(w1, B) && eq(r.b, w1)) return { code: 'nomul', cue: 'Subtract m · x' };
         if (!eq(mx, B) && eq(r.b, mx)) return { code: 'noadd', cue: 'Subtract it from y' };
         if (!eq(neg(B), B) && eq(r.b, neg(B))) return { code: 'bsign', cue: 'Check the sign of b' };
-        return { code: 'other', cue: 'b = y − m × x' };
+        return { code: 'other', cue: 'b = y − m · x' };
       }
     }
     if (eq(r.m, B) && eq(r.b, M)) return { code: 'swap', cue: 'm = change. b = start.' };
@@ -175,7 +175,7 @@ const MODEL = (() => {
       const w2 = sub(it.P.y, mul(M, run)); if (!eq(w2, Y) && eq(r.y, w2)) return { code: 'sign', cue: 'Check up or down' };
       const w3 = mul(M, run); if (!eq(w3, Y) && eq(r.y, w3)) return { code: 'noadd', cue: 'Add that to the first y' };
       const d = div(run, M); if (Q.of(d).d === 1 && !eq(add(it.P.y, d), Y) && eq(r.y, add(it.P.y, d))) return { code: 'divm', cue: 'Rise is m times the run' };
-      return { code: 'other', cue: 'Rise = m × run' };
+      return { code: 'other', cue: 'Rise = m · run' };
     }
     const S = q(it.rise, it.run);
     if (eq(r.m, S)) return { ok: true };

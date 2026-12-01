@@ -27,7 +27,7 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 | Centre is ___ from all points on the circle | **equidistant** |
 | Radius goes from ___ to any point on the circle | **the centre** |
 | Diameter is the ___ chord; passes through the ___ | **longest; centre** |
-| d = ___ × r; r = d/__ | **2 × r; 2** |
+| d = ___ · r; r = d/__ | **2 · r; 2** |
 | Chord has both endpoints on the ___ | **circle** |
 | Arc is ___ of the circle between two points | **a portion/part** |
 
@@ -121,7 +121,7 @@ Why OA is hypotenuse: OA is the radius (longest side, from centre to circle), an
 
 | Term | Definition | Example |
 |---|---|---|
-| Inscribed angle theorem | Inscribed angle = ½ × central angle subtending same arc | Central 80° → inscribed 40° |
+| Inscribed angle theorem | Inscribed angle = ½ · central angle subtending same arc | Central 80° → inscribed 40° |
 | Subtend | To form an angle over (stand opposite to) | AOB subtends arc AB |
 | Same arc | The arc between the two points defining both angles | Arc AB for both angle AOB and APB |
 
@@ -130,11 +130,11 @@ Why OA is hypotenuse: OA is the radius (longest side, from centre to circle), an
 | Blank | Answer |
 |---|---|
 | Inscribed angle is ___ the central angle (same arc) | **half** |
-| Central angle = ___ × inscribed angle | **2** |
+| Central angle = ___ · inscribed angle | **2** |
 | AOB (central) = ___° → APB (inscribed) = ___° | Central twice the inscribed |
 
 **Worked Example 1:** AOB = 80°. APB = 80°/2 = **40°**
-**Worked Example 2:** APB = 35°. AOB = 2 × 35° = **70°**
+**Worked Example 2:** APB = 35°. AOB = 2 · 35° = **70°**
 
 **Corollary:** All inscribed angles subtending the same arc are **the same** size (equal to each other).
 APB = AQB = **(same value)**
@@ -216,7 +216,7 @@ PT = √(25−9) = √16 = **4 m** from external point to point of tangency.
 | Question | Answer |
 |---|---|
 | 1. Two chord properties | (1) A perpendicular from the centre bisects the chord. (2) Equal chords are equidistant from the centre (and converse). |
-| 2. Inscribed angle theorem + special case | Inscribed angle = ½ × central angle (same arc). Special case: when chord is a diameter (central angle = 180°), inscribed angle = 90°. |
+| 2. Inscribed angle theorem + special case | Inscribed angle = ½ · central angle (same arc). Special case: when chord is a diameter (central angle = 180°), inscribed angle = 90°. |
 | 3. Tangent-radius + Pythagorean theorem | Tangent is perpendicular to radius at point of tangency. This creates a right angle at T, forming a right triangle (centre-tangency-external point) with the external-to-centre segment as hypotenuse. |
 
 ### Part B — Radius 10, chord AB = 16, inscribed angle APB = 38°
@@ -227,7 +227,7 @@ PT = √(25−9) = √16 = **4 m** from external point to point of tangency.
 
 **(b) Central angle AOB:**
 
-> Inscribed APB = 38°. Central = 2 × 38° = **76°**
+> Inscribed APB = 38°. Central = 2 · 38° = **76°**
 
 ### Part C — Pre-Knowledge Check reflection
 

@@ -29,13 +29,13 @@ window.EXTRA = ok => {
     const it = M.genCmp(0, 3); formsC[it.form] = (formsC[it.form] || 0) + 1;
     if (it.form !== 'expr' || !it.ex) { badC3++; continue; }
     const ex = it.ex, b = it.b;
-    if (!['+', '−', '×'].includes(ex.op) || (ex.fx === 'frac') === (ex.fy === 'frac')) badC3++;
+    if (!['+', '−', '·'].includes(ex.op) || (ex.fx === 'frac') === (ex.fy === 'frac')) badC3++;
     if (Math.abs(Q.val(b)) > 3 || Math.abs(Q.val(b) - Q.val(it.a)) > 1 + 1e-9) badC3++;
     if (!Number.isInteger(it.a.n) || !Number.isInteger(it.a.d) || !Number.isInteger(b.n) || !Number.isInteger(b.d)) badC3++;
     const fr = ex.fx === 'frac' ? ex.x : ex.y, dc = ex.fx === 'dec' ? ex.x : ex.y;
     if (![2, 4, 5, 10].includes(fr.d)) badC3++;
     if (!DV.some(e => Math.abs(Math.abs(Q.val(dc)) - Q.val(e)) < 1e-9)) badC3++;
-    if (ex.op === '×' && !(Math.abs(Math.abs(Q.val(fr)) - .5) < 1e-9 || Math.abs(Math.abs(Q.val(dc)) - .5) < 1e-9)) badC3++;
+    if (ex.op === '·' && !(Math.abs(Math.abs(Q.val(fr)) - .5) < 1e-9 || Math.abs(Math.abs(Q.val(dc)) - .5) < 1e-9)) badC3++;
     if (![2, 4, 5, 8, 10].includes(it.a.d)) badC3++;
     const pv = ex.op === '+' ? Q.val(ex.x) + Q.val(ex.y) : ex.op === '−' ? Q.val(ex.x) - Q.val(ex.y) : Q.val(ex.x) * Q.val(ex.y);
     if (Math.abs(pv - Q.val(b)) > 1e-9) badC3++;
@@ -43,7 +43,7 @@ window.EXTRA = ok => {
     if (it.ans !== ans) badC3++;
     if (ans === '=') eq3++;
   }
-  ok(badC3 === 0 && formsC.expr === 400 && eq3 >= 35 && eq3 <= 105, 'cmp L3: expr form, one fraction and one decimal, ranges, × has a 1/2, = about 1 in 6, decimal check (' + eq3 + ')');
+  ok(badC3 === 0 && formsC.expr === 400 && eq3 >= 35 && eq3 <= 105, 'cmp L3: expr form, one fraction and one decimal, ranges, · has a 1/2, = about 1 in 6, decimal check (' + eq3 + ')');
   ok(M.checkCmp({ a: q(1, 2), b: q(5, 3), ans: '<', ex: { x: q(1), op: '−', y: q(2, 3), fx: 'frac', fy: 'frac' } }, { v: '>' }).cue === 'Work out the right side first', 'cmp L3: else cue');
   const c2 = M.genCmp();
   ok(!c2.form && !c2.ex && distinct(M.genCmp, 1) >= 25 && distinct(M.genCmp, 2) >= 25 && distinct(M.genCmp, 3) >= 25, 'cmp: genCmp() is level 2, 25+ different items at every level');
@@ -178,7 +178,7 @@ window.EXTRA = ok => {
   }
   ok(badM3 === 0 && formsM.cancel > 0 && formsM.three > 0 && formsM.mixed > 0, 'mul L3: cancel, three and mixed forms, factor limits, cancellation, decimal check (' + JSON.stringify(formsM) + ')');
   const mx = { form: 'mixed', x: q(5, 2), y: q(4, 3), v: q(10, 3) };
-  ok(M.checkMul(mx, { v: q(13, 6) }).code === 'improper', 'mul L3: whole × whole + part × part named (2 1/2 × 1 1/3 as 2 + 1/6)');
+  ok(M.checkMul(mx, { v: q(13, 6) }).code === 'improper', 'mul L3: whole · whole + part · part named (2 1/2 · 1 1/3 as 2 + 1/6)');
   const th = { form: 'three', x: q(1, 2), y: q(2, 3), z: q(3, 4), v: q(1, 4) };
   ok(M.checkMul(th, { v: q(1, 3) }).code === 'twoterms', 'mul L3: one factor left out named');
   ok(M.checkMul(th, { v: q(-1, 4) }).code === 'sign', 'mul L3: wrong sign only named');
@@ -277,11 +277,11 @@ window.EXTRA = ok => {
     if (it.steps[it.steps.length - 1].length !== 1) badO++;
   }
   ok(badO === 0 && Object.keys(kinds).length >= 8 && Object.keys(kinds).some(k => k.includes('(')), 'first step: right step is always an option, every item reduces to one number, brackets at level 2 (' + Object.keys(kinds).length + ' shapes)');
-  const t1 = [{ t: 'n', v: q(2) }, { t: 'op', o: '+' }, { t: 'n', v: q(3) }, { t: 'op', o: '×' }, { t: 'n', v: q(4) }];
-  ok(M.firstOp(t1) === 3, 'first step: 2 + 3 × 4 starts with ×');
-  ok(Q.eq(M.apply(M.apply(t1, 3), 1)[0].v, 14), 'first step: 2 + 3 × 4 = 14');
-  const t2 = [{ t: 'n', v: q(8) }, { t: 'op', o: '÷' }, { t: 'n', v: q(2) }, { t: 'op', o: '×' }, { t: 'n', v: q(4) }];
-  ok(M.firstOp(t2) === 1 && M.checkOrder({ ts: t2, ans: '1' }, { v: '3' }).code === 'ltr', 'first step: 8 ÷ 2 × 4 left to right named');
+  const t1 = [{ t: 'n', v: q(2) }, { t: 'op', o: '+' }, { t: 'n', v: q(3) }, { t: 'op', o: '·' }, { t: 'n', v: q(4) }];
+  ok(M.firstOp(t1) === 3, 'first step: 2 + 3 · 4 starts with ×');
+  ok(Q.eq(M.apply(M.apply(t1, 3), 1)[0].v, 14), 'first step: 2 + 3 · 4 = 14');
+  const t2 = [{ t: 'n', v: q(8) }, { t: 'op', o: '÷' }, { t: 'n', v: q(2) }, { t: 'op', o: '·' }, { t: 'n', v: q(4) }];
+  ok(M.firstOp(t2) === 1 && M.checkOrder({ ts: t2, ans: '1' }, { v: '3' }).code === 'ltr', 'first step: 8 ÷ 2 · 4 left to right named');
   let badO1 = 0; const shapes1 = {};
   for (let i = 0; i < 400; i++) {
     const it = M.genOrder(0, 1), ts = it.ts; if (it.form) badO1++;
@@ -309,8 +309,8 @@ window.EXTRA = ok => {
   ok(tokS([{ t: 'n', v: q(-2) }, { t: '^' }], 0) === '(−2)', 'order: a negative at the start is bracketed before a power');
   ok(tokS([{ t: 'n', v: q(-2) }, { t: 'op', o: '+' }, { t: 'n', v: q(3) }], 0) === '−2', 'order: a negative at the start is not bracketed without a power');
   ok(tokS([{ t: '(' }, { t: 'n', v: q(-4) }, { t: 'op', o: '+' }, { t: 'n', v: q(2) }, { t: ')' }], 1) === '−4', 'order: a negative straight after ( has no brackets of its own');
-  const lex = [{ t: 'n', v: q(1) }, { t: 'op', o: '−' }, { t: 'n', v: q(4) }, { t: 'op', o: '×' }, { t: '(' }, { t: 'n', v: q(-4) }, { t: 'op', o: '+' }, { t: 'n', v: q(2) }, { t: ')' }, { t: '^' }];
-  ok([1, 3, 6, 9].map(i => optLabel(lex, i)).join('|') === '1 − 4|4 × (−4 + 2)²|−4 + 2|(−4 + 2)²', 'order: labels show the operation with what is on each side');
+  const lex = [{ t: 'n', v: q(1) }, { t: 'op', o: '−' }, { t: 'n', v: q(4) }, { t: 'op', o: '·' }, { t: '(' }, { t: 'n', v: q(-4) }, { t: 'op', o: '+' }, { t: 'n', v: q(2) }, { t: ')' }, { t: '^' }];
+  ok([1, 3, 6, 9].map(i => optLabel(lex, i)).join('|') === '1 − 4|4 · (−4 + 2)²|−4 + 2|(−4 + 2)²', 'order: labels show the operation with what is on each side');
   [1, 2, 3].forEach(lv => {
     let dup = 0;
     for (let i = 0; i < 400; i++) { const it = M.genOrder(0, lv), labs = it.opts.map(j => optLabel(it.ts, j)); if (new Set(labs).size !== labs.length) dup++; }

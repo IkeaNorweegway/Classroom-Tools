@@ -575,7 +575,7 @@ Flags appear in callout blocks:
 ---
 
 **Beat 8 — Alberta context: Canola yield**
-**SHOW:** Board: Write the canola yield equation: yield = 0.015 × fertilizer + 1.2. Write: data range = 0–200 kg/hectare.
+**SHOW:** Board: Write the canola yield equation: yield = 0.015 · fertilizer + 1.2. Write: data range = 0–200 kg/hectare.
 **SAY:**
 - "Here's a context from southern Alberta: a farmer measures canola yield at different fertilizer application rates."
 - "The data covers 0 to 200 kg per hectare."

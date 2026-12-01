@@ -111,8 +111,8 @@ What did the student do wrong? Give the correct answer, and show a check that pr
 *One question that asks you to judge a claim. [4 marks] /4*
 
 **20.** A right triangle has legs of 30 cm and 50 cm. Two students try to find the hypotenuse without a calculator.
-Jordan says: "Shrink it by 10. A triangle with legs 3 and 5 has a hypotenuse of √34, so the big triangle's hypotenuse is 10 × √34."
-Riley says: "30² is 100 times bigger than 3², so the hypotenuse should be 100 × √34."
+Jordan says: "Shrink it by 10. A triangle with legs 3 and 5 has a hypotenuse of √34, so the big triangle's hypotenuse is 10 · √34."
+Riley says: "30² is 100 times bigger than 3², so the hypotenuse should be 100 · √34."
 Who is correct? Find the hypotenuse the long way to check, and explain why. Then estimate the hypotenuse to the nearest centimetre.
 
 ---

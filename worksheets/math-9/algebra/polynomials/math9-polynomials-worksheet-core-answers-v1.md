@@ -71,7 +71,7 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 ---
 
-**5.** Monomial × polynomial
+**5.** Monomial · polynomial
 
 **(a) 4x(3x² − 2x + 1):**
 
@@ -87,7 +87,7 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 ---
 
-**6.** Binomial × binomial — area model
+**6.** Binomial · binomial — area model
 
 **(a) (x + 5)(x + 2):**
 
@@ -120,9 +120,9 @@ Sum: x²+2x+5x+10 | **Simplified: x²+7x+10**
 > Error: sign of −2x not flipped. −(−2x) = +2x.
 > **Corrected: −3x²+2x−1**
 
-**(b) 5x × 2x = 10x:**
+**(b) 5x · 2x = 10x:**
 
-> Error: only doubled the coefficient — didn't multiply the variables (x×x = x²).
+> Error: only doubled the coefficient — didn't multiply the variables (x·x = x²).
 > **Corrected: 10x²**
 
 **(c) (x+4)² = x²+16:**

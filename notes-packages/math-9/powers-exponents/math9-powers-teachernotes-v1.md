@@ -64,7 +64,7 @@ Flags appear in callout blocks:
 - "Before we start this unit, I want to know what's already in your head."
 - "This is not a test. No marks. I'm not going to correct it today."
 - "Write honestly — right or wrong, it doesn't matter. You will come back to this page at the end of the unit."
-- "Three questions — what does the 4 mean in 3⁴, is 3⁴ the same as 3 × 4, and what happens when you multiply 2³ × 2⁴?"
+- "Three questions — what does the 4 mean in 3⁴, is 3⁴ the same as 3 · 4, and what happens when you multiply 2³ · 2⁴?"
 **CUE:** ★ Write: "Open your notes to the Pre-Knowledge Check. You have 5 minutes. Answer all three questions. Go."
 
 > **FLAG — Pacing:** Do not comment on student responses during the pre-knowledge check — not verbally, not with expressions. You're collecting impressions. Watch for two groups: (a) students who already write "repeated multiplication" correctly, and (b) students who write "2³ = 6" — those students are your highest-risk group for Section 1. Do not correct them now. The pre-knowledge check is diagnostic, not instructional.
@@ -100,7 +100,7 @@ Flags appear in callout blocks:
 **SAY:**
 - "A power is shorthand for repeated multiplication of the same factor."
 - "3⁴ means: multiply 3 by itself 4 times. That's it."
-- "3⁴ = 3 × 3 × 3 × 3"
+- "3⁴ = 3 · 3 · 3 · 3"
 - "The base is the number being repeated. The exponent tells you how many times."
 - Pause 3 seconds.
 **CUE:** ★ Write: "A power is shorthand for **[repeated multiplication]** of the same factor. The **[base]** is the factor being repeated. The **[exponent]** tells you how many times."
@@ -108,20 +108,20 @@ Flags appear in callout blocks:
 ---
 
 **Beat 3 — The four representations table**
-**SHOW:** Board: Draw the four-column table with headers: Verbal / Symbolic / Expanded / Value. Fill in the first row live: "3 multiplied by itself 4 times" / 3⁴ / 3×3×3×3 / [blank].
+**SHOW:** Board: Draw the four-column table with headers: Verbal / Symbolic / Expanded / Value. Fill in the first row live: "3 multiplied by itself 4 times" / 3⁴ / 3·3·3·3 / [blank].
 **SAY:**
 - "Four ways to see the same idea. Let's build the table together."
 - Point to row 1: "I read it out loud: 3 multiplied by itself 4 times. I write it as 3⁴. I expand it: four 3s multiplied. What's the value?"
 - Wait for student responses: **[81]**
 - Move to row 2: "5 multiplied by itself 2 times. Say the symbolic form."
-- Students: **[5²]**. Write it. "Expand it: 5 × 5. Value?"
+- Students: **[5²]**. Write it. "Expand it: 5 · 5. Value?"
 - Students: **[25]**. Write it.
-- Row 3: "Base is 2, exponent is 6. What is the verbal form?" — **["2 multiplied by itself 6 times"]**. Expanded: **[2×2×2×2×2×2]**. Value: **[64]**.
-- Row 4: "Expanded form is 4 × 4 × 4. Everything else?" — Symbolic: **[4³]**. Value: **[64]**. Verbal: **["4 multiplied by itself 3 times"]**.
+- Row 3: "Base is 2, exponent is 6. What is the verbal form?" — **["2 multiplied by itself 6 times"]**. Expanded: **[2·2·2·2·2·2]**. Value: **[64]**.
+- Row 4: "Expanded form is 4 · 4 · 4. Everything else?" — Symbolic: **[4³]**. Value: **[64]**. Verbal: **["4 multiplied by itself 3 times"]**.
 **CUE:** ★ Write: "Complete your four-representations table as we build it."
 
-> **FLAG — Misconception: 2³ = 6 (multiply base × exponent)**
-> Pre-empt this before students touch their pencils. SAY: "Here is the single most common error in this entire unit — and we're going to kill it right now, before it takes root." Write on the board: 2³ = 6 ✗. Then write: 2³ = 2 × 2 × 2 = 8 ✓. "The exponent tells you how many 2s to multiply together. Three 2s. Not 2 times 3. This mistake costs students marks on every test in every grade from here on out. Expand it every single time until the correct meaning is automatic."
+> **FLAG — Misconception: 2³ = 6 (multiply base · exponent)**
+> Pre-empt this before students touch their pencils. SAY: "Here is the single most common error in this entire unit — and we're going to kill it right now, before it takes root." Write on the board: 2³ = 6 ✗. Then write: 2³ = 2 · 2 · 2 = 8 ✓. "The exponent tells you how many 2s to multiply together. Three 2s. Not 2 times 3. This mistake costs students marks on every test in every grade from here on out. Expand it every single time until the correct meaning is automatic."
 
 ---
 
@@ -141,14 +141,14 @@ Flags appear in callout blocks:
 **Beat 5 — Worked Example 1: Positive base**
 **SHOW:** Board: Evaluate 2⁵.
 ```
-2⁵ = 2 × 2 × 2 × 2 × 2 = 32
+2⁵ = 2 · 2 · 2 · 2 · 2 = 32
 ```
 **SAY:**
 - "Evaluate means calculate the value."
 - "2⁵. Five twos multiplied together."
-- "Step by step: 2×2 = 4. 4×2 = 8. 8×2 = 16. 16×2 = 32."
+- "Step by step: 2·2 = 4. 4·2 = 8. 8·2 = 16. 16·2 = 32."
 - "Answer: 32. Not 10."
-**CUE:** ★ Write: "Evaluate 2⁵: 2 × 2 × 2 × 2 × 2 = **[32]**"
+**CUE:** ★ Write: "Evaluate 2⁵: 2 · 2 · 2 · 2 · 2 = **[32]**"
 
 **Self-explanation beat:**
 **SAY:** "Before moving on — explain Step 1 in your own words: why do we write five 2s, and not 2 fives?"
@@ -161,10 +161,10 @@ Flags appear in callout blocks:
 **Beat 6 — Worked Example 2: Negative base**
 **SHOW:** Board: Evaluate (−3)⁴. Build the expansion step by step — write each step as you say it.
 ```
-(−3)⁴ = (−3) × (−3) × (−3) × (−3)
-Step 1: (−3) × (−3) = +9   [neg × neg = pos]
-Step 2: +9 × (−3) = −27    [pos × neg = neg]
-Step 3: −27 × (−3) = +81   [neg × neg = pos]
+(−3)⁴ = (−3) · (−3) · (−3) · (−3)
+Step 1: (−3) · (−3) = +9   [neg · neg = pos]
+Step 2: +9 · (−3) = −27    [pos · neg = neg]
+Step 3: −27 · (−3) = +81   [neg · neg = pos]
 ```
 **SAY:**
 - "Negative base. Same rule — expand it. Four (−3)s multiplied."
@@ -191,7 +191,7 @@ Step 3: −27 × (−3) = +81   [neg × neg = pos]
 - "These look almost identical. They are not the same."
 - "In (−3)⁴: the base is −3. The brackets include the negative sign inside the base."
 - "In −3⁴: the base is 3 only. Order of operations says the exponent applies first, then the negative sign is applied. So we calculate 3⁴ = 81, then apply the negative: −81."
-- "Think of it this way: −3⁴ = −1 × 3⁴."
+- "Think of it this way: −3⁴ = −1 · 3⁴."
 - Pause 4 seconds.
 - "This is a bracket problem, not an exponent problem."
 
@@ -240,7 +240,7 @@ Step 3: −27 × (−3) = +81   [neg × neg = pos]
 
 **Answer guide:**
 1. The exponent tells you how many times to use the base as a factor in a repeated multiplication. (Not: "how many times to multiply" vaguely — the answer needs to connect exponent to base and to count-of-factors.)
-2. (−4)³ = (−4)(−4)(−4). Step 1: (−4)(−4) = +16. Step 2: +16 × (−4) = −64. Answer: −64.
+2. (−4)³ = (−4)(−4)(−4). Step 1: (−4)(−4) = +16. Step 2: +16 · (−4) = −64. Answer: −64.
 3. Incorrect. −5² means −(5²) = −(25) = −25. The base is 5, not −5. To get 25, you need (−5)² with brackets. (Students who write "correct because negative times negative is positive" — the error is they've changed the expression; −5² never means (−5)².)
 4. (−1)¹⁰⁰ = +1. The exponent 100 is even, so there are an even number of (−1) factors. Even count of negatives multiplied = positive. No calculation needed.
 5. Stretch: any power of the form (−n)² where n = 1, 2, or 3 works — e.g., (−1)² = 1, (−2)² = 4, (−3)² = 9. Students should explain: even exponent means positive result; small base means small value. Accept any valid example with correct reasoning.
@@ -367,17 +367,17 @@ Power     | Value  | Pattern
 
 ```
 Expression  | Expanded                            | Total factors | Simplified
-2³ × 2⁴     | (2×2×2) × (2×2×2×2)               | 7 twos        | 2⁷
-3² × 3⁵     | (3×3) × (3×3×3×3×3)               | ? threes      | ?
-5⁴ × 5¹     | (5×5×5×5) × (5)                   | ?             | ?
-a³ × a⁶     | (a×a×a) × (a×a×a×a×a×a)           | ?             | ?
+2³ · 2⁴     | (2·2·2) · (2·2·2·2)               | 7 twos        | 2⁷
+3² · 3⁵     | (3·3) · (3·3·3·3·3)               | ? threes      | ?
+5⁴ · 5¹     | (5·5·5·5) · (5)                   | ?             | ?
+a³ · a⁶     | (a·a·a) · (a·a·a·a·a·a)           | ?             | ?
 ```
 **SAY:**
 - "Row 1 is done. What are we doing? Expanding each power, then counting how many total factors of the base we have."
 - "2³ gives us three 2s. 2⁴ gives us four 2s. Together: seven 2s. That's 2⁷."
-- "Row 2: what's 3² × 3⁵? Expand both. Count total threes." Wait. "Seven threes. 3⁷."
-- "Row 3: 5⁴ × 5¹. Five fives total. 5⁵."
-- "Row 4: a³ × a⁶. Nine as. a⁹."
+- "Row 2: what's 3² · 3⁵? Expand both. Count total threes." Wait. "Seven threes. 3⁷."
+- "Row 3: 5⁴ · 5¹. Five fives total. 5⁵."
+- "Row 4: a³ · a⁶. Nine as. a⁹."
 - "Look at the exponents. 3 and 4 → 7. 2 and 5 → 7. 4 and 1 → 5. 3 and 6 → 9."
 - "What operation connects each pair to the result?"
 - Wait: "Adding."
@@ -391,21 +391,21 @@ a³ × a⁶     | (a×a×a) × (a×a×a×a×a×a)           | ?             | ?
 **Beat 3 — Write the rule**
 **SHOW:** Board: Write the rule after the table is complete.
 ```
-aᵐ × aⁿ = aᵐ⁺ⁿ   (same base only)
+aᵐ · aⁿ = aᵐ⁺ⁿ   (same base only)
 ```
 **SAY:**
 - "When multiplying powers with the same base, add the exponents."
 - "Write the rule in words first — your words — then the symbolic form."
 - "The reason the rule works: you are counting total factors of the base. Counting means adding."
-**CUE:** ★ Write: "Write the rule in words: 'When multiplying powers with the same base, **[add the exponents]**.' Rule in symbols: aᵐ × aⁿ = **[aᵐ⁺ⁿ]**."
+**CUE:** ★ Write: "Write the rule in words: 'When multiplying powers with the same base, **[add the exponents]**.' Rule in symbols: aᵐ · aⁿ = **[aᵐ⁺ⁿ]**."
 
 ---
 
 **Beat 4 — Worked Example: applying the rule**
-**SHOW:** Board: Simplify (−4)³ × (−4)⁵. Build the steps.
+**SHOW:** Board: Simplify (−4)³ · (−4)⁵. Build the steps.
 ```
 Step 1: Check bases. Both (−4). Same base? Yes.
-Step 2: Add exponents: (−4)³ × (−4)⁵ = (−4)^(3+5) = (−4)⁸
+Step 2: Add exponents: (−4)³ · (−4)⁵ = (−4)^(3+5) = (−4)⁸
 Step 3: Sign of (−4)⁸? Positive — exponent 8 is even.
 ```
 **SAY:**
@@ -426,7 +426,7 @@ Step 3: Sign of (−4)⁸? Positive — exponent 8 is even.
 **Beat 5 — Multiple terms**
 **SHOW:** Board:
 ```
-x⁴ × x² × x³ = x^(4+2+3) = x⁹
+x⁴ · x² · x³ = x^(4+2+3) = x⁹
 ```
 **SAY:**
 - "The rule extends to three or more powers with the same base."
@@ -439,20 +439,20 @@ x⁴ × x² × x³ = x^(4+2+3) = x⁹
 **SHOW:** Board: The five-expression table from the student notes. Work through it live.
 
 ```
-5⁴ × 5³     → ✓  (same base: 5)
-3² × 4²     → ✗  (different bases: 3 and 4)
-m⁵ × m      → ✓  (m = m¹ — the exponent 1 is invisible)
-2x³ × 3x²  → ✓ for the x terms, multiply coefficients separately: 6x⁵
-a⁴b² × a³b → ✓ for each base separately: a⁷b³
+5⁴ · 5³     → ✓  (same base: 5)
+3² · 4²     → ✗  (different bases: 3 and 4)
+m⁵ · m      → ✓  (m = m¹ — the exponent 1 is invisible)
+2x³ · 3x²  → ✓ for the x terms, multiply coefficients separately: 6x⁵
+a⁴b² · a³b → ✓ for each base separately: a⁷b³
 ```
 **SAY:**
 - "Two key things here."
-- Point to m⁵ × m: "A variable with no visible exponent has an exponent of 1. m = m¹. So m⁵ × m¹ = m⁶."
-- Point to 2x³ × 3x²: "Coefficients multiply normally. Exponents on the same variable add. These are separate operations."
-- "For a⁴b² × a³b: treat each base separately. a⁴ × a³ = a⁷. b² × b¹ = b³. Result: a⁷b³."
+- Point to m⁵ · m: "A variable with no visible exponent has an exponent of 1. m = m¹. So m⁵ · m¹ = m⁶."
+- Point to 2x³ · 3x²: "Coefficients multiply normally. Exponents on the same variable add. These are separate operations."
+- "For a⁴b² · a³b: treat each base separately. a⁴ · a³ = a⁷. b² · b¹ = b³. Result: a⁷b³."
 
 > **FLAG — Misconception: product rule applies to different bases**
-> The most common wrong answer: 2³ × 3⁴ = 6⁷. Pre-empt it explicitly. SAY: "Here is the error I see every year. 2³ × 3⁴. Different bases. Can I combine them into 6⁷?" Write 6⁷ and a large ✗. "Expand it: 8 × 81 = 648. Now what's 6⁷? Over 200,000. Not the same number. Not even close." The product rule applies only when the base is identical — not when it looks convenient to combine.
+> The most common wrong answer: 2³ · 3⁴ = 6⁷. Pre-empt it explicitly. SAY: "Here is the error I see every year. 2³ · 3⁴. Different bases. Can I combine them into 6⁷?" Write 6⁷ and a large ✗. "Expand it: 8 · 81 = 648. Now what's 6⁷? Over 200,000. Not the same number. Not even close." The product rule applies only when the base is identical — not when it looks convenient to combine.
 
 **CUE:** ★ Write: "Complete the apply/don't-apply table."
 
@@ -465,10 +465,10 @@ a⁴b² × a³b → ✓ for each base separately: a⁷b³
 
 **Answer guide:**
 1. When multiplying powers with the same base, add the exponents. (Must include: same base is required.)
-2. a⁵ × a⁴ = a⁹.
-3. (−2)³ × (−2)⁶ = (−2)⁹. Sign: negative (odd exponent).
-4. Error: the student multiplied the exponents (3 × 5 = 15) instead of adding them (3 + 5 = 8). Corrected: 4³ × 4⁵ = 4⁸. The product rule applies to multiplying two powers — addition of exponents, not multiplication.
-5. Stretch: 3² × 3⁰ × 3³ = 3^(2+0+3) = 3⁵ = 243. The zero exponent term contributes 0 to the sum of exponents — it multiplies by 1, not by 0. The product is unchanged in structure because 3⁰ = 1 and anything times 1 is itself. Students should connect: 3⁰ "adds nothing" to the exponent because it contributes 0 to the sum.
+2. a⁵ · a⁴ = a⁹.
+3. (−2)³ · (−2)⁶ = (−2)⁹. Sign: negative (odd exponent).
+4. Error: the student multiplied the exponents (3 · 5 = 15) instead of adding them (3 + 5 = 8). Corrected: 4³ · 4⁵ = 4⁸. The product rule applies to multiplying two powers — addition of exponents, not multiplication.
+5. Stretch: 3² · 3⁰ · 3³ = 3^(2+0+3) = 3⁵ = 243. The zero exponent term contributes 0 to the sum of exponents — it multiplies by 1, not by 0. The product is unchanged in structure because 3⁰ = 1 and anything times 1 is itself. Students should connect: 3⁰ "adds nothing" to the exponent because it contributes 0 to the sum.
 
 ---
 ---
@@ -484,9 +484,9 @@ a⁴b² × a³b → ✓ for each base separately: a⁷b³
 
 ```
 Expression      | Expanded                     | After cancelling    | Result
-3⁵ ÷ 3²        | (3×3×3×3×3) ÷ (3×3)         | Three 3s remain     | 3³
-4⁶ ÷ 4²        | (4×4×4×4×4×4) ÷ (4×4)       | ?                   | ?
-a⁷ ÷ a³        | (a×a×a×a×a×a×a) ÷ (a×a×a)   | ?                   | ?
+3⁵ ÷ 3²        | (3·3·3·3·3) ÷ (3·3)         | Three 3s remain     | 3³
+4⁶ ÷ 4²        | (4·4·4·4·4·4) ÷ (4·4)       | ?                   | ?
+a⁷ ÷ a³        | (a·a·a·a·a·a·a) ÷ (a·a·a)   | ?                   | ?
 (−2)⁸ ÷ (−2)⁵  | ...                          | ?                   | ?
 ```
 **SAY:**
@@ -550,7 +550,7 @@ Therefore: a⁰ = 1
 ```
 3² ÷ 3⁵ = 3^(2−5) = 3⁻³
 Expand and cancel:
-(3×3) ÷ (3×3×3×3×3) = 1/(3×3×3) = 1/3³
+(3·3) ÷ (3·3·3·3·3) = 1/(3·3·3) = 1/3³
 So: 3⁻³ = 1/3³
 ```
 **SAY:**
@@ -588,15 +588,15 @@ So: 3⁻³ = 1/3³
 
 ```
 Expression | Expanded (outer exp first)     | Fully expanded         | Simplified
-(2³)²      | 2³ × 2³                        | (2×2×2)(2×2×2)         | 2⁶
-(3²)⁴      | 3² × 3² × 3² × 3²              | ?                      | ?
-(a⁴)³      | a⁴ × a⁴ × a⁴                   | ?                      | ?
-(5²)⁵      | 5² × 5² × 5² × 5² × 5²         | ?                      | ?
+(2³)²      | 2³ · 2³                        | (2·2·2)(2·2·2)         | 2⁶
+(3²)⁴      | 3² · 3² · 3² · 3²              | ?                      | ?
+(a⁴)³      | a⁴ · a⁴ · a⁴                   | ?                      | ?
+(5²)⁵      | 5² · 5² · 5² · 5² · 5²         | ?                      | ?
 ```
 **SAY:**
 - "Power of a power: an exponent on the outside of brackets that already contain a power."
-- "Expand the outer exponent first: (2³)² means 2³ written twice. That gives 2³ × 2³."
-- "Now apply the product rule: 2³ × 2³ = 2^(3+3) = 2⁶."
+- "Expand the outer exponent first: (2³)² means 2³ written twice. That gives 2³ · 2³."
+- "Now apply the product rule: 2³ · 2³ = 2^(3+3) = 2⁶."
 - "Row 2: (3²)⁴ means 3² written four times. Product rule: 2+2+2+2 = 8. Result: 3⁸."
 - "Row 3: (a⁴)³. a⁴ written three times. Product rule: 4+4+4 = 12. Result: a¹²."
 - "Row 4: (5²)⁵. 5² written five times. 2+2+2+2+2 = 10. Result: 5¹⁰."
@@ -624,11 +624,11 @@ Expression | Expanded (outer exp first)     | Fully expanded         | Simplifie
 **SHOW:** Board:
 ```
 Simplify: ((−2)³)⁴
-Step 1: Multiply exponents: (−2)^(3×4) = (−2)¹²
+Step 1: Multiply exponents: (−2)^(3·4) = (−2)¹²
 Step 2: Sign? Exponent 12 is even → positive.
 ```
 **SAY:**
-- "Apply power of a power: multiply 3 × 4 = 12."
+- "Apply power of a power: multiply 3 · 4 = 12."
 - "Check the sign: even exponent → positive result."
 **CUE:** ★ Write: "Fill in the worked example blanks."
 
@@ -636,14 +636,14 @@ Step 2: Sign? Exponent 12 is even → positive.
 **SAY:** "Before moving on — explain Step 1 in your own words: where does the number 12 come from, and why do we multiply the exponents here but added them in Section 3?"
 **CUE:** ★ Write: "Answer the Explain Step 1 question now."
 
-*This is the most important self-explanation in the unit. Expected answer: "In Section 3 we were combining two separate groups of the same base, so we added. Here we are writing the same power repeatedly — (−2)³ written four times — which creates repeated addition of the same exponent: 3+3+3+3 = 3×4. Repeated addition is multiplication." Students who just write "because the rule says multiply" need the follow-up: "Explain where the multiplication comes from using the expanded form."*
+*This is the most important self-explanation in the unit. Expected answer: "In Section 3 we were combining two separate groups of the same base, so we added. Here we are writing the same power repeatedly — (−2)³ written four times — which creates repeated addition of the same exponent: 3+3+3+3 = 3·4. Repeated addition is multiplication." Students who just write "because the rule says multiply" need the follow-up: "Explain where the multiplication comes from using the expanded form."*
 
 ---
 
 **Beat 4 — Product rule vs. Power of a Power: distinguish explicitly**
 **SHOW:** Board: Side by side:
 ```
-2³ × 2⁴ = 2⁷    (add — product rule)
+2³ · 2⁴ = 2⁷    (add — product rule)
 (2³)⁴  = 2¹²   (multiply — power of a power)
 ```
 
@@ -657,7 +657,7 @@ Step 2: Sign? Exponent 12 is even → positive.
 - "If you are ever unsure: go back to expansion. Count the factors. You will always get the right answer from expansion."
 **CUE:** ★ Write: "Complete the confusion table — identify which rule applies to each expression."
 
-*Confusion table answers: (x²)³ → power of a power (multiply) → x⁶. x² × x³ → product rule (add) → x⁵. (y⁵)² → power of a power (multiply) → y¹⁰. y⁵ × y² → product rule (add) → y⁷.*
+*Confusion table answers: (x²)³ → power of a power (multiply) → x⁶. x² · x³ → product rule (add) → x⁵. (y⁵)² → power of a power (multiply) → y¹⁰. y⁵ · y² → product rule (add) → y⁷.*
 
 ---
 
@@ -670,8 +670,8 @@ Step 2: Sign? Exponent 12 is even → positive.
 1. (aᵐ)ⁿ = aᵐⁿ. (Both exponents required in the symbolic statement — not just "multiply.")
 2. (a³)⁵ = a¹⁵.
 3. ((−3)²)³ = (−3)⁶. Sign: positive (even exponent). Value if asked: 729.
-4. (2³)⁴ = 2¹² and (2⁴)³ = 2¹² — they are equal. Both give 2¹² because 3 × 4 = 4 × 3. Multiplication is commutative. Students who guess one is larger without calculating should be asked to check.
-5. Stretch: (x³)⁴ × (x²)⁵ = x¹² × x¹⁰ = x²². Step 1: apply power of a power to each. Step 2: apply product rule to combine. Students may attempt to combine in one step — accept if correct, but ask them to show that the two-step process gives the same answer.
+4. (2³)⁴ = 2¹² and (2⁴)³ = 2¹² — they are equal. Both give 2¹² because 3 · 4 = 4 · 3. Multiplication is commutative. Students who guess one is larger without calculating should be asked to check.
+5. Stretch: (x³)⁴ · (x²)⁵ = x¹² · x¹⁰ = x²². Step 1: apply power of a power to each. Step 2: apply product rule to combine. Students may attempt to combine in one step — accept if correct, but ask them to show that the two-step process gives the same answer.
 
 ---
 ---
@@ -687,14 +687,14 @@ Step 2: Sign? Exponent 12 is even → positive.
 
 ```
 Expression  | Expanded              | Regrouped                    | Result
-(2 × 3)²   | (2×3)(2×3)            | (2×2)(3×3)                  | 2² × 3² = 36
-(ab)³       | (ab)(ab)(ab)          | (a×a×a)(b×b×b)              | a³ × b³
-(2x)⁴      | (2x)(2x)(2x)(2x)      | (2×2×2×2)(x×x×x×x)         | 16x⁴
-(3mn)²      | (3mn)(3mn)            | (3×3)(m×m)(n×n)             | 9m²n²
+(2 · 3)²   | (2·3)(2·3)            | (2·2)(3·3)                  | 2² · 3² = 36
+(ab)³       | (ab)(ab)(ab)          | (a·a·a)(b·b·b)              | a³ · b³
+(2x)⁴      | (2x)(2x)(2x)(2x)      | (2·2·2·2)(x·x·x·x)         | 16x⁴
+(3mn)²      | (3mn)(3mn)            | (3·3)(m·m)(n·n)             | 9m²n²
 ```
 **SAY:**
 - "When a product is raised to a power, the exponent distributes to every factor."
-- "Row 1: (2×3)² = (6)² = 36. Check: 2² × 3² = 4 × 9 = 36. Same answer."
+- "Row 1: (2·3)² = (6)² = 36. Check: 2² · 3² = 4 · 9 = 36. Same answer."
 - "Why? Because expanding shows us: both 2s multiply together, both 3s multiply together. The exponent applies to each factor."
 - "Row 3: (2x)⁴. Critical — the exponent applies to the coefficient 2 as well. 2⁴ = 16. Not just x⁴."
 - "The coefficient is a factor. The exponent applies to all factors."
@@ -705,7 +705,7 @@ Expression  | Expanded              | Regrouped                    | Result
 **Beat 2 — Power of a quotient**
 **SHOW:** Board:
 ```
-(a/b)³ = (a/b)(a/b)(a/b) = (a×a×a)/(b×b×b) = a³/b³
+(a/b)³ = (a/b)(a/b)(a/b) = (a·a·a)/(b·b·b) = a³/b³
 ```
 **SAY:**
 - "Same logic for division. The exponent distributes to both numerator and denominator."
@@ -716,9 +716,9 @@ Expression  | Expanded              | Regrouped                    | Result
 **Beat 3 — Worked Example: combining rules**
 **SHOW:** Board: Simplify (3x²)⁴. Build each step.
 ```
-Step 1: Distribute the exponent: 3⁴ × (x²)⁴
+Step 1: Distribute the exponent: 3⁴ · (x²)⁴
 Step 2: Evaluate 3⁴: 3⁴ = 81
-Step 3: Apply power of a power: (x²)⁴ = x^(2×4) = x⁸
+Step 3: Apply power of a power: (x²)⁴ = x^(2·4) = x⁸
 Result: 81x⁸
 ```
 **SAY:**
@@ -891,7 +891,7 @@ Distance from Edmonton to the Moon (approx.): 3.84 × 10⁸ metres
 
 ```
 Rule                  | Expression  | Simplified form
-Product of powers     | aᵐ × aⁿ     |
+Product of powers     | aᵐ · aⁿ     |
 Quotient of powers    | aᵐ ÷ aⁿ     |
 Power of a power      | (aᵐ)ⁿ       |
 Power of a product    | (ab)ⁿ       |
@@ -918,7 +918,7 @@ Negative exponent     | a⁻ⁿ         |
 2. (−3)⁻³ = 1/(−3)³ = 1/(−27) = −1/27. (Negative result because the base −3 is negative and the exponent 3 is odd. The negative exponent did not cause the negative result — the negative base did.)
 3. x⁻⁵ = 1/x⁵.
 4. Counterexample: 2⁻³ = 1/8, which is positive, not negative. Explanation: a negative exponent means "move to the denominator and make the exponent positive" — it is a positional instruction, not a sign instruction. The sign of the result depends only on the base.
-5. Stretch: (2x⁻³)⁴ ÷ (4x²)⁻¹. Step 1 — power of a product on (2x⁻³)⁴: 2⁴ × x⁻¹² = 16x⁻¹². Step 2 — negative exponent on (4x²)⁻¹: 1/(4x²) = (4x²)⁻¹ → flip to 1/(4x²). Dividing by (4x²)⁻¹ = multiplying by 4x². Step 3: 16x⁻¹² × 4x² = 64x⁻¹⁰ = 64/x¹⁰. (Accept any equivalent form. The key is that students correctly handle the negative exponent on the denominator term by recognizing that dividing by a negative-exponent expression is multiplying by its reciprocal.)
+5. Stretch: (2x⁻³)⁴ ÷ (4x²)⁻¹. Step 1 — power of a product on (2x⁻³)⁴: 2⁴ · x⁻¹² = 16x⁻¹². Step 2 — negative exponent on (4x²)⁻¹: 1/(4x²) = (4x²)⁻¹ → flip to 1/(4x²). Dividing by (4x²)⁻¹ = multiplying by 4x². Step 3: 16x⁻¹² · 4x² = 64x⁻¹⁰ = 64/x¹⁰. (Accept any equivalent form. The key is that students correctly handle the negative exponent on the denominator term by recognizing that dividing by a negative-exponent expression is multiplying by its reciprocal.)
 
 ---
 ---
@@ -975,7 +975,7 @@ Negative exponent     | a⁻ⁿ         |
 - "Then explain why it is wrong — using the derivation, not just the rule."
 **CUE:** ★ Write: "Biggest misconception in this unit: describe it and explain why it fails."
 
-*Strong answers will name one of: (a) negative exponent means negative number, (b) 3⁰ = 0, (c) multiplying base × exponent instead of repeated multiplication, or (d) confusing product rule with power of a power. Accept any of these with a correct explanation. Students who write "I don't know" — prompt: "What mistake did you almost make, or did make, during this unit?"*
+*Strong answers will name one of: (a) negative exponent means negative number, (b) 3⁰ = 0, (c) multiplying base · exponent instead of repeated multiplication, or (d) confusing product rule with power of a power. Accept any of these with a correct explanation. Students who write "I don't know" — prompt: "What mistake did you almost make, or did make, during this unit?"*
 
 ---
 ---
@@ -994,18 +994,18 @@ Quick reference — all fill-in blank answers in section order.
 | 5² symbolic form | 5² |
 | 5² value | 25 |
 | 2⁶ verbal form | 2 multiplied by itself 6 times |
-| 2⁶ expanded | 2×2×2×2×2×2 |
+| 2⁶ expanded | 2·2·2·2·2·2 |
 | 2⁶ value | 64 |
 | 4³ verbal form | 4 multiplied by itself 3 times |
 | 4³ value | 64 |
 | The exponent is ___ | how many times the base is used as a factor |
 | 2⁵ value (Worked Example 1) | 32 |
 | (−3)⁴ Step 1: (−3)(−3) = ___ | +9 |
-| Step 1: negative × negative = ___ | positive |
-| Step 2: 9 × (−3) = ___ | −27 |
-| Step 2: positive × negative = ___ | negative |
-| Step 3: −27 × (−3) = ___ | +81 |
-| Step 3: negative × negative = ___ | positive |
+| Step 1: negative · negative = ___ | positive |
+| Step 2: 9 · (−3) = ___ | −27 |
+| Step 2: positive · negative = ___ | negative |
+| Step 3: −27 · (−3) = ___ | +81 |
+| Step 3: negative · negative = ___ | positive |
 | (−3)⁴ = ___ | 81 |
 | −2³ = ___ | −8 |
 | (−2)³ = ___ | −8 |
@@ -1018,8 +1018,8 @@ Quick reference — all fill-in blank answers in section order.
 ### Section 2
 | Blank | Answer |
 |---|---|
-| 3³ expanded form and value | 3×3×3 = 27 |
-| 3² expanded form and value | 3×3 = 9 |
+| 3³ expanded form and value | 3·3·3 = 27 |
+| 3² expanded form and value | 3·3 = 9 |
 | 3¹ expanded form and value | 3 = 3 |
 | 3⁰ value | 1 |
 | 5² value | 25 |
@@ -1035,18 +1035,18 @@ Quick reference — all fill-in blank answers in section order.
 ### Section 3
 | Blank | Answer |
 |---|---|
-| 3² × 3⁵: total factors | 7 threes |
-| 3² × 3⁵ simplified | 3⁷ |
-| 5⁴ × 5¹ simplified | 5⁵ |
-| a³ × a⁶ simplified | a⁹ |
+| 3² · 3⁵: total factors | 7 threes |
+| 3² · 3⁵ simplified | 3⁷ |
+| 5⁴ · 5¹ simplified | 5⁵ |
+| a³ · a⁶ simplified | a⁹ |
 | When multiplying same base, ___ the exponents | add |
-| aᵐ × aⁿ = ___ | aᵐ⁺ⁿ |
-| (−4)³ × (−4)⁵ step 2: bases same? | Yes |
+| aᵐ · aⁿ = ___ | aᵐ⁺ⁿ |
+| (−4)³ · (−4)⁵ step 2: bases same? | Yes |
 | Exponent sum: 3 + 5 = ___ | 8 |
 | (−4)⁸ sign | positive |
 | Reason | exponent is even |
-| x⁴ × x² × x³ = x^(_+_+_) = x^___ | 4+2+3 = x⁹ |
-| 2³ × 3⁴ = 6⁷? | No |
+| x⁴ · x² · x³ = x^(_+_+_) = x^___ | 4+2+3 = x⁹ |
+| 2³ · 3⁴ = 6⁷? | No |
 
 ### Section 4
 | Blank | Answer |
@@ -1071,18 +1071,18 @@ Quick reference — all fill-in blank answers in section order.
 | (a⁴)³ simplified | a¹² |
 | (5²)⁵ simplified | 5¹⁰ |
 | (aᵐ)ⁿ = ___ | aᵐⁿ |
-| ((−2)³)⁴ step 1: (−2)^(_×_) = (−2)^___ | 3×4 = 12 |
+| ((−2)³)⁴ step 1: (−2)^(_·_) = (−2)^___ | 3·4 = 12 |
 | Sign of (−2)¹² | positive |
 | Reason | exponent 12 is even |
 | (x²)³ rule and simplified | power of a power → x⁶ |
-| x² × x³ rule and simplified | product rule → x⁵ |
+| x² · x³ rule and simplified | product rule → x⁵ |
 | (y⁵)² rule and simplified | power of a power → y¹⁰ |
-| y⁵ × y² rule and simplified | product rule → y⁷ |
+| y⁵ · y² rule and simplified | product rule → y⁷ |
 
 ### Section 6
 | Blank | Answer |
 |---|---|
-| (2×3)² result | 36 |
+| (2·3)² result | 36 |
 | (ab)³ result | a³b³ |
 | (2x)⁴ result | 16x⁴ |
 | (3mn)² result | 9m²n² |
@@ -1127,10 +1127,10 @@ Quick reference — all fill-in blank answers in section order.
 
 | Section | Misconception | Where it appears |
 |---|---|---|
-| S1 | "2³ = 6" (multiply base × exponent) | Beat 3 — address before the four-representations table is filled in |
+| S1 | "2³ = 6" (multiply base · exponent) | Beat 3 — address before the four-representations table is filled in |
 | S1 | The exponent applies to everything in front: −3⁴ = (−3)⁴ | Beat 7 — leave both expressions on the board for the remainder of Section 1 |
 | S2 | "3⁰ = 0 because zero means nothing" | Beat 1 — do not state the answer; derive via the division pattern |
-| S3 | Product rule applies to different bases: 2³ × 3⁴ = 6⁷ | Beat 6 — numerical verification (evaluate both and compare) |
+| S3 | Product rule applies to different bases: 2³ · 3⁴ = 6⁷ | Beat 6 — numerical verification (evaluate both and compare) |
 | S3 | Product rule vs. power of a power: add or multiply? | Previewed in Beat 6; fully addressed in Section 5 Beat 4 |
 | S4 | Subtracting vs. adding in the quotient rule | Beat 2 — stay with the cancellation model to make subtraction intuitive |
 | S5 | Confusing product rule (add) and power of a power (multiply) | Beat 4 — side-by-side comparison; decision rule written on board |

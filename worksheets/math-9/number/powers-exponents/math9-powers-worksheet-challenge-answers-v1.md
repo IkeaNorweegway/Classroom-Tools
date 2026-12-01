@@ -13,11 +13,11 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 > **Error named:** Forgot to apply the exponent to the coefficient 5. The power of a product rule applies to ALL factors inside the bracket — including numerical coefficients.
 >
-> **Setup:** (5x²y)³ = 5³ × (x²)³ × y³ = 125 × x⁶ × y³
+> **Setup:** (5x²y)³ = 5³ · (x²)³ · y³ = 125 · x⁶ · y³
 >
 > **Final answer: 125x⁶y³**
 
-**(b) a⁴ × a⁵ = a²⁰**
+**(b) a⁴ · a⁵ = a²⁰**
 
 > **Error named:** Used the power-of-a-power rule (multiplied exponents) instead of the product-of-powers rule (add exponents). These are different operations.
 >
@@ -37,7 +37,7 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 > **Error named:** Applied the negative sign as if the even power doesn't remove it. Any even power of a negative base is positive.
 >
-> **Setup:** (−3)² = (−3)×(−3). Negative × negative = positive.
+> **Setup:** (−3)² = (−3)·(−3). Negative · negative = positive.
 >
 > **Final answer: +9**
 
@@ -45,13 +45,13 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 **2.** Explain the difference
 
-**(a) 2³ × 2⁴ vs. (2³)⁴**
+**(a) 2³ · 2⁴ vs. (2³)⁴**
 
 > **Setup for each:**
-> 2³ × 2⁴: two separate groups of factors being combined → ADD exponents → 2⁷
+> 2³ · 2⁴: two separate groups of factors being combined → ADD exponents → 2⁷
 > (2³)⁴: the power 2³ is itself raised to a power → MULTIPLY exponents → 2¹²
 >
-> **Why the difference:** In a product, the exponents count two separate sets of 2s joined together. In a power of a power, the outer exponent tells how many copies of the entire inner power you have — n copies of m factors each = m×n total factors.
+> **Why the difference:** In a product, the exponents count two separate sets of 2s joined together. In a power of a power, the outer exponent tells how many copies of the entire inner power you have — n copies of m factors each = m·n total factors.
 >
 > **Values: 2⁷ = 128 vs. 2¹² = 4,096**
 
@@ -69,18 +69,18 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 **(a) (2x³y⁻²)⁴ ÷ (8x²y)²**
 
-> **Setup — numerator:** 2⁴ × x¹² × y⁻⁸ = 16x¹²y⁻⁸
-> **Setup — denominator:** 8² × x⁴ × y² = 64x⁴y²
-> **Divide:** (16/64) × x^(12−4) × y^(−8−2) = (1/4)x⁸y⁻¹⁰
+> **Setup — numerator:** 2⁴ · x¹² · y⁻⁸ = 16x¹²y⁻⁸
+> **Setup — denominator:** 8² · x⁴ · y² = 64x⁴y²
+> **Divide:** (16/64) · x^(12−4) · y^(−8−2) = (1/4)x⁸y⁻¹⁰
 >
 > **Final answer: x⁸/(4y¹⁰)**
 
-**(b) [(−3a²b)³ × (ab²)⁴] ÷ (−3a⁵b⁶)**
+**(b) [(−3a²b)³ · (ab²)⁴] ÷ (−3a⁵b⁶)**
 
 > **Setup — (−3a²b)³:** (−3)³a⁶b³ = −27a⁶b³
 > **Setup — (ab²)⁴:** a⁴b⁸
 > **Product:** −27a¹⁰b¹¹
-> **Divide by (−3a⁵b⁶):** (−27/−3) × a^(10−5) × b^(11−6) = 9a⁵b⁵
+> **Divide by (−3a⁵b⁶):** (−27/−3) · a^(10−5) · b^(11−6) = 9a⁵b⁵
 >
 > **Final answer: 9a⁵b⁵**
 
@@ -112,7 +112,7 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 >
 > **n = 7**
 
-**(b) 3ⁿ × 3² = 3⁸**
+**(b) 3ⁿ · 3² = 3⁸**
 
 > **Setup:** Product of powers → add: n + 2 = 8
 >
@@ -145,19 +145,19 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 **7.** Multi-step
 
-**(a) (4x⁵)³ ÷ (2x²)⁴ × 2x**
+**(a) (4x⁵)³ ÷ (2x²)⁴ · 2x**
 
-> **(4x⁵)³** = 4³ × x¹⁵ = 64x¹⁵
-> **(2x²)⁴** = 2⁴ × x⁸ = 16x⁸
+> **(4x⁵)³** = 4³ · x¹⁵ = 64x¹⁵
+> **(2x²)⁴** = 2⁴ · x⁸ = 16x⁸
 > **÷:** 64x¹⁵ ÷ 16x⁸ = 4x⁷
-> **× 2x:** 4x⁷ × 2x = **8x⁸**
+> **× 2x:** 4x⁷ · 2x = **8x⁸**
 
 **(b) [(a²b⁻¹)³]² ÷ (a³b)²**
 
 > **Inner power:** (a²b⁻¹)³ = a⁶b⁻³
 > **Outer power:** (a⁶b⁻³)² = a¹²b⁻⁶
 > **Denominator:** (a³b)² = a⁶b²
-> **Divide:** a^(12−6) × b^(−6−2) = a⁶b⁻⁸
+> **Divide:** a^(12−6) · b^(−6−2) = a⁶b⁻⁸
 >
 > **Final answer: a⁶/b⁸**
 
@@ -167,11 +167,11 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 *(Accept any expression using at least three different laws that correctly simplifies to 4x³.)*
 
-> **Sample expression:** (2x²)³ ÷ (x⁰ × 2x³)
+> **Sample expression:** (2x²)³ ÷ (x⁰ · 2x³)
 >
 > **Simplification:**
 > Numerator: (2x²)³ = 8x⁶ *(power of product)*
-> Denominator: x⁰ × 2x³ = 1 × 2x³ = 2x³ *(zero exponent + product)*
+> Denominator: x⁰ · 2x³ = 1 · 2x³ = 2x³ *(zero exponent + product)*
 > Quotient: 8x⁶ ÷ 2x³ = 4x³ *(quotient of powers)*
 >
 > **Laws used:** Power of a product, zero exponent, quotient of powers ✓

@@ -38,7 +38,7 @@ window.EXTRA = ok => {
     if (it.id === 'g:bias' && it.groups[it.a] !== 'fair') g.push('bias');
     if (it.id === 'g:sq') { let c = 0; for (let r = 1; r * r < it.hi; r++) if (r * r > it.lo) c++; if (c !== it.a) g.push('sq'); }
   } }));
-  ok(!g.length, 'generated items consistent (13 × 300) ' + g.slice(0, 4).join('; '));
+  ok(!g.length, 'generated items consistent (13 · 300) ' + g.slice(0, 4).join('; '));
   // every tab mixes released and generated items, and the strand tabs stay in their strand
   T.slice(0, 4).forEach(t => { const ids = new Set(); for (let i = 0; i < 300; i++) ids.add(t.gen().s); ok(ids.size === 1 && ids.has(t.id), t.id + ': only its own strand'); });
   const mix = new Set(); for (let i = 0; i < 400; i++) mix.add(T[4].gen().s); ok(mix.size === 4, 'mixed: all four strands');

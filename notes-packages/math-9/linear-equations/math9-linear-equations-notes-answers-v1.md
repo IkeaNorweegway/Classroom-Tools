@@ -100,7 +100,7 @@ Explain verify: Checking in the original guards against errors introduced in the
 | Divide by 3 | x = **3** |
 | Verify: 3(**3**+4) = 3(**7**) | = **21 ✓** |
 
-Explain: must distribute first because the 3 applies to the whole bracket. Dividing by 3 first would only cancel the leading factor, leaving 3 × (bracket) incorrectly simplified.
+Explain: must distribute first because the 3 applies to the whole bracket. Dividing by 3 first would only cancel the leading factor, leaving 3 · (bracket) incorrectly simplified.
 
 **Worked Example 2 — 5x − 3 = 2x + 9:**
 
@@ -171,14 +171,14 @@ Explain: Multiplying (x/3) by 6 gives (6/3)x = 2x — the fraction cancels. Doin
 | Blank | Answer |
 |---|---|
 | LCD of 3 and 4 | **12** |
-| 8x − 48 = 3x | *(12×2/3=8; 12×4=48; 12×1/4=3)* |
+| 8x − 48 = 3x | *(12·2/3=8; 12·4=48; 12·1/4=3)* |
 | Move: 5x = 48 | x = **48/5** |
 
 **Worked Example 3 — 0.3x + 1.2 = 0.9:**
 
 | Blank | Answer |
 |---|---|
-| Option 1 (×10): 3x+12=9 → x = ___ | **−1** |
+| Option 1 (·10): 3x+12=9 → x = ___ | **−1** |
 | Option 2: 0.3x = 0.9−1.2 = ___ | **−0.3** → x = **−1** |
 
 **Practice:**

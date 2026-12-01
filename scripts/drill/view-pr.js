@@ -64,7 +64,7 @@ const T_EXP = {
     A.el('rect', { x: x0, y: y - 20, width: it.hits * s, height: 40, rx: 6, fill: C.blue, 'fill-opacity': .35, class: 'fade' }, A.svg);
     lab(A, x0 + it.hits * s, y - 40, 'one run: ' + it.hits, C.blue, { 'font-size': 17, class: 'fade' });
     A.el('line', { x1: x0 + it.v * s, x2: x0 + it.v * s, y1: y - 30, y2: y + 30, stroke: C.green, 'stroke-width': 3, class: 'fade' }, A.svg);
-    lab(A, x0 + it.v * s, y + 110, done(V) ? 'expected ' + it.n + ' × ' + Q.str(it.p) + ' = ' + (Math.round(it.v * 10) / 10) : 'expected = ?', done(V) ? C.green : C.muted, { class: 'fade' });
+    lab(A, x0 + it.v * s, y + 110, done(V) ? 'expected ' + it.n + ' · ' + Q.str(it.p) + ' = ' + (Math.round(it.v * 10) / 10) : 'expected = ?', done(V) ? C.green : C.muted, { class: 'fade' });
   }
 };
 
@@ -85,7 +85,7 @@ const T_OUT = {
   id: 'out', code: 'PR2', name: 'Outcomes', sec: 2, q: 'How many outcomes?', kind: 'slots',
   gen: MODEL.genOut, prompt: it => ICON[it.a.id] + ' ' + it.a.n + ' and ' + ICON[it.b.id] + ' ' + it.b.n,
   slots: () => ['=', { k: 'v', label: 'outcomes' }], check: MODEL.checkOut, answer: it => ({ v: Q.q(it.v) }),
-  draw(A, it, V) { grid(A, it.a, it.b, V); if (done(V)) lab(A, 320, 390, it.a.n + ' × ' + it.b.n + ' = ' + it.v, C.green, { 'font-size': 24, class: 'fade' }); }
+  draw(A, it, V) { grid(A, it.a, it.b, V); if (done(V)) lab(A, 320, 390, it.a.n + ' · ' + it.b.n + ' = ' + it.v, C.green, { 'font-size': 24, class: 'fade' }); }
 };
 
 /* PR3 independent events */
@@ -95,7 +95,7 @@ const T_AND = {
   slots: valSlot, check: MODEL.checkAnd, answer: it => ({ v: it.v }),
   draw(A, it, V) {
     grid(A, it.a, it.b, V, V.phase === 'ask' ? () => false : (la, lb) => it.e1.fav.includes(la) && it.e2.fav.includes(lb));
-    if (V.phase !== 'ask') lab(A, 320, 390, Q.str(it.p1) + ' × ' + Q.str(it.p2) + (done(V) ? ' = ' + Q.str(it.v) : ''), done(V) ? C.green : C.muted, { 'font-size': 24, class: 'fade' });
+    if (V.phase !== 'ask') lab(A, 320, 390, Q.str(it.p1) + ' · ' + Q.str(it.p2) + (done(V) ? ' = ' + Q.str(it.v) : ''), done(V) ? C.green : C.muted, { 'font-size': 24, class: 'fade' });
   }
 };
 
@@ -113,7 +113,7 @@ const T_NOREP = {
     A.el('path', { d: 'M300 180H360', stroke: C.muted, 'stroke-width': 2.5, 'marker-end': 'url(#aM)' }, A.svg);
     bag(A, 470, 180, list, { gone: [gi] });
     lab(A, 470, 330, 'second: ' + it.f2 + '/' + (it.n - 1), CC[second], { 'font-size': 22, class: 'fade' });
-    if (done(V)) lab(A, 320, 385, it.f1 + '/' + it.n + ' × ' + it.f2 + '/' + (it.n - 1) + ' = ' + Q.str(it.v), C.green, { 'font-size': 24, class: 'fade' });
+    if (done(V)) lab(A, 320, 385, it.f1 + '/' + it.n + ' · ' + it.f2 + '/' + (it.n - 1) + ' = ' + Q.str(it.v), C.green, { 'font-size': 24, class: 'fade' });
   }
 };
 
@@ -125,10 +125,10 @@ const T_NEXT = {
     const sb = s => '<span style="font-family:inherit;font-weight:700;color:' + (s[0] === '♥' || s[0] === '♦' ? 'var(--red)' : 'inherit') + '">' + s[0] + '</span>';
     return ({
       coin: '🪙 ' + (it.face + ' ').repeat(it.k) + '→ ' + it.face + '?',
-      die: it.miss ? '🎲 no ' + it.face + ' in ' + it.k + ' rolls → ' + it.face + '?' : '🎲 ' + it.face + ' × ' + Math.min(it.k, 5) + ' in a row → ' + it.face + '?',
-      spin: '◔ ' + word(it.col) + ' × ' + it.k + ' in a row → ' + word(it.col) + '?',
-      bagout: word('red') + ' × ' + it.k + ' drawn, kept out → ' + word('red') + '?', bagback: word('red') + ' × ' + it.k + ' drawn, put back → ' + word('red') + '?', bagother: word('blue') + ' × ' + it.k + ' drawn, kept out → ' + word('red') + '?',
-      cardout: '🂠 ' + sb(it.drawn || ['']) + ' × ' + it.k + ' drawn, kept out → ' + sb(it.ask || ['']) + '?', cardback: '🂠 ' + sb(it.drawn || ['']) + ' × ' + it.k + ' drawn, put back → ' + sb(it.ask || ['']) + '?', cardother: '🂠 ' + sb(it.drawn || ['']) + ' × ' + it.k + ' drawn, kept out → ' + sb(it.ask || ['']) + '?'
+      die: it.miss ? '🎲 no ' + it.face + ' in ' + it.k + ' rolls → ' + it.face + '?' : '🎲 ' + it.face + ' · ' + Math.min(it.k, 5) + ' in a row → ' + it.face + '?',
+      spin: '◔ ' + word(it.col) + ' · ' + it.k + ' in a row → ' + word(it.col) + '?',
+      bagout: word('red') + ' · ' + it.k + ' drawn, kept out → ' + word('red') + '?', bagback: word('red') + ' · ' + it.k + ' drawn, put back → ' + word('red') + '?', bagother: word('blue') + ' · ' + it.k + ' drawn, kept out → ' + word('red') + '?',
+      cardout: '🂠 ' + sb(it.drawn || ['']) + ' · ' + it.k + ' drawn, kept out → ' + sb(it.ask || ['']) + '?', cardback: '🂠 ' + sb(it.drawn || ['']) + ' · ' + it.k + ' drawn, put back → ' + sb(it.ask || ['']) + '?', cardother: '🂠 ' + sb(it.drawn || ['']) + ' · ' + it.k + ' drawn, kept out → ' + sb(it.ask || ['']) + '?'
     })[it.kind];
   },
   choices: () => [{ v: 'higher', label: 'Higher' }, { v: 'same', label: 'Same' }, { v: 'lower', label: 'Lower' }],

@@ -102,8 +102,8 @@ Flags appear in callout blocks:
 - "A proportion states that two ratios are equal."
 - "a/b equals c/d. That's a proportion."
 - "The key operation: cross-products. a times d equals b times c. Always."
-- "Write it: a × d = b × c"
-**CUE:** ★ Write: "A proportion states that two **[ratios]** are equal. Cross-products: a × **[d]** = b × **[c]**."
+- "Write it: a · d = b · c"
+**CUE:** ★ Write: "A proportion states that two **[ratios]** are equal. Cross-products: a · **[d]** = b · **[c]**."
 
 > **FLAG — Pacing:** Students will ask "why does cross-multiplication work?" — this is a good question and there's a self-explanation blank in the notes for it. The answer: we're multiplying both sides by bd to clear both denominators. Don't skip this — students who understand why cross-multiplication works set up proportions correctly; students who treat it as a trick make ratio-direction errors on every multi-step problem.
 
@@ -126,7 +126,7 @@ Flags appear in callout blocks:
 ---
 
 **Beat 5 — Scale factor**
-**SHOW:** Board: *SCALE FACTOR = new length ÷ original length.* Draw two rectangles: original 4×6, scaled 10×15.
+**SHOW:** Board: *SCALE FACTOR = new length ÷ original length.* Draw two rectangles: original 4·6, scaled 10×15.
 **SAY:**
 - "Scale factor compares the scaled version to the original."
 - "New over original. Always set it up the same way."
@@ -149,7 +149,7 @@ Flags appear in callout blocks:
 - "Real map problem. Scale 1 : 50 000 means 1 cm on the map equals 50 000 cm in real life."
 - "A trail measures 6.4 cm on the map. How long is the trail?"
 - "Set up the proportion: 6.4 / 1 = d / 50 000."
-- "d = 6.4 × 50 000 = 320 000 cm."
+- "d = 6.4 · 50 000 = 320 000 cm."
 - "Convert: 320 000 cm ÷ 100 ÷ 1000 = 3.2 km."
 - "A 3.2 km trail. Does that feel realistic for a park trail?"
 
@@ -165,7 +165,7 @@ Flags appear in callout blocks:
 - "Same skill, different context. Set up the proportion: 3/24 = x/60."
 - "Cross-multiply: 24x = 180."
 - "x = 7.5 cups."
-- "Sanity check: 60 cookies is 2.5 times 24 cookies. 2.5 × 3 = 7.5. ✓"
+- "Sanity check: 60 cookies is 2.5 times 24 cookies. 2.5 · 3 = 7.5. ✓"
 **CUE:** ★ Write: "x = **[7.5]** cups."
 
 **After the example:**
@@ -187,7 +187,7 @@ Flags appear in callout blocks:
 **Answer guide:**
 1. x/5 = 12/15 → 15x = 60 → x = 4
 2. (x + 2)/7 = 6/3 → 3(x + 2) = 42 → 3x + 6 = 42 → 3x = 36 → x = 12
-3. Scale factor = 25/10 = 2.5. Missing dimension = 15 × 2.5 = 37.5 cm.
+3. Scale factor = 25/10 = 2.5. Missing dimension = 15 · 2.5 = 37.5 cm.
 4. Scale factor = 6/18 = 1/3 (reduction; the shape shrank to one-third its original size).
 5. Stretch — 3/x = x/12 → x² = 36 → x = 6. This is a quadratic (specifically a proportion where the variable appears in both ratios). It's not linear. x = 6 makes both ratios equal: 3/6 = 6/12 = 1/2.
 
@@ -216,7 +216,7 @@ Flags appear in callout blocks:
 
 > **FLAG — This beat is the most important in the unit. Similar vs. congruent is the most commonly confused pair in all of Similarity and Scale. Give it dedicated time before building anything else.**
 
-**SHOW:** Board: Side by side — two rectangles that are similar (2×4 and 4×8). Then two rectangles that are congruent (both 3×5).
+**SHOW:** Board: Side by side — two rectangles that are similar (2·4 and 4·8). Then two rectangles that are congruent (both 3·5).
 **SAY:**
 - "Look at the left pair. Same shape — both rectangles. Different sizes. These are similar."
 - "Look at the right pair. Same shape. Same size. These are congruent."
@@ -264,8 +264,8 @@ Both conditions must be met — angles alone or sides alone are NOT sufficient.
 - "Scale factor = DE/AB = 4/6 = 2/3. We use new over original — DEF is the new (image) triangle."
 - "EF corresponds to BC."
 - "EF/BC = 2/3. So EF/9 = 2/3."
-- "EF = 9 × (2/3) = 6."
-**CUE:** ★ Write: "Scale factor = **[2/3]**. EF/BC = **[2/3]**. EF = 9 × **[2/3]** = **[6]**."
+- "EF = 9 · (2/3) = 6."
+**CUE:** ★ Write: "Scale factor = **[2/3]**. EF/BC = **[2/3]**. EF = 9 · **[2/3]** = **[6]**."
 
 **After the example:**
 **SAY:** "Before moving on — explain Step 1: why did we use DE/AB rather than AB/DE to find the scale factor?"
@@ -308,10 +308,10 @@ Both conditions must be met — angles alone or sides alone are NOT sufficient.
 
 **Answer guide:**
 1. Two triangles with equal angles are necessarily similar (AA — covered fully in Section 3). They are NOT necessarily congruent — you would also need at least one matching side length.
-2. Rectangles A (3 × 8) and B (9 × 24): check ratios — 9/3 = 3, 24/8 = 3. Both ratios equal 3 → similar. Scale factor = 3.
-3. Triangle ABC ~ DEF. Scale factor = DE/AB = 10/5 = 2. EF = BC × 2 = 8 × 2 = 16. DF = AC × 2 = 6 × 2 = 12.
+2. Rectangles A (3 · 8) and B (9 · 24): check ratios — 9/3 = 3, 24/8 = 3. Both ratios equal 3 → similar. Scale factor = 3.
+3. Triangle ABC ~ DEF. Scale factor = DE/AB = 10/5 = 2. EF = BC · 2 = 8 · 2 = 16. DF = AC · 2 = 6 · 2 = 12.
 4. Two conditions: (1) all corresponding angles equal, AND (2) all corresponding sides proportional.
-5. Stretch — scale factor for perimeters is k (demonstrated above). Prediction for areas: k². Test: Rectangle A area = 3 × 8 = 24. Rectangle B area = 9 × 24 = 216. Ratio = 216/24 = 9 = 3² = k². Prediction holds.
+5. Stretch — scale factor for perimeters is k (demonstrated above). Prediction for areas: k². Test: Rectangle A area = 3 · 8 = 24. Rectangle B area = 9 · 24 = 216. Ratio = 216/24 = 9 = 3² = k². Prediction holds.
 
 *Q5 is the stretch — do not give the k² result before students attempt it. Students who arrive at this independently are ready for Grade 10 surface area scaling.*
 
@@ -451,7 +451,7 @@ Both conditions must be met — angles alone or sides alone are NOT sufficient.
 2. Triangle ABC with AB = 4, BC = 6, angle B = 50°. Triangle DEF with DE = 8, EF = 12, angle E = 50°. Ratios: DE/AB = 8/4 = 2. EF/BC = 12/6 = 2. The equal angle (B = E = 50°) is between AB and BC (and between DE and EF respectively). Two sides proportional, included angle equal → SAS similarity. Triangle ABC ~ Triangle DEF (scale factor 2).
 3. No — one pair of equal angles is not sufficient. You need two pairs (AA), OR all three sides proportional (SSS), OR two sides proportional with the included angle equal (SAS). One angle alone could fit an infinite number of different triangles.
 4. Triangle PQR ~ Triangle STU by AA. Angle P = 47°, angle Q = 83°. Angle R = 180 − 47 − 83 = 50°. Since PQR ~ STU with P↔S, Q↔T, R↔U: angle S = 47°, angle T = 83°, angle U = 50°.
-5. Stretch — In diagram with DE ∥ BC: triangle ADE ~ triangle ABC by AA. AD/AB = DE/BC. AD = 3, DB = 5 → AB = 8. So 3/8 = 4/BC → BC = 4 × 8/3 = 32/3 ≈ 10.67. Proportion used: AD/AB = DE/BC (ratios of corresponding sides).
+5. Stretch — In diagram with DE ∥ BC: triangle ADE ~ triangle ABC by AA. AD/AB = DE/BC. AD = 3, DB = 5 → AB = 8. So 3/8 = 4/BC → BC = 4 · 8/3 = 32/3 ≈ 10.67. Proportion used: AD/AB = DE/BC (ratios of corresponding sides).
 
 ---
 ---
@@ -486,14 +486,14 @@ Both conditions must be met — angles alone or sides alone are NOT sufficient.
 **Beat 3 — Reading a map scale**
 **SHOW:** Board: *Map scale 1 : 25 000. A road measures 3.2 cm on the map. Find the real length.*
 **SAY:**
-- "Real length = diagram measurement × scale."
-- "3.2 cm × 25 000 = 80 000 cm."
+- "Real length = diagram measurement · scale."
+- "3.2 cm · 25 000 = 80 000 cm."
 - "Convert: 80 000 ÷ 100 = 800 m. Or 800 ÷ 1000 = 0.8 km."
 - "A short road — 800 m. Does that make sense for a map?"
 
 > **FLAG — Alberta Context:** If you have a printed map of Alberta or a Google Maps screenshot, pause and have students read a scale bar. Ask: "How far is it from your school to the nearest major road in km? Measure on the map and calculate." This grounds the skill in a real context students have walked or driven.
 
-**CUE:** ★ Write: "3.2 × 25 000 = **[80,000]** cm = **[0.8]** km."
+**CUE:** ★ Write: "3.2 · 25 000 = **[80,000]** cm = **[0.8]** km."
 
 ---
 
@@ -529,9 +529,9 @@ Both conditions must be met — angles alone or sides alone are NOT sufficient.
 **SAY:**
 - "Set up: h / 7.2 = 1.5 / 0.9."
 - "Simplify 1.5/0.9 = 5/3."
-- "h = 7.2 × (5/3) = 7.2 × 1.667 = 12 m."
+- "h = 7.2 · (5/3) = 7.2 · 1.667 = 12 m."
 - "The tree is 12 m tall. Is that realistic for a large tree? Yes — a mature spruce in Alberta can be 20–30 m."
-**CUE:** ★ Write: "h = 7.2 × **[5/3]** = **[12]** m."
+**CUE:** ★ Write: "h = 7.2 · **[5/3]** = **[12]** m."
 
 **After the example:**
 **SAY:** "Before moving on — explain why we must measure both shadows at the same time. What happens to the similar triangles if we measure at different times of day?"
@@ -558,14 +558,14 @@ Both conditions must be met — angles alone or sides alone are NOT sufficient.
 - "d₂ = distance from student to mirror = 10 m."
 - "h_observer = 1.6 m (eye height)."
 - "h / 50 = 1.6 / 10."
-- "h = 50 × (1.6/10) = 50 × 0.16 = 8 m."
+- "h = 50 · (1.6/10) = 50 · 0.16 = 8 m."
 
 *Note: The student notes state d₁ = 60 m based on the student standing 60 m from the elevator and the mirror at 10 m from the student. Re-read: "60 m from a grain elevator and places a mirror at 10 m from herself." So d₁ = 60 m (elevator to mirror), d₂ = 10 m (mirror to student). h/60 = 1.6/10 → h = 9.6 m.*
 
 **SAY (corrected):**
 - "d₁ = 60 m (elevator to mirror). d₂ = 10 m (mirror to student). Eye height = 1.6 m."
 - "h / 60 = 1.6 / 10."
-- "h = 60 × 0.16 = 9.6 m."
+- "h = 60 · 0.16 = 9.6 m."
 - "A grain elevator at 9.6 m — that's about 3 storeys. Realistic."
 
 > **FLAG — Alberta Context:** Alberta grain elevators are a genuine context — they're visible across the prairies and students from rural Alberta will know them. If teaching in an urban school, substitute a flagpole visible from the schoolyard. The mirror method works with any reflective flat surface.
@@ -588,9 +588,9 @@ Both conditions must be met — angles alone or sides alone are NOT sufficient.
 **CUE:** ★ Write: "Open your notes. Check and correct now."
 
 **Answer guide:**
-1. Scale 1 : 200. Wall 40 cm on diagram. Real length = 40 × 200 = 8000 cm = 80 m.
+1. Scale 1 : 200. Wall 40 cm on diagram. Real length = 40 · 200 = 8000 cm = 80 m.
 2. Model car at scale 1 : 20. Real car = 4.6 m = 460 cm. Model length = 460 / 20 = 23 cm.
-3. Tree shadow 12 m. Pole 2 m, shadow 1.5 m. Proportion: h/12 = 2/1.5. h = 12 × (2/1.5) = 12 × 4/3 = 16 m. The tree is 16 m tall.
+3. Tree shadow 12 m. Pole 2 m, shadow 1.5 m. Proportion: h/12 = 2/1.5. h = 12 · (2/1.5) = 12 · 4/3 = 16 m. The tree is 16 m tall.
 4. The triangles in the shadow method are similar because both have a right angle (vertical objects on flat ground) AND the same sun angle (measured at the same time) — two equal angles, so AA applies.
 5. Stretch — Map scale 1 : 50 000. Towns are 15.6 km = 1,560,000 cm apart. Map distance = 1,560,000 / 50,000 = 31.2 cm.
 
@@ -626,7 +626,7 @@ Both conditions must be met — angles alone or sides alone are NOT sufficient.
 - *Q1: two conditions — all corresponding angles equal AND all corresponding sides proportional.*
 - *Q2: AA, SSS, SAS. AA requires least information — just two angles.*
 - *Q3: Perimeter ratio = 3. Area ratio = 9 (= 3²).*
-- *Q4: 4 cm × 100,000 = 400,000 cm = 4 km.*
+- *Q4: 4 cm · 100,000 = 400,000 cm = 4 km.*
 
 ---
 
@@ -639,7 +639,7 @@ Both conditions must be met — angles alone or sides alone are NOT sufficient.
 
 *Expected answers:*
 - *(a) Scale factor = DE/AB = 6/10 = 3/5.*
-- *(b) EF = BC × (3/5) = 15 × 3/5 = 9.*
+- *(b) EF = BC · (3/5) = 15 · 3/5 = 9.*
 - *(c) Angle E = angle B = 180 − 40 − 65 = 75°.*
 - *(d) Angle F = angle C = 65°.*
 
@@ -669,7 +669,7 @@ Quick reference — all fill-in blank answers in section order.
 | Ratio — same ___ units | same |
 | Rate — ___ units | different |
 | A proportion states that two ___ are equal | ratios |
-| Cross-products: a × ___ = b × ___ | d / c |
+| Cross-products: a · ___ = b · ___ | d / c |
 | 9x = ___ | 24 |
 | x = ___/9 = ___ | 24 / 8/3 (≈ 2.67) |
 | Scale factor = ___ length / ___ length | new / original |
@@ -689,7 +689,7 @@ Quick reference — all fill-in blank answers in section order.
 | AB corresponds to EF → AB/EF = ___/___ | BC / FG |
 | Scale factor = DE/AB = 4/6 = ___ | 2/3 |
 | EF/BC = ___ | 2/3 |
-| EF = 9 × ___ = ___ | 2/3 / 6 |
+| EF = 9 · ___ = ___ | 2/3 / 6 |
 | Angle checks: P=W, Q=X, R=Y, S=Z? | yes / yes / yes / yes |
 | Side ratio checks: WX/PQ, XY/QR, YZ/RS, ZW/SP | 2 / 2 / 2 / 2 |
 | All equal? All angles equal? Similar? | yes / yes / yes |
@@ -722,12 +722,12 @@ Quick reference — all fill-in blank answers in section order.
 | Blank | Answer |
 |---|---|
 | Scale 1 : 5000 → 1 cm = ___ cm = ___ m | 5000 / 50 |
-| 3.2 × 25 000 = ___ cm = ___ km | 80,000 / 0.8 |
+| 3.2 · 25 000 = ___ cm = ___ km | 80,000 / 0.8 |
 | Pool diagram length = ___ m = ___ cm | 0.1 / 10 |
 | Pool diagram width = ___ m = ___ cm | 0.05 / 5 |
 | Shadow method triangles are ___ | similar |
 | Proportion: h / s₁ = 1.5 / ___ | s₂ |
-| h = 7.2 × ___ = ___ m | 5/3 (≈1.667) / 12 |
+| h = 7.2 · ___ = ___ m | 5/3 (≈1.667) / 12 |
 | Mirror method proportion: h_object / d₁ = ___ / d₂ | h_observer |
 | Grain elevator: h / 60 = 1.6 / 10 → h = ___ m | 9.6 |
 

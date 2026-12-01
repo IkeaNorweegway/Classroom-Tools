@@ -8,13 +8,13 @@ window.EXTRA = ok => {
   const tripM = { form: 'min', s: [14.4, 9.6], t: [{ n: 45, d: 60, m: 45 }, { n: 20, d: 60, m: 20 }], d: [10.8, 3.2], v: 14 };
   ok(M.checkTrip(tripM, { v: P('10.8') }).code === 'one', 'trip: minutes, one leg named');
   ok(M.checkTrip(tripM, { v: P('8.4') }).code === 'min', 'trip: 45 min as 0.45 h named');
-  // Rug: 37.5% of 12 × 8 = 36, side 6 (the 2013 PAT item)
+  // Rug: 37.5% of 12 · 8 = 36, side 6 (the 2013 PAT item)
   const rug = { L: 12, W: 8, p: 37.5, area: 36, v: 6, w: 'rug', what: 'room' };
   ok(M.checkRug(rug, { v: q(6) }).ok, 'rug: PAT item 6 m');
   ok(M.checkRug(rug, { v: q(36) }).code === 'area', 'rug: area for side named');
   ok(M.checkRug(rug, { v: q(18) }).code === 'half', 'rug: √ as ÷ 2 named');
   ok(M.checkRug(rug, { v: P('9.8') }).code === 'full', 'rug: percent left out named');
-  // Bill: $5 + $0.06 × 47 = $7.82
+  // Bill: $5 + $0.06 · 47 = $7.82
   const bill = { form: 'total', ctx: 'phone', fee: 500, rate: 6, n: 47, T: 782, v: 7.82 };
   ok(M.checkBill(bill, { v: P('7.82') }).ok, 'bill: $7.82');
   ok(M.checkBill(bill, { v: P('2.82') }).code === 'nofee', 'bill: fee left out named');
@@ -60,7 +60,7 @@ window.EXTRA = ok => {
   ok(M.checkLadder(sc, { v: q(21) }).code === 'add' && M.checkLadder(sc, { v: q(225) }).code === 'noroot', 'screen: adding sides and no root named');
   let bad = 0; for (let i = 0; i < 400; i++) { const it = M.genLadder(); if (it.form === 'ladder' && !(it.a < it.c && it.v > 0)) bad++; if (Math.abs(it.a * it.a + it.b * it.b - it.c * it.c) > 1e-6) bad++; }
   ok(bad === 0, 'ladder: every triangle is right-angled (400)');
-  // Paint: open 60 × 40 × 30 -> 2400 + 2(1800 + 1200) = 8400
+  // Paint: open 60 · 40 · 30 -> 2400 + 2(1800 + 1200) = 8400
   const pa = { form: 'open', l: 60, w: 40, h: 30, lw: 2400, lh: 1800, wh: 1200, v: 8400 };
   ok(M.checkPaint(pa, { v: q(8400) }).ok, 'paint: open box 8400');
   ok(M.checkPaint(pa, { v: q(10800) }).code === 'all6', 'paint: top counted named');
@@ -83,7 +83,7 @@ window.EXTRA = ok => {
     const r = M.genRug(); if (r.v * r.v !== r.L * r.W * r.p / 100) g++;
     const t = M.genTrip(); if (Math.abs(t.d[0] - t.s[0] * t.t[0].n / t.t[0].d) > 1e-9) g++;
   }
-  ok(g === 0, 'generators: stories are consistent (6 × 400)');
+  ok(g === 0, 'generators: stories are consistent (6 · 400)');
   // the answer differs from every named-error value it could be confused with (no right answer flagged wrong)
   const tabsEl = document.getElementById('tabs');
   ok(tabsEl.scrollWidth <= tabsEl.clientWidth + 1, 'all 11 tabs visible at ' + innerWidth + ' px (' + tabsEl.scrollWidth + '/' + tabsEl.clientWidth + ')');

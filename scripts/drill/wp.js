@@ -137,7 +137,7 @@ const WP = (() => {
     // the count of steps under the chain
     const x1 = xAt(0) + bw / 2, x2 = xAt(slots - 1) + bw / 2, yb = y + (p.every ? 92 : 74);
     A.el('path', { d: 'M' + x1 + ' ' + yb + 'q0 10 10 10H' + ((x1 + x2) / 2 - 10) + 'q10 0 10 10q0 -10 10 -10H' + (x2 - 10) + 'q10 0 10 -10', fill: 'none', stroke: C.muted, 'stroke-width': 2 }, A.svg);
-    const ct = p.cnt || n + ' × (' + p.op.replace(/\s/g, '') + ')', cd = p.cntd;
+    const ct = p.cnt || n + ' · (' + p.op.replace(/\s/g, '') + ')', cd = p.cntd;
     lab(A, (x1 + x2) / 2, yb + 40, qtext(ct, cd, V), ct === '?' && !done(V) ? C.yellow : C.gold, Object.assign({ 'font-size': 18 }, ct === '?' && done(V) && V.anim ? { class: 'fade' } : {}));
     if (p.sum && done(V)) lab(A, 320, yb + 72, 'add every round: ' + p.start + ' + … + ' + (p.endd || p.end), C.green, { 'font-size': 16, class: 'fade', style: 'animation-delay:' + 2 * DLY + 's' });
   }
@@ -254,7 +254,7 @@ const WP = (() => {
   }
 
   /* ---------- a flow of operations, with the undo steps underneath ---------- */
-  // p: { boxes: [{t, d, s, q}], ops: ['+ 4', '× 3'], inv: [{t, s}] (right to left) }
+  // p: { boxes: [{t, d, s, q}], ops: ['+ 4', '· 3'], inv: [{t, s}] (right to left) }
   function flow(A, p, V, H) {
     const n = p.boxes.length, bw = 96, gap = (560 - n * bw) / (n - 1), y = H / 2 - 50, xAt = i => 40 + i * (bw + gap);
     p.boxes.forEach((b, i) => {
@@ -416,7 +416,7 @@ const WP = (() => {
     note(A, p); footer(A, p, V, H - 12);
   }
 
-  /* ---------- two similar triangles: the small one and the large one (× f); matching sides share a colour ---------- */
+  /* ---------- two similar triangles: the small one and the large one (· f); matching sides share a colour ---------- */
   // p: { pts: [[x, y] x3] (y up), f, cs: ['G', 'Y', 'T'] (side i joins point i and i+1), la: [{t, s}], lb: [{t, s, q}], na, nb (names) }
   function pair(A, p, V, H) {
     const T = p.pts, mx = Math.min(...T.map(q => q[0])), my = Math.min(...T.map(q => q[1])), w = Math.max(...T.map(q => q[0])) - mx, h = Math.max(...T.map(q => q[1])) - my;

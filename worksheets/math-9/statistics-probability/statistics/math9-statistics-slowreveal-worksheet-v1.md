@@ -144,7 +144,7 @@ Line of best fit ___ &nbsp;&nbsp; Slope as a rate ___ &nbsp;&nbsp; Interpolation
 - **Reveal 1:** strong positive correlation; close to linear.
 - **Q2:** slope about 0.31 million people per year (accept 0.28 to 0.35). Meaning: Canada's census population grew by roughly 310 000 people per year over this period.
 - **Q3:** 1996 is interpolation, about 28.8 (actual 28.8). 2021 is extrapolation, about 36.7 (actual 37.0).
-- **Q4:** 14.7 − 50 × 0.31 ≈ −1 million (accept roughly −3 to +1). A population cannot be negative or near zero. Actual 1901 census: 5.4 million.
+- **Q4:** 14.7 − 50 · 0.31 ≈ −1 million (accept roughly −3 to +1). A population cannot be negative or near zero. Actual 1901 census: 5.4 million.
 - **Q5:** 2021 is 10 years past the data, where the pattern is likely to continue. 1901 is 50 years outside it, where there is no data to show the pattern held, and it did not: growth before 1951 was slower. A line of best fit is a model of the data it was fitted to, and it becomes less reliable the further you move from that data.
 - **Q6:** any claim tied to the points or the slope. Cannot tell you: why the population grew, where people live, what happened between censuses, what happens after 2021.
 - **★:** (50 − 14.7) ÷ 0.31 ≈ 113 years after 1951, so about 2064. Low trust: about 40 years past the data.

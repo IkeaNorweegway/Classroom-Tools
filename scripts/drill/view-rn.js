@@ -251,7 +251,7 @@ const T_SIGNS = {
 /* RN3 multiply: sign rule beside an area model */
 function signs(A, x, y, s1, s2, show) {
   const S = s => s < 0 ? '(−)' : '(+)';
-  A.mtx(A.svg, x, y, S(s1) + ' × ' + S(s2) + ' = ' + (show ? S(s1 * s2) : '?'), { 'font-size': 26, fill: show ? (s1 * s2 < 0 ? C.red : C.green) : C.muted });
+  A.mtx(A.svg, x, y, S(s1) + ' · ' + S(s2) + ' = ' + (show ? S(s1 * s2) : '?'), { 'font-size': 26, fill: show ? (s1 * s2 < 0 ? C.red : C.green) : C.muted });
 }
 const mixOrFracHTML = t => Math.abs(t.n) > t.d ? mixedHTML(t) : rnHTML(t, 'frac');
 const mixForm = t => Math.abs(t.n) > t.d ? 'mixed' : 'frac';
@@ -279,7 +279,7 @@ function answerRow(A, y, nn, dd, v) {
 }
 function drawMulCancel(A, it, V) {
   if (V.phase === 'ask') {
-    exprSVG(A, 320, 140, [{ v: it.x, form: 'frac', col: C.blue }, { s: '×' }, { v: it.y, form: 'frac', col: C.gold }], 46);
+    exprSVG(A, 320, 140, [{ v: it.x, form: 'frac', col: C.blue }, { s: '·' }, { v: it.y, form: 'frac', col: C.gold }], 46);
     return;
   }
   const [[n1, g1], [d1, g2]] = it.fx, [[n2, g2b], [d2, g1b]] = it.fy;
@@ -291,21 +291,21 @@ function drawMulCancel(A, it, V) {
   const top2 = [{ s: String(n2) }, { s: '·' }, { s: String(g2b), col: C.teal, g: 'g2' }];
   const bot2 = [{ s: String(d2) }, { s: '·' }, { s: String(g1b), col: C.gold, g: 'g1' }];
   const rows = factorFrac(A, 180, 140, sx < 0, top1, bot1, 30).concat(factorFrac(A, 460, 140, sy < 0, top2, bot2, 30));
-  A.mtx(A.svg, 320, 140, '×', { 'font-size': 46 });
+  A.mtx(A.svg, 320, 140, '·', { 'font-size': 46 });
   strike(A, rows, 'g1'); strike(A, rows, 'g2');
 }
 function drawMulRows(A, it, V) {
   if (it.form === 'three') {
-    exprSVG(A, 320, 100, [{ v: it.x, form: 'frac', col: C.blue }, { s: '×' }, { v: it.y, form: 'frac', col: C.gold }, { s: '×' }, { v: it.z, form: 'frac', col: C.teal }], 38);
+    exprSVG(A, 320, 100, [{ v: it.x, form: 'frac', col: C.blue }, { s: '·' }, { v: it.y, form: 'frac', col: C.gold }, { s: '·' }, { v: it.z, form: 'frac', col: C.teal }], 38);
     if (V.phase === 'ask') return;
     const neg = [it.x, it.y, it.z].filter(t => t.n < 0).length % 2 === 1, nn = it.x.n * it.y.n * it.z.n, dd = it.x.d * it.y.d * it.z.d;
     prodRow(A, 320, 210, [it.x, it.y, it.z].map(t => String(Math.abs(t.n))), [it.x, it.y, it.z].map(t => String(t.d)), neg, 30);
     if (done(V)) answerRow(A, 292, nn, dd, it.v);
     return;
   }
-  exprSVG(A, 320, 100, [{ v: it.x, form: mixForm(it.x), col: C.blue }, { s: '×' }, { v: it.y, form: mixForm(it.y), col: C.gold }], 40);
+  exprSVG(A, 320, 100, [{ v: it.x, form: mixForm(it.x), col: C.blue }, { s: '·' }, { v: it.y, form: mixForm(it.y), col: C.gold }], 40);
   if (V.phase === 'ask') return;
-  exprSVG(A, 320, 180, [{ v: it.x, form: 'frac', col: C.blue }, { s: '×' }, { v: it.y, form: 'frac', col: C.gold }], 34);
+  exprSVG(A, 320, 180, [{ v: it.x, form: 'frac', col: C.blue }, { s: '·' }, { v: it.y, form: 'frac', col: C.gold }], 34);
   const neg = (it.x.n < 0) !== (it.y.n < 0), nn = it.x.n * it.y.n, dd = it.x.d * it.y.d;
   prodRow(A, 320, 265, [String(Math.abs(it.x.n)), String(Math.abs(it.y.n))], [String(it.x.d), String(it.y.d)], neg, 28);
   if (done(V)) answerRow(A, 347, nn, dd, it.v);
@@ -313,7 +313,7 @@ function drawMulRows(A, it, V) {
 const T_MUL = {
   id: 'mul', code: 'RN3', name: 'Multiply', sec: 3, q: 'Calculate', kind: 'slots',
   gen: MODEL.genMul, typeOf: it => it.form || (Math.sign(it.x.n) * Math.sign(it.y.n) < 0 ? "neg" : "pos"),
-  prompt: it => it.form === 'three' ? joinTermsHTML([it.x, it.y, it.z], ['×', '×'], ['frac', 'frac', 'frac']) : it.form === 'mixed' ? mixOrFracHTML(it.x) + ' × ' + (Q.val(it.y) < 0 ? '(' + mixOrFracHTML(it.y) + ')' : mixOrFracHTML(it.y)) : rnHTML(it.x) + ' × ' + par(it.y),
+  prompt: it => it.form === 'three' ? joinTermsHTML([it.x, it.y, it.z], ['·', '·'], ['frac', 'frac', 'frac']) : it.form === 'mixed' ? mixOrFracHTML(it.x) + ' · ' + (Q.val(it.y) < 0 ? '(' + mixOrFracHTML(it.y) + ')' : mixOrFracHTML(it.y)) : rnHTML(it.x) + ' · ' + par(it.y),
   slots: valSlot, check: MODEL.checkMul, answer: it => ({ v: it.v }),
   draw(A, it, V) {
     if (it.form === 'cancel') return drawMulCancel(A, it, V);
@@ -348,15 +348,15 @@ function drawDivCancel(A, it, V) {
   const top2 = [{ s: String(d2) }, { s: '·' }, { s: String(g2b), col: C.teal, g: 'g2' }];
   const bot2 = [{ s: String(n2) }, { s: '·' }, { s: String(g1b), col: C.gold, g: 'g1' }];
   const rows = factorFrac(A, 180, 150, sx < 0, top1, bot1, 30).concat(factorFrac(A, 460, 150, sy < 0, top2, bot2, 30));
-  A.mtx(A.svg, 320, 150, '×', { 'font-size': 46 });
+  A.mtx(A.svg, 320, 150, '·', { 'font-size': 46 });
   strike(A, rows, 'g1'); strike(A, rows, 'g2');
   A.tx(A.svg, 460, 92, 'flip', { 'font-size': 16, fill: C.gold, class: 'fade' });
 }
 function drawDivRows(A, it, V) {
   if (it.form === 'two') {
-    exprSVG(A, 320, 90, [{ v: it.x, form: 'frac', col: C.blue }, { s: '÷' }, { v: it.y, form: 'frac', col: C.gold }, { s: '×' }, { v: it.z, form: 'frac', col: C.teal }], 38);
+    exprSVG(A, 320, 90, [{ v: it.x, form: 'frac', col: C.blue }, { s: '÷' }, { v: it.y, form: 'frac', col: C.gold }, { s: '·' }, { v: it.z, form: 'frac', col: C.teal }], 38);
     if (V.phase === 'ask') return;
-    const row = exprSVG(A, 320, 190, [{ v: it.x, form: 'frac', col: C.blue }, { s: '×' }, { v: Q.div(1, it.y), form: 'frac', col: C.gold }, { s: '×' }, { v: it.z, form: 'frac', col: C.teal }], 34);
+    const row = exprSVG(A, 320, 190, [{ v: it.x, form: 'frac', col: C.blue }, { s: '·' }, { v: Q.div(1, it.y), form: 'frac', col: C.gold }, { s: '·' }, { v: it.z, form: 'frac', col: C.teal }], 34);
     A.tx(A.svg, row.centers[2], 190 - 34 * 1.5, 'flip', { 'font-size': 16, fill: C.gold, class: 'fade' });
     const nn = (it.y.n < 0 ? -1 : 1) * it.x.n * it.y.d * it.z.n, dd = it.x.d * Math.abs(it.y.n) * it.z.d;
     prodRow(A, 320, 285, [String(Math.abs(it.x.n)), String(it.y.d), String(Math.abs(it.z.n))], [String(it.x.d), String(Math.abs(it.y.n)), String(it.z.d)], nn < 0, 28);
@@ -365,7 +365,7 @@ function drawDivRows(A, it, V) {
   }
   exprSVG(A, 320, 90, [{ v: it.x, form: mixForm(it.x), col: C.blue }, { s: '÷' }, { v: it.y, form: mixForm(it.y), col: C.gold }], 40);
   if (V.phase === 'ask') return;
-  const row = exprSVG(A, 320, 190, [{ v: it.x, form: 'frac', col: C.blue }, { s: '×' }, { v: Q.div(1, it.y), form: 'frac', col: C.gold }], 34);
+  const row = exprSVG(A, 320, 190, [{ v: it.x, form: 'frac', col: C.blue }, { s: '·' }, { v: Q.div(1, it.y), form: 'frac', col: C.gold }], 34);
   A.tx(A.svg, row.centers[2], 190 - 34 * 1.5, 'flip', { 'font-size': 16, fill: C.gold, class: 'fade' });
   const nn = (it.y.n < 0 ? -1 : 1) * it.x.n * it.y.d, dd = it.x.d * Math.abs(it.y.n);
   prodRow(A, 320, 280, [String(Math.abs(it.x.n)), String(it.y.d)], [String(it.x.d), String(Math.abs(it.y.n))], nn < 0, 28);
@@ -374,7 +374,7 @@ function drawDivRows(A, it, V) {
 const T_DIV = {
   id: 'div', code: 'RN4', name: 'Divide', sec: 4, q: 'Calculate', kind: 'slots',
   gen: MODEL.genDiv, typeOf: it => it.form || (Math.sign(it.x.n) * Math.sign(it.y.n) < 0 ? "neg" : "pos"),
-  prompt: it => it.form === 'two' ? joinTermsHTML([it.x, it.y, it.z], ['÷', '×'], ['frac', 'frac', 'frac']) : it.form === 'mixed' ? mixOrFracHTML(it.x) + ' ÷ ' + (Q.val(it.y) < 0 ? '(' + mixOrFracHTML(it.y) + ')' : mixOrFracHTML(it.y)) : rnHTML(it.x) + ' ÷ ' + par(it.y),
+  prompt: it => it.form === 'two' ? joinTermsHTML([it.x, it.y, it.z], ['÷', '·'], ['frac', 'frac', 'frac']) : it.form === 'mixed' ? mixOrFracHTML(it.x) + ' ÷ ' + (Q.val(it.y) < 0 ? '(' + mixOrFracHTML(it.y) + ')' : mixOrFracHTML(it.y)) : rnHTML(it.x) + ' ÷ ' + par(it.y),
   slots: valSlot, check: MODEL.checkDiv, answer: it => ({ v: it.v }),
   draw(A, it, V) {
     if (it.form === 'cancel') return drawDivCancel(A, it, V);
@@ -383,7 +383,7 @@ const T_DIV = {
     if (V.phase === 'ask') return;
     const r = Q.div(1, it.y);
     A.mtx(A.svg, 360, 80, '→', { 'font-size': 32, fill: C.muted, class: 'fade' });
-    rnSVG(A, 430, 80, it.x, 'frac', { 'font-size': 34, class: 'fade' }); A.mtx(A.svg, 494, 80, '×', { 'font-size': 34, fill: C.gold, class: 'fade' });
+    rnSVG(A, 430, 80, it.x, 'frac', { 'font-size': 34, class: 'fade' }); A.mtx(A.svg, 494, 80, '·', { 'font-size': 34, fill: C.gold, class: 'fade' });
     rnSVG(A, 560, 80, r, 'frac', { 'font-size': 34, fill: C.gold, class: 'pop' });
     A.el('path', { d: 'M300 120Q430 170 556 122', stroke: C.gold, 'stroke-width': 2, fill: 'none', 'stroke-dasharray': '5 5', 'marker-end': 'url(#aG)', class: 'fade' }, A.svg);
     A.tx(A.svg, 430, 166, 'flip', { 'font-size': 16, fill: C.gold, class: 'fade' });

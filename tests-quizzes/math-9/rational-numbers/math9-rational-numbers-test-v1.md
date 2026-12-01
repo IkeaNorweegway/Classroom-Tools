@@ -52,17 +52,17 @@ A) −1 &nbsp;&nbsp; B) −1/4 &nbsp;&nbsp; C) 1/4 &nbsp;&nbsp; D) 1
 
 A) −2.75 &nbsp;&nbsp; B) −6.45 &nbsp;&nbsp; C) 2.75 &nbsp;&nbsp; D) −3.25
 
-**6.** (−2/3) × (−9/10) =
+**6.** (−2/3) · (−9/10) =
 
 A) −3/5 &nbsp;&nbsp; B) 20/27 &nbsp;&nbsp; C) −11/13 &nbsp;&nbsp; D) 3/5
 
 **7.** Which expression has a value **greater than 12**?
 
-A) 12 × 3/4 &nbsp;&nbsp; B) 12 ÷ 4/3 &nbsp;&nbsp; C) 12 ÷ 3/4 &nbsp;&nbsp; D) 12 × (−4/3)
+A) 12 · 3/4 &nbsp;&nbsp; B) 12 ÷ 4/3 &nbsp;&nbsp; C) 12 ÷ 3/4 &nbsp;&nbsp; D) 12 · (−4/3)
 
-**8.** What is the first step in evaluating 1/2 − 3/4 × (2/3)² ?
+**8.** What is the first step in evaluating 1/2 − 3/4 · (2/3)² ?
 
-A) Subtract 1/2 − 3/4 &nbsp;&nbsp; B) Square 2/3 &nbsp;&nbsp; C) Multiply 3/4 × 2/3 &nbsp;&nbsp; D) Rewrite all three fractions with a common denominator
+A) Subtract 1/2 − 3/4 &nbsp;&nbsp; B) Square 2/3 &nbsp;&nbsp; C) Multiply 3/4 · 2/3 &nbsp;&nbsp; D) Rewrite all three fractions with a common denominator
 
 ---
 
@@ -82,7 +82,7 @@ _______________________________________________
 
 **10.** Evaluate: &nbsp; −5/6 + 3/4
 
-**11.** Evaluate: &nbsp; (−8/15) × (5/12)
+**11.** Evaluate: &nbsp; (−8/15) · (5/12)
 
 **12.** Evaluate: &nbsp; (−5/9) ÷ (10/3)
 
@@ -98,7 +98,7 @@ _______________________________________________
 
 **14.** Evaluate: &nbsp; (−1/2 + 1/3) ÷ (−5/6)
 
-**15.** Look at this product: &nbsp; (−3/4) × (−2/9) × (−6/5)
+**15.** Look at this product: &nbsp; (−3/4) · (−2/9) · (−6/5)
 
 (a) Before calculating, state whether the answer is positive or negative. Explain how you know. [1]
 
@@ -118,7 +118,7 @@ _______________________________________________
 
 _______________________________________________
 
-**18.** Evaluate: &nbsp; 3/4 − (−1/2)² × 2/3
+**18.** Evaluate: &nbsp; 3/4 − (−1/2)² · 2/3
 
 ---
 
@@ -138,7 +138,7 @@ At 7:00 a.m. in Pincher Creek the temperature is −9½ °C. A chinook arrives, 
 
 (d) To find the temperature 3 hours after the chinook ends, a student writes:
 
-> 1½ − 1½ × 3 = 0 × 3 = 0 °C
+> 1½ − 1½ · 3 = 0 · 3 = 0 °C
 
 What rule did the student break? Find the correct temperature. [2]
 
@@ -199,8 +199,8 @@ _______________________________________________
 | 3 | B | A negative sign in the denominator gives the same value as one in the numerator | A, C: two negatives make a positive, 3/5. D: flipped the fraction |
 | 4 | C | −3/8 + 5/8 = 2/8 = 1/4 | A: did not change subtracting a negative into adding (−8/8). B: correct size, wrong sign. D: added the absolute values |
 | 5 | A | 4.6 − 1.85 = 2.75, and the larger absolute value is negative | B: added the absolute values. C: correct size, wrong sign. D: regrouping slip in the subtraction |
-| 6 | D | Negative × negative is positive; 18/30 = 3/5 | A: sign error. B: cross-multiplied (2 × 10 over 3 × 9). C: added numerators and added denominators |
-| 7 | C | 12 ÷ 3/4 = 12 × 4/3 = 16; dividing by a number between 0 and 1 gives a larger result | A, B: both equal 9. D: equals −16, large in size but negative |
+| 6 | D | Negative · negative is positive; 18/30 = 3/5 | A: sign error. B: cross-multiplied (2 · 10 over 3 · 9). C: added numerators and added denominators |
+| 7 | C | 12 ÷ 3/4 = 12 · 4/3 = 16; dividing by a number between 0 and 1 gives a larger result | A, B: both equal 9. D: equals −16, large in size but negative |
 | 8 | B | Exponents come before multiplication and subtraction | A: works left to right. C: multiplies before the exponent. D: common denominators are only needed for the final subtraction |
 
 **Part B — Short Answer**
@@ -217,12 +217,12 @@ _______________________________________________
 - 1 mark: adds numerators with correct signs
 - 1 mark: correct answer
 
-**11.** (−8/15) × (5/12) = −40/180 = **−2/9** (cross-cancelling gives (−2/3) × (1/3) directly)
+**11.** (−8/15) · (5/12) = −40/180 = **−2/9** (cross-cancelling gives (−2/3) · (1/3) directly)
 - 1 mark: negative sign
 - 1 mark: correct product or correct cross-cancelling
 - 1 mark: lowest terms
 
-**12.** (−5/9) ÷ (10/3) = (−5/9) × (3/10) = −15/90 = **−1/6**
+**12.** (−5/9) ÷ (10/3) = (−5/9) · (3/10) = −15/90 = **−1/6**
 - 1 mark: rewrites as multiplication by the reciprocal 3/10
 - 1 mark: correct product with correct sign
 - 1 mark: lowest terms
@@ -232,7 +232,7 @@ _______________________________________________
 - 1 mark: explains why it fails (different-sized pieces need a common denominator, or a check such as 3/7 being less than 2/3)
 - 1 mark: correct answer 11/12
 
-**14.** Brackets first: −1/2 + 1/3 = −3/6 + 2/6 = −1/6. Then (−1/6) ÷ (−5/6) = (−1/6) × (−6/5) = **1/5**
+**14.** Brackets first: −1/2 + 1/3 = −3/6 + 2/6 = −1/6. Then (−1/6) ÷ (−5/6) = (−1/6) · (−6/5) = **1/5**
 - 1 mark: bracket evaluated as −1/6
 - 1 mark: multiplies by the reciprocal −6/5
 - 1 mark: correct positive answer in lowest terms
@@ -240,7 +240,7 @@ _______________________________________________
 **15.** (a) Negative. There are three negative factors, and an odd number of negatives gives a negative product.
 - 1 mark: negative with a reason
 
-(b) 3 × 2 × 6 = 36 and 4 × 9 × 5 = 180, so the product is −36/180 = **−1/5**
+(b) 3 · 2 · 6 = 36 and 4 · 9 · 5 = 180, so the product is −36/180 = **−1/5**
 - 1 mark: correct product or correct cross-cancelling
 - 1 mark: −1/5 in lowest terms
 
@@ -249,12 +249,12 @@ _______________________________________________
 - 1 mark: common denominator of 12
 - 1 mark: correct answer with sign
 
-**17.** 9 ÷ 3/4 = 9 × 4/3 = **12**. The answer is larger than 9. Dividing by 3/4 asks how many three-quarter pieces fit into 9, and more than 9 of them fit because each piece is smaller than 1. Dividing only makes a number smaller when the divisor is greater than 1.
+**17.** 9 ÷ 3/4 = 9 · 4/3 = **12**. The answer is larger than 9. Dividing by 3/4 asks how many three-quarter pieces fit into 9, and more than 9 of them fit because each piece is smaller than 1. Dividing only makes a number smaller when the divisor is greater than 1.
 - 1 mark: calculates 12
 - 1 mark: states that 12 is greater than 9, so the claim is false
 - 1 mark: explains why (pieces smaller than 1, or dividing by 3/4 is multiplying by 4/3, which is greater than 1)
 
-**18.** (−1/2)² = 1/4. Then 1/4 × 2/3 = 1/6. Then 3/4 − 1/6 = 9/12 − 2/12 = **7/12**
+**18.** (−1/2)² = 1/4. Then 1/4 · 2/3 = 1/6. Then 3/4 − 1/6 = 9/12 − 2/12 = **7/12**
 - 1 mark: exponent first, giving positive 1/4
 - 1 mark: multiplication before subtraction, giving 1/6
 - 1 mark: correct answer 7/12
@@ -265,19 +265,19 @@ Follow-through: across Part B, if one early slip is carried correctly through la
 
 **19.** Model answer:
 
-(a) 4 × 2¾ = 4 × 11/4 = **11 °C** — RN3
-- 1 mark: sets up 4 × 2¾ (or repeated addition)
+(a) 4 · 2¾ = 4 · 11/4 = **11 °C** — RN3
+- 1 mark: sets up 4 · 2¾ (or repeated addition)
 - 1 mark: 11 °C
 
 (b) −9½ + 11 = **1½ °C** — RN2
 - 1 mark: sets up −9½ + 11
 - 1 mark: 1½ °C (or 1.5 °C)
 
-(c) The temperature has to fall 11 °C. 11 ÷ 1½ = 11 ÷ 3/2 = 11 × 2/3 = 22/3 = **7⅓ hours** (7 h 20 min) — RN4
+(c) The temperature has to fall 11 °C. 11 ÷ 1½ = 11 ÷ 3/2 = 11 · 2/3 = 22/3 = **7⅓ hours** (7 h 20 min) — RN4
 - 1 mark: sets up 11 ÷ 1½
 - 1 mark: 7⅓ hours
 
-(d) The student subtracted before multiplying. Multiplication comes first: 1½ × 3 = 4½, then 1½ − 4½ = **−3 °C** — RN5
+(d) The student subtracted before multiplying. Multiplication comes first: 1½ · 3 = 4½, then 1½ − 4½ = **−3 °C** — RN5
 - 1 mark: names the order-of-operations error
 - 1 mark: −3 °C
 

@@ -49,7 +49,7 @@ A **proportion** states that two _______________ are equal.
 
 **Proportions:**
 
-a/b = c/d means a × ___ = b × ___ (cross-products are equal)
+a/b = c/d means a · ___ = b · ___ (cross-products are equal)
 
 ---
 
@@ -57,7 +57,7 @@ a/b = c/d means a × ___ = b × ___ (cross-products are equal)
 
 x/6 = 4/9
 
-> Cross-multiply: 9x = 6 × 4
+> Cross-multiply: 9x = 6 · 4
 >
 > 9x = ___
 >
@@ -121,7 +121,7 @@ d = ___ cm = ___ km
 
 2. Solve: (x + 2)/7 = 6/3
 
-3. A photo is 10 cm × 15 cm. It is enlarged to 25 cm × ?. Find the missing dimension and the scale factor.
+3. A photo is 10 cm × 15 cm. It is enlarged to 25 cm · ?. Find the missing dimension and the scale factor.
 
 4. What is the scale factor if a shape is reduced from 18 m to 6 m?
 
@@ -184,7 +184,7 @@ Triangle ABC ~ Triangle DEF, with AB = 6, BC = 9, DE = 4.
 >
 > EF corresponds to BC:
 > EF/BC = ___
-> EF = 9 × ___ = ___
+> EF = 9 · ___ = ___
 
 **Explain:** Why did we use DE/AB to find the scale factor rather than AB/DE?
 
@@ -221,7 +221,7 @@ Ratio: ___/___  = ___ = scale factor ✓
 
 1. Two triangles have equal angles. Are they necessarily similar? Are they necessarily congruent?
 
-2. Rectangles A (3 × 8) and B (9 × 24): are they similar? Find the scale factor.
+2. Rectangles A (3 · 8) and B (9 · 24): are they similar? Find the scale factor.
 
 3. Triangles ABC ~ DEF with AB = 5, BC = 8, AC = 6, DE = 10. Find EF and DF.
 
@@ -382,7 +382,7 @@ Scale 1 : 5000 means 1 cm on the diagram = ___ cm in real life = ___ m.
 A map scale is 1 : 25 000.
 A road on the map measures 3.2 cm.
 
-Real length = 3.2 × 25 000 = ___ cm = ___ km
+Real length = 3.2 · 25 000 = ___ cm = ___ km
 
 ---
 
@@ -419,9 +419,9 @@ At 2 PM, a measuring stick 1.5 m tall casts a 0.9 m shadow. A nearby tree casts 
 
 > h/7.2 = 1.5/0.9
 >
-> h = 7.2 × (1.5/0.9)
+> h = 7.2 · (1.5/0.9)
 >
-> h = 7.2 × ___ = ___ m
+> h = 7.2 · ___ = ___ m
 
 **Explain:** Why must we measure both shadows at the same time? What happens to the similar triangles if we measure at different times?
 

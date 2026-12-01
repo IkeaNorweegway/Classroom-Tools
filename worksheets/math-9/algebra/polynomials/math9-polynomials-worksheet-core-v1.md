@@ -100,7 +100,7 @@ Simplified: ___
 
 Corrected: ___
 
-(b) 5x × 2x = 10x
+(b) 5x · 2x = 10x
 
 Corrected: ___
 
@@ -112,7 +112,7 @@ Corrected: (x + 4)² = (x + 4)(x + 4) = ___
 
 A canola field near Red Deer has width (2x + 3) m and length (x² + 4x − 1) m.
 
-(a) Perimeter = 2 × width + 2 × length = _______________________________________________
+(a) Perimeter = 2 · width + 2 · length = _______________________________________________
 
 (b) The expression for the area requires multiplying a binomial by a trinomial. Set it up but you don't need to fully expand: Area = (2x + 3)(x² + 4x − 1). What degree will the answer be?
 
@@ -148,4 +148,4 @@ A rectangular garden has length (x + 7) m and width (x − 2) m. A square flower
 
 *Self-check: ✓ Got it &nbsp; ~ Getting there &nbsp; ? Not yet*
 
-Naming polynomials ___ &nbsp;&nbsp; Like terms ___ &nbsp;&nbsp; Add/subtract ___ &nbsp;&nbsp; Multiply monomial × polynomial ___ &nbsp;&nbsp; Binomial × binomial ___
+Naming polynomials ___ &nbsp;&nbsp; Like terms ___ &nbsp;&nbsp; Add/subtract ___ &nbsp;&nbsp; Multiply monomial · polynomial ___ &nbsp;&nbsp; Binomial · binomial ___

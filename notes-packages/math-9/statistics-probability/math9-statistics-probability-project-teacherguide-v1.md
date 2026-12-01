@@ -217,7 +217,7 @@ Each team's display and model posted on chart paper. Round 1: **"Check one predi
 
 ::: {.cue}
 [Cue]{.cue-label .beat-label}
-Two rounds × 8 min. Yellow sticky = round 1, pink = round 2. ★ Write: one sticky per round, plus a copy in your journal.
+Two rounds · 8 min. Yellow sticky = round 1, pink = round 2. ★ Write: one sticky per round, plus a copy in your journal.
 :::
 :::
 
@@ -281,23 +281,23 @@ Last 10–15 min: the individual reflection on journal page M5. This is not home
 [Option 3 — Carnival Game Designer (sample games)]{.ag-label}
 
 **Bag game:** 3 red and 2 blue cubes; draw two; win if both are red.
-- *Independent* (with replacement): 3/5 × 3/5 = **9/25 = 0.36**. Too high, so it's outside 1/5–1/3. The team must adjust it (for example 2 red and 3 blue → 2/5 × 2/5 = 4/25 = 0.16, now too low; or 3 red and 3 blue → 1/2 × 1/2 = 1/4 ✓).
-- *Dependent* (without replacement): 3/5 × 2/4 = 6/20 = **3/10 = 0.30** ✓.
+- *Independent* (with replacement): 3/5 · 3/5 = **9/25 = 0.36**. Too high, so it's outside 1/5–1/3. The team must adjust it (for example 2 red and 3 blue → 2/5 · 2/5 = 4/25 = 0.16, now too low; or 3 red and 3 blue → 1/2 · 1/2 = 1/4 ✓).
+- *Dependent* (without replacement): 3/5 · 2/4 = 6/20 = **3/10 = 0.30** ✓.
 
-**Spinner + die:** a spinner that's half gold, and a die roll of 4 or more: 1/2 × 3/6 = **1/4 = 0.25** ✓ (independent).
+**Spinner + die:** a spinner that's half gold, and a die roll of 4 or more: 1/2 · 3/6 = **1/4 = 0.25** ✓ (independent).
 
 **30 trials at p = 0.30:** expect about 9 wins. Anything from about **4 to 14 wins** is normal at 30 trials. Pooled results (60, 90, 120 trials) should drift closer to 0.30. That's the long-run meaning of theoretical probability.
 
 **"I'm due to win":** false. Every game starts fresh, so past losses don't change the next game's probability.
 
-**★★ Exactly 1/4:** many answers. For example, change the bag to 3 red and 3 blue *with* replacement (1/2 × 1/2), or 2 red and 2 blue *without* replacement → 2/4 × 1/3 = 2/12 = 1/6 ✗ (doesn't work: check it!). The tree diagram must prove whichever they choose.
+**★★ Exactly 1/4:** many answers. For example, change the bag to 3 red and 3 blue *with* replacement (1/2 · 1/2), or 2 red and 2 blue *without* replacement → 2/4 · 1/3 = 2/12 = 1/6 ✗ (doesn't work: check it!). The tree diagram must prove whichever they choose.
 :::
 
 ---
 
 ## Assessment
 
-- **Rubric** (in the brief): 4 criteria × 3 = 12. Criteria 1, 2 and 4 are marked from the Recorder's journal and the final product, and every team member gets the same mark. Criterion 3 (meaning *and* limits) is marked from **each student's** blue *On your own* box (M2) and reflection question 2 (M5).
+- **Rubric** (in the brief): 4 criteria · 3 = 12. Criteria 1, 2 and 4 are marked from the Recorder's journal and the final product, and every team member gets the same mark. Criterion 3 (meaning *and* limits) is marked from **each student's** blue *On your own* box (M2) and reflection question 2 (M5).
 - **Outcome codes** are local, one per notes-package section: ST1–ST4 (Statistics S1–S4), PR1–PR4 (Probability S1–S4), plus LR3 (y = mx + b) and RN2–RN3.
 - **The project doesn't replace the strand test.** The test checks individual knowledge. The project checks application and explanation.
 - **Returning work:** hand it back with a comment on each criterion. Students write one paragraph in class (10 min, not homework): (1) What did I misunderstand or leave incomplete? (2) What would I change if I could redo it?

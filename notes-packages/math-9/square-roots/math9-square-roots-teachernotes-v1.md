@@ -92,7 +92,7 @@ Flags appear in callout blocks:
 - Hold up (or draw) the 3×3 tile arrangement.
 - "Three by three. Nine squares. This is where the word comes from — a perfect square is literally a square shape."
 - "If you can arrange that many tiles into a perfect square, the number is a perfect square."
-- "5 squared: 5 × 5 = 25. 25 tiles can form a 5×5 square."
+- "5 squared: 5 · 5 = 25. 25 tiles can form a 5×5 square."
 **CUE:** ★ Write: "If 5² = 25, then √25 = **[5]**. If 9² = 81, then √81 = **[9]**."
 
 ---
@@ -328,7 +328,7 @@ After drawing:
 ---
 
 **Beat 9 — Connection prompt: fractional exponents**
-**SHOW:** Board: Write the power law pattern — x^(1/2) × x^(1/2) = x^(1/2 + 1/2) = x¹ = x. Below: √x × √x = x. Circle both. Write: *x^(1/2) = √x*.
+**SHOW:** Board: Write the power law pattern — x^(1/2) · x^(1/2) = x^(1/2 + 1/2) = x¹ = x. Below: √x · √x = x. Circle both. Write: *x^(1/2) = √x*.
 **SAY:**
 - "From powers — adding exponents when multiplying same base."
 - "x^(1/2) times x^(1/2) = x^1 = x. And √x times √x = x. Same behaviour."
@@ -486,9 +486,9 @@ b = √84 ≈ 9.2 m (to one decimal)
 **SAY:**
 - "Pythagorean triples — three whole-number side lengths that satisfy the theorem exactly."
 - "3-4-5 is the most common. Check: 9 + 16 = 25. Yes."
-- "Multiples of a triple also work. 6-8-10 is 2 × (3-4-5). Check: 36 + 64 = 100. Yes."
+- "Multiples of a triple also work. 6-8-10 is 2 · (3-4-5). Check: 36 + 64 = 100. Yes."
 - "Why memorize these? They appear constantly in applied problems. If you recognize a 5-12-13 triangle, you don't have to solve anything."
-**CUE:** ★ Write: "6, 8, 10 is a **[2]** × (3, 4, 5) triple."
+**CUE:** ★ Write: "6, 8, 10 is a **[2]** · (3, 4, 5) triple."
 
 ---
 
@@ -510,7 +510,7 @@ b = √84 ≈ 9.2 m (to one decimal)
 - "The lake is roughly rectangular: 3.2 km wide, 2.4 km long."
 - "a = 2.4, b = 3.2, c = ?"
 - "c² = 2.4² + 3.2² = 5.76 + 10.24 = 16. c = √16 = 4 km."
-- "Exact answer — a rational number. This works out cleanly because 2.4-3.2-4 is a scaled 3-4-5 triple (×0.8)."
+- "Exact answer — a rational number. This works out cleanly because 2.4-3.2-4 is a scaled 3-4-5 triple (·0.8)."
 **SAY:** "Before the retrieval check — explain this problem: explain step 2 in your own words. What did we do to get 16, and why?"
 **CUE:** ★ Write: "Write your explanation below the problem. One sentence minimum."
 
@@ -527,7 +527,7 @@ b = √84 ≈ 9.2 m (to one decimal)
 
 **Answer guide:**
 1. Legs 5 and 12: c² = 5² + 12² = 25 + 144 = 169. c = √169 = **13**. This is a Pythagorean triple (5-12-13).
-2. Hypotenuse 15, one leg 9: 9² + b² = 15² → 81 + b² = 225 → b² = 144 → b = √144 = **12**. This is a 9-12-15 triple (3-4-5 × 3).
+2. Hypotenuse 15, one leg 9: 9² + b² = 15² → 81 + b² = 225 → b² = 144 → b = √144 = **12**. This is a 9-12-15 triple (3-4-5 · 3).
 3. Check: 7² + 24² = 49 + 576 = 625. 25² = 625. Equal. **Yes, this is a right triangle** (7-24-25 Pythagorean triple).
 4. The student assumed the triangle has a right angle. The Pythagorean theorem only holds for right triangles. Without a 90° angle, there is no guarantee that a² + b² = c².
 5. (Stretch) Let the side length = s. The diagonal is the hypotenuse of a right triangle with both legs equal to s. So s² + s² = 10² → 2s² = 100 → s² = 50 → s = √50 = **5√2 cm** (exact). Approximately 7.1 cm.
@@ -574,7 +574,7 @@ Method 1 (convert to fraction):
 
 Method 2 (think about squaring):
 ```
-0.7 × 0.7 = 0.49 → √0.49 = 0.7
+0.7 · 0.7 = 0.49 → √0.49 = 0.7
 ```
 
 **SAY:**
@@ -582,7 +582,7 @@ Method 2 (think about squaring):
 - "Method 1: convert to a fraction. If the decimal terminates, it becomes a fraction. Then split the root."
 - "Method 2: ask yourself — what decimal, squared, gives me this number?"
 - "Both methods give the same answer. Use whichever is faster for you."
-**CUE:** ★ Write: "Method 1: √0.49 = √(49/100) = **[7]**/**[10]** = **[0.7]**. Method 2: **[0.7]** × **[0.7]** = 0.49, so √0.49 = **[0.7]**."
+**CUE:** ★ Write: "Method 1: √0.49 = √(49/100) = **[7]**/**[10]** = **[0.7]**. Method 2: **[0.7]** · **[0.7]** = 0.49, so √0.49 = **[0.7]**."
 
 ---
 
@@ -619,7 +619,7 @@ Method 2 (think about squaring):
 
 | Expression | Distributes? | Example |
 |---|---|---|
-| √(a × b) | Yes | √(4 × 9) = √4 × √9 = 2 × 3 = 6 |
+| √(a · b) | Yes | √(4 · 9) = √4 · √9 = 2 · 3 = 6 |
 | √(a ÷ b) | Yes | √(36/4) = √36/√4 = 6/2 = 3 |
 | √(a + b) | No | √(9 + 16) ≠ 3 + 4 |
 | √(a − b) | No | √(25 − 9) ≠ 5 − 3 |
@@ -628,16 +628,16 @@ Method 2 (think about squaring):
 - "Roots distribute over multiplication and division — that's the rule from fractions."
 - "Roots do not distribute over addition or subtraction — ever."
 - "Notice the pattern: the two operations that work are the ones that are 'compatible' with exponents. The two that don't are the ones that create the classic student error."
-**CUE:** ★ Write: "√(4 × 9) = √4 × √9 = **[6]**. √(36/4) = √36/√4 = **[3]**."
+**CUE:** ★ Write: "√(4 · 9) = √4 · √9 = **[6]**. √(36/4) = √36/√4 = **[3]**."
 
 ---
 
 **Beat 7 — Connecting square roots to exponents**
 **SHOW:** Board: Write the pattern:
 ```
-x^(1/2) × x^(1/2) = x^(1/2 + 1/2) = x^1 = x
+x^(1/2) · x^(1/2) = x^(1/2 + 1/2) = x^1 = x
 
-But also: √x × √x = x
+But also: √x · √x = x
 
 Therefore: x^(1/2) = √x
 ```
@@ -783,7 +783,7 @@ Quick reference — all fill-in blank answers in section order.
 | b = √___ ≈ ___ m | 84 / 9.2 |
 | 3² + 4² = ___ and 6² = ___ | 25 / 36 |
 | Equal? ___ Is this a right triangle? ___ | No / No |
-| 6, 8, 10 is a ___ × (3, 4, 5) triple | 2 |
+| 6, 8, 10 is a ___ · (3, 4, 5) triple | 2 |
 | c = √(9² + 40²) = √(___ + ___) = √___ = ___ km | 81 / 1600 / 1681 / 41 |
 
 ### Section 4
@@ -792,7 +792,7 @@ Quick reference — all fill-in blank answers in section order.
 |---|---|
 | √(9/16) = √9/√16 = ___/___ | 3/4 |
 | √0.49 = √(49/100) = ___/___ = ___ | 7/10 / 0.7 |
-| ___ × ___ = 0.49, so √0.49 = ___ | 0.7 / 0.7 / 0.7 |
+| ___ · ___ = 0.49, so √0.49 = ___ | 0.7 / 0.7 / 0.7 |
 | √0.25 answer | 0.5 |
 | √(4/9) answer | 2/3 |
 | √1.44 answer | 1.2 |
@@ -800,7 +800,7 @@ Quick reference — all fill-in blank answers in section order.
 | Left side: √(16 + 9) = ___ | 5 |
 | Right side: √16 + √9 = ___ | 7 |
 | Equal? ___ | No |
-| √(4 × 9) = √4 × √9 = ___ | 6 |
+| √(4 · 9) = √4 · √9 = ___ | 6 |
 | √(36/4) = √36/√4 = ___ | 3 |
 | x^(1/2) = ___ | √x |
 | 9^(1/2) = ___ and √9 = ___ | 3 / 3 |

@@ -15,7 +15,7 @@ const partHTML = p => {
   return '';
 };
 // An operation between two parts has a space each side; a leading minus does not.
-const rowHTML = parts => parts.map((p, i) => i && p.s != null && /^[+−×÷]$/.test(String(p.s).trim()) ? ' ' + String(p.s).trim() + ' ' : partHTML(p)).join('');
+const rowHTML = parts => parts.map((p, i) => i && p.s != null && /^[+−×·÷]$/.test(String(p.s).trim()) ? ' ' + String(p.s).trim() + ' ' : partHTML(p)).join('');
 function row(A, cx, y, parts, fs, cls) {
   fs = fs || 34;
   const tw = s => { const e = A.mtx(A.svg, -9999, -9999, s, { 'font-size': fs }); let w = 0; try { w = e.getComputedTextLength ? e.getComputedTextLength() : 0; } catch (x) { /* not rendered yet */ } if (!w) w = String(s).length * fs * .55; if (e.parentNode) e.parentNode.removeChild(e); return w; };
@@ -85,7 +85,7 @@ function boxedLabel(A, x, y, text, col, fs) {
 }
 /* SR1 perfect squares: a square of n tiles has side √n */
 function tileSquare(A, cells, shade, unit, V, o) {
-  // cells × cells grid, shade × shade filled; unit = cells per 1 (for fraction and decimal roots)
+  // cells · cells grid, shade · shade filled; unit = cells per 1 (for fraction and decimal roots)
   o = o || {}; const S = Math.min(320, Math.max(220, 26 * cells)), cs = S / cells, x0 = 320 - S / 2 + (o.dx || 0), y0 = 210 - S / 2;
   const grid = o.grid !== false;
   A.el('rect', { x: x0, y: y0 + S - shade * cs, width: shade * cs, height: shade * cs, fill: C.blue, 'fill-opacity': .3, stroke: C.blue, 'stroke-width': 2.5 }, A.svg);
@@ -110,7 +110,7 @@ function drawPerf3(A, it, V) {
   let hint, res;
   if (it.form === 'sum') { hint = [{ s: String(a2) }, { s: '+' }, { s: String(b2) }, { s: '=' }, { s: String(a2 + b2), col: C.gold }]; res = [{ rt: [{ s: String(a2 + b2) }] }, { s: '=' }, { s: String(it.v) }]; }
   else if (it.form === 'diff') { hint = [{ s: String(a2) }, { s: '−' }, { s: String(b2) }, { s: '=' }, { s: String(a2 - b2), col: C.gold }]; res = [{ rt: [{ s: String(a2 - b2) }] }, { s: '=' }, { s: String(it.v) }]; }
-  else if (it.form === 'expr') { hint = [{ s: (it.k < 0 ? '−' : '') + Math.abs(it.k) }, { s: '×' }, { s: String(it.r), col: C.gold }, { s: it.op }, { s: String(it.j) }]; res = [{ s: '=' }, { s: String(it.v).replace('-', '−') }]; }
+  else if (it.form === 'expr') { hint = [{ s: (it.k < 0 ? '−' : '') + Math.abs(it.k) }, { s: '·' }, { s: String(it.r), col: C.gold }, { s: it.op }, { s: String(it.j) }]; res = [{ s: '=' }, { s: String(it.v).replace('-', '−') }]; }
   else { hint = [{ s: String(it.r), col: C.gold }, { s: it.op }, { s: String(it.s), col: C.gold }]; res = [{ s: '=' }, { s: String(it.v).replace('-', '−') }]; }
   row(A, 320, 230, hint, 34, 'fade');
   if (done(V)) row(A, 320, 340, res.map(p => Object.assign({ col: C.green }, p)), 38, 'fade');
@@ -219,7 +219,7 @@ const T_EST = {
       row(A, 320, 60, estParts(it), 34);
       if (done(V)) {
         A.el('circle', { cx: X(it.x), cy: y, r: 9, fill: C.green, stroke: C.stage, 'stroke-width': 2, class: 'pop' }, A.svg);
-        const w = it.form === 'plus' ? it.k + ' + ' + oneDec(it.x) + ' = ' + estShown(it) : it.form === 'minus' ? it.k + ' − ' + oneDec(it.x) + ' = ' + estShown(it) : '2 × ' + oneDec(it.x) + ' = ' + estShown(it);
+        const w = it.form === 'plus' ? it.k + ' + ' + oneDec(it.x) + ' = ' + estShown(it) : it.form === 'minus' ? it.k + ' − ' + oneDec(it.x) + ' = ' + estShown(it) : '2 · ' + oneDec(it.x) + ' = ' + estShown(it);
         A.mtx(A.svg, 320, 120, w, { 'font-size': 24, fill: C.green, class: 'fade' });
         A.mtx(A.svg, X(it.x), y + 80, '√' + it.n + ' ≈ ' + oneDec(it.x), { 'font-size': 24, fill: C.green, class: 'fade' });
       }
@@ -496,7 +496,7 @@ function drawFD3(A, it, V) {
   if (it.form === 'unred') hint = [{ rt: [{ n: it.p * it.p, d: it.q * it.q }] }];
   else if (it.form === 'mixed') hint = [{ rt: [{ n: it.p * it.p, d: it.q * it.q }] }];
   else if (it.form === 'dec') { const f = fdDecFrac(it); hint = [{ rt: [{ n: f.n, d: f.d }] }]; }
-  else hint = [{ s: String(it.j) }, { s: '×' }, it.kind === 'frac' ? { n: it.p, d: it.q, col: C.gold } : { s: String(Q.val(it.r)), col: C.gold }];
+  else hint = [{ s: String(it.j) }, { s: '·' }, it.kind === 'frac' ? { n: it.p, d: it.q, col: C.gold } : { s: String(Q.val(it.r)), col: C.gold }];
   row(A, 320, 210, hint, 34, 'fade');
   if (done(V)) row(A, 320, 320, fdResult(it).map(p => Object.assign({ col: C.green }, p)), 38, 'fade');
 }

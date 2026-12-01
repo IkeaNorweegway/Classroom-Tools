@@ -10,7 +10,7 @@ comesFrom:
     idea: "The Pythagorean theorem."
 assumed:
   - "The parts of a circle: centre, radius, diameter, chord"
-  - "Diameter = 2 × radius"
+  - "Diameter = 2 · radius"
   - "Angles in a triangle add up to 180°"
   - "A right angle is 90°"
   - "The Pythagorean theorem: a² + b² = c²"

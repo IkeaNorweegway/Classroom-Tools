@@ -60,7 +60,7 @@ function net(A, it, V) {
     const r = it.r, h = it.h, C2 = 2 * Math.PI * r, s = Math.min(480 / C2, 330 / (h + 4 * r)), x0 = 320 - C2 * s / 2, y0 = 210 - (h / 2) * s;
     faceRect(A, x0, y0, C2 * s, h * s, C2 * h, V);
     [y0 - r * s, y0 + h * s + r * s].forEach(cy => { A.el('circle', { cx: 320, cy, r: r * s, fill: C.teal, 'fill-opacity': .14, stroke: C.teal, 'stroke-width': 2, class: 'fade' }, A.svg); lab(A, 320, cy, done(V) ? A1(Math.PI * r * r) : '?', done(V) ? C.green : C.muted, { 'font-size': 16 }); });
-    lab(A, 320, y0 + h * s / 2 + 24, '2πr × h', C.muted, { "font-size": 15 });
+    lab(A, 320, y0 + h * s / 2 + 24, '2πr · h', C.muted, { "font-size": 15 });
   } else {
     const { a, b, c, L } = it, s = Math.min(380 / (a + b + c), 300 / (L + Math.max(a, b))), x0 = 300 - (a + b + c) * s / 2, y0 = 230 - L * s / 2;
     let x = x0; [a, b, c].forEach(w => { faceRect(A, x, y0, w * s, L * s, w * L, V); x += w * s; });
@@ -84,7 +84,7 @@ const T_AREA = {
       if (it.useD) { A.el('line', { x1: 160, x2: 440, y1: 210, y2: 210, stroke: C.gold, 'stroke-width': 3 }, A.svg); lab(A, 300, 192, 'd = ' + 2 * it.r, C.gold); if (hint) lab(A, 370, 236, 'r = ' + it.r, C.yellow, { class: 'fade' }); }
       else { A.el('line', { x1: 300, x2: 440, y1: 210, y2: 210, stroke: C.gold, 'stroke-width': 3 }, A.svg); lab(A, 370, 192, 'r = ' + it.r, C.gold); }
       A.el('circle', { cx: 300, cy: 210, r: 4, fill: C.text }, A.svg);
-      if (hint) lab(A, 600, 380, 'A = π × ' + it.r + ' × ' + it.r + (done(V) ? ' ≈ ' + A1(it.v) : ''), done(V) ? C.green : C.muted, { 'text-anchor': 'end', class: 'fade' });
+      if (hint) lab(A, 600, 380, 'A = π · ' + it.r + ' · ' + it.r + (done(V) ? ' ≈ ' + A1(it.v) : ''), done(V) ? C.green : C.muted, { 'text-anchor': 'end', class: 'fade' });
       return;
     }
     const w = it.shape === 'rect' ? it.l : it.b, h = it.shape === 'rect' ? it.w : it.h, s = Math.min(420 / (w + (it.shape === 'para' ? 3 : 0)), 280 / h), x0 = 300 - w * s / 2, y0 = 210 + h * s / 2;
@@ -96,7 +96,7 @@ const T_AREA = {
     if (it.shape !== 'rect') { const hx = it.shape === 'tri' ? x0 + w * s * .3 : x0 + off; A.el('line', { x1: hx, x2: hx, y1: y0, y2: y0 - h * s, stroke: C.gold, 'stroke-width': 2.5, 'stroke-dasharray': '6 4' }, A.svg); lab(A, hx + 10, y0 - h * s / 2, 'h = ' + h, C.gold, { 'text-anchor': 'start' }); }
     else lab(A, x0 + w * s + 12, y0 - h * s / 2, 'w = ' + h, null, { 'text-anchor': 'start' });
     if (it.shape === 'para') lab(A, x0 + w * s + off / 2 + 14, y0 - h * s / 2, String(it.s), C.muted, { 'text-anchor': 'start' });
-    if (hint) lab(A, 600, 390, { rect: 'l × w', tri: '½ × b × h', para: 'b × h' }[it.shape] + (done(V) ? ' = ' + A1(it.v) : ''), done(V) ? C.green : C.muted, { 'text-anchor': 'end', class: 'fade' });
+    if (hint) lab(A, 600, 390, { rect: 'l · w', tri: '½ · b · h', para: 'b · h' }[it.shape] + (done(V) ? ' = ' + A1(it.v) : ''), done(V) ? C.green : C.muted, { 'text-anchor': 'end', class: 'fade' });
   }
 };
 
@@ -116,7 +116,7 @@ const T_VOL = {
     if (!hint) return;
     const B = it.shape === 'box' ? it.l * it.w : it.shape === 'cyl' ? Math.PI * it.r * it.r : it.a * it.b / 2, h = it.shape === 'tri' ? it.L : it.h;
     lab(A, 40, 40, 'B = ' + (done(V) ? A1(B) : '?'), C.gold, { 'text-anchor': 'start', 'font-size': 24, class: 'fade' });
-    lab(A, 40, 76, 'V = B × ' + h + (done(V) ? ' = ' + A1(it.v) : ''), done(V) ? C.green : C.muted, { 'text-anchor': 'start', 'font-size': 24, class: 'fade' });
+    lab(A, 40, 76, 'V = B · ' + h + (done(V) ? ' = ' + A1(it.v) : ''), done(V) ? C.green : C.muted, { 'text-anchor': 'start', 'font-size': 24, class: 'fade' });
   }
 };
 
@@ -145,7 +145,7 @@ const T_THIRD = {
     lab(A, base[0] - 10, (base[1] + apex[1]) / 2, 'h = ' + it.h, C.yellow, { 'text-anchor': 'end' });
     lab(A, 610, 110, "slant l = " + it.l, C.muted, { "text-anchor": "end", "font-size": 18 });
     if (hint) lab(A, 610, 392, "3 of them fill the dashed shape", C.muted, { "text-anchor": "end", "font-size": 18, class: "fade" });
-    if (hint) lab(A, 40, 40, 'V = ⅓ × B × h' + (done(V) ? ' = ' + A1(it.v) : ''), done(V) ? C.green : C.muted, { 'text-anchor': 'start', 'font-size': 24, class: 'fade' });
+    if (hint) lab(A, 40, 40, 'V = ⅓ · B · h' + (done(V) ? ' = ' + A1(it.v) : ''), done(V) ? C.green : C.muted, { 'text-anchor': 'start', 'font-size': 24, class: 'fade' });
   }
 };
 
@@ -177,7 +177,7 @@ const T_COMP = {
     const b = P(ox, it.H + lift, oz);
     drawBox(A, { l: it.l, w: it.w, h: it.h }, { s, x0: b[0], y0: b[1], col: C.teal, lL: String(it.l), lW: String(it.w), lH: String(it.h) });
     if (hint) { const q = P(ox, it.H + lift, oz); poly(A, [[q[0], q[1]], P(ox + it.l, it.H + lift, oz), P(ox + it.l, it.H + lift, oz + it.w), P(ox, it.H + lift, oz + it.w)], { fill: C.red, 'fill-opacity': .3, stroke: C.red, 'stroke-width': 2, 'stroke-dasharray': '5 4', class: 'fade' }); }
-    if (hint) lab(A, 30, 34, it.s1 + ' + ' + it.s2 + ' − 2 × ' + (it.l * it.w) + (done(V) ? ' = ' + it.v : ''), done(V) ? C.green : C.muted, { 'text-anchor': 'start', 'font-size': 22, class: 'fade' });
+    if (hint) lab(A, 30, 34, it.s1 + ' + ' + it.s2 + ' − 2 · ' + (it.l * it.w) + (done(V) ? ' = ' + it.v : ''), done(V) ? C.green : C.muted, { 'text-anchor': 'start', 'font-size': 22, class: 'fade' });
   }
 };
 

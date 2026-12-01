@@ -34,7 +34,7 @@ Name: _____________________________ Date: _______________
 
 Flip a coin and spin a 4-section spinner (1, 2, 3, 4).
 
-(a) Total outcomes (Fundamental Counting Principle): ___ × ___ = ___
+(a) Total outcomes (Fundamental Counting Principle): ___ · ___ = ___
 
 (b) Complete the tree diagram (first two branches shown):
 
@@ -68,7 +68,7 @@ A bag has 5 yellow and 3 purple balls (8 total). Draw one, record it, replace it
 
 (b) P(yellow on draw 2) = ___ (same — why? _______________________________________________  )
 
-(c) P(yellow on both draws) = ___ × ___ = ___
+(c) P(yellow on both draws) = ___ · ___ = ___
 
 (d) P(purple on both draws) = ___
 
@@ -84,9 +84,9 @@ Same bag (5 yellow, 3 purple). Draw two WITHOUT replacement.
 
 P(yellow on draw 2 | yellow on draw 1) = ___/7
 
-(c) P(yellow then yellow) = (___/8) × (___/7) = ___
+(c) P(yellow then yellow) = (___/8) · (___/7) = ___
 
-(d) P(purple then yellow) = (___/8) × (___/7) = ___
+(d) P(purple then yellow) = (___/8) · (___/7) = ___
 
 **7.** Identify independent or dependent.
 
@@ -127,7 +127,7 @@ At a Calgary school fair, a wheel has 10 equal sections: 4 red, 3 blue, 2 green,
 
 (a) P(red) = ___ &nbsp;&nbsp; P(blue) = ___ &nbsp;&nbsp; P(green) = ___ &nbsp;&nbsp; P(yellow) = ___
 
-(b) You spin twice. P(yellow on both spins) = ___ × ___ = ___
+(b) You spin twice. P(yellow on both spins) = ___ · ___ = ___
 
 (c) You spin twice. P(red on spin 1 AND blue on spin 2) = ___
 

@@ -429,7 +429,7 @@ When you make a prediction, always state:
 
 **Alberta context — Canola yield:**
 
-A farmer collects data on fertilizer applied (kg/hectare) and canola yield (tonnes/hectare). The data ranges from 0–200 kg/hectare. The line of best fit is: yield = 0.015 × fertilizer + 1.2.
+A farmer collects data on fertilizer applied (kg/hectare) and canola yield (tonnes/hectare). The data ranges from 0–200 kg/hectare. The line of best fit is: yield = 0.015 · fertilizer + 1.2.
 
 a) Predict yield for 150 kg/hectare: _______________ Is this interpolation or extrapolation? ___
 

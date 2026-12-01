@@ -42,9 +42,9 @@ const MODEL = (() => {
   function checkExp(it, r) {
     const g = val(r.v); if (Math.abs(g - it.v) <= .5) return { ok: true };
     if (Math.abs(g - it.n * (1 - val(it.p))) <= .5) return { code: 'rest', cue: 'Count the event, not the rest' };
-    if (Math.abs(g - it.n / val(it.p)) <= .5) return { code: 'div', cue: 'Expected = trials × P' };
-    if (g === it.hits) return { code: 'run', cue: 'One run wobbles: use n × P' };
-    return { code: 'other', cue: 'Expected = trials × P' };
+    if (Math.abs(g - it.n / val(it.p)) <= .5) return { code: 'div', cue: 'Expected = trials · P' };
+    if (g === it.hits) return { code: 'run', cue: 'One run wobbles: use n · P' };
+    return { code: 'other', cue: 'Expected = trials · P' };
   }
 
   /* PR2 count the outcomes of two experiments */
@@ -53,10 +53,10 @@ const MODEL = (() => {
   function checkOut(it, r) {
     const g = val(r.v); if (g === it.v) return { ok: true };
     if (g === it.a.n + it.b.n) return { code: 'add', cue: 'Every pair counts: multiply' };
-    return { code: 'other', cue: it.a.n + ' rows × ' + it.b.n + ' columns' };
+    return { code: 'other', cue: it.a.n + ' rows · ' + it.b.n + ' columns' };
   }
 
-  /* PR3 independent: P(A and B) = P(A) × P(B) */
+  /* PR3 independent: P(A and B) = P(A) · P(B) */
   const EVENTS = [{ exp: 'coin', name: 'H', fav: ['H'] }, { exp: 'die', name: 'even', fav: ['2', '4', '6'] }, { exp: 'die', name: '6', fav: ['6'] }, { exp: 'die', name: 'more than 4', fav: ['5', '6'] }, { exp: 'spin4', name: '1', fav: ['1'] }, { exp: 'spin3', name: 'B', fav: ['B'] }, { exp: 'spin5', name: 'a vowel', fav: ['A', 'E'] }];
   function genAnd() {
     const e1 = pick(EVENTS); let e2; do { e2 = pick(EVENTS); } while (e2.exp === e1.exp && e2.name === e1.name);
@@ -67,8 +67,8 @@ const MODEL = (() => {
   function checkAnd(it, r) {
     const g = r.v; if (eq(g, it.v)) return { ok: true };
     if (eq(g, add(it.p1, it.p2))) return { code: 'add', cue: 'And: multiply' };
-    if (eq(g, q(it.e1.fav.length * it.e2.fav.length, it.a.n + it.b.n))) return { code: 'addtot', cue: 'Total outcomes: ' + it.a.n + ' × ' + it.b.n };
-    return { code: 'other', cue: 'P(A) × P(B)' };
+    if (eq(g, q(it.e1.fav.length * it.e2.fav.length, it.a.n + it.b.n))) return { code: 'addtot', cue: 'Total outcomes: ' + it.a.n + ' · ' + it.b.n };
+    return { code: 'other', cue: 'P(A) · P(B)' };
   }
 
   /* PR4 two draws without replacement */
@@ -83,7 +83,7 @@ const MODEL = (() => {
     if (eq(g, q(it.f1 * f2w, it.n * it.n))) return { code: 'rep', cue: 'One is gone: the bag shrinks' };
     if (eq(g, q(it.f1 * it.f2, it.n * it.n))) return { code: 'total', cue: 'One fewer in total too' };
     if (eq(g, add(q(it.f1, it.n), q(it.f2, it.n - 1)))) return { code: 'add', cue: 'First and second: multiply' };
-    return { code: 'other', cue: 'First draw × second draw' };
+    return { code: 'other', cue: 'First draw · second draw' };
   }
 
   /* PR3/PR4 does the chance change? */

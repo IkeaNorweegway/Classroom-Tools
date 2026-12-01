@@ -84,7 +84,7 @@ UNITS = [
         'key_rule_html': '''
           <p class="rule-note">Distribute the negative sign to <strong>every</strong> term in the second bracket, then collect like terms.</p>
           <p class="formula">(a &minus; b) &minus; (c &minus; d) = a &minus; b &minus; c + d</p>
-          <p class="rule-note">Multiplying binomials: every term in the first bracket &times; every term in the second (4 partial products &mdash; use the area model).</p>
+          <p class="rule-note">Multiplying binomials: every term in the first bracket &middot; every term in the second (4 partial products &mdash; use the area model).</p>
         ''',
         'example_title': 'Find: (4x&sup2; + 3x &minus; 1) &minus; (2x&sup2; &minus; x + 6)',
         'example_html': '''
@@ -94,7 +94,7 @@ UNITS = [
         ''',
         'mistakes': [
             ('(x + 2)(x + 3) = x&sup2; + 6', 'Needs 4 partial products: x&sup2; + 5x + 6'),
-            ('x &times; x = 2x', 'x &times; x = <strong>x&sup2;</strong>'),
+            ('x &middot; x = 2x', 'x &middot; x = <strong>x&sup2;</strong>'),
             ('&minus;(2x&sup2; &minus; x) = &minus;2x&sup2; &minus; x', 'Flip <strong>all</strong> the signs: &minus;2x&sup2; + x'),
         ],
     },
@@ -166,8 +166,8 @@ UNITS = [
         'example_title': '&#9651;ABC ~ &#9651;DEF &nbsp; AB=6, BC=9, AC=12, DE=4',
         'example_html': '''
           <p>Scale factor = DE &divide; AB = 4/6 = <strong>2/3</strong></p>
-          <p>EF = 9 &times; 2/3 = <strong>6</strong></p>
-          <p>DF = 12 &times; 2/3 = <strong>8</strong></p>
+          <p>EF = 9 &middot; 2/3 = <strong>6</strong></p>
+          <p>DF = 12 &middot; 2/3 = <strong>8</strong></p>
         ''',
         'mistakes': [
             ('"Similar means congruent"', 'Similar means proportional &mdash; <strong>not</strong> equal in size'),
@@ -184,7 +184,7 @@ UNITS = [
         'big_idea': 'Exponent laws are shortcuts for counting repeated multiplication &mdash; <strong>add</strong> exponents when multiplying, <strong>subtract</strong> when dividing.',
         'key_rule_label': 'The Three Laws You Use Most',
         'key_rule_html': '''
-          <p class="formula">a<sup>m</sup> &times; a<sup>n</sup> = a<sup>m+n</sup></p>
+          <p class="formula">a<sup>m</sup> &middot; a<sup>n</sup> = a<sup>m+n</sup></p>
           <p class="formula">a<sup>m</sup> &divide; a<sup>n</sup> = a<sup>m&minus;n</sup></p>
           <p class="formula">(a<sup>m</sup>)<sup>n</sup> = a<sup>mn</sup></p>
           <p class="rule-note">Negative exponent = reciprocal: &nbsp; a<sup>&minus;n</sup> = 1/a<sup>n</sup></p>
@@ -211,7 +211,7 @@ UNITS = [
         'key_rule_html': '''
           <p class="rule-note">Adding/subtracting: find the LCD, then add or subtract <strong>numerators only</strong>.</p>
           <p class="rule-note">Dividing: multiply by the <strong>reciprocal</strong> of the divisor.</p>
-          <p class="rule-note">Sign rule: negative &times; negative = <strong>positive</strong></p>
+          <p class="rule-note">Sign rule: negative &middot; negative = <strong>positive</strong></p>
         ''',
         'example_title': 'Find: &minus;3/4 + 5/6',
         'example_html': '''
@@ -236,7 +236,7 @@ UNITS = [
         'key_rule_html': '''
           <p class="formula">a&sup2; + b&sup2; = c&sup2;</p>
           <p class="rule-note">c = hypotenuse (opposite the right angle, always the longest side)</p>
-          <p class="rule-note">&radic;(a &times; b) = &radic;a &times; &radic;b &nbsp; &#10003; &nbsp;&nbsp;&nbsp; &radic;(a + b) &ne; &radic;a + &radic;b &nbsp; &#10007;</p>
+          <p class="rule-note">&radic;(a &middot; b) = &radic;a &middot; &radic;b &nbsp; &#10003; &nbsp;&nbsp;&nbsp; &radic;(a + b) &ne; &radic;a + &radic;b &nbsp; &#10007;</p>
         ''',
         'example_title': 'Right triangle: legs 7 cm and 24 cm',
         'example_html': '''
@@ -260,14 +260,14 @@ UNITS = [
         'key_rule_label': 'Independent vs. Dependent',
         'key_rule_html': '''
           <p class="formula">P(A) = favourable &divide; total</p>
-          <p class="rule-note">Independent: &nbsp; P(A and B) = P(A) &times; P(B)</p>
+          <p class="rule-note">Independent: &nbsp; P(A and B) = P(A) &middot; P(B)</p>
           <p class="rule-note">Dependent: recalculate the total <strong>after each draw</strong></p>
         ''',
         'example_title': 'Bag: 3 red, 5 blue &mdash; draw twice, no replacement',
         'example_html': '''
           <p>P(red on draw 1) = 3/8</p>
           <p>After removing 1 red: 2 red left, 7 total left</p>
-          <p>P(red then red) = 3/8 &times; 2/7 = <strong>3/28</strong></p>
+          <p>P(red then red) = 3/8 &middot; 2/7 = <strong>3/28</strong></p>
         ''',
         'mistakes': [
             ('Gambler\'s fallacy &mdash; "heads is due"', 'Every independent event starts fresh'),

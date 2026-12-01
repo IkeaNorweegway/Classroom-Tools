@@ -90,7 +90,7 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 > c² = 100
 > **c = 10 cm**
 
-*(3-4-5 triple × 2 — recognizing this saves work)*
+*(3-4-5 triple · 2 — recognizing this saves work)*
 
 **(b) Hypotenuse 17 m, leg 8 m — find other leg**
 
@@ -152,7 +152,7 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 **(b) Rational or irrational?**
 
-> **Rational** — √10000 = 100, a whole number (60-80-100 is a 3-4-5 triple × 20)
+> **Rational** — √10000 = 100, a whole number (60-80-100 is a 3-4-5 triple · 20)
 
 ---
 

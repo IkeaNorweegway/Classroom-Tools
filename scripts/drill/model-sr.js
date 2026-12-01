@@ -430,7 +430,7 @@ const MODEL = (() => {
         if (eq(g, q(it.p * it.p, it.q))) return { code: 'bottom', cue: 'Root the top too' };
         return { code: 'other', cue: 'Root the top, root the bottom' };
       }
-      if (eq(g, q(it.k, 100)) || eq(g, q(it.k, 1000))) return { code: 'place', cue: (it.k / 10) + ' × ' + (it.k / 10) + ' = ' + it.d };
+      if (eq(g, q(it.k, 100)) || eq(g, q(it.k, 1000))) return { code: 'place', cue: (it.k / 10) + ' · ' + (it.k / 10) + ' = ' + it.d };
       if (Math.abs(val(g) - it.d / 2) < 1e-9) return { code: 'half', cue: '√ is not half' };
       return { code: 'other', cue: 'Which decimal times itself?' };
     }

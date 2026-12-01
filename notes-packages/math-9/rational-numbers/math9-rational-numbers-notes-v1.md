@@ -255,20 +255,20 @@ Temperature = −7.5 + _______________ = _______________°C
 
 ### Guided Notes
 
-**To multiply fractions:** Multiply _______________ × _______________ and multiply _______________ × _______________.
+**To multiply fractions:** Multiply _______________ · _______________ and multiply _______________ · _______________.
 
 You do NOT need a common denominator for multiplication.
 
-> (a/b) × (c/d) = ___/___
+> (a/b) · (c/d) = ___/___
 
 **Sign rules for multiplication:**
 
 | Signs of the two factors | Sign of the product |
 |---|---|
-| Positive × Positive | |
-| Negative × Negative | |
-| Positive × Negative | |
-| Negative × Positive | |
+| Positive · Positive | |
+| Negative · Negative | |
+| Positive · Negative | |
+| Negative · Positive | |
 
 **Quick rule:** Count the negatives. If there is an _______________ number of negative factors, the product is negative.
 
@@ -276,13 +276,13 @@ You do NOT need a common denominator for multiplication.
 
 **Worked Example 1 — Two fractions:**
 
-(−3/5) × (2/7)
+(−3/5) · (2/7)
 
-> Numerators: ___ × ___ = ___
+> Numerators: ___ · ___ = ___
 >
-> Denominators: ___ × ___ = ___
+> Denominators: ___ · ___ = ___
 >
-> Sign: ___ × ___ = ___
+> Sign: ___ · ___ = ___
 >
 > Result: ___
 
@@ -294,14 +294,14 @@ _______________________________________________
 
 **Cross-cancellation — simplify BEFORE you multiply:**
 
-(8/15) × (5/4)
+(8/15) · (5/4)
 
 > Step 1: Can any numerator and denominator share a common factor?
 > 8 and 4 share factor ___; 5 and 15 share factor ___.
 >
 > Reduce: 8/4 = ___ and 5/15 = ___
 >
-> Now multiply: (___/___) × (___/___) = ___
+> Now multiply: (___/___) · (___/___) = ___
 
 **Explain:** Why does cross-cancelling before multiplying give the same answer as multiplying then reducing? Which is easier?
 
@@ -312,17 +312,17 @@ _______________________________________________
 
 **Worked Example 2 — Multiplying a fraction by an integer:**
 
-(−3/4) × 8
+(−3/4) · 8
 
 > Rewrite 8 as ___/1
 >
-> (−3/4) × (8/1) = −___/4 = ___
+> (−3/4) · (8/1) = −___/4 = ___
 
 ---
 
 > **MISCONCEPTION: Cross-cancelling goes across the multiplication sign, not across a fraction bar**
 >
-> Wrong idea: In (3/8) × (4/9), a student cancels the 3 and 9 "because they look diagonal."
+> Wrong idea: In (3/8) · (4/9), a student cancels the 3 and 9 "because they look diagonal."
 >
 > Why it fails: Cross-cancelling works between a numerator and a denominator that share a factor — it is the same as dividing both the top and bottom of the eventual answer by the same number. The 3 in the numerator of 3/8 and the 9 in the denominator of 4/9 are on opposite sides of the multiplication sign, so this is valid. But you cannot cancel a numerator with a numerator, or a denominator with a denominator.
 >
@@ -333,19 +333,19 @@ _______________________________________________
 **Alberta context — Pipeline flow rate:**
 A pipeline carries −5/6 of its designed capacity per hour (negative because flow is below target). Over 3/4 of a day, what total fraction of designed capacity does it deliver?
 
-(−5/6) × (3/4) = ___
+(−5/6) · (3/4) = ___
 
 ### Retrieval Check — Section 3 *(Close your notes)*
 
-1. Find: (−2/3) × (−3/4)
+1. Find: (−2/3) · (−3/4)
 
-2. Find: (5/6) × (−9/10). Use cross-cancellation.
+2. Find: (5/6) · (−9/10). Use cross-cancellation.
 
-3. Find: (−3) × (−2/5)
+3. Find: (−3) · (−2/5)
 
-4. A student evaluates (−2/3) × (−4/5) and gets −8/15. What error did they make?
+4. A student evaluates (−2/3) · (−4/5) and gets −8/15. What error did they make?
 
-5. *(Stretch)* Find: (−3/4)³. Hint: this means (−3/4) × (−3/4) × (−3/4).
+5. *(Stretch)* Find: (−3/4)³. Hint: this means (−3/4) · (−3/4) · (−3/4).
 
 **Self-check:** ☐ I could teach it &nbsp;&nbsp; ☐ Getting there &nbsp;&nbsp; ☐ Not yet
 
@@ -367,7 +367,7 @@ A pipeline carries −5/6 of its designed capacity per hour (negative because fl
 
 **The big idea:** Dividing by a number is the same as _______________ by its reciprocal.
 
-a ÷ (b/c) = a × ___/___
+a ÷ (b/c) = a · ___/___
 
 **The reciprocal of a/b is ___/___.**
 
@@ -390,7 +390,7 @@ To find a reciprocal: flip the fraction (swap numerator and denominator).
 >
 > Example: 6 ÷ (1/2) = 12. There are 12 half-pieces in 6 whole pieces.
 >
-> Think of it as: 6 ÷ (1/2) = 6 × 2 = 12. Dividing by 1/2 is multiplying by 2.
+> Think of it as: 6 ÷ (1/2) = 6 · 2 = 12. Dividing by 1/2 is multiplying by 2.
 >
 > Test it: Does 6 ÷ (1/3) give something bigger or smaller than 6? ___ Calculate it: ___
 
@@ -401,7 +401,7 @@ To find a reciprocal: flip the fraction (swap numerator and denominator).
 (−3/4) ÷ (2/5)
 
 > Step 1: Rewrite as multiplication by the reciprocal:
-> (−3/4) × (_____) = ___
+> (−3/4) · (_____) = ___
 
 **Explain Step 1:** How do you find the reciprocal of 2/5? Why does multiplying by the reciprocal give the same result as dividing?
 
@@ -416,7 +416,7 @@ _______________________________________________
 
 > Step 1: Convert to improper fraction: 2½ = ___/2
 >
-> Step 2: Rewrite as multiplication: (___/2) × (−___/3) = ___
+> Step 2: Rewrite as multiplication: (___/2) · (−___/3) = ___
 >
 > Sign: ___ &nbsp;&nbsp; Result: ___
 
@@ -426,18 +426,18 @@ _______________________________________________
 
 (2/3) ÷ (4/5) means: "what number times 4/5 equals 2/3?"
 
-Let the answer be n. Then: n × (4/5) = 2/3.
+Let the answer be n. Then: n · (4/5) = 2/3.
 
-Solving: n = 2/3 ÷ 4/5 = (2/3) × (5/4) = ___.
+Solving: n = 2/3 ÷ 4/5 = (2/3) · (5/4) = ___.
 
-Check: ___ × (4/5) = (10/12) × (4/5) = 40/60 = 2/3 ✓
+Check: ___ · (4/5) = (10/12) · (4/5) = 40/60 = 2/3 ✓
 
 ---
 
 **Alberta context — Fair share:**
 Three families in Edmonton are splitting 2/3 of a shared lot of firewood equally. What fraction does each family receive?
 
-(2/3) ÷ 3 = (2/3) × ___ = ___
+(2/3) ÷ 3 = (2/3) · ___ = ___
 
 Each family receives ___ of the total firewood.
 
@@ -497,7 +497,7 @@ BEDMAS applies to rational numbers without exception.
 >
 > **E:** (1/4)² = ___
 >
-> **D:** ___ ÷ (−1/4) = ___ × (−4) = ___
+> **D:** ___ ÷ (−1/4) = ___ · (−4) = ___
 
 **Explain the B step:** Why do we handle the bracket before squaring? What would go wrong if you applied the exponent first?
 
@@ -508,15 +508,15 @@ _______________________________________________
 
 **Common sequence error:**
 
-Evaluate: 1/2 + 3/4 × (−2/3)
+Evaluate: 1/2 + 3/4 · (−2/3)
 
-> Wrong approach: A student adds first: (1/2 + 3/4) × (−2/3)
+> Wrong approach: A student adds first: (1/2 + 3/4) · (−2/3)
 >
 > This gives: _______
 >
 > Correct approach — multiplication first:
 >
-> 3/4 × (−2/3) = ___ &nbsp;&nbsp; Then 1/2 + ___ = ___
+> 3/4 · (−2/3) = ___ &nbsp;&nbsp; Then 1/2 + ___ = ___
 
 **Sign traps with exponents:**
 
@@ -524,7 +524,7 @@ Evaluate: 1/2 + 3/4 × (−2/3)
 
 > −(3/4)² = −(___ ) = ___
 >
-> (−3/4)² = (−3/4) × (−3/4) = ___
+> (−3/4)² = (−3/4) · (−3/4) = ___
 
 These are different. Which answer is negative and why?
 
@@ -536,20 +536,20 @@ _______________________________________________
 
 | Expression | First step | Answer |
 |---|---|---|
-| 3/4 × (−2/3) + 1/2 | | |
+| 3/4 · (−2/3) + 1/2 | | |
 | (1/3 + 1/6) ÷ (−1/2) | | |
 | −(−2/3)² | | |
 | 1/2 ÷ 1/4 − 3/2 | | |
 
 ### Retrieval Check — Section 5 *(Close your notes)*
 
-1. Evaluate: (−3/4 + 1/2) × (−8/3)
+1. Evaluate: (−3/4 + 1/2) · (−8/3)
 
 2. Evaluate: 2/3 ÷ (1/3)² — careful with the exponent step.
 
-3. Evaluate: (−1/2)³ + 3/4 × (−2/3)
+3. Evaluate: (−1/2)³ + 3/4 · (−2/3)
 
-4. A student evaluates 1/2 + 3/4 × (−2) as −5/4. Show where they went wrong and give the correct answer.
+4. A student evaluates 1/2 + 3/4 · (−2) as −5/4. Show where they went wrong and give the correct answer.
 
 5. *(Stretch)* Evaluate: (1/3 − 2/3)² ÷ (−1/9) + (−1/2)²
 
@@ -584,7 +584,7 @@ _______________________________________________
 
 **Part B — Practise from memory**
 
-Evaluate: (−3/4 + 1/2) ÷ (−5/6) × (−2/5)
+Evaluate: (−3/4 + 1/2) ÷ (−5/6) · (−2/5)
 
 Show each step and name the operation:
 

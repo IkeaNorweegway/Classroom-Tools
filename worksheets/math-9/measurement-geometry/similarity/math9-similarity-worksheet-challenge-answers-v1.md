@@ -60,8 +60,8 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 **(b) Missing sides:**
 
-> VW = ST × 7/5 = 15 × 7/5 = **21**
-> UW = RT × 7/5 = 20 × 7/5 = **28**
+> VW = ST · 7/5 = 15 · 7/5 = **21**
+> UW = RT · 7/5 = 20 · 7/5 = **28**
 
 **(c) Angles:**
 
@@ -130,7 +130,7 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 **(a) Corresponding dimensions in △XYZ:**
 
-> XY = 4 × 3 = **12 cm** | Corresponding height = 3 × 3 = **9 cm**
+> XY = 4 · 3 = **12 cm** | Corresponding height = 3 · 3 = **9 cm**
 
 **(b) Areas:**
 
@@ -143,7 +143,7 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 **(d) Why areas scale by k²:**
 
-> Area = ½ × base × height. Both the base and the height scale by k (each is a linear measurement). So area = ½ × (k×base) × (k×height) = k² × (½ × base × height) = k² × original area. Linear dimensions → ×k. Area (2D) → ×k².
+> Area = ½ · base · height. Both the base and the height scale by k (each is a linear measurement). So area = ½ · (k·base) · (k·height) = k² · (½ · base · height) = k² · original area. Linear dimensions → ×k. Area (2D) → ×k².
 
 ---
 
@@ -155,8 +155,8 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 **(b) Real room dimensions:**
 
-> 1.2 cm × 200 = 240 cm = **2.4 m**
-> 0.8 cm × 200 = 160 cm = **1.6 m**
+> 1.2 cm · 200 = 240 cm = **2.4 m**
+> 0.8 cm · 200 = 160 cm = **1.6 m**
 
 **(c) Surface area scale factor:**
 

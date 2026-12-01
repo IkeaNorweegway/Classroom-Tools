@@ -133,8 +133,8 @@ function svgCoordinateGrid(points, xRange, yRange) {
 // ─── GENERATORS: 1. Rational Numbers ───
 function genMultTables() {
   const a = randInt(2, 12), b = randInt(2, 12);
-  return { question: `What is ${a} × ${b}?`, answer: `${a * b}`,
-    solution: `${a} × ${b} = ${a * b}`,
+  return { question: `What is ${a} · ${b}?`, answer: `${a * b}`,
+    solution: `${a} · ${b} = ${a * b}`,
     hint: `Think of ${a} groups of ${b}.`,
     accept: i => parseInt(i) === a * b };
 }
@@ -154,7 +154,7 @@ function genEquivFraction() {
   const n = randInt(1, 8), d = randInt(n + 1, 12), m = randInt(2, 5);
   return { question: `Find an equivalent fraction to ${n}/${d} with denominator ${d * m}.`,
     answer: `${n * m}/${d * m}`,
-    solution: `${n}/${d} — multiply top and bottom by ${m}\n${n} × ${m} = ${n * m}\n${d} × ${m} = ${d * m}\nAnswer: ${n * m}/${d * m}`,
+    solution: `${n}/${d} — multiply top and bottom by ${m}\n${n} · ${m} = ${n * m}\n${d} · ${m} = ${d * m}\nAnswer: ${n * m}/${d * m}`,
     hint: `What did you multiply ${d} by to get ${d * m}? Do the same to the numerator.`,
     accept: i => i.replace(/\s/g, '') === `${n * m}/${d * m}` };
 }
@@ -174,7 +174,7 @@ function genDecFracPercent() {
     solution: `${dec} as a fraction:\n${dec} = ${frac}`, hint: `Think about place value — what is ${dec} out of 1?`,
     accept: i => i.replace(/\s/g,'') === frac };
   if (mode === 1) return { question: `Convert ${frac} to a percent.`, answer: pct,
-    solution: `${frac} as a percent:\nDivide: ${frac} = ${dec}\n${dec} × 100 = ${pct}`, hint: `First convert to a decimal, then multiply by 100.`,
+    solution: `${frac} as a percent:\nDivide: ${frac} = ${dec}\n${dec} · 100 = ${pct}`, hint: `First convert to a decimal, then multiply by 100.`,
     accept: i => i.replace(/\s/g,'').replace('%','') === pct.replace('%','') };
   return { question: `Convert ${pct} to a decimal.`, answer: `${dec}`,
     solution: `${pct} as a decimal:\n${pct} ÷ 100 = ${dec}`, hint: `Divide by 100 — move the decimal two places left.`,
@@ -197,9 +197,9 @@ function genOrderIntegers() {
 // ─── TEXTBOOK QUESTION POOLS (from MMS9 Practice Tests) ───
 const TEXTBOOK = {
   'powers-exponents': [
-    { question: 'Write as a product or quotient of powers: (3 × 4)³', answer: '3³ × 4³',
-      solution: '(3 × 4)³\n= 3³ × 4³\nPower of a product: (ab)ⁿ = aⁿ × bⁿ',
-      accept: i => i.replace(/\s/g,'').replace(/\*/g,'×').includes('3³×4³') || i.replace(/\s/g,'').includes('3^3*4^3') },
+    { question: 'Write as a product or quotient of powers: (3 · 4)³', answer: '3³ · 4³',
+      solution: '(3 · 4)³\n= 3³ · 4³\nPower of a product: (ab)ⁿ = aⁿ · bⁿ',
+      accept: i => i.replace(/\s/g,'').replace(/[*×x·⋅•]/g,'·').includes('3³·4³') || i.replace(/\s/g,'').includes('3^3*4^3') },
     { question: 'Simplify: −(2³)³', answer: '-512',
       solution: '−(2³)³\n= −(8)³\n= −(512)\n= −512',
       accept: i => parseInt(i) === -512 },
@@ -207,10 +207,10 @@ const TEXTBOOK = {
       solution: '(6²)⁰\nAny non-zero number to the power 0 is 1.\n= 1',
       accept: i => parseInt(i) === 1 },
     { question: 'Simplify: [(-5)²]³', answer: '15625',
-      solution: '[(-5)²]³\n= [25]³\n= 25 × 25 × 25\n= 15625',
+      solution: '[(-5)²]³\n= [25]³\n= 25 · 25 · 25\n= 15625',
       accept: i => parseInt(i) === 15625 },
-    { question: 'Simplify then evaluate: [(−3) × (−2)]⁴', answer: '1296',
-      solution: '[(−3) × (−2)]⁴\n= [6]⁴\n= 6 × 6 × 6 × 6\n= 1296',
+    { question: 'Simplify then evaluate: [(−3) · (−2)]⁴', answer: '1296',
+      solution: '[(−3) · (−2)]⁴\n= [6]⁴\n= 6 · 6 · 6 · 6\n= 1296',
       accept: i => parseInt(i) === 1296 },
     { question: 'Simplify then evaluate: (½)⁵', answer: '1/32',
       solution: '(½)⁵\n= 1⁵/2⁵\n= 1/32',
@@ -219,10 +219,10 @@ const TEXTBOOK = {
       solution: '(6⁰)⁴\n= (1)⁴\n= 1',
       accept: i => parseInt(i) === 1 },
     { question: 'Simplify then evaluate: [(−3)²]³', answer: '729',
-      solution: '[(−3)²]³\n= [9]³\n= 9 × 9 × 9\n= 729',
+      solution: '[(−3)²]³\n= [9]³\n= 9 · 9 · 9\n= 729',
       accept: i => parseInt(i) === 729 },
-    { question: 'Identify the correct answer for (2³ + 4)² × (−10)³ ÷ (5 + 5)².\na) −240   b) −1440   c) 1440   d) −28 825\nType the letter.', answer: 'b',
-      solution: '(2³ + 4)² × (−10)³ ÷ (5+5)²\n= (8+4)² × (−1000) ÷ 100\n= 144 × (−1000) ÷ 100\n= −144000 ÷ 100\n= −1440\nAnswer: b) −1440',
+    { question: 'Identify the correct answer for (2³ + 4)² · (−10)³ ÷ (5 + 5)².\na) −240   b) −1440   c) 1440   d) −28 825\nType the letter.', answer: 'b',
+      solution: '(2³ + 4)² · (−10)³ ÷ (5+5)²\n= (8+4)² · (−1000) ÷ 100\n= 144 · (−1000) ÷ 100\n= −144000 ÷ 100\n= −1440\nAnswer: b) −1440',
       accept: i => i.trim().toLowerCase().replace(/[^a-d]/g,'') === 'b' },
   ],
   'rational-numbers': [
@@ -233,19 +233,19 @@ const TEXTBOOK = {
       solution: '4/5 + (−3/10)\n= 8/10 + (−3/10)\n= 8/10 − 3/10\n= 5/10\n= 1/2',
       accept: i => { const c=i.replace(/\s/g,''); return c==='1/2'||c==='0.5'||c==='5/10'; } },
     { question: 'Evaluate: (−3.2)(−0.5)', answer: '1.6',
-      solution: '(−3.2)(−0.5)\nNegative × negative = positive\n3.2 × 0.5 = 1.6',
+      solution: '(−3.2)(−0.5)\nNegative · negative = positive\n3.2 · 0.5 = 1.6',
       accept: i => Math.abs(parseFloat(i) - 1.6) < 0.01 },
     { question: 'Evaluate: (−3/4) ÷ (1/3)', answer: '-9/4',
-      solution: '(−3/4) ÷ (1/3)\n= (−3/4) × (3/1)\n= −9/4\n= −2.25',
+      solution: '(−3/4) ÷ (1/3)\n= (−3/4) · (3/1)\n= −9/4\n= −2.25',
       accept: i => { const c=i.replace(/\s/g,''); return c==='-9/4'||c==='-2.25'||c==='-2¼'; } },
     { question: 'Evaluate: (−56.8)(−14.5)', answer: '823.6',
-      solution: '(−56.8)(−14.5)\nNegative × negative = positive\n56.8 × 14.5 = 823.6',
+      solution: '(−56.8)(−14.5)\nNegative · negative = positive\n56.8 · 14.5 = 823.6',
       accept: i => Math.abs(parseFloat(i) - 823.6) < 0.1 },
     { question: 'Evaluate: 45.8 ÷ (−12.2)', answer: '-3.75...',
       solution: '45.8 ÷ (−12.2)\nPositive ÷ negative = negative\n45.8 ÷ 12.2 ≈ 3.754...\n≈ −3.75',
       accept: i => Math.abs(parseFloat(i) - (-3.7540983)) < 0.05 },
-    { question: 'Evaluate using order of operations:\n−3.1 + 4.5 × (−2.9) − 7.2 ÷ (−3)', answer: '-13.75',
-      solution: '−3.1 + 4.5 × (−2.9) − 7.2 ÷ (−3)\n= −3.1 + (−13.05) − (−2.4)\n= −3.1 − 13.05 + 2.4\n= −13.75',
+    { question: 'Evaluate using order of operations:\n−3.1 + 4.5 · (−2.9) − 7.2 ÷ (−3)', answer: '-13.75',
+      solution: '−3.1 + 4.5 · (−2.9) − 7.2 ÷ (−3)\n= −3.1 + (−13.05) − (−2.4)\n= −3.1 − 13.05 + 2.4\n= −13.75',
       accept: i => Math.abs(parseFloat(i) - (-13.75)) < 0.1 },
   ],
   'polynomials': [
@@ -262,7 +262,7 @@ const TEXTBOOK = {
       solution: '(7y² + y) − (3y − y²)\n= 7y² + y − 3y + y²\n= 8y² − 2y',
       accept: i => { const c=i.replace(/\s/g,'').toLowerCase(); return c==='8y²-2y'||c==='8y^2-2y'||c==='8y²−2y'; } },
     { question: 'Multiply: 25m(3m − 2)', answer: '75m² − 50m',
-      solution: '25m(3m − 2)\n= 25m × 3m − 25m × 2\n= 75m² − 50m',
+      solution: '25m(3m − 2)\n= 25m · 3m − 25m · 2\n= 75m² − 50m',
       accept: i => { const c=i.replace(/\s/g,'').toLowerCase(); return c==='75m²-50m'||c==='75m^2-50m'||c==='75m²−50m'; } },
     { question: 'Multiply: −5(3v² − 2v − 1)', answer: '−15v² + 10v + 5',
       solution: '−5(3v² − 2v − 1)\n= −5(3v²) − 5(−2v) − 5(−1)\n= −15v² + 10v + 5',
@@ -279,7 +279,7 @@ const TEXTBOOK = {
       solution: 'The L-shape perimeter:\nTop: (d+3)\nRight side down: 6\nBottom right: (d+3) − d = 3? No — the bottom goes the full width.\nPerimeter = d + 2 + (d+3) + 6 + bottom pieces\nBottom = d + (d+3) = ? Actually trace around:\nTop: d+3, Right: 6, Bottom-right going left, Step up: 6−2=4, Step left to notch, Top of notch: d, Down notch: 2, Left bottom.\nP = d + 2 + (d+3) + 6 + ? Let\'s measure: all outer edges.\nP = (d+3) + 6 + bottom + (6−2) + d + 2 = 2d + 3 + 6 + bottom + 4 + 2\nWith the step: P = 4d + 18 (when properly traced)',
       accept: i => { const c=i.replace(/\s/g,'').toLowerCase(); return c==='4d+18'||c==='18+4d'; } },
     { question: 'A rectangle has dimensions 5s and 3s + 8. What is the area?', answer: '15s² + 40s',
-      solution: 'Area = length × width\n= 5s(3s + 8)\n= 5s(3s) + 5s(8)\n= 15s² + 40s',
+      solution: 'Area = length · width\n= 5s(3s + 8)\n= 5s(3s) + 5s(8)\n= 15s² + 40s',
       accept: i => { const c=i.replace(/\s/g,'').toLowerCase(); return c==='15s²+40s'||c==='15s^2+40s'; } },
     { question: 'A rectangle has dimensions 5s and 3s + 8. What is the perimeter?', answer: '16s + 16',
       solution: 'Perimeter = 2(length + width)\n= 2(5s + 3s + 8)\n= 2(8s + 8)\n= 16s + 16',
@@ -289,7 +289,7 @@ const TEXTBOOK = {
     { question: 'A garden shed is built against a garage wall. See the diagram. What is the surface area of the shed, not including the door, window, and garage wall?',
       image: 'img/u1-shed.png',
       answer: '40.75',
-      solution: 'Back wall (against garage): not painted\nFront wall: 4.0 × 2.0 = 8.0 m², minus door (2.0) and window (1.0) = 5.0 m²\nTwo side walls: each is a trapezoid with heights 3.0 and 2.0, width 3.5\n= ½(3.0+2.0)(3.5) = 8.75 m² each = 17.5 m²\nRoof: slant height = √(1.0² + 3.5²) ≈ 3.64 m, roof area ≈ 4.0 × 3.64 ≈ 14.56 m²\nFloor: not counted\nTotal ≈ 5.0 + 17.5 + 14.56 ≈ 37.1 m²',
+      solution: 'Back wall (against garage): not painted\nFront wall: 4.0 · 2.0 = 8.0 m², minus door (2.0) and window (1.0) = 5.0 m²\nTwo side walls: each is a trapezoid with heights 3.0 and 2.0, width 3.5\n= ½(3.0+2.0)(3.5) = 8.75 m² each = 17.5 m²\nRoof: slant height = √(1.0² + 3.5²) ≈ 3.64 m, roof area ≈ 4.0 · 3.64 ≈ 14.56 m²\nFloor: not counted\nTotal ≈ 5.0 + 17.5 + 14.56 ≈ 37.1 m²',
       accept: i => Math.abs(parseFloat(i) - 37.1) < 5 },
   ],
   'linear-equations': [
@@ -297,7 +297,7 @@ const TEXTBOOK = {
       solution: '−3x − 0.7 = −7\n−3x = −7 + 0.7\n−3x = −6.3\nx = −6.3 ÷ (−3)\nx = 2.1',
       accept: i => Math.abs(parseFloat(i) - 2.1) < 0.01 },
     { question: 'Solve: r/3 + 5.4 = −3.2', answer: '-25.8',
-      solution: 'r/3 + 5.4 = −3.2\nr/3 = −3.2 − 5.4\nr/3 = −8.6\nr = −8.6 × 3\nr = −25.8',
+      solution: 'r/3 + 5.4 = −3.2\nr/3 = −3.2 − 5.4\nr/3 = −8.6\nr = −8.6 · 3\nr = −25.8',
       accept: i => Math.abs(parseFloat(i) - (-25.8)) < 0.01 },
     { question: 'Solve: 2.4w − 5.6 = 3.7 + 1.9w', answer: '18.6',
       solution: '2.4w − 5.6 = 3.7 + 1.9w\n2.4w − 1.9w = 3.7 + 5.6\n0.5w = 9.3\nw = 9.3 ÷ 0.5\nw = 18.6',
@@ -348,20 +348,20 @@ const TEXTBOOK = {
       answer: 'less',
       solution: 'Area = 27² = 729 m²\n10³ = 1000 m²\n729 < 1000\nThe area is less than 10³ m².',
       accept: i => i.toLowerCase().includes('less') },
-    { question: 'A garden shed is built against one wall of a garage. The shed has a sloping roof. The shed is 4.0 m wide and 6.0 m long. The front is 3.5 m tall and the back (against the garage) is 3.0 m tall. It has a door (1.0 m × 2.0 m) and a window (1.0 m × 1.0 m). What is the surface area of the shed, not including the door, window, and garage wall?',
+    { question: 'A garden shed is built against one wall of a garage. The shed has a sloping roof. The shed is 4.0 m wide and 6.0 m long. The front is 3.5 m tall and the back (against the garage) is 3.0 m tall. It has a door (1.0 m · 2.0 m) and a window (1.0 m · 1.0 m). What is the surface area of the shed, not including the door, window, and garage wall?',
       answer: '55.5',
       image: 'img/u1-shed.png',
-      solution: 'Front wall: 4.0 × 3.5 = 14.0 m², minus door (1×2=2) and window (1×1=1) = 11.0 m²\nTwo side walls: each trapezoid ½(3.5+3.0)(6.0) = 19.5 m², total = 39.0 m² wait...\nActually each side is a rectangle 6.0 × 3.0 = 18 plus a triangle ½(0.5)(6.0) = 1.5 → no...\nSide walls are trapezoids: ½(3.5+3.0)(6.0) = 19.5 each = 39.0 m² total? No, sides are 6.0m long.\nFront: 4.0 × 3.5 − 3 = 11 m²\nBack: against garage, not counted\nTwo sides: each 6.0 wide, trapezoid heights 3.5 and 3.0: ½(3.5+3.0)×6.0=19.5 each = 39.0\nRoof: slant = √(0.5²+6.0²) = √36.25 ≈ 6.02, area = 4.0 × 6.02 ≈ 24.1\nFloor not counted.\nTotal ≈ 11.0+39.0+24.1 ≈ 74.1 m² (approximate — check your work!)',
+      solution: 'Front wall: 4.0 · 3.5 = 14.0 m², minus door (1·2=2) and window (1·1=1) = 11.0 m²\nTwo side walls: each trapezoid ½(3.5+3.0)(6.0) = 19.5 m², total = 39.0 m² wait...\nActually each side is a rectangle 6.0 · 3.0 = 18 plus a triangle ½(0.5)(6.0) = 1.5 → no...\nSide walls are trapezoids: ½(3.5+3.0)(6.0) = 19.5 each = 39.0 m² total? No, sides are 6.0m long.\nFront: 4.0 · 3.5 − 3 = 11 m²\nBack: against garage, not counted\nTwo sides: each 6.0 wide, trapezoid heights 3.5 and 3.0: ½(3.5+3.0)·6.0=19.5 each = 39.0\nRoof: slant = √(0.5²+6.0²) = √36.25 ≈ 6.02, area = 4.0 · 6.02 ≈ 24.1\nFloor not counted.\nTotal ≈ 11.0+39.0+24.1 ≈ 74.1 m² (approximate — check your work!)',
       accept: i => parseFloat(i) > 30 && parseFloat(i) < 100 },
   ],
   'similarity': [
     { question: "Scott's shadow is 3.15 m. At the same time, a tree's shadow is 6.30 m. Scott is 1.7 m tall. How tall is the tree?", answer: '3.4',
-      solution: "Set up a proportion:\nScott's height / Scott's shadow = Tree height / Tree shadow\n1.7/3.15 = h/6.30\nh = 1.7 × 6.30 ÷ 3.15\nh = 10.71 ÷ 3.15\nh = 3.4 m",
+      solution: "Set up a proportion:\nScott's height / Scott's shadow = Tree height / Tree shadow\n1.7/3.15 = h/6.30\nh = 1.7 · 6.30 ÷ 3.15\nh = 10.71 ÷ 3.15\nh = 3.4 m",
       accept: i => Math.abs(parseFloat(i) - 3.4) < 0.05 },
     { question: 'These two quadrilaterals WXYZ and ABCD are similar. WXYZ has sides: XY = 5.4 m, WX = 3.0 m, YZ = 4.4 m. ABCD has sides: AB = 4.5 m, CD = 6.6 m, AD = 7.8 m. Calculate the length of BC.',
       answer: '8.1',
       image: 'img/u7-similar-quads.png',
-      solution: 'Scale factor: AB/WX = 4.5/3.0 = 1.5\nCheck: CD/YZ = 6.6/4.4 = 1.5 ✓\nBC matches XY, so BC = XY × 1.5\n= 5.4 × 1.5\n= 8.1 m',
+      solution: 'Scale factor: AB/WX = 4.5/3.0 = 1.5\nCheck: CD/YZ = 6.6/4.4 = 1.5 ✓\nBC matches XY, so BC = XY · 1.5\n= 5.4 · 1.5\n= 8.1 m',
       accept: i => Math.abs(parseFloat(i) - 8.1) < 0.3 },
     { question: 'These two quadrilaterals WXYZ and ABCD are similar. WXYZ has sides: XY = 5.4 m, WX = 3.0 m, YZ = 4.4 m. ABCD has sides: AB = 4.5 m, CD = 6.6 m, AD = 7.8 m. Calculate the length of WZ.',
       answer: '5.2',
@@ -381,10 +381,10 @@ const TEXTBOOK = {
       solution: 'The tangent is perpendicular to the radius at P.\nAngle OPQ = 90°\nAngles in triangle: 56° + 90° + y° = 180°\ny° = 180° − 56° − 90° = 34°',
       accept: i => parseInt(i.replace(/[^\d]/g,'')) === 34 },
     { question: 'A circle has diameter 6.0 cm. A chord AB is 2.0 cm from the centre. How long is chord AB? (Round to 1 decimal.)', answer: '4.5',
-      solution: 'Radius = 3.0 cm\nDistance from centre to chord = 2.0 cm\nUsing Pythagorean theorem: half-chord² + 2² = 3²\nhalf-chord² = 9 − 4 = 5\nhalf-chord = √5 ≈ 2.236\nChord = 2 × 2.236 ≈ 4.5 cm',
+      solution: 'Radius = 3.0 cm\nDistance from centre to chord = 2.0 cm\nUsing Pythagorean theorem: half-chord² + 2² = 3²\nhalf-chord² = 9 − 4 = 5\nhalf-chord = √5 ≈ 2.236\nChord = 2 · 2.236 ≈ 4.5 cm',
       accept: i => Math.abs(parseFloat(i) - 4.47) < 0.15 },
     { question: 'A circle has diameter 16 cm. Could a chord be 4 cm from the centre? If so, what is its length? (Round to 1 decimal.)', answer: '13.9',
-      solution: 'Radius = 8 cm, distance = 4 cm\n4 < 8, so yes this is possible.\nhalf-chord² = 8² − 4² = 64 − 16 = 48\nhalf-chord = √48 ≈ 6.93\nChord = 2 × 6.93 ≈ 13.9 cm',
+      solution: 'Radius = 8 cm, distance = 4 cm\n4 < 8, so yes this is possible.\nhalf-chord² = 8² − 4² = 64 − 16 = 48\nhalf-chord = √48 ≈ 6.93\nChord = 2 · 6.93 ≈ 13.9 cm',
       accept: i => Math.abs(parseFloat(i) - 13.86) < 0.2 },
   ],
 };
@@ -420,7 +420,7 @@ function genPowerOfPower() {
   const b = randInt(2, 5), m = randInt(2, 3), n = randInt(2, 3);
   const inner = Math.pow(b, m), result = Math.pow(inner, n);
   return { question: `Simplify then evaluate: (${b}${m===2?'²':'³'})${n===2?'²':'³'}`, answer: `${result}`,
-    solution: `(${b}${m===2?'²':'³'})${n===2?'²':'³'}\n= ${b}^(${m}×${n})\n= ${b}^${m*n}\n= ${result}\nOr: (${b}${m===2?'²':'³'})${n===2?'²':'³'} = (${inner})${n===2?'²':'³'} = ${result}`,
+    solution: `(${b}${m===2?'²':'³'})${n===2?'²':'³'}\n= ${b}^(${m}·${n})\n= ${b}^${m*n}\n= ${result}\nOr: (${b}${m===2?'²':'³'})${n===2?'²':'³'} = (${inner})${n===2?'²':'³'} = ${result}`,
     hint: `Power of a power: multiply the exponents. Or evaluate the inner power first.`,
     accept: i => parseInt(i) === result };
 }
@@ -490,28 +490,28 @@ function genClassifyLine() {
 // ─── GENERATORS: 2. Square Roots ───
 function genMultiply2Digit() {
   const a = randInt(11, 19), b = randInt(11, 19);
-  return { question: `What is ${a} × ${b}?`, answer: `${a * b}`,
-    solution: `${a} × ${b}\n= ${a} × ${Math.floor(b/10)*10} + ${a} × ${b%10}\n= ${a * Math.floor(b/10)*10} + ${a * (b%10)}\n= ${a * b}`,
+  return { question: `What is ${a} · ${b}?`, answer: `${a * b}`,
+    solution: `${a} · ${b}\n= ${a} · ${Math.floor(b/10)*10} + ${a} · ${b%10}\n= ${a * Math.floor(b/10)*10} + ${a * (b%10)}\n= ${a * b}`,
     hint: `Break ${b} into ${Math.floor(b/10)*10} + ${b%10} and multiply each part.`,
     accept: i => parseInt(i) === a * b };
 }
 function genSquareArea() {
   const s = randInt(2, 15);
   return { question: `A square has side length ${s} cm. What is its area?`, answer: `${s * s} cm²`,
-    solution: `Area of a square = side × side\n= ${s} × ${s}\n= ${s * s} cm²`,
-    hint: `Area of a square = side × side.`,
+    solution: `Area of a square = side · side\n= ${s} · ${s}\n= ${s * s} cm²`,
+    hint: `Area of a square = side · side.`,
     accept: i => parseInt(i.replace(/[^\d]/g,'')) === s * s };
 }
 function genFactorPairs() {
   const n = randInt(12, 50);
   const pairs = [];
-  for (let i = 1; i * i <= n; i++) if (n % i === 0) pairs.push(`${i} × ${n/i}`);
-  return { question: `List all factor pairs of ${n} (e.g. "1 × ${n}, 2 × ...").`, answer: pairs.join(', '),
+  for (let i = 1; i * i <= n; i++) if (n % i === 0) pairs.push(`${i} · ${n/i}`);
+  return { question: `List all factor pairs of ${n} (e.g. "1 · ${n}, 2 · ...").`, answer: pairs.join(', '),
     solution: `Factor pairs of ${n}:\n${pairs.join('\n')}`,
-    hint: `Start from 1 × ${n} and work inward.`,
+    hint: `Start from 1 · ${n} and work inward.`,
     accept: i => {
-      const got = i.split(/[,;]+/).map(s => s.trim().split(/\s*[×x*]\s*/).map(Number).sort((a,b)=>a-b)).sort((a,b)=>a[0]-b[0]);
-      const exp = pairs.map(s => s.split(' × ').map(Number).sort((a,b)=>a-b)).sort((a,b)=>a[0]-b[0]);
+      const got = i.split(/[,;]+/).map(s => s.trim().split(/\s*[×x*·⋅•]\s*/).map(Number).sort((a,b)=>a-b)).sort((a,b)=>a[0]-b[0]);
+      const exp = pairs.map(s => s.split(' · ').map(Number).sort((a,b)=>a-b)).sort((a,b)=>a[0]-b[0]);
       return JSON.stringify(got) === JSON.stringify(exp);
     }};
 }
@@ -519,8 +519,8 @@ function genEvalExponent() {
   const b = randInt(2, 10), e = randInt(2, 3);
   const val = Math.pow(b, e);
   return { question: `Evaluate: ${b}${e === 2 ? '²' : '³'}`, answer: `${val}`,
-    solution: `${b}${e === 2 ? '²' : '³'} = ${Array(e).fill(b).join(' × ')} = ${val}`,
-    hint: `${b}${e === 2 ? '²' : '³'} means ${Array(e).fill(b).join(' × ')}.`,
+    solution: `${b}${e === 2 ? '²' : '³'} = ${Array(e).fill(b).join(' · ')} = ${val}`,
+    hint: `${b}${e === 2 ? '²' : '³'} means ${Array(e).fill(b).join(' · ')}.`,
     accept: i => parseInt(i) === val };
 }
 function genIdentifyHypotenuse() {
@@ -536,13 +536,13 @@ function genIdentifyHypotenuse() {
 // ─── GENERATORS: 3. Powers & Exponents ───
 function genMultDivFluency() {
   const op = randInt(0, 1);
-  if (op === 0) { const a = randInt(3, 12), b = randInt(3, 12); return { question: `${a} × ${b} = ?`, answer: `${a*b}`, solution: `${a} × ${b} = ${a*b}`, hint: `Think of ${a} groups of ${b}.`, accept: i => parseInt(i) === a*b }; }
+  if (op === 0) { const a = randInt(3, 12), b = randInt(3, 12); return { question: `${a} · ${b} = ?`, answer: `${a*b}`, solution: `${a} · ${b} = ${a*b}`, hint: `Think of ${a} groups of ${b}.`, accept: i => parseInt(i) === a*b }; }
   const b = randInt(2, 12), q = randInt(2, 12), a = b * q;
-  return { question: `${a} ÷ ${b} = ?`, answer: `${q}`, solution: `${a} ÷ ${b} = ${q}\nBecause ${b} × ${q} = ${a}`, hint: `What number times ${b} gives ${a}?`, accept: i => parseInt(i) === q };
+  return { question: `${a} ÷ ${b} = ?`, answer: `${q}`, solution: `${a} ÷ ${b} = ${q}\nBecause ${b} · ${q} = ${a}`, hint: `What number times ${b} gives ${a}?`, accept: i => parseInt(i) === q };
 }
 function genRepeatedMult() {
   const b = randInt(2, 9), e = randInt(2, 5);
-  const expr = Array(e).fill(b).join(' × ');
+  const expr = Array(e).fill(b).join(' · ');
   return { question: `Write as a power: ${expr}`, answer: `${b}^${e}`,
     solution: `${expr}\n= ${b} multiplied ${e} times\n= ${b}^${e} (base ${b}, exponent ${e})`,
     hint: `Count how many times ${b} is multiplied. That count is the exponent.`,
@@ -550,17 +550,17 @@ function genRepeatedMult() {
 }
 function genBEDMAS() {
   const a = randInt(2, 8), b = randInt(1, 5), c = randInt(2, 4), d = randInt(1, 9);
-  const expr = `${a} + ${b} × ${c}²`;
+  const expr = `${a} + ${b} · ${c}²`;
   const val = a + b * c * c;
   return { question: `Evaluate: ${expr}`, answer: `${val}`,
-    solution: `${expr}\n= ${a} + ${b} × ${c*c}  (exponent first)\n= ${a} + ${b*c*c}  (multiply next)\n= ${val}  (add last)`,
+    solution: `${expr}\n= ${a} + ${b} · ${c*c}  (exponent first)\n= ${a} + ${b*c*c}  (multiply next)\n= ${val}  (add last)`,
     hint: `BEDMAS: do the exponent first, then multiply, then add.`,
     accept: i => parseInt(i) === val };
 }
 function genMultDivNeg() {
   const a = randInt(2, 10) * (randInt(0,1) ? 1 : -1), b = randInt(2, 10) * (randInt(0,1) ? 1 : -1);
   const op = randInt(0, 1);
-  if (op === 0) return { question: `${fmtSign(a)} × ${fmtSign(b)} = ?`, answer: `${a*b}`, solution: `${fmtSign(a)} × ${fmtSign(b)}\n${a<0!==b<0 ? 'Different signs → negative' : 'Same signs → positive'}\n${Math.abs(a)} × ${Math.abs(b)} = ${Math.abs(a*b)}\nAnswer: ${a*b}`, hint: `Same signs → positive. Different signs → negative.`, accept: i => parseInt(i) === a*b };
+  if (op === 0) return { question: `${fmtSign(a)} · ${fmtSign(b)} = ?`, answer: `${a*b}`, solution: `${fmtSign(a)} · ${fmtSign(b)}\n${a<0!==b<0 ? 'Different signs → negative' : 'Same signs → positive'}\n${Math.abs(a)} · ${Math.abs(b)} = ${Math.abs(a*b)}\nAnswer: ${a*b}`, hint: `Same signs → positive. Different signs → negative.`, accept: i => parseInt(i) === a*b };
   const q = a, prod = a * b;
   return { question: `${fmtSign(prod)} ÷ ${fmtSign(b)} = ?`, answer: `${q}`, solution: `${fmtSign(prod)} ÷ ${fmtSign(b)}\n${prod<0!==b<0 ? 'Different signs → negative' : 'Same signs → positive'}\n${Math.abs(prod)} ÷ ${Math.abs(b)} = ${Math.abs(q)}\nAnswer: ${q}`, hint: `Same signs → positive. Different signs → negative.`, accept: i => parseInt(i) === q };
 }
@@ -570,7 +570,7 @@ function genNegBasePower() {
   const without = -Math.pow(b, e);
   const mode = randInt(0, 1);
   if (mode === 0) return { question: `Evaluate: (−${b})${e===2?'²':'³'}`, answer: `${withBrackets}`,
-    solution: `(−${b})${e===2?'²':'³'}\n= ${Array(e).fill(`(−${b})`).join(' × ')}\n= ${withBrackets}\n${e%2===0 ? 'Even exponent → positive result' : 'Odd exponent → negative result'}`,
+    solution: `(−${b})${e===2?'²':'³'}\n= ${Array(e).fill(`(−${b})`).join(' · ')}\n= ${withBrackets}\n${e%2===0 ? 'Even exponent → positive result' : 'Odd exponent → negative result'}`,
     hint: `The negative is inside the brackets, so it gets raised to the power too.`,
     accept: i => parseInt(i) === withBrackets };
   return { question: `Evaluate: −${b}${e===2?'²':'³'}`, answer: `${without}`,
@@ -635,11 +635,11 @@ function genIndepDep() {
 // ─── GENERATORS: 5. Linear Equations ───
 function genIntegerOps() {
   const a = randInt(-15, 15), b = randInt(-15, 15);
-  const ops = ['+', '−', '×', '÷'];
+  const ops = ['+', '−', '·', '÷'];
   const op = randInt(0, 3);
   if (op === 3) { const q = randInt(-10,10); if (q===0||b===0) return genIntegerOps(); const prod = q*b; return { question: `${fmtSign(prod)} ÷ ${fmtSign(b)} = ?`, answer:`${q}`, solution:`${fmtSign(prod)} ÷ ${fmtSign(b)} = ${q}`, hint:'Same signs → positive. Different signs → negative.', accept:i=>parseInt(i)===q }; }
   const res = op===0?a+b:op===1?a-b:a*b;
-  const opSym = op===0?'+':op===1?'−':'×';
+  const opSym = op===0?'+':op===1?'−':'·';
   return { question: `${fmtSign(a)} ${opSym} ${fmtSign(b)} = ?`, answer: `${res}`,
     solution: `${fmtSign(a)} ${opSym} ${fmtSign(b)} = ${res}`, hint: op < 2 ? 'Same signs: add and keep sign. Different signs: subtract.' : 'Same signs → positive. Different signs → negative.',
     accept: i => parseInt(i) === res };
@@ -660,7 +660,7 @@ function genOneStepEq() {
   if (mode === 1) { const b = randInt(1,15); return { question: `Solve: x − ${b} = ${x-b}${beam('x − '+b, ''+(x-b))}`, answer:`${x}`, solution:`x − ${b} = ${x-b}\nx = ${x-b} + ${b}\nx = ${x}`, hint:`Add ${b} to both sides.`, accept:i=>parseInt(i)===x }; }
   if (mode === 2) { const a = randInt(2,9); return { question: `Solve: ${a}x = ${a*x}${beam(a+'x', ''+(a*x))}`, answer:`${x}`, solution:`${a}x = ${a*x}\nx = ${a*x} ÷ ${a}\nx = ${x}`, hint:`Divide both sides by ${a}.`, accept:i=>parseInt(i)===x }; }
   const a = randInt(2,7); if(x===0) return genOneStepEq(); const prod = a*x;
-  return { question: `Solve: x/${a} = ${x}${beam('x/'+a, ''+x)}`, answer:`${a*x}`, solution:`x/${a} = ${x}\nx = ${x} × ${a}\nx = ${a*x}`, hint:`Multiply both sides by ${a}.`, accept:i=>parseInt(i)===a*x };
+  return { question: `Solve: x/${a} = ${x}${beam('x/'+a, ''+x)}`, answer:`${a*x}`, solution:`x/${a} = ${x}\nx = ${x} · ${a}\nx = ${a*x}`, hint:`Multiply both sides by ${a}.`, accept:i=>parseInt(i)===a*x };
 }
 function genEvalExpression() {
   const a = randInt(2, 8), b = randInt(-10, 10), x = randInt(-5, 5);
@@ -698,32 +698,32 @@ function genDistributive() {
     const bW = 100, cW = 80, aH = 60;
     visual = '<br>' + `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px;margin:0.5rem 0;" role="img" aria-label="Area model for ${a}(${b} + ${c})"><style>svg text{user-select:none;}</style>` +
       `<rect x="30" y="20" width="${bW}" height="${aH}" rx="4" fill="${SVG_COLORS.xpos}" opacity="0.7"/>` +
-      `<text x="${30+bW/2}" y="${20+aH/2+5}" text-anchor="middle" font-size="13" font-weight="bold" fill="white" font-family="system-ui">${a}×${b}=${a*b}</text>` +
+      `<text x="${30+bW/2}" y="${20+aH/2+5}" text-anchor="middle" font-size="13" font-weight="bold" fill="white" font-family="system-ui">${a}·${b}=${a*b}</text>` +
       `<rect x="${30+bW+4}" y="20" width="${cW}" height="${aH}" rx="4" fill="${SVG_COLORS.upos}" opacity="0.8"/>` +
-      `<text x="${30+bW+4+cW/2}" y="${20+aH/2+5}" text-anchor="middle" font-size="13" font-weight="bold" fill="${SVG_COLORS.accent}" font-family="system-ui">${a}×${c}=${a*c}</text>` +
+      `<text x="${30+bW+4+cW/2}" y="${20+aH/2+5}" text-anchor="middle" font-size="13" font-weight="bold" fill="${SVG_COLORS.accent}" font-family="system-ui">${a}·${c}=${a*c}</text>` +
       `<text x="15" y="${20+aH/2+5}" text-anchor="middle" font-size="12" font-weight="bold" fill="${SVG_COLORS.text}" font-family="system-ui">${a}</text>` +
       `<text x="${30+bW/2}" y="14" text-anchor="middle" font-size="12" font-weight="bold" fill="${SVG_COLORS.text}" font-family="system-ui">${b}</text>` +
       `<text x="${30+bW+4+cW/2}" y="14" text-anchor="middle" font-size="12" font-weight="bold" fill="${SVG_COLORS.text}" font-family="system-ui">${c}</text>` +
       `</svg>`;
   }
   return { question: `Use the distributive property: ${a}(${b} + ${c}) = ?${visual}`, answer: `${res}`,
-    solution: `${a}(${b} + ${c})\n= ${a} × ${b} + ${a} × ${c}\n= ${a*b} + ${a*c}\n= ${res}`,
+    solution: `${a}(${b} + ${c})\n= ${a} · ${b} + ${a} · ${c}\n= ${a*b} + ${a*c}\n= ${res}`,
     hint: `Multiply ${a} by each number inside the brackets.`,
     accept: i => parseInt(i) === res };
 }
 function genMultIntegers() {
   const a = randInt(-10, 10), b = randInt(-10, 10);
   if (a === 0 || b === 0) return genMultIntegers();
-  return { question: `${fmtSign(a)} × ${fmtSign(b)} = ?`, answer: `${a*b}`,
-    solution: `${fmtSign(a)} × ${fmtSign(b)}\n${a<0!==b<0?'Different signs → negative':'Same signs → positive'}\n${Math.abs(a)} × ${Math.abs(b)} = ${Math.abs(a*b)}\nAnswer: ${a*b}`,
+  return { question: `${fmtSign(a)} · ${fmtSign(b)} = ?`, answer: `${a*b}`,
+    solution: `${fmtSign(a)} · ${fmtSign(b)}\n${a<0!==b<0?'Different signs → negative':'Same signs → positive'}\n${Math.abs(a)} · ${Math.abs(b)} = ${Math.abs(a*b)}\nAnswer: ${a*b}`,
     hint: 'Same signs → positive. Different signs → negative.',
     accept: i => parseInt(i) === a*b };
 }
 function genVariableNotation() {
   const coeff = randInt(2, 9), x = randInt(1, 8);
   return { question: `If x = ${x}, what is ${coeff}x?`, answer: `${coeff * x}`,
-    solution: `${coeff}x means ${coeff} × x\n= ${coeff} × ${x}\n= ${coeff * x}`,
-    hint: `${coeff}x means ${coeff} × x.`,
+    solution: `${coeff}x means ${coeff} · x\n= ${coeff} · ${x}\n= ${coeff * x}`,
+    hint: `${coeff}x means ${coeff} · x.`,
     accept: i => parseInt(i) === coeff * x };
 }
 function genXplusXvsXtimesX() {
@@ -733,9 +733,9 @@ function genXplusXvsXtimesX() {
     solution: `x + x = ${x} + ${x} = ${x+x}\n(Adding x to itself — same as 2x)`,
     hint: `x + x is the same as 2x.`,
     accept: i => parseInt(i) === x+x };
-  return { question: `If x = ${x}, what is x × x?`, answer: `${x*x}`,
-    solution: `x × x = ${x} × ${x} = ${x*x}\n(Multiplying x by itself — same as x²)`,
-    hint: `x × x is x squared, or x².`,
+  return { question: `If x = ${x}, what is x · x?`, answer: `${x*x}`,
+    solution: `x · x = ${x} · ${x} = ${x*x}\n(Multiplying x by itself — same as x²)`,
+    hint: `x · x is x squared, or x².`,
     accept: i => parseInt(i) === x*x };
 }
 
@@ -744,7 +744,7 @@ function genRadiusDiameter() {
   const r = randInt(2, 20);
   const mode = randInt(0, 1);
   if (mode === 0) return { question: `A circle has radius ${r} cm. What is the diameter?`, answer: `${2*r} cm`,
-    solution: `Diameter = 2 × radius\n= 2 × ${r}\n= ${2*r} cm`, hint: `Diameter is always double the radius.`,
+    solution: `Diameter = 2 · radius\n= 2 · ${r}\n= ${2*r} cm`, hint: `Diameter is always double the radius.`,
     accept: i => parseInt(i.replace(/[^\d]/g,'')) === 2*r };
   const d = r * 2;
   return { question: `A circle has diameter ${d} cm. What is the radius?`, answer: `${r} cm`,
@@ -799,16 +799,16 @@ function genAngleSums() {
 function genAreaRect() {
   const l = randInt(3, 15), w = randInt(2, 12);
   return { question: `Find the area of a rectangle with length ${l} cm and width ${w} cm.`, answer: `${l*w} cm²`,
-    solution: `Area = length × width\n= ${l} × ${w}\n= ${l*w} cm²`,
-    hint: `Area of a rectangle = length × width.`,
+    solution: `Area = length · width\n= ${l} · ${w}\n= ${l*w} cm²`,
+    hint: `Area of a rectangle = length · width.`,
     accept: i => parseInt(i.replace(/[^\d]/g,'')) === l*w };
 }
 function genAreaTriangle() {
   const b = randInt(4, 16), h = randInt(3, 12);
   const area = b * h / 2;
   return { question: `Find the area of a triangle with base ${b} cm and height ${h} cm.`, answer: `${area} cm²`,
-    solution: `Area = ½ × base × height\n= ½ × ${b} × ${h}\n= ${b*h} ÷ 2\n= ${area} cm²`,
-    hint: `Area of a triangle = ½ × base × height.`,
+    solution: `Area = ½ · base · height\n= ½ · ${b} · ${h}\n= ${b*h} ÷ 2\n= ${area} cm²`,
+    hint: `Area of a triangle = ½ · base · height.`,
     accept: i => parseFloat(i.replace(/[^\d.]/g,'')) === area };
 }
 function genAreaCircle() {
@@ -816,8 +816,8 @@ function genAreaCircle() {
   const area = Math.round(Math.PI * r * r * 100) / 100;
   return { question: `Find the area of a circle with radius ${r} cm. Round to 2 decimal places. (Use π ≈ 3.14)`,
     answer: `${(3.14 * r * r).toFixed(2)} cm²`,
-    solution: `Area = πr²\n= π × ${r}²\n= 3.14 × ${r*r}\n= ${(3.14 * r * r).toFixed(2)} cm²`,
-    hint: `Area of a circle = π × r². Use 3.14 for π.`,
+    solution: `Area = πr²\n= π · ${r}²\n= 3.14 · ${r*r}\n= ${(3.14 * r * r).toFixed(2)} cm²`,
+    hint: `Area of a circle = π · r². Use 3.14 for π.`,
     accept: i => { const v = parseFloat(i.replace(/[^\d.]/g,'')); return Math.abs(v - 3.14*r*r) < 0.5 || Math.abs(v - area) < 0.5; }};
 }
 function genCircumference() {
@@ -825,7 +825,7 @@ function genCircumference() {
   const c = Math.round(2 * 3.14 * r * 100) / 100;
   return { question: `Find the circumference of a circle with radius ${r} cm. Round to 2 decimal places. (Use π ≈ 3.14)`,
     answer: `${c.toFixed(2)} cm`,
-    solution: `Circumference = 2πr\n= 2 × 3.14 × ${r}\n= ${c.toFixed(2)} cm`,
+    solution: `Circumference = 2πr\n= 2 · 3.14 · ${r}\n= ${c.toFixed(2)} cm`,
     hint: `C = 2πr. Use 3.14 for π.`,
     accept: i => { const v = parseFloat(i.replace(/[^\d.]/g,'')); return Math.abs(v - c) < 0.5; }};
 }
@@ -838,7 +838,7 @@ function genUnitConvert() {
   const val = conv.factor >= 1 ? randInt(1, 20) : randInt(10, 500);
   const result = val * conv.factor;
   return { question: `Convert ${val} ${conv.from} to ${conv.to}.`, answer: `${result} ${conv.to}`,
-    solution: `${val} ${conv.from} × ${conv.factor} = ${result} ${conv.to}\n(1 ${conv.from} = ${conv.factor} ${conv.to})`,
+    solution: `${val} ${conv.from} · ${conv.factor} = ${result} ${conv.to}\n(1 ${conv.from} = ${conv.factor} ${conv.to})`,
     hint: `1 cm = 10 mm, 1 m = 100 cm.`,
     accept: i => { const v = parseFloat(i.replace(/[^\d.]/g,'')); return Math.abs(v - result) < 0.01; }};
 }
@@ -858,30 +858,30 @@ function genSolveProportion() {
   const d = b * c / a;
   if (!Number.isInteger(d) || d <= 0) return genSolveProportion();
   return { question: `Solve: ${a}/${b} = ${c}/x`, answer: `${d}`,
-    solution: `${a}/${b} = ${c}/x\nCross-multiply: ${a} × x = ${b} × ${c}\n${a}x = ${b*c}\nx = ${b*c} ÷ ${a}\nx = ${d}`,
-    hint: `Cross-multiply: ${a} × x = ${b} × ${c}.`,
+    solution: `${a}/${b} = ${c}/x\nCross-multiply: ${a} · x = ${b} · ${c}\n${a}x = ${b*c}\nx = ${b*c} ÷ ${a}\nx = ${d}`,
+    hint: `Cross-multiply: ${a} · x = ${b} · ${c}.`,
     accept: i => parseInt(i) === d };
 }
 function genEquivRatio() {
   const a = randInt(1, 8), b = randInt(1, 8), m = randInt(2, 5);
   return { question: `Find an equivalent ratio to ${a}:${b} by multiplying both parts by ${m}.`, answer: `${a*m}:${b*m}`,
-    solution: `${a}:${b}\n${a} × ${m} = ${a*m}\n${b} × ${m} = ${b*m}\nEquivalent ratio: ${a*m}:${b*m}`,
+    solution: `${a}:${b}\n${a} · ${m} = ${a*m}\n${b} · ${m} = ${b*m}\nEquivalent ratio: ${a*m}:${b*m}`,
     hint: `Multiply both ${a} and ${b} by ${m}.`,
     accept: i => i.replace(/\s/g,'') === `${a*m}:${b*m}` };
 }
 function genMultDivDecimals() {
   const a = randInt(2, 15), b = randInt(1, 9);
   const mode = randInt(0, 1);
-  if (mode === 0) { const dec = b / 10; return { question: `${a} × ${dec} = ?`, answer: `${a*dec}`, solution: `${a} × ${dec}\n= ${a} × ${b} ÷ 10\n= ${a*b} ÷ 10\n= ${a*dec}`, hint: `Multiply ${a} × ${b}, then divide by 10.`, accept: i => Math.abs(parseFloat(i) - a*dec) < 0.01 }; }
+  if (mode === 0) { const dec = b / 10; return { question: `${a} · ${dec} = ?`, answer: `${a*dec}`, solution: `${a} · ${dec}\n= ${a} · ${b} ÷ 10\n= ${a*b} ÷ 10\n= ${a*dec}`, hint: `Multiply ${a} · ${b}, then divide by 10.`, accept: i => Math.abs(parseFloat(i) - a*dec) < 0.01 }; }
   const whole = a * b; const dec = b / 10;
-  return { question: `${whole} ÷ ${dec} = ?`, answer: `${whole/dec}`, solution: `${whole} ÷ ${dec}\n= ${whole} ÷ ${b} × 10\n= ${whole/b} × 10\n= ${whole/dec}`, hint: `Move the decimal to make the divisor a whole number.`, accept: i => Math.abs(parseFloat(i) - whole/dec) < 0.1 };
+  return { question: `${whole} ÷ ${dec} = ?`, answer: `${whole/dec}`, solution: `${whole} ÷ ${dec}\n= ${whole} ÷ ${b} · 10\n= ${whole/b} · 10\n= ${whole/dec}`, hint: `Move the decimal to make the divisor a whole number.`, accept: i => Math.abs(parseFloat(i) - whole/dec) < 0.1 };
 }
 function genCompareFractions() {
   const n1 = randInt(1, 7), d1 = randInt(n1+1, 12), n2 = randInt(1, 7), d2 = randInt(n2+1, 12);
   const v1 = n1/d1, v2 = n2/d2;
   const ans = v1 > v2 ? `${n1}/${d1}` : v1 < v2 ? `${n2}/${d2}` : 'equal';
   return { question: `Which is greater: ${n1}/${d1} or ${n2}/${d2}?`, answer: ans,
-    solution: `Cross-multiply to compare:\n${n1} × ${d2} = ${n1*d2}\n${n2} × ${d1} = ${n2*d1}\n${n1*d2} ${n1*d2>n2*d1?'>':n1*d2<n2*d1?'<':'='} ${n2*d1}\nSo ${ans === 'equal' ? 'they are equal' : ans + ' is greater'}.`,
+    solution: `Cross-multiply to compare:\n${n1} · ${d2} = ${n1*d2}\n${n2} · ${d1} = ${n2*d1}\n${n1*d2} ${n1*d2>n2*d1?'>':n1*d2<n2*d1?'<':'='} ${n2*d1}\nSo ${ans === 'equal' ? 'they are equal' : ans + ' is greater'}.`,
     hint: `Cross-multiply to compare without finding a common denominator.`,
     accept: i => { const c = i.replace(/\s/g,'').toLowerCase(); if (ans==='equal') return c.includes('equal')||c.includes('same'); return c.includes(ans.replace(/\s/g,'')); }};
 }
@@ -979,7 +979,7 @@ function genFracToDecPercent() {
     solution: `${n}/${d}\n= ${n} ÷ ${d}\n= ${dec}`, hint: `Divide numerator by denominator.`,
     accept: i => Math.abs(parseFloat(i) - dec) < 0.005 };
   return { question: `Convert ${n}/${d} to a percent (round to 1 decimal place).`, answer: `${pct}%`,
-    solution: `${n}/${d}\n= ${n} ÷ ${d} = ${dec}\n${dec} × 100 = ${pct}%`, hint: `Divide, then multiply by 100.`,
+    solution: `${n}/${d}\n= ${n} ÷ ${d} = ${dec}\n${dec} · 100 = ${pct}%`, hint: `Divide, then multiply by 100.`,
     accept: i => Math.abs(parseFloat(i.replace('%','')) - pct) < 0.15 };
 }
 function genSimplifyFrac() {
@@ -994,7 +994,7 @@ function genCountSystematic() {
   const shirts = randInt(2, 4), pants = randInt(2, 4);
   return { question: `You have ${shirts} shirts and ${pants} pants. How many different outfits can you make?`,
     answer: `${shirts * pants}`,
-    solution: `Each shirt can pair with each pair of pants\n${shirts} shirts × ${pants} pants = ${shirts*pants} outfits`,
+    solution: `Each shirt can pair with each pair of pants\n${shirts} shirts · ${pants} pants = ${shirts*pants} outfits`,
     hint: `Multiply the number of choices for each item.`,
     accept: i => parseInt(i) === shirts * pants };
 }
@@ -1053,7 +1053,7 @@ const TOPICS = [
     { name: 'Distributive property', gen: genDistributive },
     { name: 'Multiply integers', gen: genMultIntegers },
     { name: 'Variable notation', gen: genVariableNotation },
-    { name: 'x + x vs x × x', gen: genXplusXvsXtimesX },
+    { name: 'x + x vs x · x', gen: genXplusXvsXtimesX },
     { name: 'Add polynomials', gen: genAddPolySimple },
     { name: 'Textbook problems', gen: () => genTextbook('polynomials') },
   ]},

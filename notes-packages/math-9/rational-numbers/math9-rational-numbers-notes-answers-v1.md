@@ -136,64 +136,64 @@ Temperature = −7.5 + **11.25** = **3.75°C**
 
 | Term | Definition | Example |
 |---|---|---|
-| Product | Result of multiplication | (−2/3) × (3/4) = −1/2 |
-| Simplify before multiplying (cross-cancel) | Divide a numerator and a different fraction's denominator by their GCF before multiplying | (4/9) × (3/8): cancel 4↔8 and 3↔9 → (1/3) × (1/2) = 1/6 |
+| Product | Result of multiplication | (−2/3) · (3/4) = −1/2 |
+| Simplify before multiplying (cross-cancel) | Divide a numerator and a different fraction's denominator by their GCF before multiplying | (4/9) · (3/8): cancel 4↔8 and 3↔9 → (1/3) · (1/2) = 1/6 |
 | Reciprocal | Flip numerator and denominator | Reciprocal of 3/4 is 4/3 |
 
 ### Guided Notes
 
 | Blank / Prompt | Answer |
 |---|---|
-| Multiply ___ × ___ and ___ × ___ | numerators × numerators; denominators × denominators |
-| (a/b) × (c/d) = ___/___ | ac/bd |
+| Multiply ___ · ___ and ___ · ___ | numerators · numerators; denominators · denominators |
+| (a/b) · (c/d) = ___/___ | ac/bd |
 
 **Sign rules:**
 
 | Signs | Product |
 |---|---|
-| Positive × Positive | Positive |
-| Negative × Negative | **Positive** |
-| Positive × Negative | Negative |
-| Negative × Positive | Negative |
+| Positive · Positive | Positive |
+| Negative · Negative | **Positive** |
+| Positive · Negative | Negative |
+| Negative · Positive | Negative |
 | Quick rule: ___ number of negatives → negative | **odd** |
 
-**Worked Example 1 — (−3/5) × (2/7):**
+**Worked Example 1 — (−3/5) · (2/7):**
 
 | Blank | Answer |
 |---|---|
-| Numerators: ___ × ___ | −3 × 2 = −6 |
-| Denominators: ___ × ___ | 5 × 7 = 35 |
-| Sign | negative × positive = **negative** |
+| Numerators: ___ · ___ | −3 · 2 = −6 |
+| Denominators: ___ · ___ | 5 · 7 = 35 |
+| Sign | negative · positive = **negative** |
 | Result | **−6/35** |
 
-**Cross-cancellation — (8/15) × (5/4):**
+**Cross-cancellation — (8/15) · (5/4):**
 
 | Blank | Answer |
 |---|---|
 | 8 and 4 share factor ___ | 4 → 8/4 = 2 |
 | 5 and 15 share factor ___ | 5 → 5/15 = 1/3 |
-| Now multiply | (2/3) × (1/1) = **2/3** |
+| Now multiply | (2/3) · (1/1) = **2/3** |
 | Can you cancel 8 and 4? | Yes — 8 is numerator of first fraction, 4 is denominator of second (across the ×) |
 
-**Worked Example 2 — (−3/4) × 8:**
+**Worked Example 2 — (−3/4) · 8:**
 
 | Blank | Answer |
 |---|---|
 | Rewrite 8 as ___/1 | 8/1 |
-| (−3/4) × (8/1) = −___/4 | −24/4 |
+| (−3/4) · (8/1) = −___/4 | −24/4 |
 | Simplified | **−6** |
 
-**Alberta context — pipeline:** (−5/6) × (3/4) = −15/24 = **−5/8**
+**Alberta context — pipeline:** (−5/6) · (3/4) = −15/24 = **−5/8**
 
 ### Retrieval Check — Section 3
 
 | Question | Answer |
 |---|---|
-| 1. (−2/3) × (−3/4) | Neg × Neg = Pos. 6/12 = **1/2** |
-| 2. (5/6) × (−9/10), cross-cancel | Cancel 5↔10 (÷5) and 3↔6 (÷3): (1/2) × (−3/2) = **−3/4** |
-| 3. (−3) × (−2/5) | Neg × Neg = Pos. 6/5 = **1 1/5** |
-| 4. Student gets −8/15 for (−2/3)×(−4/5). Error? | Ignored sign rule: neg × neg = positive. Correct answer is **+8/15** |
-| 5. (Stretch) (−3/4)³ | (−3/4)² = 9/16 (pos). × (−3/4) = **−27/64** |
+| 1. (−2/3) · (−3/4) | Neg · Neg = Pos. 6/12 = **1/2** |
+| 2. (5/6) · (−9/10), cross-cancel | Cancel 5↔10 (÷5) and 3↔6 (÷3): (1/2) · (−3/2) = **−3/4** |
+| 3. (−3) · (−2/5) | Neg · Neg = Pos. 6/5 = **1 1/5** |
+| 4. Student gets −8/15 for (−2/3)·(−4/5). Error? | Ignored sign rule: neg · neg = positive. Correct answer is **+8/15** |
+| 5. (Stretch) (−3/4)³ | (−3/4)² = 9/16 (pos). · (−3/4) = **−27/64** |
 
 ---
 
@@ -212,7 +212,7 @@ Temperature = −7.5 + **11.25** = **3.75°C**
 | Blank / Prompt | Answer |
 |---|---|
 | Dividing is the same as ___ by the reciprocal | multiplying |
-| a ÷ (b/c) = a × ___/___ | c/b |
+| a ÷ (b/c) = a · ___/___ | c/b |
 | Reciprocal of a/b is ___/___ | b/a |
 
 **Reciprocal table:**
@@ -230,7 +230,7 @@ Temperature = −7.5 + **11.25** = **3.75°C**
 
 | Blank | Answer |
 |---|---|
-| Rewrite as ×: (−3/4) × (___) | (5/2) |
+| Rewrite as ×: (−3/4) · (___) | (5/2) |
 | Result | −15/8 |
 
 **Worked Example 2 — 2½ ÷ (−3/4):**
@@ -238,24 +238,24 @@ Temperature = −7.5 + **11.25** = **3.75°C**
 | Blank | Answer |
 |---|---|
 | Convert: 2½ = ___/2 | 5/2 |
-| Rewrite: (5/2) × (−___/3) | (−4/3) |
-| Sign | positive × negative = **negative** |
+| Rewrite: (5/2) · (−___/3) | (−4/3) |
+| Sign | positive · negative = **negative** |
 | Result | −20/6 = **−10/3** |
 
 **Why the rule works:**
-n = (2/3) × (5/4) = 10/12 = **5/6**
+n = (2/3) · (5/4) = 10/12 = **5/6**
 
-**Alberta context:** (2/3) ÷ 3 = (2/3) × (1/3) = **2/9**. Each family receives **2/9** of the total.
+**Alberta context:** (2/3) ÷ 3 = (2/3) · (1/3) = **2/9**. Each family receives **2/9** of the total.
 
 ### Retrieval Check — Section 4
 
 | Question | Answer |
 |---|---|
 | 1. Reciprocal of −4/7 | **−7/4** |
-| 2. (3/4) ÷ (−9/8) | (3/4) × (−8/9) = −24/36 = **−2/3** |
-| 3. (−5/6) ÷ (−5/3) | (−5/6) × (−3/5) = 15/30 = **1/2** |
-| 4. Why dividing by 1/3 = multiplying by 3? | 1/3 is smaller than 1; you're asking "how many thirds fit?" — the count is 3 times larger, same as ×3. (a ÷ (1/3) = a × 3/1) |
-| 5. (Stretch) 5¼ ÷ ¾ | 5¼ = 21/4. (21/4) ÷ (3/4) = (21/4) × (4/3) = 84/12 = **7 complete batches**, no remainder |
+| 2. (3/4) ÷ (−9/8) | (3/4) · (−8/9) = −24/36 = **−2/3** |
+| 3. (−5/6) ÷ (−5/3) | (−5/6) · (−3/5) = 15/30 = **1/2** |
+| 4. Why dividing by 1/3 = multiplying by 3? | 1/3 is smaller than 1; you're asking "how many thirds fit?" — the count is 3 times larger, same as ·3. (a ÷ (1/3) = a · 3/1) |
+| 5. (Stretch) 5¼ ÷ ¾ | 5¼ = 21/4. (21/4) ÷ (3/4) = (21/4) · (4/3) = 84/12 = **7 complete batches**, no remainder |
 
 ---
 
@@ -265,9 +265,9 @@ n = (2/3) × (5/4) = 10/12 = **5/6**
 
 | Term | Definition | Example |
 |---|---|---|
-| BEDMAS | Brackets, Exponents, Division/Multiplication (L→R), Addition/Subtraction (L→R) | 2 + 3 × 4 = 14, not 20 |
-| Evaluate | Find the numerical value of an expression | Evaluate 3 + 2 × 4 = 11 |
-| Nested brackets | Brackets within brackets; work innermost out | (2 + (3 × 4)) = (2 + 12) = 14 |
+| BEDMAS | Brackets, Exponents, Division/Multiplication (L→R), Addition/Subtraction (L→R) | 2 + 3 · 4 = 14, not 20 |
+| Evaluate | Find the numerical value of an expression | Evaluate 3 + 2 · 4 = 11 |
+| Nested brackets | Brackets within brackets; work innermost out | (2 + (3 · 4)) = (2 + 12) = 14 |
 
 ### Guided Notes
 
@@ -281,16 +281,16 @@ n = (2/3) × (5/4) = 10/12 = **5/6**
 |---|---|
 | B: −1/2 + 3/4 | −2/4 + 3/4 = **1/4** |
 | E: (1/4)² | **1/16** |
-| D: (1/16) ÷ (−1/4) = (1/16) × (−4) | **−4/16 = −1/4** |
+| D: (1/16) ÷ (−1/4) = (1/16) · (−4) | **−4/16 = −1/4** |
 
 **Explain B step:** The bracket creates a new quantity that becomes the base of the exponent. Squaring before adding would square each fraction separately — a different calculation entirely.
 
-**Common sequence error — 1/2 + 3/4 × (−2/3):**
+**Common sequence error — 1/2 + 3/4 · (−2/3):**
 
 | Blank | Answer |
 |---|---|
-| Wrong (adds first): (5/4) × (−2/3) | = −10/12 = **−5/6** |
-| Correct (× first): 3/4 × (−2/3) | = −6/12 = −1/2 |
+| Wrong (adds first): (5/4) · (−2/3) | = −10/12 = **−5/6** |
+| Correct (· first): 3/4 · (−2/3) | = −6/12 = −1/2 |
 | Then: 1/2 + (−1/2) | = **0** |
 
 **Sign traps:**
@@ -298,13 +298,13 @@ n = (2/3) × (5/4) = 10/12 = **5/6**
 | Expression | Answer |
 |---|---|
 | −(3/4)² | −(9/16) = **−9/16** — exponent applies to 3/4 only, then negated |
-| (−3/4)² | **(−3/4) × (−3/4) = 9/16** — negative base, even power → positive |
+| (−3/4)² | **(−3/4) · (−3/4) = 9/16** — negative base, even power → positive |
 
 **Interleaved practice:**
 
 | Expression | First step | Answer |
 |---|---|---|
-| 3/4 × (−2/3) + 1/2 | Multiplication | −1/2 + 1/2 = **0** |
+| 3/4 · (−2/3) + 1/2 | Multiplication | −1/2 + 1/2 = **0** |
 | (1/3 + 1/6) ÷ (−1/2) | Bracket | B: 1/3+1/6 = 1/2; D: (1/2) ÷ (−1/2) = **−1** |
 | −(−2/3)² | Exponent | (−2/3)² = 4/9; then **−4/9** |
 | 1/2 ÷ 1/4 − 3/2 | Division | 1/2 ÷ 1/4 = 2; then 2 − 3/2 = **1/2** |
@@ -313,10 +313,10 @@ n = (2/3) × (5/4) = 10/12 = **5/6**
 
 | Question | Answer |
 |---|---|
-| 1. (−3/4 + 1/2) × (−8/3) | B: −3/4+2/4 = −1/4. Then (−1/4)×(−8/3) = 8/12 = **2/3** |
-| 2. 2/3 ÷ (1/3)² | E: (1/3)²=1/9. D: (2/3)÷(1/9) = (2/3)×9 = **6** |
-| 3. (−1/2)³ + 3/4 × (−2/3) | E: −1/8. M: 3/4×(−2/3) = −1/2. A: −1/8+(−4/8) = **−5/8** |
-| 4. Error in 1/2 + 3/4 × (−2), gets −5/4 | Added first (broke BEDMAS). Correct: M first: 3/4×(−2) = −3/2. A: 1/2+(−3/2) = **−1** |
+| 1. (−3/4 + 1/2) · (−8/3) | B: −3/4+2/4 = −1/4. Then (−1/4)·(−8/3) = 8/12 = **2/3** |
+| 2. 2/3 ÷ (1/3)² | E: (1/3)²=1/9. D: (2/3)÷(1/9) = (2/3)·9 = **6** |
+| 3. (−1/2)³ + 3/4 · (−2/3) | E: −1/8. M: 3/4·(−2/3) = −1/2. A: −1/8+(−4/8) = **−5/8** |
+| 4. Error in 1/2 + 3/4 · (−2), gets −5/4 | Added first (broke BEDMAS). Correct: M first: 3/4·(−2) = −3/2. A: 1/2+(−3/2) = **−1** |
 | 5. (Stretch) (1/3−2/3)²÷(−1/9)+(−1/2)² | B: −1/3. E: 1/9 and 1/4. D: (1/9)÷(−1/9) = −1. A: −1+1/4 = **−3/4** |
 
 ---
@@ -330,15 +330,15 @@ n = (2/3) × (5/4) = 10/12 = **5/6**
 | 1. What makes a number rational? Two non-obvious examples. | Any number expressible as a/b (integers, b ≠ 0). E.g., √4 = 2 = 2/1 is rational; 0.666... = 2/3 is rational. |
 | 2. Common denominator for addition but not multiplication? | Addition: denominators name the *size of pieces* — you can't add different-sized pieces. Multiplication: you multiply the pieces themselves; the size relationship doesn't need to match. |
 | 3. Why does dividing by a fraction < 1 give a larger result? | You're asking "how many of this small piece fit?" Since the piece is smaller than 1, more fit — the count exceeds what you started with. |
-| 4. Sign rule for neg × neg | **Negative × negative = positive** (even count of negatives → positive product) |
+| 4. Sign rule for neg · neg | **Negative · negative = positive** (even count of negatives → positive product) |
 
-### Part B — Evaluate (−3/4 + 1/2) ÷ (−5/6) × (−2/5)
+### Part B — Evaluate (−3/4 + 1/2) ÷ (−5/6) · (−2/5)
 
 | Step | Work | Result |
 |---|---|---|
 | B: −3/4 + 1/2 | −3/4 + 2/4 | −1/4 |
-| D: (−1/4) ÷ (−5/6) | (−1/4) × (−6/5) = 6/20 | 3/10 |
-| M: (3/10) × (−2/5) | = −6/50 | **−3/25** |
+| D: (−1/4) ÷ (−5/6) | (−1/4) · (−6/5) = 6/20 | 3/10 |
+| M: (3/10) · (−2/5) | = −6/50 | **−3/25** |
 
 ### Part C — Go back to Pre-Knowledge Check
 

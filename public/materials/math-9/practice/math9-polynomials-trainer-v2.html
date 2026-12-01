@@ -12,8 +12,8 @@
      PO2 Like terms   simplify one expression; algebra tiles sort by shape and zero pairs fade
      PO3 Add          (A) + (B) with the same tiles
      PO4 Subtract     (A) − (B): the second row of tiles flips colour, then sorts
-     PO5 Monomial ×   area model with the monomial on the side; type x³, x², x and number coefficients
-     PO6 Binomial ×   2 × 2 area model; the two x boxes combine
+     PO5 Monomial ·   area model with the monomial on the side; type x³, x², x and number coefficients
+     PO6 Binomial ·   2 × 2 area model; the two x boxes combine
    Tiles: x² blue, x teal, 1 yellow; negative tiles are red with a bar. A blank answer box counts as 0.
    Named mistakes: degree read from the first term or the coefficient, terms counted wrong, constant sign,
    leading coefficient from the first-written term, unlike terms combined, the minus applied to the first term
@@ -24,8 +24,8 @@
      PO2 Like terms   L1: 3–4 positive terms on two neighbouring exponents. L3: algebra tiles, x and y together, or a hidden coefficient
      PO3 Add          L1: two terms in each bracket, the same exponents. L3: k(A) + m(B), a perimeter, or a missing polynomial
      PO4 Subtract     L1: two terms in each bracket, the same exponents. L3: k(A) − m(B), three brackets, or a missing polynomial
-     PO5 Monomial ×   L1: a number or x–3x times a linear bracket. L3: a three-term monomial product, two brackets, or a cut corner
-     PO6 Binomial ×   L1: (x + a)(x + b), 1–9. L3: a square, two coefficients, k outside, or a subtracted bracket
+     PO5 Monomial ·   L1: a number or x–3x times a linear bracket. L3: a three-term monomial product, two brackets, or a cut corner
+     PO6 Binomial ·   L1: (x + a)(x + b), 1–9. L3: a square, two coefficients, k outside, or a subtracted bracket
    Model: integer coefficients. ?debug=1 puts DRILL (and MODEL) on window, turns off saving and motion.
    ===================================================================== -->
 <style>
@@ -671,7 +671,7 @@ const MODEL = (() => {
     return { code: 'other', cue: 'Flip the second, then collect' };
   }
 
-  /* PO5 monomial × polynomial */
+  /* PO5 monomial · polynomial */
   function genMono(n, lv = 2) {
     if (lv === 1) return genMono1();
     if (lv === 3) return genMono3();
@@ -741,7 +741,7 @@ const MODEL = (() => {
     [[m1, P1, 1], [m2, P2, it.op === '+' ? 1 : -1]].forEach(([m, P, s]) => { const tmp = Z(); P.forEach(t => { tmp[Math.max(t.e, m.e)] += m.c * t.c; }); for (let e = 0; e < 4; e++) slow[e] += s * tmp[e]; });
     if (sameP(slow, r)) return { code: 'xx', cue: 'x · x = x², exponents add' };
     const g = [0, 1, 2, 3].map(i => Q.val(r['c' + i] || q(0)));
-    if ([0, 1, 2, 3].every(i => Math.abs(g[i]) === Math.abs(it.p[i]))) return { code: 'sign', cue: 'Check signs: − × − = +' };
+    if ([0, 1, 2, 3].every(i => Math.abs(g[i]) === Math.abs(it.p[i]))) return { code: 'sign', cue: 'Check signs: − · − = +' };
     return { code: 'other', cue: 'Multiply, then collect' };
   }
   function checkMonoCut(it, r) {
@@ -762,11 +762,11 @@ const MODEL = (() => {
     if (m.e > 0) { const noAdd = Z(); P.forEach(t => { noAdd[Math.max(t.e, m.e)] += m.c * t.c; }); if (sameP(noAdd, r)) return { code: 'xx', cue: 'x · x = x², exponents add' }; }
     const first = Z(); first[P[0].e + m.e] += m.c * P[0].c; P.slice(1).forEach(t => { first[t.e] += t.c; });
     if (sameP(first, r)) return { code: 'firstonly', cue: 'Multiply every term inside' };
-    if ([0, 1, 2, 3].every(i => Math.abs(Q.val(r['c' + i] || q(0))) === Math.abs(it.p[i]))) return { code: 'sign', cue: 'Check signs: − × − = +' };
-    return { code: 'other', cue: 'Each box: side × side' };
+    if ([0, 1, 2, 3].every(i => Math.abs(Q.val(r['c' + i] || q(0))) === Math.abs(it.p[i]))) return { code: 'sign', cue: 'Check signs: − · − = +' };
+    return { code: 'other', cue: 'Each box: side · side' };
   }
 
-  /* PO6 binomial × binomial: (p·x + a)(s·x + b) */
+  /* PO6 binomial · binomial: (p·x + a)(s·x + b) */
   function genBin(n, lv = 2) {
     if (lv === 1) { const a = rnd(1, 9), b = rnd(1, 9); return { p: 1, s: 1, a, b, r: [a * b, a + b, 1, 0] }; }
     if (lv === 3) return genBin3();
@@ -799,7 +799,7 @@ const MODEL = (() => {
     if (g[2] === R[2] && g[0] === R[0] && g[1] === 0) return { code: 'dropped', cue: 'Square means two brackets' };
     if (g[2] === R[2] && g[0] === R[0] && (g[1] === it.p * it.a || g[1] === -it.p * it.a)) return { code: 'onemid', cue: 'Add both x boxes' };
     if (g[0] === R[0] && g[1] === R[1] && g[2] === it.p) return { code: 'pnotsq', cue: 'Square the ' + it.p + ' too' };
-    if ([0, 1, 2].every(i => Math.abs(g[i]) === Math.abs(R[i]))) return { code: 'sign', cue: 'Check signs: − × − = +' };
+    if ([0, 1, 2].every(i => Math.abs(g[i]) === Math.abs(R[i]))) return { code: 'sign', cue: 'Check signs: − · − = +' };
     return { code: 'other', cue: 'Fill all four boxes, then add' };
   }
   function checkBinMult(it, r) {
@@ -807,7 +807,7 @@ const MODEL = (() => {
     if (sameP(R, r)) return { ok: true };
     const g = [0, 1, 2].map(i => Q.val(r['c' + i] || q(0))), one = [it.a * it.b, it.a + it.b, 1, 0];
     if (sameP(one, r)) return { code: 'noK', cue: 'Multiply by ' + nstr(it.k) + ' too' };
-    if (sameP([one[0], one[1], it.k, 0], r)) return { code: 'onlyx2', cue: 'Every term × ' + nstr(it.k) };
+    if (sameP([one[0], one[1], it.k, 0], r)) return { code: 'onlyx2', cue: 'Every term · ' + nstr(it.k) };
     if (sameP(one.map(v => v * it.k * it.k), r)) return { code: 'k2', cue: 'Multiply only one bracket' };
     if (g[2] === R[2] && g[0] === R[0] && g[1] === 0) return { code: 'dropped', cue: 'Four boxes: keep the middle' };
     if ([0, 1, 2].every(i => Math.abs(g[i]) === Math.abs(R[i]))) return { code: 'sign', cue: 'Check each sign' };
@@ -830,7 +830,7 @@ const MODEL = (() => {
     const g = [0, 1, 2].map(i => Q.val(r['c' + i] || q(0))), R = it.r;
     if (g[2] === R[2] && g[0] === R[0] && g[1] === 0) return { code: 'middle', cue: 'Four boxes: keep the middle' };
     if (g[2] === R[2] && g[0] === R[0] && (g[1] === it.p * it.b || g[1] === it.a * it.s)) return { code: 'onemid', cue: 'Add both x boxes' };
-    if ([0, 1, 2].every(i => Math.abs(g[i]) === Math.abs(R[i]))) return { code: 'sign', cue: 'Check signs: − × − = +' };
+    if ([0, 1, 2].every(i => Math.abs(g[i]) === Math.abs(R[i]))) return { code: 'sign', cue: 'Check signs: − · − = +' };
     return { code: 'other', cue: 'Fill all four boxes, then add' };
   }
 
@@ -1811,7 +1811,7 @@ const T_SUB = {
   }
 };
 
-/* PO5 monomial × polynomial, PO6 binomial × binomial (area model) */
+/* PO5 monomial · polynomial, PO6 binomial · binomial (area model) */
 function monoTwoParts(it) {
   const m1 = it.m[0], m2 = it.m[1], P1 = it.P[0], P2 = it.P[1];
   const sgn = (it.op === '+' ? 1 : -1) * m2.c, m2d = { c: Math.abs(m2.c), e: m2.e };
@@ -1840,7 +1840,7 @@ function drawMonoCut(A, it, V) {
   }
 }
 const T_MONO = {
-  id: 'mono', code: 'PO5', name: 'Monomial ×', sec: 5, q: it => it.form === 'cut' ? 'Area left' : it.form === 'two' ? 'Expand and simplify' : 'Multiply', kind: 'slots',
+  id: 'mono', code: 'PO5', name: 'Monomial ·', sec: 5, q: it => it.form === 'cut' ? 'Area left' : it.form === 'two' ? 'Expand and simplify' : 'Multiply', kind: 'slots',
   gen: MODEL.genMono, typeOf: it => it.form || "e" + it.m.e + (it.m.c < 0 ? "-" : "+"),
   prompt: it => it.form === 'two' ? rowHTML(monoTwoParts(it)) : it.form === 'cut' ? '' : mathHTML(termStr(it.m, true)) + '(' + mathHTML(polyStr(it.P)) + ')',
   slots: () => [{ k: 'c3', label: 'x cubed coefficient', narrow: true }, 'x³ +', { k: 'c2', label: 'x squared coefficient', narrow: true }, 'x² +', { k: 'c1', label: 'x coefficient', narrow: true }, 'x +', { k: 'c0', label: 'constant', narrow: true }],
@@ -1878,7 +1878,7 @@ function drawBinLess(A, it, V) {
   ], V);
 }
 const T_BIN = {
-  id: 'bin', code: 'PO6', name: 'Binomial ×', sec: 6, q: it => it.form === 'less' ? 'Expand and simplify' : 'Multiply', kind: 'slots',
+  id: 'bin', code: 'PO6', name: 'Binomial ·', sec: 6, q: it => it.form === 'less' ? 'Expand and simplify' : 'Multiply', kind: 'slots',
   gen: MODEL.genBin, typeOf: it => it.form || ((it.p * it.s > 1 ? "coef" : "plain") + (it.a < 0 || it.b < 0 ? "-" : "+")),
   prompt: it => it.form === 'sq' ? '(' + mathHTML(termStr({ c: it.p, e: 1 }, true) + ' ' + termStr({ c: it.a, e: 0 }, false)) + ')<sup>2</sup>' : it.form === 'mult' ? rowHTML(binMultParts(it)) : it.form === 'less' ? rowHTML(binLessParts(it)) : '(' + mathHTML(termStr({ c: it.p, e: 1 }, true) + ' ' + termStr({ c: it.a, e: 0 }, false)) + ')(' + mathHTML(termStr({ c: it.s, e: 1 }, true) + ' ' + termStr({ c: it.b, e: 0 }, false)) + ')',
   slots: stdSlots, check: MODEL.checkBin, answer: it => MODEL.toResp(it.r),

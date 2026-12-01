@@ -38,7 +38,7 @@ const T_TRIP = {
       lab(A, m, y - 30, kmS(it.s[i]), cols[i], { 'font-size': 19 });
       lab(A, m, y + 32, tTXT(it.t[i]), red && !done(V) ? C.red : C.text, { 'font-size': 20 });
       if (red || (done(V) && it.t[i].m)) lab(A, m, y + 60, it.t[i].m + '/60 h = ' + tTXT({ n: it.t[i].m / Q.gcd(it.t[i].m, 60), d: 60 / Q.gcd(it.t[i].m, 60) }), red ? C.red : C.muted, { 'font-size': 16, class: 'fade' });
-      if (after(V)) lab(A, m, y + 92, done(V) ? num(it.d[i]) + ' km' : 'speed × time', done(V) ? cols[i] : C.muted, { 'font-size': 19, class: 'fade' });
+      if (after(V)) lab(A, m, y + 92, done(V) ? num(it.d[i]) + ' km' : 'speed · time', done(V) ? cols[i] : C.muted, { 'font-size': 19, class: 'fade' });
     });
     A.el('circle', { cx: x0, cy: y, r: 9, fill: C.text }, A.svg); A.el('line', { x1: x0 + W, x2: x0 + W, y1: y - 40, y2: y + 10, stroke: C.text, 'stroke-width': 3 }, A.svg);
     A.el('path', { d: 'M' + (x0 + W) + ' ' + (y - 40) + 'h26l-8 9l8 9h-26', fill: C.green, stroke: 'none' }, A.svg);
@@ -66,12 +66,12 @@ const T_RUG = {
     if (!after(V)) return;
     const X = 470, code = V.res && V.res.code;
     lab(A, X + 70, 110, it.what + ' area', C.blue, { 'font-size': 15 });
-    mlab(A, X + 70, 140, it.L + ' × ' + it.W + ' = ' + it.L * it.W, C.blue, { class: 'fade' });
+    mlab(A, X + 70, 140, it.L + ' · ' + it.W + ' = ' + it.L * it.W, C.blue, { class: 'fade' });
     if (code === 'full') lab(A, X + 70, 190, 'only ' + it.p + '%', C.red, { class: 'pulse' });
     if (done(V) || code === 'area' || code === 'half' || code === 'perim') {
       lab(A, X + 70, 190, it.w + ' area', C.yellow, { 'font-size': 15 });
       mlab(A, X + 70, 220, it.p + '% → ' + it.area, C.yellow, { class: 'fade' });
-      mlab(A, X + 70, 270, 'side × side = ' + it.area, code === 'area' || code === 'half' || code === 'perim' ? C.red : C.muted, { 'font-size': 19, class: 'fade' });
+      mlab(A, X + 70, 270, 'side · side = ' + it.area, code === 'area' || code === 'half' || code === 'perim' ? C.red : C.muted, { 'font-size': 19, class: 'fade' });
     }
     if (done(V)) mlab(A, X + 70, 320, '√' + it.area + ' = ' + it.v, C.green, { class: 'fade' });
   }
@@ -99,7 +99,7 @@ const T_BILL = {
     lab(A, x0 + fw / 2, y + h / 2 - 10, 'fee', C.teal, { 'font-size': 14 }); lab(A, x0 + fw / 2, y + h / 2 + 12, $c(it.fee), C.text, { 'font-size': 19 });
     box(A, x0 + fw, y, uw, h, C.gold);
     const nTxt = it.form === 'n' && !done(V) ? 'n' : String(it.n);
-    lab(A, x0 + fw + uw / 2, y + h / 2 - 10, nTxt + ' × ' + $c(it.rate), C.gold, { 'font-size': 17 });
+    lab(A, x0 + fw + uw / 2, y + h / 2 - 10, nTxt + ' · ' + $c(it.rate), C.gold, { 'font-size': 17 });
     if (done(V) || (it.form === 'n' && after(V))) lab(A, x0 + fw + uw / 2, y + h / 2 + 14, '= ' + $c(it.rate * it.n), it.form === 'n' && !done(V) ? C.muted : C.text, { 'font-size': 17, class: 'fade' });
     const tot = it.form === 'total' && !done(V) ? '$ ?' : $c(it.T);
     brace(A, x0, x0 + W, y - 14, 'total ' + tot, it.form === 'total' && done(V) ? C.green : C.text, true);
@@ -307,17 +307,17 @@ const T_PAINT = {
     lab(A, x0 + L / 2, y0 + 22, it.l + ' cm', C.blue); lab(A, x0 - 10, y0 - H / 2, it.h + ' cm', C.blue, { 'text-anchor': 'end' });
     lab(A, fr[0] + D / 2 + 30, fr[1] - D / 2 + 6, it.w + ' cm', C.teal, { 'text-anchor': 'start' });
     if (!wide) return;
-    const rows = [['bottom', it.l + ' × ' + it.w, it.lw, 1, C.gold], [it.form === 'open' ? 'top: none' : 'top', it.l + ' × ' + it.w, it.lw, it.form === 'open' ? 0 : 1, C.gold], ['front, back', it.l + ' × ' + it.h, it.lh, 2, C.blue], ['two ends', it.w + ' × ' + it.h, it.wh, 2, C.teal]];
+    const rows = [['bottom', it.l + ' · ' + it.w, it.lw, 1, C.gold], [it.form === 'open' ? 'top: none' : 'top', it.l + ' · ' + it.w, it.lw, it.form === 'open' ? 0 : 1, C.gold], ['front, back', it.l + ' · ' + it.h, it.lh, 2, C.blue], ['two ends', it.w + ' · ' + it.h, it.wh, 2, C.teal]];
     const X = 360; let y = 70;
     rows.forEach(([nm, f, a, k, col]) => {
       const off = k === 0, warn = (off && code === 'all6') || (k === 2 && code === 'half') || (nm === 'bottom' && code === 'nobase') || (nm === 'top' && code === 'five');
       lab(A, X, y, nm, off ? C.muted : col, { 'font-size': 16, 'text-anchor': 'start' });
-      lab(A, X + 250, y, off ? '—' : (k === 2 ? '2 × ' : '') + f + (done(V) ? ' = ' + k * a : ''), warn ? C.red : off ? C.muted : C.text, { 'font-size': 16, 'text-anchor': 'end', class: warn ? 'pulse' : '' });
+      lab(A, X + 250, y, off ? '—' : (k === 2 ? '2 · ' : '') + f + (done(V) ? ' = ' + k * a : ''), warn ? C.red : off ? C.muted : C.text, { 'font-size': 16, 'text-anchor': 'end', class: warn ? 'pulse' : '' });
       y += 44;
     });
     A.el('line', { x1: X, x2: X + 250, y1: y - 18, y2: y - 18, stroke: C.edge, 'stroke-width': 2 }, A.svg);
     lab(A, X + 250, y + 6, done(V) ? it.v + ' cm²' : (it.form === 'open' ? '5 faces' : '6 faces'), done(V) ? C.green : code === 'vol' ? C.red : C.muted, { 'font-size': 19, 'text-anchor': 'end', class: 'fade' });
-    if (code === 'vol') lab(A, X + 125, y + 46, 'l × w × h is volume', C.red, { 'font-size': 16 });
+    if (code === 'vol') lab(A, X + 125, y + 46, 'l · w · h is volume', C.red, { 'font-size': 16 });
   }
 };
 
@@ -346,10 +346,10 @@ const T_PREDICT = {
     lab(A, 485, 58, it.N.toLocaleString('en-CA') + ' in all', C.blue, { 'font-size': 20 });
     A.el('path', { d: 'M290 200H345', stroke: C.yellow, 'stroke-width': 3, 'marker-end': 'url(#aY)' }, A.svg);
     if (!after(V)) return;
-    lab(A, 318, 178, '× ' + it.m, code === 'sample' || code === 'scale' ? C.red : C.yellow, { 'font-size': 20, class: 'fade' });
+    lab(A, 318, 178, '· ' + it.m, code === 'sample' || code === 'scale' ? C.red : C.yellow, { 'font-size': 20, class: 'fade' });
     lab(A, 320, 360, it.N.toLocaleString('en-CA') + ' = ' + it.m + ' groups of ' + it.n, code === 'pp' ? C.text : C.muted, { 'font-size': 18, class: 'fade' });
     if (code === 'pp') lab(A, 160, 330, 'out of all ' + it.n + ', not ' + (it.n - it.h), C.red, { 'font-size': 16 });
-    if (done(V)) lab(A, 320, 395, it.m + ' × ' + it.h + ' = ' + it.v, C.green, { 'font-size': 22, class: 'fade' });
+    if (done(V)) lab(A, 320, 395, it.m + ' · ' + it.h + ' = ' + it.v, C.green, { 'font-size': 22, class: 'fade' });
   }
 };
 

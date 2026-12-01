@@ -10,7 +10,7 @@ const MODEL = (() => {
   const NAMES = ['Maya', 'Liam', 'Aiyana', 'Noah', 'Priya', 'Owen', 'Sofia', 'Kai', 'Amara', 'Ethan', 'Zoe', 'Jonah', 'Leah', 'Arjun', 'Nadia', 'Cole', 'Hana', 'Mateo'];
   const TRIOS = [['Tara', 'Jen', 'Mindy'], ['Ari', 'Ben', 'Cody'], ['Lena', 'Raj', 'Sam'], ['Mia', 'Eli', 'Rosa'], ['Dev', 'Ivy', 'Max']];
 
-  /* RN3 Trip: two legs, distance = speed × time. Speeds are 1.2k so every leg is a whole number of tenths. */
+  /* RN3 Trip: two legs, distance = speed · time. Speeds are 1.2k so every leg is a whole number of tenths. */
   const TRIP = [{ w: 'bikes', icon: '🚲', lo: 8, hi: 15 }, { w: 'paddles', icon: '🛶', lo: 3, hi: 6 }, { w: 'drives', icon: '🚗', lo: 50, hi: 90 }];
   const HOURS = [[1, 4], [1, 2], [3, 4], [1, 3], [2, 3], [3, 2]], MINS = [15, 20, 30, 40, 45];
   function genTrip() {
@@ -26,9 +26,9 @@ const MODEL = (() => {
     if (near(g, it.v, T)) return { ok: true };
     if (it.form === 'min' && near(g, s[0] * it.t[0].m / 100 + s[1] * it.t[1].m / 100, T)) return { code: 'min', cue: '60 minutes in an hour' };
     if (near(g, it.d[0], T) || near(g, it.d[1], T)) return { code: 'one', cue: 'Add both parts of the trip' };
-    if (near(g, (s[0] + s[1]) * (t[0] + t[1]), T) || near(g, (s[0] + s[1]) / 2 * (t[0] + t[1]), T)) return { code: 'mix', cue: 'Each part: its own speed × time' };
-    if (near(g, s[0] / t[0] + s[1] / t[1], T)) return { code: 'div', cue: 'distance = speed × time' };
-    return { code: 'other', cue: 'speed × time for each part' };
+    if (near(g, (s[0] + s[1]) * (t[0] + t[1]), T) || near(g, (s[0] + s[1]) / 2 * (t[0] + t[1]), T)) return { code: 'mix', cue: 'Each part: its own speed · time' };
+    if (near(g, s[0] / t[0] + s[1] / t[1], T)) return { code: 'div', cue: 'distance = speed · time' };
+    return { code: 'other', cue: 'speed · time for each part' };
   }
 
   /* SR1 Rug: a square covers p% of a rectangle. Area first, then the square root. */
@@ -45,11 +45,11 @@ const MODEL = (() => {
     if (near(g, it.area, T)) return { code: 'area', cue: 'That’s the area: now take √' };
     if (near(g, it.area / 2, T)) return { code: 'half', cue: '√ is not ÷ 2' };
     if (near(g, Math.sqrt(it.L * it.W), T) || near(g, it.L * it.W, T)) return { code: 'full', cue: 'Only ' + it.p + '% of the ' + it.what };
-    if (near(g, it.area / 4, T)) return { code: 'perim', cue: 'Area = side × side' };
+    if (near(g, it.area / 4, T)) return { code: 'perim', cue: 'Area = side · side' };
     return { code: 'other', cue: 'Area first, then √' };
   }
 
-  /* LR4 Bill: total = fee + rate × n, or n from the total. Cents throughout. */
+  /* LR4 Bill: total = fee + rate · n, or n from the total. Cents throughout. */
   const BILL = [
     { id: 'phone', icon: '📱', fees: [500, 1000, 1500], rates: [5, 6, 8, 10], lo: 20, hi: 150, unit: 'minute', units: 'minutes',
       plan: (f, r) => 'A phone plan is ' + f + ' a month plus ' + r + ' a minute.', use: (w, n) => w + ' talks ' + n + ' minutes.', paid: (w, T) => w + '’s bill is ' + T + '.' },
@@ -72,7 +72,7 @@ const MODEL = (() => {
       if (near(g, it.T / 100)) return { ok: true };
       if (near(g, it.rate * it.n / 100)) return { code: 'nofee', cue: 'Add the ' + $c(it.fee) + ' fee' };
       if (near(g, (it.fee + it.rate) * it.n / 100)) return { code: 'both', cue: 'The fee is paid once' };
-      return { code: 'other', cue: 'fee + rate × ' + it.n };
+      return { code: 'other', cue: 'fee + rate · ' + it.n };
     }
     if (near(g, it.n, .05)) return { ok: true };
     if (near(g, it.T / it.rate, .05) || near(g, Math.round(it.T / it.rate), .05)) return { code: 'nofee', cue: 'Take off the ' + $c(it.fee) + ' fee first' };
@@ -109,7 +109,7 @@ const MODEL = (() => {
     return { code: 'other', cue: '(goal − have) ÷ rate, round up' };
   }
 
-  /* LE4 Budget: fee + rate × n ≤ budget, rounded DOWN. */
+  /* LE4 Budget: fee + rate · n ≤ budget, rounded DOWN. */
   const BUD = [
     { id: 'fair', icon: '🎡', place: 'the fair', fees: [500, 800, 1000], rates: [250, 300, 350, 400], each: 'each ride', unit: 'rides', fee: 'Entry' },
     { id: 'arcade', icon: '🕹️', place: 'the arcade', fees: [300, 500], rates: [125, 150, 175, 200], each: 'each game', unit: 'games', fee: 'A game card' },
@@ -227,7 +227,7 @@ const MODEL = (() => {
     return { code: 'other', cue: 'Add the area of every face' };
   }
 
-  /* PR1 Predict: a sample result scaled up. answer = hits × (whole ÷ sample). */
+  /* PR1 Predict: a sample result scaled up. answer = hits · (whole ÷ sample). */
   const PRED = [
     { id: 'watch', icon: '⌚', mark: '✗', s: (n, h) => 'A worker tests ' + n + ' watches and finds ' + h + ' faulty.', w: N => 'About how many of ' + N + ' watches are faulty?', q: 'Faulty watches' },
     { id: 'walk', icon: '🚶', mark: '✓', s: (n, h) => 'In a survey, ' + h + ' of ' + n + ' students walk to school.', w: N => 'About how many of the ' + N + ' students walk?', q: 'Students who walk' },

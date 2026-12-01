@@ -16,7 +16,7 @@ iCan:
   - "I can add and subtract polynomials by collecting like terms."
   - "I can multiply two binomials, like (x + 2)(x + 3)."
   - "I can use an area picture to explain what each term means."
-teacherSummary: "Model, add, subtract and multiply polynomials (up to binomial × binomial) with tiles and area models, applied to area contexts. Watch for distributing a subtraction to the first term only, and for treating x² and x as like terms."
+teacherSummary: "Model, add, subtract and multiply polynomials (up to binomial · binomial) with tiles and area models, applied to area contexts. Watch for distributing a subtraction to the first term only, and for treating x² and x as like terms."
 ---
 
 ## What's the big idea?

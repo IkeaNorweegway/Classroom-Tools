@@ -183,7 +183,7 @@ window.EXTRA = ok => {
   ok(M.checkSlope(sM, { y: Q.q(0) }).code === 'sign' && M.checkSlope(sM, { y: Q.q(0) }).cue === 'Check up or down', 'slope L3 miss: wrong direction named');
   ok(M.checkSlope(sM, { y: Q.q(4) }).code === 'noadd' && M.checkSlope(sM, { y: Q.q(4) }).cue === 'Add that to the first y', 'slope L3 miss: rise not added named');
   ok(M.checkSlope(sM, { y: Q.q(13) }).code === 'divm' && M.checkSlope(sM, { y: Q.q(13) }).cue === 'Rise is m times the run', 'slope L3 miss: run divided by m named');
-  ok(M.checkSlope(sM, { y: Q.q(99) }).code === 'other' && M.checkSlope(sM, { y: Q.q(99) }).cue === 'Rise = m × run', 'slope L3 miss: else cue');
+  ok(M.checkSlope(sM, { y: Q.q(99) }).code === 'other' && M.checkSlope(sM, { y: Q.q(99) }).cue === 'Rise = m · run', 'slope L3 miss: else cue');
   const distinctS = lv => { const s = new Set(); for (let i = 0; i < 400; i++) s.add(JSON.stringify(M.genSlope(0, lv))); return s.size; };
   ok(distinctS(1) >= 25 && distinctS(2) >= 25 && distinctS(3) >= 25, 'slope: 25+ different items at every level');
   SHOWN.run(ok, 'slope', 300, it => it.form === 'scale' ? null : { prompt: false, yes: [{ m: it.form === 'miss' ? Q.val(it.m) : Q.val(Q.q(it.rise, it.run)) }] });
@@ -349,10 +349,10 @@ window.EXTRA = ok => {
   ok(M.checkRule(rTwo, { m: Q.q(2), b: Q.q(7) }).code === 'yval' && M.checkRule(rTwo, { m: Q.q(2), b: Q.q(7) }).cue === 'b is y when x = 0', 'read L3 two: first y used as b named');
   const rM = { form: 'mpt', m: Q.q(-2), b: 7, p: { x: 3, y: 1 } };
   ok(M.checkRule(rM, { b: Q.q(1) }).code === 'yval' && M.checkRule(rM, { b: Q.q(1) }).cue === 'b is y when x = 0', 'read L3 mpt: point y used as b named');
-  ok(M.checkRule(rM, { b: Q.q(-5) }).code === 'nomul' && M.checkRule(rM, { b: Q.q(-5) }).cue === 'Subtract m × x', 'read L3 mpt: m × x added named');
-  ok(M.checkRule(rM, { b: Q.q(-6) }).code === 'noadd' && M.checkRule(rM, { b: Q.q(-6) }).cue === 'Subtract it from y', 'read L3 mpt: m × x used as b named');
+  ok(M.checkRule(rM, { b: Q.q(-5) }).code === 'nomul' && M.checkRule(rM, { b: Q.q(-5) }).cue === 'Subtract m · x', 'read L3 mpt: m · x added named');
+  ok(M.checkRule(rM, { b: Q.q(-6) }).code === 'noadd' && M.checkRule(rM, { b: Q.q(-6) }).cue === 'Subtract it from y', 'read L3 mpt: m · x used as b named');
   ok(M.checkRule(rM, { b: Q.q(-7) }).code === 'bsign' && M.checkRule(rM, { b: Q.q(-7) }).cue === 'Check the sign of b', 'read L3 mpt: sign of b named');
-  ok(M.checkRule(rM, { b: Q.q(99) }).code === 'other' && M.checkRule(rM, { b: Q.q(99) }).cue === 'b = y − m × x', 'read L3 mpt: else cue');
+  ok(M.checkRule(rM, { b: Q.q(99) }).code === 'other' && M.checkRule(rM, { b: Q.q(99) }).cue === 'b = y − m · x', 'read L3 mpt: else cue');
   const distinctR = lv => { const s = new Set(); for (let i = 0; i < 400; i++) s.add(JSON.stringify(M.genRead(0, lv))); return s.size; };
   ok(distinctR(1) >= 25 && distinctR(2) >= 25 && distinctR(3) >= 25, 'read: 25+ different items at every level');
   SHOWN.run(ok, 'read', 300, it => it.form === 'scale' ? null : ({

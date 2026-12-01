@@ -11,7 +11,7 @@ PE1–PE7 are the seven learning targets from the notes package, one per section
 |---|---|---|
 | PE1 — Write and evaluate powers with integer bases; brackets decide the base | Q1, Q2, Q9, Q10 | 8 |
 | PE2 — Explain why a⁰ = 1 (a ≠ 0) using a pattern | Q3, Q11, Q19c | 6 |
-| PE3 — Product of powers: aᵐ × aⁿ = aᵐ⁺ⁿ | Q4, Q12, Q19a | 6 |
+| PE3 — Product of powers: aᵐ · aⁿ = aᵐ⁺ⁿ | Q4, Q12, Q19a | 6 |
 | PE4 — Quotient of powers: aᵐ ÷ aⁿ = aᵐ⁻ⁿ | Q5, Q13, Q19b | 6 |
 | PE5 — Power of a power: (aᵐ)ⁿ = aᵐⁿ | Q6, Q14, Q20 | 8 |
 | PE6 — Power of a product and of a quotient; not over a sum | Q7, Q15, Q16 | 7 |
@@ -23,24 +23,24 @@ PE1–PE7 are the seven learning targets from the notes package, one per section
 | Q | Ans | Why | Common errors |
 |---|---|---|---|
 | 1 | D | The brackets make −5 the base | A: ignored the brackets. C: that is the exponent. B: that is the value |
-| 2 | B | No brackets, so the base is 2: −(2 × 2 × 2 × 2) = −16 | A: treated it as (−2)⁴. C, D: multiplied 2 × 4 |
+| 2 | B | No brackets, so the base is 2: −(2 · 2 · 2 · 2) = −16 | A: treated it as (−2)⁴. C, D: multiplied 2 · 4 |
 | 3 | C | Any non-zero base to the power 0 is 1 | A: kept the base. B: thinks 0 as an exponent gives 0. D: thinks a negative base makes it −1 |
 | 4 | A | Same base, so add the exponents: 3 + 5 = 8 | B: multiplied the exponents. C: multiplied the bases too. D: added the bases |
 | 5 | D | Same base, so subtract the exponents: 10 − 2 = 8 | A: divided the exponents. C: added. B: multiplied |
-| 6 | A | Power of a power: multiply the exponents, 3 × 6 = 18 | B: added. C: multiplied the base by 6. D: squared 6 |
-| 7 | C | Both factors get the exponent: 2⁴ × m⁴ = 16m⁴ | A: forgot the 2. B: 2 × 4 instead of 2⁴. D: multiplied everything by 4 |
-| 8 | B | 4⁻² = 1/4² = 1/16 | A, C: thinks a negative exponent gives a negative answer. D: 4 × 2 instead of 4² |
+| 6 | A | Power of a power: multiply the exponents, 3 · 6 = 18 | B: added. C: multiplied the base by 6. D: squared 6 |
+| 7 | C | Both factors get the exponent: 2⁴ · m⁴ = 16m⁴ | A: forgot the 2. B: 2 · 4 instead of 2⁴. D: multiplied everything by 4 |
+| 8 | B | 4⁻² = 1/4² = 1/16 | A, C: thinks a negative exponent gives a negative answer. D: 4 · 2 instead of 4² |
 
 ## Part B — Short Answer
 
-**9.** (a) (−2) × (−2) × (−2) × (−2) × (−2) = **−32**
+**9.** (a) (−2) · (−2) · (−2) · (−2) · (−2) = **−32**
 - 1 mark: expanded form with five factors of (−2)
 - 1 mark: −32
 
 (b) **Negative.** The exponent 11 is odd, so there is an odd number of negative factors. The negatives pair up and one is left over.
 - 1 mark: negative, with the odd-exponent reason
 
-**10.** −3² = −(3 × 3) = **−9**. (−3)² = (−3) × (−3) = **9**. In −3² the base is 3 and the negative sign is applied after squaring. In (−3)² the brackets make −3 the base, so the negative is squared too.
+**10.** −3² = −(3 · 3) = **−9**. (−3)² = (−3) · (−3) = **9**. In −3² the base is 3 and the negative sign is applied after squaring. In (−3)² the brackets make −3 the base, so the negative is squared too.
 - 1 mark: −3² = −9
 - 1 mark: (−3)² = 9
 - 1 mark: explains that the brackets decide the base
@@ -48,20 +48,20 @@ PE1–PE7 are the seven learning targets from the notes package, one per section
 **11.** (a) **1** &nbsp; (b) −(4⁰) = **−1** &nbsp; (c) 1 + 2 + 4 = **7**
 - 1 mark each. (b): the exponent applies to 4 only, so the answer is −1, not 1
 
-**12.** (a) 5²⁺⁴⁺¹ = **5⁷** &nbsp; (b) m³⁺⁰⁺⁶ = **m⁹** &nbsp; (c) (2 × 4)x³⁺⁵ = **8x⁸**
+**12.** (a) 5²⁺⁴⁺¹ = **5⁷** &nbsp; (b) m³⁺⁰⁺⁶ = **m⁹** &nbsp; (c) (2 · 4)x³⁺⁵ = **8x⁸**
 - 1 mark each. (a): 5 is 5¹, so it adds 1. (c): multiply the coefficients, add the exponents
 
-**13.** (a) (7 × 7 × 7 × 7 × 7 × 7) ÷ (7 × 7). Two 7s on the bottom cancel two 7s on the top, so four 7s are left: **7⁴**.
+**13.** (a) (7 · 7 · 7 · 7 · 7 · 7) ÷ (7 · 7). Two 7s on the bottom cancel two 7s on the top, so four 7s are left: **7⁴**.
 - 1 mark: both powers written in expanded form
 - 1 mark: shows the cancelling and four factors left
 
 (b) **y⁹**
 - 1 mark
 
-**14.** (a) (x⁴)³ = **x¹²** and x⁴ × x³ = **x⁷**. Jordan and Priya swapped the rules.
+**14.** (a) (x⁴)³ = **x¹²** and x⁴ · x³ = **x⁷**. Jordan and Priya swapped the rules.
 - 1 mark each
 
-(b) Look at what connects the powers. Multiplying two powers with the same base: add the exponents. A power raised to a power, (x⁴)³ = x⁴ × x⁴ × x⁴: multiply the exponents.
+(b) Look at what connects the powers. Multiplying two powers with the same base: add the exponents. A power raised to a power, (x⁴)³ = x⁴ · x⁴ · x⁴: multiply the exponents.
 - 1 mark: a correct way to tell the rules apart (expanded form is fine)
 
 **15.** (a) 3³x⁶ = **27x⁶** &nbsp; (b) **a²/25** &nbsp; (c) (−2)³y¹² = **−8y¹²**
@@ -71,7 +71,7 @@ PE1–PE7 are the seven learning targets from the notes package, one per section
 - 1 mark: (x + 3)² = 25
 - 1 mark: x² + 9 = 13, and says they are different
 
-(b) (2x)² = 2x × 2x = 4x²: everything inside is multiplied, so each factor gets squared. (x + 3)² = (x + 3)(x + 3), and the x and the 3 also multiply each other, which gives an extra middle part (6x). An exponent only shares over multiplication.
+(b) (2x)² = 2x · 2x = 4x²: everything inside is multiplied, so each factor gets squared. (x + 3)² = (x + 3)(x + 3), and the x and the 3 also multiply each other, which gives an extra middle part (6x). An exponent only shares over multiplication.
 - 1 mark: a reason that refers to multiplying (x + 3) by itself, or to the extra middle term
 
 **17.** (a) 1/3² = **1/9** &nbsp; (b) 1/(−2)³ = **−1/8** &nbsp; (c) 1/2 + 1/4 = **3/4**
@@ -85,8 +85,8 @@ PE1–PE7 are the seven learning targets from the notes package, one per section
 
 ## Part C — Extended Response
 
-**19.** (a) Three more hours means three more doublings: 2⁶ × 2³ = **2⁹ = 512** bacteria.
-- 1 mark: 2⁶ × 2³ = 2⁹
+**19.** (a) Three more hours means three more doublings: 2⁶ · 2³ = **2⁹ = 512** bacteria.
+- 1 mark: 2⁶ · 2³ = 2⁹
 - 1 mark: 512
 
 (b) 2¹⁰ ÷ 2⁶ = **2⁴ = 16** times as many.
@@ -112,11 +112,11 @@ PE1–PE7 are the seven learning targets from the notes package, one per section
 
 ## Part D — Thinking
 
-**20.** Model answer: Sam is not correct. 2⁵ = 32 and 2¹⁰ = 1024. 1024 ÷ 32 = 32, so 2¹⁰ is 32 times as big as 2⁵, not twice as big. You can also see it with the exponent laws: 2¹⁰ = 2⁵ × 2⁵, so 2¹⁰ is 2⁵ times 2⁵. Another way: 2¹⁰ = (2⁵)². Doubling the exponent squares the value; it doesn't double it. The number that is twice 2⁵ is 2⁶ = 64, because adding 1 to the exponent multiplies by one more 2.
+**20.** Model answer: Sam is not correct. 2⁵ = 32 and 2¹⁰ = 1024. 1024 ÷ 32 = 32, so 2¹⁰ is 32 times as big as 2⁵, not twice as big. You can also see it with the exponent laws: 2¹⁰ = 2⁵ · 2⁵, so 2¹⁰ is 2⁵ times 2⁵. Another way: 2¹⁰ = (2⁵)². Doubling the exponent squares the value; it doesn't double it. The number that is twice 2⁵ is 2⁶ = 64, because adding 1 to the exponent multiplies by one more 2.
 
 | Level | Marks | Descriptor |
 |---|---|---|
-| Full | 4 | Says Sam is wrong; evaluates both powers (or uses 2¹⁰ = 2⁵ × 2⁵); states 2¹⁰ is 32 times as big; explains that doubling the exponent squares the value, or that twice 2⁵ is 2⁶ |
+| Full | 4 | Says Sam is wrong; evaluates both powers (or uses 2¹⁰ = 2⁵ · 2⁵); states 2¹⁰ is 32 times as big; explains that doubling the exponent squares the value, or that twice 2⁵ is 2⁶ |
 | Substantial | 3 | Says Sam is wrong with both values correct, but the explanation of why is missing or unclear |
 | Partial | 1–2 | One power evaluated correctly with some reasoning (2); or says Sam is wrong with no supporting mathematics (1) |
 | Not demonstrated | 0 | Agrees with Sam, or no relevant mathematics |

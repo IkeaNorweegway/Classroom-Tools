@@ -45,7 +45,7 @@ x = ___
 
 (a) x/2 + 1/3 = 5/6
 
-LCD = ___ &nbsp;&nbsp; × all terms: ___x + ___ = ___ &nbsp;&nbsp; x = ___
+LCD = ___ &nbsp;&nbsp; · all terms: ___x + ___ = ___ &nbsp;&nbsp; x = ___
 
 (b) (3/4)x − 2 = (1/2)x + 1
 

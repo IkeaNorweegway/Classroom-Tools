@@ -231,7 +231,7 @@ window.EXTRA = ok => {
   ok(M.checkSub(smsIt, R([4, -1, 0, 0])).code === 'reversed' && M.checkSub(smsIt, R([4, -1, 0, 0])).cue === 'First minus answer, not the reverse', 'sub L3 miss: result minus first named');
   ok(M.checkSub(smsIt, R([8, -1, 6, 0])).code === 'add' && M.checkSub(smsIt, R([8, -1, 6, 0])).cue === 'Subtract to find the missing one', 'sub L3 miss: first plus result named');
   SHOWN.run(ok, 'sub', 300, it => ({ yes: [{ x: 2 }, { x: -3 }], want: v => { const p = it.p; return p[0] + p[1] * v.x + p[2] * v.x * v.x; }, sub: it.form === 'miss' ? [['?', '(' + pTxt(it.p) + ')']] : undefined }));
-  // PO5 monomial ×
+  // PO5 monomial ·
   const mulT = (A, B) => { const o = [0, 0, 0, 0]; A.forEach(a => B.forEach(b => { o[a.e + b.e] += a.c * b.c; })); return o; };
   let badM1 = 0;
   for (let i = 0; i < 400; i++) {
@@ -286,13 +286,13 @@ window.EXTRA = ok => {
   ok(M.checkMono(mtIt, R([0, 14, 9, 0])).code === 'plus' && M.checkMono(mtIt, R([0, 14, 9, 0])).cue === 'The minus goes to every term', 'mono L3 two: second bracket not turned named');
   ok(M.checkMono(mtIt, R([0, 14, 3, 0])).code === 'firstturn' && M.checkMono(mtIt, R([0, 14, 3, 0])).cue === 'The minus goes to every term', 'mono L3 two: first term of second turned named');
   ok(M.checkMono(mtIt, R([0, 5, 0, 0])).code === 'xx' && M.checkMono(mtIt, R([0, 5, 0, 0])).cue === 'x · x = x², exponents add', 'mono L3 two: x times x left as x named');
-  ok(M.checkMono(mtIt, R([0, -2, -3, 0])).code === 'sign' && M.checkMono(mtIt, R([0, -2, -3, 0])).cue === 'Check signs: − × − = +', 'mono L3 two: sign named');
+  ok(M.checkMono(mtIt, R([0, -2, -3, 0])).code === 'sign' && M.checkMono(mtIt, R([0, -2, -3, 0])).cue === 'Check signs: − · − = +', 'mono L3 two: sign named');
   const mcIt = { form: 'cut', W: [{ c: 3, e: 1 }, { c: 2, e: 0 }], H: [{ c: 4, e: 1 }], w: [{ c: 1, e: 1 }], h: [{ c: 5, e: 0 }], p: [0, 3, 12, 0] };
   ok(M.checkMono(mcIt, R([0, 8, 12, 0])).code === 'whole' && M.checkMono(mcIt, R([0, 8, 12, 0])).cue === 'Take away the cut corner', 'mono L3 cut: whole rectangle named');
   ok(M.checkMono(mcIt, R([0, 13, 12, 0])).code === 'added' && M.checkMono(mcIt, R([0, 13, 12, 0])).cue === 'Cut out: subtract', 'mono L3 cut: corner added named');
   ok(M.checkMono(mcIt, R([2, -5, 12, 0])).code === 'firstonly' && M.checkMono(mcIt, R([2, -5, 12, 0])).cue === 'Multiply every term inside', 'mono L3 cut: constant not multiplied named');
   SHOWN.run(ok, 'mono', 300, it => ({ yes: [{ x: 2 }, { x: -3 }], want: v => { const p = it.p; return p[0] + p[1] * v.x + p[2] * v.x * v.x + p[3] * v.x * v.x * v.x; }, prompt: it.form === 'cut' ? false : undefined }));
-  // PO6 binomial ×
+  // PO6 binomial ·
   let badB1 = 0;
   for (let i = 0; i < 400; i++) {
     const it = M.genBin(0, 1);
@@ -335,14 +335,14 @@ window.EXTRA = ok => {
   ok(M.checkBin(sqIt, R([4, 0, 9, 0])).code === 'dropped' && M.checkBin(sqIt, R([4, 0, 9, 0])).cue === 'Square means two brackets', 'binomial L3 sq: middle dropped named');
   ok(M.checkBin(sqIt, R([4, -6, 9, 0])).code === 'onemid' && M.checkBin(sqIt, R([4, -6, 9, 0])).cue === 'Add both x boxes', 'binomial L3 sq: one middle box named');
   ok(M.checkBin(sqIt, R([4, -12, 3, 0])).code === 'pnotsq' && M.checkBin(sqIt, R([4, -12, 3, 0])).cue === 'Square the 3 too', 'binomial L3 sq: x coefficient not squared named');
-  ok(M.checkBin(sqIt, R([4, 12, 9, 0])).code === 'sign' && M.checkBin(sqIt, R([4, 12, 9, 0])).cue === 'Check signs: − × − = +', 'binomial L3 sq: sign named');
+  ok(M.checkBin(sqIt, R([4, 12, 9, 0])).code === 'sign' && M.checkBin(sqIt, R([4, 12, 9, 0])).cue === 'Check signs: − · − = +', 'binomial L3 sq: sign named');
   const cbIt = { form: 'coef', p: 2, s: 3, a: 4, b: -1, r: [-4, 10, 6, 0] };
   ok(M.checkBin(cbIt, R([-4, 0, 6, 0])).code === 'middle', 'binomial L3 coef: middle dropped named');
   ok(M.checkBin(cbIt, R([-4, -2, 6, 0])).code === 'onemid', 'binomial L3 coef: one middle box named');
   ok(M.checkBin(cbIt, R([-4, -10, 6, 0])).code === 'sign', 'binomial L3 coef: sign named');
   const bmIt = { form: 'mult', k: -2, a: 3, b: 5, r: [-30, -16, -2, 0] };
   ok(M.checkBin(bmIt, R([15, 8, 1, 0])).code === 'noK' && M.checkBin(bmIt, R([15, 8, 1, 0])).cue === 'Multiply by −2 too', 'binomial L3 mult: outside factor left out named');
-  ok(M.checkBin(bmIt, R([15, 8, -2, 0])).code === 'onlyx2' && M.checkBin(bmIt, R([15, 8, -2, 0])).cue === 'Every term × −2', 'binomial L3 mult: x² term only scaled named');
+  ok(M.checkBin(bmIt, R([15, 8, -2, 0])).code === 'onlyx2' && M.checkBin(bmIt, R([15, 8, -2, 0])).cue === 'Every term · −2', 'binomial L3 mult: x² term only scaled named');
   ok(M.checkBin(bmIt, R([60, 32, 4, 0])).code === 'k2' && M.checkBin(bmIt, R([60, 32, 4, 0])).cue === 'Multiply only one bracket', 'binomial L3 mult: both brackets scaled named');
   ok(M.checkBin(bmIt, R([-30, 0, -2, 0])).code === 'dropped' && M.checkBin(bmIt, R([-30, 0, -2, 0])).cue === 'Four boxes: keep the middle', 'binomial L3 mult: middle dropped named');
   ok(M.checkBin(bmIt, R([30, 16, -2, 0])).code === 'sign' && M.checkBin(bmIt, R([30, 16, -2, 0])).cue === 'Check each sign', 'binomial L3 mult: sign named');

@@ -104,11 +104,11 @@ function rowsTwo(it) {
   }
   if (form === 'over') {
     const F = [{ top: lin(1, c), bot: [S(a)] }];
-    return [{ L: F, rel: '=', R: [NUM(d)] }, { L: lin(1, c), rel: '=', R: [NUM(a * d)], op: '× ' + a }, { L: [S('x')], rel: '=', R: [NUM(x)], op: opMove(c) }];
+    return [{ L: F, rel: '=', R: [NUM(d)] }, { L: lin(1, c), rel: '=', R: [NUM(a * d)], op: '· ' + a }, { L: [S('x')], rel: '=', R: [NUM(x)], op: opMove(c) }];
   }
   if (form === 'part') {
     const F = [{ top: lin(it.p, 0), bot: [S(it.k)] }], L0 = [F[0]]; pushNum(L0, c);
-    return [{ L: L0, rel: '=', R: [NUM(d)] }, { L: [F[0]], rel: '=', R: [NUM(d - c)], op: opMove(c) }, { L: lin(it.p, 0), rel: '=', R: [NUM((d - c) * it.k)], op: '× ' + it.k }, { L: [S('x')], rel: '=', R: [NUM(x)], op: opDiv(it.p) }];
+    return [{ L: L0, rel: '=', R: [NUM(d)] }, { L: [F[0]], rel: '=', R: [NUM(d - c)], op: opMove(c) }, { L: lin(it.p, 0), rel: '=', R: [NUM((d - c) * it.k)], op: '· ' + it.k }, { L: [S('x')], rel: '=', R: [NUM(x)], op: opDiv(it.p) }];
   }
   const L0 = []; pushNum(L0, c); L0.push(S('−'), S(a + 'x'));
   return [{ L: L0, rel: '=', R: [NUM(d)] }, { L: [S('−'), S(a + 'x')], rel: '=', R: [NUM(d - c)], op: opMove(c) }, { L: [S('x')], rel: '=', R: [NUM(x)], op: opDiv(-a) }];
@@ -284,7 +284,7 @@ function drawFrac3(A, it, V) {
     A.tx(A.svg, 40, 24, 'LCD = ' + it.L, { fill: C.gold, 'font-size': 18, 'text-anchor': 'start', class: 'fade' });
     xs.forEach(x => {
       A.el('path', { d: 'M' + x + ' 142V218', stroke: C.gold, 'stroke-width': 2.5, 'marker-end': 'url(#aG)', class: 'fade' }, A.svg);
-      pill(A, A.svg, x + 44, 180, '×' + it.L);
+      pill(A, A.svg, x + 44, 180, '·' + it.L);
     });
   }
   if (done) {
@@ -316,7 +316,7 @@ const T_FRAC = {
       xs.forEach((x, i) => {
         const miss = V.phase === 'wrong' && code === 'lcd' && V.res.miss === i, col = miss ? C.red : C.gold;
         A.el('path', { d: 'M' + x + ' 142V218', stroke: col, 'stroke-width': 2.5, 'marker-end': miss ? 'url(#aR)' : 'url(#aG)', class: 'fade' }, A.svg);
-        pill(A, A.svg, x + 44, 180, '×' + it.L, col);
+        pill(A, A.svg, x + 44, 180, '·' + it.L, col);
       });
     }
     if (done) {

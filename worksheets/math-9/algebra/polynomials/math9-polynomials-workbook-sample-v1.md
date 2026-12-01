@@ -84,7 +84,7 @@ A rectangular canola field near Lethbridge has length (3x + 5) m and width (x + 
 
 Find the perimeter. Write your answer as a simplified polynomial.
 
-Hint: Perimeter = 2 × length + 2 × width. Add like terms at the end.
+Hint: Perimeter = 2 · length + 2 · width. Add like terms at the end.
 
 Sentence starter: The perimeter is 2(3x + 5) + 2(x + 2) = ...
 
@@ -97,15 +97,15 @@ Perimeter = ___________________________________
 
 ---
 
-**Q5 ★** — Multiplying monomial × polynomial · Step prompts
+**Q5 ★** — Multiplying monomial · polynomial · Step prompts
 
 Expand and simplify: 3x(2x² − 4x + 1)
 
-Step 1: 3x × 2x² = ___________________________
+Step 1: 3x · 2x² = ___________________________
 
-Step 2: 3x × (−4x) = _________________________
+Step 2: 3x · (−4x) = _________________________
 
-Step 3: 3x × 1 = _____________________________
+Step 3: 3x · 1 = _____________________________
 
 Step 4: Expanded polynomial = _________________
 
@@ -191,7 +191,7 @@ _______________________________________________
 
 ---
 
-**Q10 ★** — Multiplying monomial × polynomial · Alberta context
+**Q10 ★** — Multiplying monomial · polynomial · Alberta context
 
 Workers at a Fort McMurray site are laying a rectangular floor with width 4x metres and length (3x² + 2x − 5) metres.
 

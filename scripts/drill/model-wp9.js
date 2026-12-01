@@ -90,7 +90,7 @@ const MODEL = (() => {
           story: 'A drone sub dives ' + B(F(d, 1) + ' m') + ' every minute. It dives for ' + B(k + ' minutes') + '.',
           ask: 'What is the sub’s total change in depth?', q: 'Change in depth?', v, dp: 1, unit: 'm', cue: 'Down is negative: × minutes',
           errs: [[R(d * k, 1), 'Going down is negative', 0], [-d, 'Times the number of minutes', 0], [R(-d - k, 1), 'Multiply, don’t add', 0]],
-          steps: [['minutes × change', k + ' × (−' + F(d, 1) + ') = ' + F(v, 1) + ' m']],
+          steps: [['minutes · change', k + ' · (−' + F(d, 1) + ') = ' + F(v, 1) + ' m']],
           pic: { k: 'nl', vert: true, unit: 'm', pts: [{ x: 0, t: 'surface', c: 'L' }], jumps: Array.from({ length: k }, (_, i) => ({ a: R(-d * i, 1), b: R(-d * (i + 1), 1), t: i === 0 ? '−' + F(d, 1) : '', c: 'Y' })) }
         });
       }
@@ -102,7 +102,7 @@ const MODEL = (() => {
           story: 'At 6 p.m. it is ' + B(F(s, 1) + ' °C') + '. It falls ' + B(F(r, 1) + ' °C') + ' every hour for ' + B(h + ' hours') + '.',
           ask: 'What is the temperature after ' + h + ' hours?', q: 'Final temperature?', v: e, dp: 1, unit: '°C', cue: 'Total drop, then subtract',
           errs: [[R(s + drop, 1), 'The temperature falls', 1], [R(s - r, 1), 'It drops every hour', 0], [-drop, 'Start from ' + F(s, 1) + ' °C', 1]],
-          steps: [['total drop', F(r, 1) + ' × ' + h + ' = ' + F(drop, 1) + ' °C'], ['start − drop', F(s, 1) + ' − ' + F(drop, 1) + ' = ' + F(e, 1) + ' °C']],
+          steps: [['total drop', F(r, 1) + ' · ' + h + ' = ' + F(drop, 1) + ' °C'], ['start − drop', F(s, 1) + ' − ' + F(drop, 1) + ' = ' + F(e, 1) + ' °C']],
           pic: { k: 'nl', unit: '°C', pts: [{ x: s, t: '6 p.m.', c: 'L' }], jumps: [{ a: s, b: e, t: '−' + F(drop, 1), c: 'Y', s: 0, q: true }] }
         });
       },
@@ -116,7 +116,7 @@ const MODEL = (() => {
             story: 'A rope is ' + B(mx(tot) + ' m') + ' long. Two pieces of ' + B(mx(pc) + ' m') + ' are cut off.',
             ask: 'How much rope is left?', q: 'How much is left?', v: rem / 8, dp: 3, tol: .002, unit: 'm', ans: Q.str(Q.q(rem, 8)), cue: 'Both pieces, in eighths',
             errs: [[(tot - pc) / 8, 'Two pieces were cut', 0], [2 * pc / 8, 'That’s what was cut off', 1]],
-            steps: [['cut off', '2 × ' + mx(pc) + ' = ' + (2 * pc) + '/8 m'], ['left', tot + '/8 − ' + (2 * pc) + '/8 = ' + rem + '/8 = ' + mx(rem) + ' m']],
+            steps: [['cut off', '2 · ' + mx(pc) + ' = ' + (2 * pc) + '/8 m'], ['left', tot + '/8 − ' + (2 * pc) + '/8 = ' + rem + '/8 = ' + mx(rem) + ' m']],
             pic: { k: 'bar', rows: [{ t: 'rope', segs: [{ v: pc, t: mx(pc), c: 'Y' }, { v: pc, t: mx(pc), c: 'Y' }, { v: rem, t: '?', d: mx(rem) + ' m', c: 'N', q: true }] }] }
           });
         }
@@ -127,7 +127,7 @@ const MODEL = (() => {
           story: 'Hot chocolate at the rink is ' + B($(pr)) + ' a cup. You buy ' + B(n + ' cups') + ' and pay with ' + B($(paid)) + '.',
           ask: 'How much change do you get back?', q: 'Your change?', v: ch, dp: 2, pre: '$', cue: 'Cost first, then subtract',
           errs: [[R(paid - pr, 2), 'You bought ' + n + ' cups', 0], [cost, 'That’s the cost: now subtract', 1]],
-          steps: [['cost', n + ' × ' + $(pr) + ' = ' + $(cost)], ['change', $(paid) + ' − ' + $(cost) + ' = ' + $(ch)]],
+          steps: [['cost', n + ' · ' + $(pr) + ' = ' + $(cost)], ['change', $(paid) + ' − ' + $(cost) + ' = ' + $(ch)]],
           pic: { k: 'bar', rows: [{ t: 'paid ' + $(paid), segs: Array.from({ length: n }, () => ({ v: pr, t: $(pr), c: 'Y' })).concat([{ v: ch, t: '?', c: 'N', q: true }]) }] }
         });
       }
@@ -153,7 +153,7 @@ const MODEL = (() => {
           story: 'A diver is at ' + B(F(-d, 1) + ' m') + '. She rises ' + B('3/4') + ' of the way to the surface, then dives ' + B(F(dn, 1) + ' m') + ' down.',
           ask: 'What is the diver’s final position?', q: 'Final position?', v: e, dp: 2, unit: 'm', cue: 'Rise 3/4 of the depth',
           errs: [[mid, 'Then she dives down again', 2], [R(-d * .75 - dn, 2), '3/4 of the way up', 0], [R(-d - up - dn, 2), 'Rising: less negative', 1]],
-          steps: [['rise', '3/4 × ' + F(d, 1) + ' = ' + F(up, 2) + ' m'], ['after rising', F(-d, 1) + ' + ' + F(up, 2) + ' = ' + F(mid, 2) + ' m'], ['dive down', F(mid, 2) + ' − ' + F(dn, 1) + ' = ' + F(e, 2) + ' m']],
+          steps: [['rise', '3/4 · ' + F(d, 1) + ' = ' + F(up, 2) + ' m'], ['after rising', F(-d, 1) + ' + ' + F(up, 2) + ' = ' + F(mid, 2) + ' m'], ['dive down', F(mid, 2) + ' − ' + F(dn, 1) + ' = ' + F(e, 2) + ' m']],
           pic: { k: 'nl', vert: true, unit: 'm', pts: [{ x: 0, t: 'surface', c: 'L' }, { x: -d, t: 'start', c: 'L' }], jumps: [{ a: -d, b: mid, t: '+' + F(up, 2), c: 'N', s: 0 }, { a: mid, b: e, t: '−' + F(dn, 1), c: 'Y', s: 1, q: true }] }
         });
       },
@@ -163,9 +163,9 @@ const MODEL = (() => {
         const sg = x => (x < 0 ? '−' : '+') + '$' + Math.abs(x).toFixed(2);
         return mk('rnStock', 3, 'RN3', {
           story: 'You buy ' + B(n + ' shares') + '. Over 3 days the price changes ' + c.map(x => B(sg(x))).join(', ') + '. Selling costs a ' + B($(fee)) + ' fee.',
-          ask: 'What is your total gain (+) or loss (−) after the fee?', q: 'Gain or loss?', v: net, dp: 2, pre: '$', cue: 'Per share × shares − fee',
+          ask: 'What is your total gain (+) or loss (−) after the fee?', q: 'Gain or loss?', v: net, dp: 2, pre: '$', cue: 'Per share · shares − fee',
           errs: [[per, 'Times the number of shares', 1], [gross, 'Take off the fee', 2], [R(gross + fee, 2), 'The fee costs you money', 2]],
-          steps: [['change per share', c.map(x => P(x, 2)).join(' + ') + ' = ' + F(per, 2)], ['all shares', n + ' × ' + P(per, 2) + ' = ' + F(gross, 2)], ['minus fee', F(gross, 2) + ' − ' + F(fee, 2) + ' = ' + F(net, 2)]],
+          steps: [['change per share', c.map(x => P(x, 2)).join(' + ') + ' = ' + F(per, 2)], ['all shares', n + ' · ' + P(per, 2) + ' = ' + F(gross, 2)], ['minus fee', F(gross, 2) + ' − ' + F(fee, 2) + ' = ' + F(net, 2)]],
           pic: { k: 'nl', unit: '$ per share', pts: [{ x: 0, t: 'buy price', c: 'L' }, { x: per, t: 'day 3', c: 'Y', s: 0 }], jumps: c.map((x, i) => ({ a: R(c.slice(0, i).reduce((a, b) => a + b, 0), 2), b: R(c.slice(0, i + 1).reduce((a, b) => a + b, 0), 2), t: sg(x), c: x < 0 ? 'R' : 'N' })) }
         });
       }
@@ -180,7 +180,7 @@ const MODEL = (() => {
         const s = rnd(6, 25), A = s * s;
         return mk('srGarden', 1, 'SR1', {
           story: 'A square vegetable garden has an area of ' + B(A + ' m²') + '.', ask: 'How long is each side of the garden?', q: 'Side length?', v: s, unit: 'm', cue: 'Side = √area',
-          errs: [[A / 2, '√ is not ÷ 2', 0], [A / 4, 'Area = side × side', 0]],
+          errs: [[A / 2, '√ is not ÷ 2', 0], [A / 4, 'Area = side · side', 0]],
           steps: [['side = √area', '√' + A + ' = ' + s + ' m']],
           pic: { k: 'rects', rs: [{ x: 0, y: 0, w: 1, h: 1, c: 'N', t: A + ' m²', tw: '?', q: true }] }
         });
@@ -188,9 +188,9 @@ const MODEL = (() => {
       function srTile() {
         const s = pick([0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.1, 1.2]), A = R(s * s, 2);
         return mk('srTile', 1, 'SR4', {
-          story: 'A square floor tile has an area of ' + B(F(A, 2) + ' m²') + '.', ask: 'How long is each side of the tile?', q: 'Side length?', v: s, dp: 1, unit: 'm', cue: 'What × itself = ' + F(A, 2) + '?',
-          errs: [[R(A / 2, 3), '√ is not ÷ 2', 0], [R(s / 10, 2), 'Check: side × side', 0], [R(s * 10, 1), 'Check: side × side', 0]],
-          steps: [['side = √area', '√' + F(A, 2) + ' = ' + F(s, 1) + ' m (' + F(s, 1) + ' × ' + F(s, 1) + ')']],
+          story: 'A square floor tile has an area of ' + B(F(A, 2) + ' m²') + '.', ask: 'How long is each side of the tile?', q: 'Side length?', v: s, dp: 1, unit: 'm', cue: 'What · itself = ' + F(A, 2) + '?',
+          errs: [[R(A / 2, 3), '√ is not ÷ 2', 0], [R(s / 10, 2), 'Check: side · side', 0], [R(s * 10, 1), 'Check: side · side', 0]],
+          steps: [['side = √area', '√' + F(A, 2) + ' = ' + F(s, 1) + ' m (' + F(s, 1) + ' · ' + F(s, 1) + ')']],
           pic: { k: 'rects', rs: [{ x: 0, y: 0, w: 1, h: 1, c: 'L', t: F(A, 2) + ' m²', tw: '?', q: true }] }
         });
       },
@@ -198,7 +198,7 @@ const MODEL = (() => {
         const n = pick([20, 30, 40, 45, 50, 60, 70, 80, 90]), lo = Math.floor(Math.sqrt(n)), e = R(Math.sqrt(n), 1);
         return mk('srPoster', 1, 'SR2', {
           story: 'A square poster has an area of ' + B(n + ' dm²') + '. Estimate its side to ' + B('one decimal place') + '.', ask: 'About how long is each side of the poster?', q: 'About how long?', v: e, dp: 1, unit: 'dm', cue: 'Find the squares around ' + n,
-          errs: [[n / 2, '√ is not ÷ 2', 0], [n / 4, 'Area = side × side', 0]],
+          errs: [[n / 2, '√ is not ÷ 2', 0], [n / 4, 'Area = side · side', 0]],
           steps: [['estimate √' + n, lo + '² = ' + lo * lo + ' < ' + n + ' < ' + (lo + 1) * (lo + 1) + ', so ≈ ' + F(e, 1) + ' dm']],
           pic: { k: 'rects', rs: [{ x: 0, y: 0, w: 1, h: 1, c: 'L', t: n + ' dm²', tw: '?', q: true }] }
         });
@@ -210,7 +210,7 @@ const MODEL = (() => {
         return mk('srPaddock', 2, 'SR1', {
           story: 'A square horse paddock has an area of ' + B(A + ' m²') + '. It needs a fence all the way around.', ask: 'How many metres of fence are needed?', q: 'Metres of fence?', v: 4 * s, unit: 'm', cue: 'Side first, then all 4',
           errs: [[s, 'The fence goes around 4 sides', 1], [A / 4, 'Side = √area', 0], [A / 2, '√ is not ÷ 2', 0]],
-          steps: [['side = √area', '√' + A + ' = ' + s + ' m'], ['perimeter', '4 × ' + s + ' = ' + 4 * s + ' m']],
+          steps: [['side = √area', '√' + A + ' = ' + s + ' m'], ['perimeter', '4 · ' + s + ' = ' + 4 * s + ' m']],
           pic: { k: 'rects', rs: [{ x: 0, y: 0, w: 1, h: 1, c: 'N', t: A + ' m²', tw: s + ' m', tws: 0, ring: 1 }] }
         });
       },
@@ -249,7 +249,7 @@ const MODEL = (() => {
         return mk('srPatio', 3, 'SR1', {
           story: 'A square patio (' + B(A1 + ' m²') + ') and a square garden (' + B(A2 + ' m²') + ') sit side by side, bottoms lined up.', ask: 'What is the perimeter around the outside of the two squares?', q: 'Outside perimeter?', v: per, unit: 'm', cue: 'Sides, then the outside edge',
           errs: [[4 * s1 + 4 * s2, 'The shared edge is inside', 2], [4 * s1 + 3 * s2, 'Take it off both squares', 2], [A1 + A2, 'That’s area, not perimeter', 0]],
-          steps: [['sides', '√' + A1 + ' = ' + s1 + ',  √' + A2 + ' = ' + s2], ['both perimeters', '4(' + s1 + ') + 4(' + s2 + ') = ' + (4 * s1 + 4 * s2)], ['shared edge ×2', (4 * s1 + 4 * s2) + ' − 2(' + s2 + ') = ' + per + ' m']],
+          steps: [['sides', '√' + A1 + ' = ' + s1 + ',  √' + A2 + ' = ' + s2], ['both perimeters', '4(' + s1 + ') + 4(' + s2 + ') = ' + (4 * s1 + 4 * s2)], ['shared edge ·2', (4 * s1 + 4 * s2) + ' − 2(' + s2 + ') = ' + per + ' m']],
           pic: { k: 'rects', rs: [{ x: 0, y: 0, w: s1, h: s1, c: 'L', t: A1 + ' m²' }, { x: s1, y: s1 - s2, w: s2, h: s2, c: 'N', t: A2 + ' m²' }], shared: { x: s1, y0: s1 - s2, y1: s1, s: 2 } }
         });
       },
@@ -273,8 +273,8 @@ const MODEL = (() => {
         return mk('peSplit', 1, 'PE1', {
           story: 'One bacterium splits into ' + B('2') + ' every hour. Every new one splits too. Count after ' + B(n + ' hours') + '.', ask: 'How many bacteria are there after ' + n + ' hours?', q: 'How many bacteria?', v, cue: 'Times 2, ' + n + ' times',
           errs: [[2 * n, 'Doubling is × 2 each hour', 0], [n * n, pw('2', 'n') + ', not n²', 0], [Math.pow(2, n - 1), 'Count all ' + n + ' hours', 0]],
-          steps: [['2 × 2 × … ' + n + ' times', pw('2', n) + ' = ' + N(v)]],
-          pic: { k: 'chain', start: '1', op: '× 2', n, end: '?' }
+          steps: [['2 · 2 · … ' + n + ' times', pw('2', n) + ' = ' + N(v)]],
+          pic: { k: 'chain', start: '1', op: '· 2', n, end: '?' }
         });
       },
       function peCube() {
@@ -282,7 +282,7 @@ const MODEL = (() => {
         return mk('peCube', 1, 'PE1', {
           story: 'A cube-shaped storage box has edges ' + B(s + ' dm') + ' long.', ask: 'What is the volume of the box?', q: 'Volume?', v, unit: 'dm³', cue: 'V = edge³',
           errs: [[3 * s, pw('s', 3) + ' is s·s·s', 0], [s * s, 'Volume needs three edges', 0], [6 * s * s, 'That’s surface area', 0]],
-          steps: [['V = s³', pw(s, 3) + ' = ' + s + ' × ' + s + ' × ' + s + ' = ' + v + ' dm³']],
+          steps: [['V = s³', pw(s, 3) + ' = ' + s + ' · ' + s + ' · ' + s + ' = ' + v + ' dm³']],
           pic: { k: 'cube', edge: s + ' dm' }
         });
       },
@@ -292,7 +292,7 @@ const MODEL = (() => {
           story: 'A cell is ' + B(pw('10', -a) + ' m') + ' across. A grain of sand is ' + B(pw('10', -a + b) + ' m') + ' across.', ask: 'How many times wider is the grain of sand than the cell?', q: 'How many times wider?', v, cue: 'Divide: subtract the exponents',
           errs: [[b, 'That’s the exponent: evaluate ' + pw('10', b), 0], [Math.pow(10, 2 * a - b), 'Bigger ÷ smaller', 0]],
           steps: [['divide the powers', pw('10', -a + b) + ' ÷ ' + pw('10', -a) + ' = ' + pw('10', b) + ' = ' + N(v)]],
-          pic: { k: 'chain', start: pw('10', -a) + ' m', op: '× 10', n: b, end: pw('10', -a + b) + ' m', cnt: '?', cntd: b + ' × (×10) = ' + N(v) + ' times' }
+          pic: { k: 'chain', start: pw('10', -a) + ' m', op: '· 10', n: b, end: pw('10', -a + b) + ' m', cnt: '?', cntd: b + ' · (·10) = ' + N(v) + ' times' }
         });
       }
     ],
@@ -302,8 +302,8 @@ const MODEL = (() => {
         return mk('peCulture', 2, 'PE1', {
           story: 'A culture starts with ' + B(p0 + ' bacteria') + '. It doubles every ' + B(h + ' hours') + '. Count after ' + B(t + ' hours') + '.', ask: 'How many bacteria are there after ' + t + ' hours?', q: 'How many bacteria?', v, cue: 'Doublings first: ' + t + ' ÷ ' + h,
           errs: [[p0 * Math.pow(2, t), 'Count doublings: ' + t + ' ÷ ' + h, 0], [p0 * 2 * k, 'Doubling ' + k + ' times is ' + pw('2', k), 1], [Math.pow(2, k), 'Start with ' + p0, 1]],
-          steps: [['doublings', t + ' ÷ ' + h + ' = ' + k], ['start × 2ᵏ', p0 + ' × ' + pw('2', k) + ' = ' + p0 + ' × ' + Math.pow(2, k) + ' = ' + N(v)]],
-          pic: { k: 'chain', start: String(p0), op: '× 2', n: k, end: '?', every: h + ' h', cnt: '?', cntd: k + ' × (×2)' }
+          steps: [['doublings', t + ' ÷ ' + h + ' = ' + k], ['start · 2ᵏ', p0 + ' · ' + pw('2', k) + ' = ' + p0 + ' · ' + Math.pow(2, k) + ' = ' + N(v)]],
+          pic: { k: 'chain', start: String(p0), op: '· 2', n: k, end: '?', every: h + ' h', cnt: '?', cntd: k + ' · (·2)' }
         });
       },
       function peUSB() {
@@ -312,15 +312,15 @@ const MODEL = (() => {
           story: 'A USB drive holds ' + B(pw('2', a) + ' bytes') + '. One photo uses ' + B(pw('2', b) + ' bytes') + '.', ask: 'How many photos fit on the drive?', q: 'How many photos fit?', v, cue: 'Same base: subtract exponents',
           errs: [[d, 'Now evaluate ' + pw('2', d), 1], [Math.pow(2, Math.round(a / b)), 'Subtract exponents, don’t divide', 0], [a / b, 'Subtract exponents, don’t divide', 0]],
           steps: [['divide the powers', pw('2', a) + ' ÷ ' + pw('2', b) + ' = ' + pw('2', a + '−' + b) + ' = ' + pw('2', d)], ['evaluate', pw('2', d) + ' = ' + N(v)]],
-          pic: { k: 'chain', start: pw('2', b), op: '× 2', n: d, end: pw('2', a), cnt: '?', cntd: d + ' × (×2)' }
+          pic: { k: 'chain', start: pw('2', b), op: '· 2', n: d, end: pw('2', a), cnt: '?', cntd: d + ' · (·2)' }
         });
       },
       function peSolar() {
         const [b, m] = pick([[2, 3], [2, 4], [3, 2], [3, 3], [5, 2], [2, 5]]), e = 2 * m, v = Math.pow(b, e);
         return mk('peSolar', 2, 'PE5', {
           story: 'A square solar-panel field is ' + B(pw(b, m) + ' m') + ' on each side.', ask: 'What is the area of the field?', q: 'Area of the field?', v, unit: 'm²', cue: 'Power of a power: multiply',
-          errs: [[Math.pow(b, m + 2), 'Power of a power: multiply', 0], [2 * Math.pow(b, m), 'Squared means × itself', 0], [Math.pow(b, m), 'Area = side × side', 0]],
-          steps: [['area = side²', '(' + pw(b, m) + ')² = ' + pw(b, e) + '   (' + m + ' × 2 = ' + e + ')'], ['evaluate', pw(b, e) + ' = ' + N(v) + ' m²']],
+          errs: [[Math.pow(b, m + 2), 'Power of a power: multiply', 0], [2 * Math.pow(b, m), 'Squared means × itself', 0], [Math.pow(b, m), 'Area = side · side', 0]],
+          steps: [['area = side²', '(' + pw(b, m) + ')² = ' + pw(b, e) + '   (' + m + ' · 2 = ' + e + ')'], ['evaluate', pw(b, e) + ' = ' + N(v) + ' m²']],
           pic: { k: 'rects', rs: [{ x: 0, y: 0, w: 1, h: 1, c: 'Y', t: '?', tw: pw(b, m) + ' m', lh: pw(b, m) + ' m', q: true }] }
         });
       }
@@ -330,7 +330,7 @@ const MODEL = (() => {
         const a = rnd(3, 5), b = rnd(1, a - 1), e = 3 * (a - b), v = Math.pow(2, e);
         return mk('pePack', 3, 'PE5', {
           story: 'A big cube has edges ' + B(pw('2', a) + ' cm') + '. Small cubes with edges ' + B(pw('2', b) + ' cm') + ' fill it with no gaps.', ask: 'How many small cubes fit inside the big cube?', q: 'How many small cubes?', v, cue: 'Along one edge, then cube',
-          errs: [[Math.pow(2, a - b), 'Now cube it: 3 directions', 1], [3 * Math.pow(2, a - b), 'Cubed means ³, not × 3', 1], [Math.pow(2, 3 * a), 'Divide by the small edge', 0]],
+          errs: [[Math.pow(2, a - b), 'Now cube it: 3 directions', 1], [3 * Math.pow(2, a - b), 'Cubed means ³, not · 3', 1], [Math.pow(2, 3 * a), 'Divide by the small edge', 0]],
           steps: [['along one edge', pw('2', a) + ' ÷ ' + pw('2', b) + ' = ' + pw('2', a - b)], ['cube it', '(' + pw('2', a - b) + ')³ = ' + pw('2', e)], ['evaluate', pw('2', e) + ' = ' + N(v)]],
           pic: { k: 'cube', edge: pw('2', a) + ' cm', n: Math.pow(2, a - b), small: pw('2', b) + ' cm' }
         });
@@ -340,8 +340,8 @@ const MODEL = (() => {
         return mk('peHalf', 3, 'PE7', {
           story: 'A medical tracer has a half-life of ' + B(hl + ' days') + '. A hospital gets ' + B(N(s0) + ' mg') + '. Wait ' + B(t + ' days') + '.', ask: 'How many milligrams have decayed after ' + t + ' days?', q: 'How many mg decayed?', v: dec, unit: 'mg', cue: 'Half-lives, left, then subtract',
           errs: [[left, 'That’s what is left', 2], [s0 / 2, 'Count the half-lives: ' + t + ' ÷ ' + hl, 0], [s0 - s0 / (2 * k), 'Halve it each half-life', 1]],
-          steps: [['half-lives', t + ' ÷ ' + hl + ' = ' + k], ['left', N(s0) + ' × (½)' + pw('', k) + ' = ' + N(left) + ' mg'], ['decayed', N(s0) + ' − ' + N(left) + ' = ' + N(dec) + ' mg']],
-          pic: { k: 'chain', start: N(s0), op: '÷ 2', n: k, end: '?', endd: N(left) + ' mg', every: hl + ' d', cnt: '?', cntd: k + ' × (÷2)' }
+          steps: [['half-lives', t + ' ÷ ' + hl + ' = ' + k], ['left', N(s0) + ' · (½)' + pw('', k) + ' = ' + N(left) + ' mg'], ['decayed', N(s0) + ' − ' + N(left) + ' = ' + N(dec) + ' mg']],
+          pic: { k: 'chain', start: N(s0), op: '÷ 2', n: k, end: '?', endd: N(left) + ' mg', every: hl + ' d', cnt: '?', cntd: k + ' · (÷2)' }
         });
       },
       function peChain() {
@@ -350,7 +350,7 @@ const MODEL = (() => {
           story: 'You send a message to ' + B('3') + ' friends (round 1). Each round, every new person sends it to ' + B('3') + ' more.', ask: 'How many people have the message after ' + r + ' rounds?', q: 'Total after ' + r + ' rounds?', v: tot, cue: 'Round k reaches 3ᵏ: add them',
           errs: [[Math.pow(3, r), 'Add all the rounds', 2], [3 * r, 'Each round is × 3', 0], [Math.pow(3, r + 1), 'Add the rounds, not one more', 2]],
           steps: [['round k', 'round k reaches ' + pw('3', 'k') + ' people'], ['list', Array.from({ length: r }, (_, i) => Math.pow(3, i + 1)).join(' + ')], ['total', N(tot) + ' people']],
-          pic: { k: 'chain', start: '3', op: '× 3', n: r - 1, end: 'round ' + r, endd: N(Math.pow(3, r)), cnt: 'round 1 → round ' + r, sum: true }
+          pic: { k: 'chain', start: '3', op: '· 3', n: r - 1, end: 'round ' + r, endd: N(Math.pow(3, r)), cnt: 'round 1 → round ' + r, sum: true }
         });
       }
     ]
@@ -409,7 +409,7 @@ const MODEL = (() => {
           ask: 'How many games did you bowl?', q: 'How many games?', v: n, unit: 'games', cue: 'Take off the entry, then divide',
           errs: [[R(T / rate, 2), 'Take off the $' + base + ' first', 0], [R((T + base) / rate, 2), 'Subtract the entry, don’t add', 0], [R(T - base, 2), 'Now divide by ' + $(rate), 1]],
           steps: [['subtract entry', $(T) + ' − $' + base + ' = ' + $(T - base)], ['÷ price per game', $(T - base) + ' ÷ ' + $(rate) + ' = ' + n + ' games']],
-          pic: { k: 'bar', rows: [{ t: 'spent ' + $(T), segs: [{ v: base, t: 'entry $' + base, c: 'R' }, { v: T - base, t: '?', q: true, d: n + ' games × ' + $(rate), c: 'N' }] }] }
+          pic: { k: 'bar', rows: [{ t: 'spent ' + $(T), segs: [{ v: base, t: 'entry $' + base, c: 'R' }, { v: T - base, t: '?', q: true, d: n + ' games · ' + $(rate), c: 'N' }] }] }
         });
       },
       function lrPlant() {
@@ -419,7 +419,7 @@ const MODEL = (() => {
           ask: 'How tall will the plant be in week ' + x + '?', q: 'Height in week ' + x + '?', v, unit: 'cm', cue: 'Growth per week first',
           errs: [[b + 2 * m * x, 'That grows in 2 weeks', 0], [m * x, 'Add the starting height', 1], [ys[2] + m * x, 'Start from week 0', 1]],
           steps: [['growth per week', '(' + ys[1] + ' − ' + ys[0] + ') ÷ 2 = ' + m + ' cm'], ['h = mt + b', m + '(' + x + ') + ' + b + ' = ' + v + ' cm']],
-          pic: { k: 'table', xh: 'week', yh: 'height (cm)', cols: [{ x: 0, y: ys[0] }, { x: 2, y: ys[1] }, { x: 4, y: ys[2] }, { x, q: true }], dx: [{ i: 0, t: '+2' }, { i: 1, t: '+2' }, { i: 2, t: '+' + (x - 4) }], dy: [{ i: 0, t: '+' + 2 * m }, { i: 1, t: '+' + 2 * m }, { i: 2, t: '+' + m + ' × ' + (x - 4), s: 1 }] }
+          pic: { k: 'table', xh: 'week', yh: 'height (cm)', cols: [{ x: 0, y: ys[0] }, { x: 2, y: ys[1] }, { x: 4, y: ys[2] }, { x, q: true }], dx: [{ i: 0, t: '+2' }, { i: 1, t: '+2' }, { i: 2, t: '+' + (x - 4) }], dy: [{ i: 0, t: '+' + 2 * m }, { i: 1, t: '+' + 2 * m }, { i: 2, t: '+' + m + ' · ' + (x - 4), s: 1 }] }
         });
       }
     ],
@@ -476,7 +476,7 @@ const MODEL = (() => {
           story: who + ' spends ' + B(num + '/' + den) + ' of their savings on a bike. The bike costs ' + B('$' + cost) + '.',
           ask: 'How much did ' + who + ' have saved in total?', q: 'Total savings?', v: S, pre: '$', cue: 'Divide by ' + num + '/' + den,
           errs: [[R(cost * num / den, 2), 'Divide by the fraction', 0], [R(cost / num, 2), 'That’s 1/' + den + ': × ' + den, 0], [R(cost * den, 2), 'Then divide by ' + num, 0]],
-          steps: [['(' + num + '/' + den + ')s = ' + cost, 's = ' + cost + ' × ' + den + '/' + num + ' = $' + S]],
+          steps: [['(' + num + '/' + den + ')s = ' + cost, 's = ' + cost + ' · ' + den + '/' + num + ' = $' + S]],
           pic: { k: 'bar', rows: [{ t: 'savings in ' + den + ' equal parts; the bike is ' + num + ' parts', brace: '?', segs: [{ v: num, t: '$' + cost, c: 'Y' }].concat(Array.from({ length: den - num }, () => ({ v: 1, t: '', c: 'M' }))) }] }
         });
       },
@@ -521,8 +521,8 @@ const MODEL = (() => {
           story: who + ' thinks of a number, adds ' + B(b) + ', then multiplies by ' + B(a) + '. The result is ' + B(c) + '.',
           ask: 'What number did ' + who + ' think of?', q: 'The number?', v: x, cue: 'Undo in reverse order',
           errs: [[c / a + b, 'Undo + ' + b + ' with − ' + b, 1], [R((c - b) / a, 2), 'Undo the last step first', 0], [c / a, 'Then undo the + ' + b, 1]],
-          steps: [['undo × ' + a, c + ' ÷ ' + a + ' = ' + c / a], ['undo + ' + b, c / a + ' − ' + b + ' = ' + x]],
-          pic: { k: 'flow', boxes: [{ q: true }, { t: '', d: String(x + b), s: 0 }, { t: String(c) }], ops: ['+ ' + b, '× ' + a], inv: [{ t: '÷ ' + a, s: 0 }, { t: '− ' + b, s: 1 }] }
+          steps: [['undo · ' + a, c + ' ÷ ' + a + ' = ' + c / a], ['undo + ' + b, c / a + ' − ' + b + ' = ' + x]],
+          pic: { k: 'flow', boxes: [{ q: true }, { t: '', d: String(x + b), s: 0 }, { t: String(c) }], ops: ['+ ' + b, '· ' + a], inv: [{ t: '÷ ' + a, s: 0 }, { t: '− ' + b, s: 1 }] }
         });
       }
     ],
@@ -545,8 +545,8 @@ const MODEL = (() => {
         return mk('leDogRun', 3, 'LE5', {
           story: 'A rectangular dog run is ' + B(k + ' m') + ' longer than twice its width. Its perimeter is ' + B(Per + ' m') + '.',
           ask: 'What is the area of the dog run?', q: 'Area of the run?', v: A, unit: 'm²', cue: 'Width, then length, then area',
-          errs: [[w, 'That’s the width: keep going', 1], [L, 'Area = length × width', 2], [L + w, 'Area = length × width', 2], [Per, 'That’s the perimeter', 0]],
-          steps: [['2(l + w) = P', '2(w + 2w + ' + k + ') = ' + Per + ', so 6w + ' + 2 * k + ' = ' + Per], ['solve for w', 'w = ' + (Per - 2 * k) + ' ÷ 6 = ' + w + ', length = ' + L], ['area', L + ' × ' + w + ' = ' + A + ' m²']],
+          errs: [[w, 'That’s the width: keep going', 1], [L, 'Area = length · width', 2], [L + w, 'Area = length · width', 2], [Per, 'That’s the perimeter', 0]],
+          steps: [['2(l + w) = P', '2(w + 2w + ' + k + ') = ' + Per + ', so 6w + ' + 2 * k + ' = ' + Per], ['solve for w', 'w = ' + (Per - 2 * k) + ' ÷ 6 = ' + w + ', length = ' + L], ['area', L + ' · ' + w + ' = ' + A + ' m²']],
           pic: { k: 'rects', foot: 'perimeter ' + Per + ' m', rs: [{ x: 0, y: 0, w: L, h: w, c: 'N', t: '?', tw: '2w + ' + k, twd: L + ' m', lh: 'w' }] }
         });
       },
@@ -560,7 +560,7 @@ const MODEL = (() => {
             ask: 'What is the fewest bags you must sell to reach the goal?', q: 'Fewest bags?', v: n, unit: 'bags', cue: 'Profit per bag first',
             errs: [[n - 1, 'Round up to reach the goal', 2], [Math.ceil(goal / prof), 'Pay for the booth too', 1], [Math.ceil((booth + goal) / price), 'Profit per bag: price − cost', 0], [R(need, 2), 'Bags come whole: round up', 2]],
             steps: [['profit per bag', '$' + price + ' − ' + $(cost) + ' = ' + $(prof)], ['solve', F(prof) + 'b − ' + booth + ' ≥ ' + goal + ', so b ≥ ' + F(R(need, 2))], ['round up', n + ' bags']],
-            pic: { k: 'bar', rows: [{ t: 'to cover', segs: [{ v: booth, t: 'booth $' + booth, c: 'R' }, { v: goal, t: 'goal $' + goal, c: 'N' }] }, { t: 'bags × (price − cost)', segs: [{ v: booth + goal, t: '?', q: true, d: n + ' bags × ' + $(prof), c: 'Y' }] }] }
+            pic: { k: 'bar', rows: [{ t: 'to cover', segs: [{ v: booth, t: 'booth $' + booth, c: 'R' }, { v: goal, t: 'goal $' + goal, c: 'N' }] }, { t: 'bags · (price − cost)', segs: [{ v: booth + goal, t: '?', q: true, d: n + ' bags · ' + $(prof), c: 'Y' }] }] }
           });
         }
       }
@@ -602,7 +602,7 @@ const MODEL = (() => {
           story: 'A row of ' + B(c + ' lockers') + ' is built. Each locker is ' + B(bn(a, b) + ' cm') + ' wide.',
           ask: 'What is the total width of the row, as an expression in x?', q: 'Total width?', poly: p, unit: 'cm', cue: 'Multiply both terms by ' + c,
           errs: [[{ 1: a * c, 0: b }, 'Multiply both terms by ' + c, 0], [{ 1: a, 0: b * c }, 'Multiply both terms by ' + c, 0], [{ 1: a + c, 0: b }, 'Multiply, don’t add', 0]],
-          steps: [['× ' + c, c + bn(a, b) + ' = ' + ps(p)]],
+          steps: [['· ' + c, c + bn(a, b) + ' = ' + ps(p)]],
           pic: { k: 'rects', foot: '?', rs: Array.from({ length: c }, (_, i) => ({ x: i, y: 0, w: 1, h: 2.2, c: 'L', t: i === 0 ? ps({ 1: a, 0: b }) : '' })) }
         });
       }
@@ -613,7 +613,7 @@ const MODEL = (() => {
         return mk('poDeck', 2, 'PO6', {
           story: 'A rectangular deck is ' + B('(x + ' + a + ') m') + ' long and ' + B('(x + ' + b + ') m') + ' wide.',
           ask: 'What is the area of the deck, as an expression in x?', q: 'Area of the deck?', poly: p, unit: 'm²', cue: 'Each term times each term',
-          errs: [[{ 2: 1, 0: a * b }, 'Don’t forget the middle terms', 0], [{ 2: 1, 1: a + b, 0: a + b }, 'The corner is ' + a + ' × ' + b, 0], [{ 1: 4, 0: 2 * (a + b) }, 'Area, not perimeter', 0], [{ 2: 1, 1: a, 0: a * b }, 'There are two middle terms', 1], [{ 2: 1, 1: b, 0: a * b }, 'There are two middle terms', 1]],
+          errs: [[{ 2: 1, 0: a * b }, 'Don’t forget the middle terms', 0], [{ 2: 1, 1: a + b, 0: a + b }, 'The corner is ' + a + ' · ' + b, 0], [{ 1: 4, 0: 2 * (a + b) }, 'Area, not perimeter', 0], [{ 2: 1, 1: a, 0: a * b }, 'There are two middle terms', 1], [{ 2: 1, 1: b, 0: a * b }, 'There are two middle terms', 1]],
           steps: [['four parts', 'x² + ' + a + 'x + ' + b + 'x + ' + a * b], ['collect', ps(p)]],
           pic: grid([{ v: X, t: 'x' }, { v: a, t: '+ ' + a }], [{ v: X, t: 'x' }, { v: b, t: '+ ' + b }],
             [[{ c: 'L', td: 'x²' }, { c: 'T', td: a + 'x' }], [{ c: 'T', td: b + 'x' }, { c: 'Y', td: String(a * b) }]], '?')
@@ -625,7 +625,7 @@ const MODEL = (() => {
           story: 'A rectangular poster is ' + B(bn(a, b) + ' cm') + ' long and ' + B(bn(c, d) + ' cm') + ' wide.',
           ask: 'What is the perimeter of the poster, as an expression in x?', q: 'Perimeter?', poly: p, unit: 'cm', cue: 'Two lengths plus two widths',
           errs: [[sm, 'A rectangle has four sides', 1], [{ 1: 2 * a + c, 0: 2 * b + d }, 'Two widths too', 1], [{ 1: a + 2 * c, 0: b + 2 * d }, 'Two lengths too', 1]],
-          steps: [['length + width', bn(a, b) + ' + ' + bn(c, d) + ' = ' + ps(sm)], ['× 2', '2(' + ps(sm) + ') = ' + ps(p)]],
+          steps: [['length + width', bn(a, b) + ' + ' + bn(c, d) + ' = ' + ps(sm)], ['· 2', '2(' + ps(sm) + ') = ' + ps(p)]],
           pic: { k: 'rects', rs: [{ x: 0, y: 0, w: a * X + b, h: c * X + d, c: 'G', t: '?', tw: ps({ 1: a, 0: b }), lh: ps({ 1: c, 0: d }) }] }
         });
       },
@@ -634,7 +634,7 @@ const MODEL = (() => {
         return mk('poBed', 2, 'PO5', {
           story: 'A flower bed is ' + B(c + 'x m') + ' wide and ' + B(bn(a, b) + ' m') + ' long.',
           ask: 'What is the area of the flower bed, as an expression in x?', q: 'Area of the bed?', poly: p, unit: 'm²', cue: 'Multiply ' + c + 'x by both terms',
-          errs: [[{ 2: a * c, 0: b * c }, c + 'x × ' + b + ' keeps the x', 1], [{ 2: a * c, 0: b }, 'Multiply both terms by ' + c + 'x', 1], [{ 1: a * c, 0: b * c }, 'x × x = x²', 0], [{ 1: 2 * (a + c), 0: 2 * b }, 'Area, not perimeter', 0]],
+          errs: [[{ 2: a * c, 0: b * c }, c + 'x · ' + b + ' keeps the x', 1], [{ 2: a * c, 0: b }, 'Multiply both terms by ' + c + 'x', 1], [{ 1: a * c, 0: b * c }, 'x · x = x²', 0], [{ 1: 2 * (a + c), 0: 2 * b }, 'Area, not perimeter', 0]],
           steps: [['first term', c + 'x(' + a + 'x) = ' + a * c + 'x²'], ['second term', c + 'x(' + b + ') = ' + b * c + 'x']],
           pic: grid([{ v: a * X, t: a + 'x' }, { v: b, t: '+ ' + b }], [{ v: c * X, t: c + 'x' }], [[{ c: 'L', td: a * c + 'x²' }, { c: 'T', td: b * c + 'x' }]], '?')
         });
@@ -690,7 +690,7 @@ const MODEL = (() => {
           story: 'A camera at the centre of a round arena sees an arc of the wall at ' + B(DG(c)) + '. A camera on the wall sees the same arc.',
           ask: 'What angle does the camera on the wall see?', q: 'Wall camera’s angle?', v, unit: '°', cue: 'Inscribed angle = ½ central angle',
           errs: [[c, 'On the circle: half the centre’s', 0], [2 * c, 'Half the central angle, not double', 0], [180 - c, 'Same arc: half the central', 0]],
-          steps: [['½ central angle', '½ × ' + DG(c) + ' = ' + DG(v)]],
+          steps: [['½ central angle', '½ · ' + DG(c) + ' = ' + DG(v)]],
           pic: { k: 'circ', P: arc3(c), segs: [sg('O', 'A', { c: 'L' }), sg('O', 'B', { c: 'L' }), sg('C', 'A', { c: 'Y' }), sg('C', 'B', { c: 'Y' })], angs: [ang('O', 'A', 'B', { t: DG(c), c: 'L' }), ang('C', 'A', 'B', { q: true })] }
         });
       },
@@ -698,9 +698,9 @@ const MODEL = (() => {
         const a = rnd(20, 80), v = 2 * a, P = arc3(v);
         return mk('cgPond', 1, 'CG3', {
           story: 'From a spot C on the edge of a round pond, two buoys on the edge are ' + B(DG(a)) + ' apart. A fountain sits at the centre O.',
-          ask: 'What is the angle between the two buoys at the fountain?', q: 'Angle at the fountain?', v, unit: '°', cue: 'Central angle = 2 × inscribed',
-          errs: [[a / 2, 'The centre angle is double', 0], [a, 'Central = 2 × inscribed', 0], [180 - a, 'Double the inscribed angle', 0]],
-          steps: [['2 × inscribed', '2 × ' + DG(a) + ' = ' + DG(v)]],
+          ask: 'What is the angle between the two buoys at the fountain?', q: 'Angle at the fountain?', v, unit: '°', cue: 'Central angle = 2 · inscribed',
+          errs: [[a / 2, 'The centre angle is double', 0], [a, 'Central = 2 · inscribed', 0], [180 - a, 'Double the inscribed angle', 0]],
+          steps: [['2 · inscribed', '2 · ' + DG(a) + ' = ' + DG(v)]],
           pic: { k: 'circ', P, segs: [sg('O', 'A', { c: 'L' }), sg('O', 'B', { c: 'L' }), sg('C', 'A', { c: 'Y' }), sg('C', 'B', { c: 'Y' })], angs: [ang('C', 'A', 'B', { t: DG(a), c: 'Y' }), ang('O', 'A', 'B', { q: true })] }
         });
       },
@@ -722,7 +722,7 @@ const MODEL = (() => {
           story: 'A round table top has a radius of ' + B(r + ' dm') + '. A straight crack across it (a chord) is ' + B(d + ' dm') + ' from the centre.',
           ask: 'How long is the crack?', q: 'Length of the crack?', v: 2 * h, unit: 'dm', cue: 'Half the chord, then double',
           errs: [[h, 'That’s half: double it', 1], [R(2 * Math.sqrt(r * r + d * d), 2), 'The radius is the hypotenuse', 0], [2 * (r - d), 'Square, subtract, then √', 0], [r * r - d * d, 'Take the square root', 0]],
-          steps: [['half the chord', '√(' + r + '² − ' + d + '²) = √' + h * h + ' = ' + h + ' dm'], ['× 2', '2 × ' + h + ' = ' + 2 * h + ' dm']],
+          steps: [['half the chord', '√(' + r + '² − ' + d + '²) = √' + h * h + ' = ' + h + ' dm'], ['· 2', '2 · ' + h + ' = ' + 2 * h + ' dm']],
           pic: { k: 'circ', P: { A: [-x, y], B: [x, y], M: [0, y] }, hide: ['M'], segs: [sg('A', 'B', { c: 'Y', q: true, at: 'b', off: 38 }), sg('M', 'A', { c: 'N', t: h + ' dm', s: 0, at: 'b' }), sg('O', 'M', { c: 'T', t: d + ' dm', at: 'l', dash: true }), sg('O', 'B', { c: 'L', t: r + ' dm' })], angs: [ang('M', 'O', 'B', { right: true, c: 'M' })] }
         });
       },
@@ -741,8 +741,8 @@ const MODEL = (() => {
         return mk('cgBase', 2, 'CG3', {
           story: 'Points A, B and C are on a circle with centre O. Angle ACB is ' + B(DG(x)) + '. Radii OA and OB make triangle AOB.',
           ask: 'What is angle OAB?', q: 'Angle OAB?', v, unit: '°', cue: 'Central angle first, then isosceles',
-          errs: [[c, 'That’s ∠AOB: keep going', 1], [180 - c, 'Split it between two angles', 1], [(180 - x) / 2, 'Central = 2 × inscribed first', 0], [x, 'OA = OB: equal base angles', 1]],
-          steps: [['∠AOB = 2 × ∠ACB', '2 × ' + DG(x) + ' = ' + DG(c)], ['equal base angles', '(180° − ' + DG(c) + ') ÷ 2 = ' + DG(v)]],
+          errs: [[c, 'That’s ∠AOB: keep going', 1], [180 - c, 'Split it between two angles', 1], [(180 - x) / 2, 'Central = 2 · inscribed first', 0], [x, 'OA = OB: equal base angles', 1]],
+          steps: [['∠AOB = 2 · ∠ACB', '2 · ' + DG(x) + ' = ' + DG(c)], ['equal base angles', '(180° − ' + DG(c) + ') ÷ 2 = ' + DG(v)]],
           pic: { k: 'circ', P: arc3(c), segs: [sg('O', 'A', { c: 'L' }), sg('O', 'B', { c: 'L' }), sg('A', 'B', { c: 'W' }), sg('C', 'A', { c: 'Y' }), sg('C', 'B', { c: 'Y' })], angs: [ang('C', 'A', 'B', { t: DG(x), c: 'Y' }), ang('O', 'A', 'B', { t: DG(c), c: 'G', s: 0 }), ang('A', 'B', 'O', { q: true })] }
         });
       }
@@ -764,7 +764,7 @@ const MODEL = (() => {
           story: 'Two tangents from P touch a circle (centre O) at A and B. Angle APB is ' + B(DG(a)) + '. C is on the far side of the circle.',
           ask: 'What is angle ACB?', q: 'Angle ACB?', v, unit: '°', cue: 'Right angles, ∠AOB, then half',
           errs: [[o, 'That’s ∠AOB: now halve it', 2], [a / 2, 'Use ∠AOB, not ∠APB', 1], [(270 - a) / 2, 'Right angles at A and B', 0], [a, 'Find ∠AOB in the kite first', 1]],
-          steps: [['∠OAP = ∠OBP', '90° (tangent ⟂ radius)'], ['∠AOB', '360° − 90° − 90° − ' + DG(a) + ' = ' + DG(o)], ['½ × ∠AOB', '½ × ' + DG(o) + ' = ' + DG(v)]],
+          steps: [['∠OAP = ∠OBP', '90° (tangent ⟂ radius)'], ['∠AOB', '360° − 90° − 90° − ' + DG(a) + ' = ' + DG(o)], ['½ · ∠AOB', '½ · ' + DG(o) + ' = ' + DG(v)]],
           pic: { k: 'circ', P: { A: th, B: -th, P: [d, 0], C: 180 + rnd(-25, 25) }, segs: [sg('O', 'A', { c: 'L' }), sg('O', 'B', { c: 'L' }), sg('P', 'A', { c: 'W' }), sg('P', 'B', { c: 'W' }), sg('C', 'A', { c: 'Y' }), sg('C', 'B', { c: 'Y' })], angs: [ang('A', 'O', 'P', { right: true, c: 'M', s: 0 }), ang('B', 'O', 'P', { right: true, c: 'M', s: 0 }), ang('P', 'A', 'B', { t: DG(a), c: 'W', r: 36 }), ang('O', 'A', 'B', { t: DG(o), c: 'G', s: 1 }), ang('C', 'A', 'B', { q: true, r: 40 })] }
         });
       },
@@ -845,8 +845,8 @@ const MODEL = (() => {
           return mk('meTent', 2, 'ME4', {
             story: 'A square-based pyramid tent is ' + B(s + ' m') + ' on each side and ' + B(F(hh, 1) + ' m') + ' tall. Each face has a slant height of ' + B(l + ' m') + '. It has a floor.',
             ask: 'How much fabric is needed for the tent?', q: 'Fabric needed?', v: A, unit: 'm²', cue: 'Four triangles plus the floor',
-            errs: [[2 * s * l, 'Add the floor', 1], [s * s + 4 * s * l, 'Triangle: ½ base × slant', 0], [R(s * s + 2 * s * hh, 2), 'Use the slant height', 0], [s * s + s * l / 2, 'There are four triangles', 0]],
-            steps: [['4 triangles', '4 × ½ × ' + s + ' × ' + l + ' = ' + 2 * s * l + ' m²'], ['+ floor', 2 * s * l + ' + ' + s + ' × ' + s + ' = ' + A + ' m²']],
+            errs: [[2 * s * l, 'Add the floor', 1], [s * s + 4 * s * l, 'Triangle: ½ base · slant', 0], [R(s * s + 2 * s * hh, 2), 'Use the slant height', 0], [s * s + s * l / 2, 'There are four triangles', 0]],
+            steps: [['4 triangles', '4 · ½ · ' + s + ' · ' + l + ' = ' + 2 * s * l + ' m²'], ['+ floor', 2 * s * l + ' + ' + s + ' · ' + s + ' = ' + A + ' m²']],
             pic: { k: 'solid', parts: [{ k: 'pyr', w: s, h: hh, c: 'N', lab: { w: s + ' m', h: F(hh, 1) + ' m', l: l + ' m' } }], foot: '?', footl: 'SA =' }
           });
         }
@@ -857,9 +857,9 @@ const MODEL = (() => {
         const s = rnd(6, 12), h = rnd(15, 30), p = 3 * rnd(1, 4), Vb = s * s * h, Vp = s * s * p / 3, V = Vb + Vp;
         return mk('meElevator', 3, 'ME5', {
           story: 'A model grain elevator is a square prism ' + B(s + ' m') + ' by ' + B(s + ' m') + ' and ' + B(h + ' m') + ' tall, with a square pyramid roof ' + B(p + ' m') + ' tall.',
-          ask: 'What is the total volume of the model?', q: 'Total volume?', v: V, unit: 'm³', cue: 'Prism plus ⅓ base × height',
+          ask: 'What is the total volume of the model?', q: 'Total volume?', v: V, unit: 'm³', cue: 'Prism plus ⅓ base · height',
           errs: [[Vb, 'Add the roof', 2], [Vb + s * s * p, 'Pyramid: ⅓ of the prism', 1], [Vp, 'Add the prism too', 2], [s * s * (h + p) / 3, 'Only the roof gets ⅓', 1]],
-          steps: [['prism', s + ' × ' + s + ' × ' + h + ' = ' + N(Vb) + ' m³'], ['pyramid roof', '⅓ × ' + s * s + ' × ' + p + ' = ' + N(Vp) + ' m³'], ['total', N(Vb) + ' + ' + N(Vp) + ' = ' + N(V) + ' m³']],
+          steps: [['prism', s + ' · ' + s + ' · ' + h + ' = ' + N(Vb) + ' m³'], ['pyramid roof', '⅓ · ' + s * s + ' · ' + p + ' = ' + N(Vp) + ' m³'], ['total', N(Vb) + ' + ' + N(Vp) + ' = ' + N(V) + ' m³']],
           pic: { k: 'solid', parts: [{ k: 'box', w: s, h, lab: { w: s + ' m', h: h + ' m' } }, { k: 'pyr', w: s, h: p, c: 'G', s: 1, lab: { h: p + ' m' } }], foot: '?', footl: 'V =' }
         });
       },
@@ -868,8 +868,8 @@ const MODEL = (() => {
         return mk('meSilo', 3, 'ME5', {
           story: 'A farm silo is a cylinder with a radius of ' + B(r + ' m') + ' and a height of ' + B(h + ' m') + ', with a half-sphere roof on top.',
           ask: 'What is the total volume of the silo?', q: 'Total volume?', v: V, dp: 1, tol: piT(V), unit: 'm³', cue: 'Cylinder + half of ⁴⁄₃πr³',
-          errs: [[Vc + 4 / 3 * PI * r * r * r, 'The roof is half a sphere', 1], [Vc, 'Add the roof', 2], [Vh, 'Add the cylinder too', 2], [Vc + 2 * PI * r * r, 'Roof volume: ½ × ⁴⁄₃πr³', 1]],
-          steps: [['cylinder', 'π(' + r + ')²(' + h + ') ≈ ' + F(Vc, 1) + ' m³'], ['half sphere', '½ × ⁴⁄₃π(' + r + ')³ ≈ ' + F(Vh, 1) + ' m³'], ['total', F(Vc, 1) + ' + ' + F(Vh, 1) + ' = ' + F(V, 1) + ' m³']],
+          errs: [[Vc + 4 / 3 * PI * r * r * r, 'The roof is half a sphere', 1], [Vc, 'Add the roof', 2], [Vh, 'Add the cylinder too', 2], [Vc + 2 * PI * r * r, 'Roof volume: ½ · ⁴⁄₃πr³', 1]],
+          steps: [['cylinder', 'π(' + r + ')²(' + h + ') ≈ ' + F(Vc, 1) + ' m³'], ['half sphere', '½ · ⁴⁄₃π(' + r + ')³ ≈ ' + F(Vh, 1) + ' m³'], ['total', F(Vc, 1) + ' + ' + F(Vh, 1) + ' = ' + F(V, 1) + ' m³']],
           pic: { k: 'solid', parts: [{ k: 'cyl', r, h, lab: { r: r + ' m', h: h + ' m' } }, { k: 'hemi', r, c: 'G', s: 1 }], foot: '?', footl: 'V =' }
         });
       },
@@ -879,7 +879,7 @@ const MODEL = (() => {
           story: 'A rain tank is a cylinder ' + B(F(r) + ' m') + ' in radius and ' + B(F(h) + ' m') + ' tall. A hose fills it at ' + B(rate + ' L') + ' a minute.',
           ask: 'How many minutes does it take to fill the tank?', q: 'Minutes to fill?', v: t, dp: 1, tol: piT(t), unit: 'min', cue: 'Volume, litres, then ÷ rate',
           errs: [[V / rate, 'Change m³ to litres first', 1], [L, 'Now divide by the rate', 2], [2 * PI * r * h * 1000 / rate, 'Volume is πr²h', 0], [V * 100 / rate, '1 m³ is 1000 L', 1]],
-          steps: [['V = πr²h', 'π(' + F(r) + ')²(' + F(h) + ') ≈ ' + F(V, 3) + ' m³'], ['litres', F(V, 3) + ' × 1000 ≈ ' + N(L) + ' L'], ['÷ rate', N(L) + ' ÷ ' + rate + ' ≈ ' + F(t, 1) + ' min']],
+          steps: [['V = πr²h', 'π(' + F(r) + ')²(' + F(h) + ') ≈ ' + F(V, 3) + ' m³'], ['litres', F(V, 3) + ' · 1000 ≈ ' + N(L) + ' L'], ['÷ rate', N(L) + ' ÷ ' + rate + ' ≈ ' + F(t, 1) + ' min']],
           pic: { k: 'solid', parts: [{ k: 'cyl', r, h, lab: { r: F(r) + ' m', h: F(h) + ' m' } }], note: 'hose: ' + rate + ' L/min   ·   1 m³ = 1000 L', foot: '?', footl: 'time =' }
         });
       }
@@ -895,20 +895,20 @@ const MODEL = (() => {
         const k = pick([5, 10, 20, 25, 50]), d = rnd(15, 120) / 10, v = R(d * k, 1);
         return mk('siMap', 1, 'SI4', {
           story: 'On a map of Alberta, ' + B('1 cm') + ' stands for ' + B(k + ' km') + '. Two towns are ' + B(F(d, 1) + ' cm') + ' apart on the map.',
-          ask: 'How far apart are the two towns in real life?', q: 'Real distance?', v, dp: dp1(v), unit: 'km', cue: 'Map distance × the scale',
+          ask: 'How far apart are the two towns in real life?', q: 'Real distance?', v, dp: dp1(v), unit: 'km', cue: 'Map distance · the scale',
           errs: [[R(d / k, 3), 'Map to real: multiply', 0], [R(d + k, 1), 'Multiply, don’t add', 0]],
-          steps: [['map × scale', F(d, 1) + ' × ' + k + ' = ' + F(v) + ' km']],
-          pic: { k: 'flow', noundo: true, boxes: [{ t: F(d, 1) + ' cm' }, { t: '?', q: true }], ops: ['× ' + k], inv: [] }
+          steps: [['map · scale', F(d, 1) + ' · ' + k + ' = ' + F(v) + ' km']],
+          pic: { k: 'flow', noundo: true, boxes: [{ t: F(d, 1) + ' cm' }, { t: '?', q: true }], ops: ['· ' + k], inv: [] }
         });
       },
       function siPhoto() {
         const w = rnd(4, 15), k = pick([1.5, 2, 2.5, 3, 4]), v = w * k, h0 = .7;
         return mk('siPhoto', 1, 'SI1', {
           story: 'A photo ' + B(w + ' cm') + ' wide is enlarged by a scale factor of ' + B(F(k)) + '.',
-          ask: 'How wide is the enlarged photo?', q: 'New width?', v, dp: dp1(v), unit: 'cm', cue: 'Scale factor × original width',
+          ask: 'How wide is the enlarged photo?', q: 'New width?', v, dp: dp1(v), unit: 'cm', cue: 'Scale factor · original width',
           errs: [[w + k, 'Multiply by the scale factor', 0], [R(w / k, 3), 'Enlarging: multiply', 0], [w * k * k, 'Lengths: × k once', 0]],
-          steps: [['k × width', F(k) + ' × ' + w + ' = ' + F(v) + ' cm']],
-          pic: { k: 'rects', rs: [{ x: 0, y: (k - 1) * h0, w: 1, h: h0, c: 'L', t: 'photo', tw: w + ' cm' }, { x: 1.35, y: 0, w: k, h: k * h0, c: 'N', t: '× ' + F(k), tw: '?' }] }
+          steps: [['k · width', F(k) + ' · ' + w + ' = ' + F(v) + ' cm']],
+          pic: { k: 'rects', rs: [{ x: 0, y: (k - 1) * h0, w: 1, h: h0, c: 'L', t: 'photo', tw: w + ' cm' }, { x: 1.35, y: 0, w: k, h: k * h0, c: 'N', t: '· ' + F(k), tw: '?' }] }
         });
       },
       function siCanoe() {
@@ -928,8 +928,8 @@ const MODEL = (() => {
         return mk('siShadow', 2, 'SI4', {
           story: 'A ' + B(F(h) + ' m') + ' tall student casts a ' + B(F(s) + ' m') + ' shadow. At the same time, a flagpole casts a ' + B(F(S) + ' m') + ' shadow.',
           ask: 'How tall is the flagpole?', q: 'Height of the flagpole?', v: H, dp: dp1(H), unit: 'm', cue: 'Shadow ratio, then × height',
-          errs: [[k, 'That’s k: now × the height', 1], [R(h + S - s, 2), 'Multiply, don’t add', 0], [R(s * S / h, 2), 'Match height to height', 0]],
-          steps: [['scale factor', F(S) + ' ÷ ' + F(s) + ' = ' + k], ['flagpole', F(h) + ' × ' + k + ' = ' + F(H) + ' m']],
+          errs: [[k, 'That’s k: now · the height', 1], [R(h + S - s, 2), 'Multiply, don’t add', 0], [R(s * S / h, 2), 'Match height to height', 0]],
+          steps: [['scale factor', F(S) + ' ÷ ' + F(s) + ' = ' + k], ['flagpole', F(h) + ' · ' + k + ' = ' + F(H) + ' m']],
           pic: { k: 'scene', mode: 'shadow', h, s, H, S, lh: F(h) + ' m', ls: F(s) + ' m', lH: '?', lS: F(S) + ' m' }
         });
       },
@@ -938,8 +938,8 @@ const MODEL = (() => {
         return mk('siTri', 2, 'SI2', {
           story: 'A triangle has sides ' + B(a + ' cm') + ', ' + B(b + ' cm') + ' and ' + B(c + ' cm') + '. A similar triangle has a longest side of ' + B(F(C2) + ' cm') + '.',
           ask: 'How long is the shortest side of the similar triangle?', q: 'Its shortest side?', v, dp: dp1(v), unit: 'cm', cue: 'Longest sides give k',
-          errs: [[k, 'That’s k: now × the shortest', 1], [a + C2 - c, 'Multiply, don’t add', 0], [b * k, 'Shortest matches shortest', 1], [R(a * c / C2, 3), 'k = new ÷ old', 0]],
-          steps: [['scale factor', F(C2) + ' ÷ ' + c + ' = ' + F(k)], ['shortest side', a + ' × ' + F(k) + ' = ' + F(v) + ' cm']],
+          errs: [[k, 'That’s k: now · the shortest', 1], [a + C2 - c, 'Multiply, don’t add', 0], [b * k, 'Shortest matches shortest', 1], [R(a * c / C2, 3), 'k = new ÷ old', 0]],
+          steps: [['scale factor', F(C2) + ' ÷ ' + c + ' = ' + F(k)], ['shortest side', a + ' · ' + F(k) + ' = ' + F(v) + ' cm']],
           pic: { k: 'pair', pts: triPts(a, b, c), f: Math.min(k, 2.2), cs: ['G', 'Y', 'T'], la: [{ t: String(c) }, { t: String(a) }, { t: String(b) }], lb: [{ t: F(C2) }, { t: '?', q: true }, {}] }
         });
       },
@@ -950,7 +950,7 @@ const MODEL = (() => {
           ask: 'How long is the model truck, in centimetres?', q: 'Model length?', v, dp: 2, tol: .051, unit: 'cm', ans: F(R(v, 2)), cue: 'Metres to cm, then ÷ scale',
           errs: [[R(real / sc, 4), 'Change m to cm first', 0], [cm * sc, 'A model is smaller: divide', 1], [real * sc, 'Divide by the scale', 1]],
           steps: [['m → cm', F(real, 1) + ' m = ' + cm + ' cm'], ['÷ scale', cm + ' ÷ ' + sc + ' = ' + F(R(v, 2)) + ' cm']],
-          pic: { k: 'flow', noundo: true, boxes: [{ t: F(real, 1) + ' m' }, { t: cm + ' cm', s: 0 }, { t: '?', q: true }], ops: ['× 100', '÷ ' + sc], inv: [] }
+          pic: { k: 'flow', noundo: true, boxes: [{ t: F(real, 1) + ' m' }, { t: cm + ' cm', s: 0 }, { t: '?', q: true }], ops: ['· 100', '÷ ' + sc], inv: [] }
         });
       }
     ],
@@ -961,7 +961,7 @@ const MODEL = (() => {
           story: 'A house plan uses a scale of ' + B('1 : ' + s) + '. A bedroom is ' + B(l + ' cm') + ' by ' + B(w + ' cm') + ' on the plan.',
           ask: 'What is the real area of the bedroom, in square metres?', q: 'Real area in m²?', v: A, dp: A % 1 ? 2 : 0, unit: 'm²', cue: 'Scale each side, then multiply',
           errs: [[l * w, 'Scale the plan first', 0], [R(l * w * s / 10000, 3), 'Scale both length and width', 2], [l * s * w * s, 'Change cm to m first', 0]],
-          steps: [['real length', l + ' × ' + s + ' = ' + l * s + ' cm = ' + F(L) + ' m'], ['real width', w + ' × ' + s + ' = ' + w * s + ' cm = ' + F(W) + ' m'], ['area', F(L) + ' × ' + F(W) + ' = ' + F(A) + ' m²']],
+          steps: [['real length', l + ' · ' + s + ' = ' + l * s + ' cm = ' + F(L) + ' m'], ['real width', w + ' · ' + s + ' = ' + w * s + ' cm = ' + F(W) + ' m'], ['area', F(L) + ' · ' + F(W) + ' = ' + F(A) + ' m²']],
           pic: { k: 'rects', foot: 'plan, scale 1 : ' + s, rs: [{ x: 0, y: 0, w: l, h: w, c: 'L', t: '?', tw: l + ' cm', lh: w + ' cm' }] }
         });
       },
@@ -971,8 +971,8 @@ const MODEL = (() => {
           story: 'Two rectangular gardens are similar. The small one has an area of ' + B(a + ' m²') + '. The large one’s sides are ' + B(k + ' times') + ' as long. Sod costs ' + B($(c)) + ' per m².',
           ask: 'How much will it cost to sod the large garden?', q: 'Cost to sod it?', v: cost, dp: cost % 1 ? 2 : 0, pre: '$', cue: 'Area grows by k²',
           errs: [[R(a * k * c, 2), 'Area grows by k², not k', 0], [R(a * c, 2), 'Sod the large garden', 1], [A, 'Now times the price', 2]],
-          steps: [['area factor', k + '² = ' + k * k], ['large area', a + ' × ' + k * k + ' = ' + A + ' m²'], ['cost', A + ' × ' + $(c) + ' = ' + $(cost)]],
-          pic: { k: 'rects', foot: $(c) + ' per m²', rs: [{ x: 0, y: (k - 1), w: 1.4, h: 1, c: 'T', t: a + ' m²' }, { x: 1.9, y: 0, w: 1.4 * k, h: k, c: 'N', t: '?', td: A + ' m²', tw: '× ' + k + ' each side' }] }
+          steps: [['area factor', k + '² = ' + k * k], ['large area', a + ' · ' + k * k + ' = ' + A + ' m²'], ['cost', A + ' · ' + $(c) + ' = ' + $(cost)]],
+          pic: { k: 'rects', foot: $(c) + ' per m²', rs: [{ x: 0, y: (k - 1), w: 1.4, h: 1, c: 'T', t: a + ' m²' }, { x: 1.9, y: 0, w: 1.4 * k, h: k, c: 'N', t: '?', td: A + ' m²', tw: '· ' + k + ' each side' }] }
         });
       },
       function siMirror() {
@@ -980,8 +980,8 @@ const MODEL = (() => {
         return mk('siMirror', 3, 'SI4', {
           story: 'Your eyes are ' + B(F(h) + ' m') + ' up. A mirror on the ground ' + B(F(d1) + ' m') + ' away shows the top of a grain elevator ' + B(F(d2) + ' m') + ' past it. A barn is ' + B(barn + ' m') + ' tall.',
           ask: 'How much taller than the barn is the grain elevator?', q: 'Taller than the barn?', v, dp: dp1(v), unit: 'm', cue: 'k, the height, then compare',
-          errs: [[H, 'Now compare with the barn', 2], [k, 'That’s k: now × eye height', 1], [R(H + barn, 1), 'How much taller: subtract', 2], [R(h + d2 - d1 - barn, 2), 'Multiply by k, don’t add', 0]],
-          steps: [['scale factor', F(d2) + ' ÷ ' + F(d1) + ' = ' + k], ['elevator', F(h) + ' × ' + k + ' = ' + F(H) + ' m'], ['− barn', F(H) + ' − ' + barn + ' = ' + F(v) + ' m']],
+          errs: [[H, 'Now compare with the barn', 2], [k, 'That’s k: now · eye height', 1], [R(H + barn, 1), 'How much taller: subtract', 2], [R(h + d2 - d1 - barn, 2), 'Multiply by k, don’t add', 0]],
+          steps: [['scale factor', F(d2) + ' ÷ ' + F(d1) + ' = ' + k], ['elevator', F(h) + ' · ' + k + ' = ' + F(H) + ' m'], ['− barn', F(H) + ' − ' + barn + ' = ' + F(v) + ' m']],
           pic: { k: 'scene', mode: 'mirror', h, d1, d2, H, barn, lh: F(h) + ' m', l1: F(d1) + ' m', l2: F(d2) + ' m', lH: F(H) + ' m', sH: 1, lb: barn + ' m', foot: '?', footl: 'taller by' }
         });
       }
@@ -1096,7 +1096,7 @@ const MODEL = (() => {
         return mk('stWeekend', 3, 'ST3', {
           story: 'A café’s line of best fit for hot chocolate is ' + B('y = −' + m + 'x + ' + b) + ' (x in °C, y = cups). Forecast: Saturday ' + B(F(t1) + ' °C') + ', Sunday ' + B(F(t2) + ' °C') + '.',
           ask: 'How many cups does the line predict for both days together?', q: 'Cups for both days?', v, unit: 'cups', cue: 'Predict each day, then add',
-          errs: [[2 * b + m * (t1 + t2), '−' + m + ' × negative is positive', 0], [y1, 'Add Sunday too', 2], [y2, 'Add Saturday too', 2], [v - 2 * b, 'Add the ' + b + ' each day', 0]],
+          errs: [[2 * b + m * (t1 + t2), '−' + m + ' · negative is positive', 0], [y1, 'Add Sunday too', 2], [y2, 'Add Saturday too', 2], [v - 2 * b, 'Add the ' + b + ' each day', 0]],
           steps: [['Saturday', '−' + m + '(' + F(t1) + ') + ' + b + ' = ' + y1 + ' cups'], ['Sunday', '−' + m + '(' + F(t2) + ') + ' + b + ' = ' + y2 + ' cups'], ['both days', y1 + ' + ' + y2 + ' = ' + v + ' cups']],
           pic: { k: 'table', xh: 'temp (°C)', yh: 'cups', cols: [{ x: 'Sat ' + F(t1), q: true, d: String(y1) }, { x: 'Sun ' + F(t2), q: true, d: String(y2) }], foot: '?', footl: 'both days:' }
         });
@@ -1140,7 +1140,7 @@ const MODEL = (() => {
           story: 'A lunch combo is ' + B('1 ' + A) + ' and ' + B('1 ' + Bn) + '. There are ' + B(a + ' ' + As) + ' and ' + B(b + ' ' + Bs) + ' to choose from.',
           ask: 'How many different combos can you choose?', q: 'How many combos?', v: a * b, unit: 'combos', cue: 'Each ' + A + ' with each ' + Bn,
           errs: [[a + b, 'Each ' + A + ' goes with each', 0]],
-          steps: [[As + ' × ' + Bs, a + ' × ' + b + ' = ' + a * b + ' combos']],
+          steps: [[As + ' · ' + Bs, a + ' · ' + b + ' = ' + a * b + ' combos']],
           pic: { k: 'grid', rl: A, cl: Bn, rows: la.slice(0, a).map(t => ({ t })), cols: lb.slice(0, b).map(t => ({ t })), hit: 'all', dots: true, s: 0, foot: '?', footl: 'total:' }
         });
       }
@@ -1150,9 +1150,9 @@ const MODEL = (() => {
         const k = rnd(1, 5), N = pick([16, 24, 40, 48, 80]), e = N * k / 8;
         return mk('prExpect', 2, 'PR1', {
           story: 'A spinner has ' + B('8 equal sections') + ', and ' + B(k) + ' of them are blue. You spin it ' + B(N + ' times') + '.',
-          ask: 'How many times would you expect to land on blue?', q: 'Expected blue spins?', v: e, unit: 'times', cue: 'P(blue) × number of spins',
-          errs: [[R(k / 8, 4), 'Now × the number of spins', 1], [k, 'P(blue) × the spins', 0], [N * k, 'P(blue) is ' + k + '/8', 0], [R(N / k, 2), 'P(blue) × the spins', 0]],
-          steps: [['P(blue)', k + '/8'], ['P × spins', k + '/8 × ' + N + ' = ' + e + ' times']],
+          ask: 'How many times would you expect to land on blue?', q: 'Expected blue spins?', v: e, unit: 'times', cue: 'P(blue) · number of spins',
+          errs: [[R(k / 8, 4), 'Now · the number of spins', 1], [k, 'P(blue) · the spins', 0], [N * k, 'P(blue) is ' + k + '/8', 0], [R(N / k, 2), 'P(blue) · the spins', 0]],
+          steps: [['P(blue)', k + '/8'], ['P · spins', k + '/8 · ' + N + ' = ' + e + ' times']],
           pic: { k: 'spin', n: 8, hit: k, c: 'L', t: 'blue', foot: '?', footl: 'expected:' }
         });
       },
@@ -1161,8 +1161,8 @@ const MODEL = (() => {
         return mk('prCoinDie', 2, 'PR3', Object.assign(prob(g, 12), {
           story: 'You flip a coin and roll a die. You win with ' + B('heads') + ' and a roll ' + B('greater than ' + j) + '.',
           ask: 'What is the probability that you win?', q: 'P(win)?', cue: 'Each P, then multiply',
-          errs: [[g / 6, 'Heads too: × 1/2', 1], [1 / 2 + g / 6, 'And: multiply, don’t add', 1], [g / 8, 'Outcomes multiply: 2 × 6', 1]],
-          steps: [['each event', 'P(heads) = 1/2,  P(> ' + j + ') = ' + fr(g, 6)], ['multiply', '1/2 × ' + fr(g, 6) + ' = ' + fr(g, 12)]],
+          errs: [[g / 6, 'Heads too: × 1/2', 1], [1 / 2 + g / 6, 'And: multiply, don’t add', 1], [g / 8, 'Outcomes multiply: 2 · 6', 1]],
+          steps: [['each event', 'P(heads) = 1/2,  P(> ' + j + ') = ' + fr(g, 6)], ['multiply', '1/2 · ' + fr(g, 6) + ' = ' + fr(g, 12)]],
           pic: { k: 'grid', rl: 'coin', cl: 'die', rows: [{ t: 'H' }, { t: 'T' }], cols: [1, 2, 3, 4, 5, 6].map(t => ({ t: String(t) })), hit: [1, 2, 3, 4, 5, 6].slice(j).map(c => [0, c - 1]), s: 1, foot: '?', footl: 'P(win) =' }
         }));
       },
@@ -1170,9 +1170,9 @@ const MODEL = (() => {
         const N = pick([60, 120, 180, 240]), exp = N / 6, obs = exp + pick([-6, -4, -3, 3, 4, 7]), d = obs - exp;
         return mk('prExper', 2, 'PR1', {
           story: 'A die is rolled ' + B(N + ' times') + '. It lands on 4 a total of ' + B(obs + ' times') + '.',
-          ask: 'How many more (+) or fewer (−) 4s came up than expected?', q: 'Actual − expected?', v: d, cue: 'Expected = 1/6 × rolls',
+          ask: 'How many more (+) or fewer (−) 4s came up than expected?', q: 'Actual − expected?', v: d, cue: 'Expected = 1/6 · rolls',
           errs: [[exp, 'Now: actual − expected', 1], [R(obs / N, 4), 'Compare counts, not P', 0]],
-          steps: [['expected 4s', '1/6 × ' + N + ' = ' + exp], ['actual − expected', obs + ' − ' + exp + ' = ' + F(d)]],
+          steps: [['expected 4s', '1/6 · ' + N + ' = ' + exp], ['actual − expected', obs + ' − ' + exp + ' = ' + F(d)]],
           pic: { k: 'bar', rows: [{ t: 'expected 4s (1/6 of ' + N + ')', segs: [{ v: exp, t: String(exp), c: 'L', s: 0 }] }, { t: 'actual 4s', segs: [{ v: obs, t: String(obs), c: 'Y' }] }], foot: '?', footl: 'actual − expected =' }
         });
       }
@@ -1184,7 +1184,7 @@ const MODEL = (() => {
           story: 'A bag has ' + B(r + ' red') + ' and ' + B(b + ' blue') + ' tokens. You draw one, ' + B('keep it') + ', then draw another.',
           ask: 'What is the probability that both tokens are red?', q: 'P(both red)?', cue: 'The bag changes after draw 1',
           errs: [[r * r / (t * t), 'The first one is kept out', 1], [r * (r - 1) / (t * t), 'One fewer token in the bag', 1], [r / t + (r - 1) / (t - 1), 'And: multiply, don’t add', 2]],
-          steps: [['1st red', r + '/' + t], ['2nd red', (r - 1) + '/' + (t - 1) + '  (one red kept out)'], ['multiply', r + '/' + t + ' × ' + (r - 1) + '/' + (t - 1) + ' = ' + fr(r * (r - 1), t * (t - 1))]],
+          steps: [['1st red', r + '/' + t], ['2nd red', (r - 1) + '/' + (t - 1) + '  (one red kept out)'], ['multiply', r + '/' + t + ' · ' + (r - 1) + '/' + (t - 1) + ' = ' + fr(r * (r - 1), t * (t - 1))]],
           pic: { k: 'bag', items: [{ c: 'R', n: r, t: 'red' }, { c: 'L', n: b, t: 'blue' }], out: { c: 'R', s: 1, t: 'kept out' }, foot: '?', footl: 'P(both red) =' }
         }));
       },
@@ -1195,7 +1195,7 @@ const MODEL = (() => {
           story: 'There is a ' + B(a + '%') + ' chance of rain on Saturday and a ' + B(b + '%') + ' chance on Sunday. The two days are independent.',
           ask: 'What is the probability that it rains on at least one of the days?', q: 'P(rain at least once)?', cue: 'Use the complement: 1 − P(neither)',
           errs: [[(a + b) / 100, 'Adding counts the overlap twice', 0], [none, 'That’s neither day: now 1 −', 2], [a * b / 10000, 'That’s rain on both days', 1]],
-          steps: [['no rain each day', F(pa) + ' and ' + F(pb)], ['neither day', F(pa) + ' × ' + F(pb) + ' = ' + F(none)], ['at least once', '1 − ' + F(none) + ' = ' + F(v)]],
+          steps: [['no rain each day', F(pa) + ' and ' + F(pb)], ['neither day', F(pa) + ' · ' + F(pb) + ' = ' + F(none)], ['at least once', '1 − ' + F(none) + ' = ' + F(v)]],
           pic: { k: 'grid', rl: 'Sat', cl: 'Sun', rows: [{ t: 'rain ' + a + '%', w: a }, { t: 'dry ' + (100 - a) + '%', w: 100 - a }], cols: [{ t: 'rain ' + b + '%', w: b }, { t: 'dry ' + (100 - b) + '%', w: 100 - b }], hit: [[0, 0], [0, 1], [1, 0]], s: 2, ct: { '1,1': { t: 'neither ' + F(none), s: 1 } }, foot: '?', footl: 'P(at least once) =' }
         }));
       },
@@ -1205,9 +1205,9 @@ const MODEL = (() => {
           if (games > 300) continue;
           return mk('prRounds', 3, 'PR3', {
             story: 'A pile has ' + B(t + ' cards') + ' and ' + B(g + ' ' + (g > 1 ? 'are aces' : 'is an ace')) + '. Draw one, put it back, draw again: two aces wins. You play ' + B(games + ' rounds') + '.',
-            ask: 'About how many rounds would you expect to win?', q: 'Expected wins?', v, unit: 'wins', cue: 'P(two aces) × the rounds',
-            errs: [[R(g / t * games, 2), 'Both draws must be aces', 1], [R(g * g / (t * t), 4), 'Now × the rounds', 2], [R(g * (g - 1) / (t * (t - 1)) * games, 2), 'It’s put back: same odds', 1], [R(2 * g / t * games, 2), 'And: multiply, don’t add', 1]],
-            steps: [['each draw', 'P(ace) = ' + g + '/' + t], ['both aces', g + '/' + t + ' × ' + g + '/' + t + ' = ' + fr(g * g, t * t)], ['× rounds', fr(g * g, t * t) + ' × ' + games + ' = ' + v + ' wins']],
+            ask: 'About how many rounds would you expect to win?', q: 'Expected wins?', v, unit: 'wins', cue: 'P(two aces) · the rounds',
+            errs: [[R(g / t * games, 2), 'Both draws must be aces', 1], [R(g * g / (t * t), 4), 'Now · the rounds', 2], [R(g * (g - 1) / (t * (t - 1)) * games, 2), 'It’s put back: same odds', 1], [R(2 * g / t * games, 2), 'And: multiply, don’t add', 1]],
+            steps: [['each draw', 'P(ace) = ' + g + '/' + t], ['both aces', g + '/' + t + ' · ' + g + '/' + t + ' = ' + fr(g * g, t * t)], ['· rounds', fr(g * g, t * t) + ' · ' + games + ' = ' + v + ' wins']],
             pic: { k: 'bag', box: true, items: [{ c: 'Y', n: g, t: g > 1 ? 'aces' : 'ace', l: 'A' }, { c: 'M', n: t - g, t: 'other' }], foot: '?', footl: 'expected wins:' }
           });
         }

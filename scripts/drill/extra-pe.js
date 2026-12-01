@@ -6,11 +6,11 @@ window.EXTRA = ok => {
   ok(M.checkBase({ a: 2, n: 3, form: 'paren', v: -8 }, { v: q(8) }).code === 'pairs', 'base: odd count of negatives named');
   const LVB = ['minus', 'sum', 'coef', 'frac'];
   ok(M.checkBase({ form: 'minus', a: 3, n: 2, v: -9 }, { v: q(9) }).code === 'outside', 'base L3: outside minus named');
-  ok(M.checkBase({ form: 'minus', a: 3, n: 2, v: -9 }, { v: q(6) }).code === 'mult', 'base L3: −(−3)² as 3 × 2 named');
+  ok(M.checkBase({ form: 'minus', a: 3, n: 2, v: -9 }, { v: q(6) }).code === 'mult', 'base L3: −(−3)² as 3 · 2 named');
   const sumIt = { form: 'sum', P: { a: 3, n: 2, f: 'pos', v: 9 }, R: { a: 2, n: 3, f: 'paren', v: -8 }, op: '−', v: 17 };
   ok(M.checkBase(sumIt, { v: q(1) }).code === 'between', 'base L3 sum: op taken the other way named');
   ok(M.checkBase(sumIt, { v: q(-1) }).code === 'psign', 'base L3 sum: a power’s sign turned over named');
-  ok(M.checkBase(sumIt, { v: q(14) }).code === 'mult', 'base L3 sum: power read as base × exponent named');
+  ok(M.checkBase(sumIt, { v: q(14) }).code === 'mult', 'base L3 sum: power read as base · exponent named');
   const coefIt = { form: 'coef', k: 3, a: 2, n: 3, f: 'pos', v: 24 };
   ok(M.checkBase(coefIt, { v: q(216) }).code === 'bracket', 'base L3 coef: (k·a)ⁿ named');
   ok(M.checkBase(coefIt, { v: q(-24) }).code === 'sign', 'base L3 coef: negative of the answer named');
@@ -142,7 +142,7 @@ window.EXTRA = ok => {
   ok(M.checkPow(pD, { b: q(2), e: q(14) }).code === 'plus', 'pow L3 div: last power added named');
   ok(M.checkPow(pD, { b: q(2), e: q(6) }).code === 'divp', 'pow L3 div: last power divided named');
   ok(M.checkPow({ form: 'miss', b: { s: '2', v: 2 }, m: 3, n: 3, t: 9, inner: true, e: 3 }, { e: q(6) }).code === 'back', 'pow L3 miss: t − known named');
-  ok(M.checkPow({ form: 'miss', b: { s: '2', v: 2 }, m: 3, n: 2, t: 6, inner: false, e: 2 }, { e: q(18) }).code === 'mulback', 'pow L3 miss: t × known named');
+  ok(M.checkPow({ form: 'miss', b: { s: '2', v: 2 }, m: 3, n: 2, t: 6, inner: false, e: 2 }, { e: q(18) }).code === 'mulback', 'pow L3 miss: t · known named');
   const pR = { form: 'rew', b: 2, K: 8, r: 3, n: 2, e: 6 };
   ok(M.checkPow(pR, { e: q(2) }).cue === 'Write 8 as a power first', 'pow L3 rew: K left plain named');
   ok(M.checkPow(pR, { e: q(5) }).code === 'add', 'pow L3 rew: r + n named');
@@ -167,7 +167,7 @@ window.EXTRA = ok => {
   ok(!M.genPow().form, 'pow: genPow() is level 2');
   const distinctW = lv => { const s = new Set(); for (let i = 0; i < 400; i++) s.add(JSON.stringify(M.genPow(0, lv))); return s.size; };
   ok(distinctW(1) >= 25 && distinctW(2) >= 25 && distinctW(3) >= 25, 'pow: 25+ different items at every level');
-  ok(M.checkProd({ b: { s: 'x', letter: true }, m: 5, n: 1, e: 6 }, { e: q(6) }).ok, 'multiply: letter base, x⁵ × x = x⁶');
+  ok(M.checkProd({ b: { s: 'x', letter: true }, m: 5, n: 1, e: 6 }, { e: q(6) }).ok, 'multiply: letter base, x⁵ · x = x⁶');
   ok(M.checkProd({ form: 'three', b: { s: '3', v: 3 }, m: 1, n: 2, p: 4, e: 7 }, { b: q(27), e: q(7) }).code === 'basemul', 'multiply L3 three: base multiplied named');
   ok(M.checkProd({ form: 'three', b: { s: '3', v: 3 }, m: 1, n: 2, p: 4, e: 7 }, { b: q(3), e: q(8) }).code === 'mulexp', 'multiply L3 three: exponents multiplied named');
   ok(M.checkProd({ form: 'three', b: { s: '3', v: 3 }, m: 1, n: 2, p: 4, e: 7 }, { b: q(3), e: q(6) }).code === 'bare', 'multiply L3 three: bare base dropped named');
@@ -180,7 +180,7 @@ window.EXTRA = ok => {
   ok(M.checkProd(mc, { c: q(6), e: q(6) }).code === 'addexp', 'multiply L3 coef: exponents multiplied named');
   const mr = { form: 'rew', b: 2, K: 8, r: 3, n: 2, first: true, e: 5 };
   ok(M.checkProd(mr, { e: q(2) }).cue === 'Write 8 as a power too', 'multiply L3 rew: K left as a plain number named');
-  ok(M.checkProd(mr, { e: q(6) }).code === 'mul', 'multiply L3 rew: r × n named');
+  ok(M.checkProd(mr, { e: q(6) }).code === 'mul', 'multiply L3 rew: r · n named');
   ok(M.checkProd(mr, { e: q(3) }).cue === 'Write 8 as a power too', 'multiply L3 rew: K read as b¹ named');
   let badP1 = 0, negC = 0, coefN = 0; const formsP = {};
   for (let i = 0; i < 400; i++) {
@@ -209,12 +209,12 @@ window.EXTRA = ok => {
   const distinctP = lv => { const s = new Set(); for (let i = 0; i < 400; i++) s.add(JSON.stringify(M.genProd(0, lv))); return s.size; };
   ok(distinctP(1) >= 25 && distinctP(2) >= 25 && distinctP(3) >= 25, 'multiply: 25+ different items at every level');
   ok(M.checkBr({ k: 2, m: 3, n: 4, L: 'x', c: 16, e: 12 }, { c: q(2), e: q(12) }).code === 'coef', 'brackets: number not raised named');
-  ok(M.checkBr({ k: 2, m: 3, n: 4, L: 'x', c: 16, e: 12 }, { c: q(8), e: q(12) }).code === 'coefmul', 'brackets: number × n named');
+  ok(M.checkBr({ k: 2, m: 3, n: 4, L: 'x', c: 16, e: 12 }, { c: q(8), e: q(12) }).code === 'coefmul', 'brackets: number · n named');
   ok(M.checkBr({ k: -3, m: 1, n: 3, L: 'x', c: -27, e: 3 }, { c: q(27), e: q(3) }).code === 'sign', 'brackets: sign named');
   const bC = { form: 'coef', j: 2, k: 3, m: 3, n: 2, L: 'x', c: 18, e: 6 };
   ok(M.checkBr(bC, { c: q(36), e: q(6) }).code === 'bracket', 'brackets L3 coef: whole bracket to the power named');
   ok(M.checkBr(bC, { c: q(6), e: q(6) }).cue === 'Raise the 3 to the 2 too', 'brackets L3 coef: k not raised named');
-  ok(M.checkBr(bC, { c: q(12), e: q(6) }).cue === 'A power, not times 2', 'brackets L3 coef: k × n named');
+  ok(M.checkBr(bC, { c: q(12), e: q(6) }).cue === 'A power, not times 2', 'brackets L3 coef: k · n named');
   ok(M.checkBr(bC, { c: q(-18), e: q(6) }).code === 'sign', 'brackets L3 coef: sign named');
   ok(M.checkBr(bC, { c: q(18), e: q(5) }).code === 'powmul', 'brackets L3 coef: exponents added named');
   const bT = { form: 'two', k: 2, m: 3, p: 2, n: 2, L: 'x', M: 'y', c: 4, e: 6, f: 4 };
@@ -230,7 +230,7 @@ window.EXTRA = ok => {
   ok(M.checkBr(bF, { c: q(4, 9), e: q(5) }).code === 'powmul', 'brackets L3 frac: exponents added named');
   const bD = { form: 'div', k: 4, m: 5, n: 2, j: 2, p: 3, L: 'x', c: 8, e: 7 };
   ok(M.checkBr(bD, { c: q(2), e: q(7) }).cue === 'Raise the 4 to the 2 first', 'brackets L3 div: k not powered first named');
-  ok(M.checkBr(bD, { c: q(4), e: q(7) }).cue === 'A power, not times 2', 'brackets L3 div: k × n named');
+  ok(M.checkBr(bD, { c: q(4), e: q(7) }).cue === 'A power, not times 2', 'brackets L3 div: k · n named');
   ok(M.checkBr(bD, { c: q(8), e: q(10) }).code === 'bottom', 'brackets L3 div: bottom exponent not subtracted named');
   ok(M.checkBr(bD, { c: q(8), e: q(13) }).code === 'bottom2', 'brackets L3 div: bottom exponent added named');
   ok(M.checkBr(bD, { c: q(8), e: q(4) }).code === 'powmul', 'brackets L3 div: exponents added then subtracted named');
@@ -252,7 +252,7 @@ window.EXTRA = ok => {
   ok(distinctR(1) >= 25 && distinctR(2) >= 25 && distinctR(3) >= 25, 'brackets: 25+ different items at every level');
   ok(M.checkNeg({ form: 'int', a: 2, n: 3, v: q(1, 8) }, { v: q(-8) }).code === 'negans', 'negative: negative answer named');
   ok(M.checkNeg({ form: 'int', a: 2, n: 3, v: q(1, 8) }, { v: q(8) }).code === 'noflip', 'negative: no reciprocal named');
-  ok(M.checkNeg({ form: 'int', a: 2, n: 3, v: q(1, 8) }, { v: q(-6) }).code === 'mult', 'negative: 2 × −3 named');
+  ok(M.checkNeg({ form: 'int', a: 2, n: 3, v: q(1, 8) }, { v: q(-6) }).code === 'mult', 'negative: 2 · −3 named');
   ok(M.checkNeg({ form: 'frac', p: 1, d: 3, n: 2, v: q(9) }, { v: Q.parse('9') }).ok, 'negative: (1/3)⁻² = 9');
   let bad = 0; for (let i = 0; i < 400; i++) { const it = M.genNeg(); if (it.form === 'negbase' && Q.val(it.v) * (it.n % 2 ? -1 : 1) < 0) bad++; }
   ok(bad === 0, 'negative: sign of (−a)⁻ⁿ follows n');
@@ -263,7 +263,7 @@ window.EXTRA = ok => {
   ok(M.checkNeg(nc, { v: q(1, 24) }).cue === 'Only the base goes under', 'negative L3 coef: k pulled under named');
   ok(M.checkNeg(nc, { v: q(-24) }).code === 'flip', 'negative L3 coef: negative of k·aⁿ named');
   ok(M.checkNeg(nc, { v: q(1, 4) }).cue === 'Multiply by the 6 too', 'negative L3 coef: k left out named');
-  const np = { form: 'prod', a: 2, m: 3, n: 5, op: '×', v: q(1, 4) };
+  const np = { form: 'prod', a: 2, m: 3, n: 5, op: '·', v: q(1, 4) };
   ok(M.checkNeg(np, { v: q(4) }).code === 'flip', 'negative L3 prod: reciprocal named');
   ok(M.checkNeg(np, { v: q(256) }).cue === 'Add 3 and −5', 'negative L3 prod: exponents added named');
   ok(M.checkNeg(np, { v: q(-1, 4) }).code === 'negans', 'negative L3 prod: negative answer named');
@@ -289,7 +289,7 @@ window.EXTRA = ok => {
       if (j.a < 2 || j.a > 10 || j.m < 2 || j.m > 7 || j.n < 3 || j.n > 9) badN1++;
       const dm = j.m - j.n;
       if (j.op === '÷' && !(j.n > j.m && j.n - j.m >= 1 && j.n - j.m <= 3)) badN1++;
-      if (j.op === '×' && !((dm < 0 && -dm >= 1 && -dm <= 3) || (dm > 0 && dm <= 2 && j.a <= 5))) badN1++;
+      if (j.op === '·' && !((dm < 0 && -dm >= 1 && -dm <= 3) || (dm > 0 && dm <= 2 && j.a <= 5))) badN1++;
       if (Math.abs(Q.val(j.v) - Math.pow(j.a, j.m - j.n)) > 1e-12 || Math.abs(j.v.n) > 125 || j.v.d > 125) badN1++;
       if (Math.pow(j.a, j.m) > 100) bigP++;
     }

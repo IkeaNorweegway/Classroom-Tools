@@ -19,7 +19,7 @@ sections: s4
 
 1. First draw: 6 blue out of 10, so 6/10
 2. One blue is gone: 5 blue left out of 9, so 5/9
-3. Multiply: 6/10 × 5/9 = 30/90 = 1/3
+3. Multiply: 6/10 · 5/9 = 30/90 = 1/3
 :::
 
 ## Your turn
@@ -27,7 +27,7 @@ sections: s4
 **1.** A bag has 2 green and 3 yellow marbles. Draw two without replacement.
 P(green first) = ___/5. Then ___ green left out of ___, so P(green second) = ___. P(both green) = ___
 
-**2.** Same bag, but the first marble goes back in. P(both green) = 2/5 × ___ = ___
+**2.** Same bag, but the first marble goes back in. P(both green) = 2/5 · ___ = ___
 
 **3.** Two cards are drawn from a 52-card deck without replacement. What is P(both hearts)? (There are 13 hearts.)
 

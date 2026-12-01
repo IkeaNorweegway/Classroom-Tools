@@ -116,9 +116,9 @@ function partsOfZero(it) {
     p.push({ open: true }, S(it.j), PW(it.M), { close: true, e: 0 });
     return p;
   }
-  if (it.form === 'mix') return [PW(it.a, 2), S(it.op), S(it.k), S('×'), z(it.b)];
+  if (it.form === 'mix') return [PW(it.a, 2), S(it.op), S(it.k), S('·'), z(it.b)];
   if (it.form === 'quot') return [S(it.k), S(it.op), PW(it.a, it.m), S('÷'), PW(it.a, it.m)];
-  if (it.form === 'pow') return [{ open: true }, PW(it.a, it.m), { close: true, e: 0 }, S(it.op), z(it.b), S('×'), S(it.k)];
+  if (it.form === 'pow') return [{ open: true }, PW(it.a, it.m), { close: true, e: 0 }, S(it.op), z(it.b), S('·'), S(it.k)];
   return [];
 }
 function drawZero3(A, it, V) {
@@ -130,14 +130,14 @@ function drawZero3(A, it, V) {
     p.push({ open: true, col: gold }, S(it.j, gold), PW(it.M, 1, gold), { close: true, e: 0, col: gold });
     hi = p; done = [S(neg(it.s * it.k)), S(it.op), S(1), S('='), S(neg(it.v))];
   } else if (it.form === 'mix') {
-    hi = [PW(it.a, 2), S(it.op), S(it.k), S('×'), PW(it.b, 0, gold)];
-    done = [S(it.a * it.a), S(it.op), S(it.k), S('×'), S(1), S('='), S(neg(it.v))];
+    hi = [PW(it.a, 2), S(it.op), S(it.k), S('·'), PW(it.b, 0, gold)];
+    done = [S(it.a * it.a), S(it.op), S(it.k), S('·'), S(1), S('='), S(neg(it.v))];
   } else if (it.form === 'quot') {
     hi = [S(it.k), S(it.op), PW(it.a, 0, gold)];
     done = [S(it.k), S(it.op), S(1), S('='), S(neg(it.v))];
   } else {
-    hi = [{ open: true, col: gold }, PW(it.a, it.m, gold), { close: true, e: 0, col: gold }, S(it.op), PW(it.b, 0, gold), S('×'), S(it.k)];
-    done = [S(1), S(it.op), S(1), S('×'), S(it.k), S('='), S(neg(it.v))];
+    hi = [{ open: true, col: gold }, PW(it.a, it.m, gold), { close: true, e: 0, col: gold }, S(it.op), PW(it.b, 0, gold), S('·'), S(it.k)];
+    done = [S(1), S(it.op), S(1), S('·'), S(it.k), S('='), S(neg(it.v))];
   }
   rows.push({ p: hi, fs: 32 }, { p: done, fs: 32, col: C.green });
   ROWS.drawRows(A, rows, V);
@@ -159,14 +159,14 @@ function powQ(b, e) { let r = Q.q(1); for (let i = 0; i < Math.abs(e); i++) r = 
 const T_ZERO = {
   id: 'zero', code: 'PE2', name: 'Zero', sec: 2, q: 'Evaluate', kind: 'slots',
   gen: MODEL.genZero, typeOf: it => typeKey(it, LV3_ZERO, defKey),
-  prompt: it => LV3_ZERO.has(it.form) ? rowHTML(partsOfZero(it)) : ({ plain: it.a + SUP(0), paren: '(−' + it.a + ')' + SUP(0), neg: '−' + it.a + SUP(0), times: it.k + ' × ' + it.a + SUP(0), sum: it.a + SUP(0) + ' + ' + it.b + SUP(0), mono: '(' + it.k + '<i>x</i>' + SUP(it.e) + ')' + SUP(0), one: it.a + SUP(1) })[it.form],
+  prompt: it => LV3_ZERO.has(it.form) ? rowHTML(partsOfZero(it)) : ({ plain: it.a + SUP(0), paren: '(−' + it.a + ')' + SUP(0), neg: '−' + it.a + SUP(0), times: it.k + ' · ' + it.a + SUP(0), sum: it.a + SUP(0) + ' + ' + it.b + SUP(0), mono: '(' + it.k + '<i>x</i>' + SUP(it.e) + ')' + SUP(0), one: it.a + SUP(1) })[it.form],
   slots: valSlot, check: MODEL.checkZero, answer: it => ({ v: Q.q(it.v) }),
   draw(A, it, V) {
     if (LV3_ZERO.has(it.form)) return drawZero3(A, it, V);
     const B = it.form === 'paren' ? -Math.min(it.a, 9) : Math.min(it.a, 12);
     ladder(A, B, 3, 0, V, it.form === 'one' ? 1 : 0);
     if (done(V) && it.form !== 'plain' && it.form !== 'paren') {
-      const s = { neg: '−(1) = −1', times: it.k + ' × 1 = ' + it.k, sum: '1 + 1 = 2', mono: '(anything)⁰ = 1', one: it.a + '¹ = ' + it.a }[it.form];
+      const s = { neg: '−(1) = −1', times: it.k + ' · 1 = ' + it.k, sum: '1 + 1 = 2', mono: '(anything)⁰ = 1', one: it.a + '¹ = ' + it.a }[it.form];
       A.mtx(A.svg, 320, 392, s, { 'font-size': 30, fill: C.green, class: 'fade' });
     }
   }
@@ -176,7 +176,7 @@ const T_ZERO = {
 function prodPic(A, b, m, n, V, y) {
   y = y || 140; const w = 560 * m / (m + n);
   const r1 = chipRow(A, A.svg, 50 + w / 2 - 10, y, Array(m).fill(b.s), { col: C.blue, maxW: w - 30 });
-  A.mtx(A.svg, 50 + w + 4, y, '×', { 'font-size': 30, fill: C.muted });
+  A.mtx(A.svg, 50 + w + 4, y, '·', { 'font-size': 30, fill: C.muted });
   const r2 = chipRow(A, A.svg, 50 + w + 30 + (560 - w) / 2 - 10, y, Array(n).fill(b.s), { col: C.gold, maxW: 560 - w - 40 });
   A.mtx(A.svg, (r1.xs[0] + r1.xs[m - 1]) / 2, y + 46, String(m), { 'font-size': 22, fill: C.blue });
   A.mtx(A.svg, (r2.xs[0] + r2.xs[n - 1]) / 2, y + 46, String(n), { 'font-size': 22, fill: C.gold });
@@ -204,15 +204,15 @@ function powPic(A, b, m, n, V) {
   if (V.phase !== 'ask') {
     A.mtx(A.svg, 320, 90 + n * h + 6, n + " rows of " + m, { "font-size": 24, fill: C.gold, class: "fade" });
   }
-  if (done(V)) A.mtx(A.svg, 320, 90 + n * h + 58, n + ' × ' + m + ' = ' + (n * m) + ' factors', { 'font-size': 28, fill: C.green, class: 'fade' });
+  if (done(V)) A.mtx(A.svg, 320, 90 + n * h + 58, n + ' · ' + m + ' = ' + (n * m) + ' factors', { 'font-size': 28, fill: C.green, class: 'fade' });
 }
 const LV3_PROD = new Set(['three', 'miss', 'coef', 'rew']);
 function partsOfProd(it) {
-  if (it.form === 'coef') return [S(neg(it.k)), PW(it.L, it.m), S('×'), S(neg(it.j)), PW(it.L, it.n)];
+  if (it.form === 'coef') return [S(neg(it.k)), PW(it.L, it.m), S('·'), S(neg(it.j)), PW(it.L, it.n)];
   const bs = it.b.s;
-  if (it.form === 'three') return [PW(bs, it.m), S('×'), PW(bs, it.n), S('×'), PW(bs, it.p)];
-  if (it.form === 'miss') return it.first ? [{ b: bs, e: '?' }, S('×'), PW(bs, it.n), S('='), PW(bs, it.t)] : [PW(bs, it.n), S('×'), { b: bs, e: '?' }, S('='), PW(bs, it.t)];
-  return it.first ? [S(it.K), S('×'), PW(it.b, it.n)] : [PW(it.b, it.n), S('×'), S(it.K)];
+  if (it.form === 'three') return [PW(bs, it.m), S('·'), PW(bs, it.n), S('·'), PW(bs, it.p)];
+  if (it.form === 'miss') return it.first ? [{ b: bs, e: '?' }, S('·'), PW(bs, it.n), S('='), PW(bs, it.t)] : [PW(bs, it.n), S('·'), { b: bs, e: '?' }, S('='), PW(bs, it.t)];
+  return it.first ? [S(it.K), S('·'), PW(it.b, it.n)] : [PW(it.b, it.n), S('·'), S(it.K)];
 }
 function drawProd3(A, it, V) {
   const ex = partsOfProd(it), rows = [{ p: ex, fs: 40 }];
@@ -223,12 +223,12 @@ function drawProd3(A, it, V) {
   } else if (it.form === 'miss') {
     rows.push({ p: [S('?'), S('+'), S(it.n), S('='), S(it.t)], fs: 34, col: C.gold });
     rows.push({ p: [S('?'), S('='), S(it.t), S('−'), S(it.n), S('='), S(it.e)], fs: 32, col: C.gold });
-    rows.push({ p: it.first ? [PW(it.b.s, it.e, null, C.gold), S('×'), PW(it.b.s, it.n), S('='), PW(it.b.s, it.t)] : [PW(it.b.s, it.n), S('×'), PW(it.b.s, it.e, null, C.gold), S('='), PW(it.b.s, it.t)], fs: 34, col: C.green });
+    rows.push({ p: it.first ? [PW(it.b.s, it.e, null, C.gold), S('·'), PW(it.b.s, it.n), S('='), PW(it.b.s, it.t)] : [PW(it.b.s, it.n), S('·'), PW(it.b.s, it.e, null, C.gold), S('='), PW(it.b.s, it.t)], fs: 34, col: C.green });
   } else if (it.form === 'coef') {
-    rows.push({ p: [{ open: true }, NUM(it.k, C.gold), S('×'), NUM(it.j, C.gold), { close: true }, S('·'), { b: it.L, eparts: [NUM(it.m), S('+'), NUM(it.n)], col: C.teal }], fs: 32, col: C.text });
+    rows.push({ p: [{ open: true }, NUM(it.k, C.gold), S('·'), NUM(it.j, C.gold), { close: true }, S('·'), { b: it.L, eparts: [NUM(it.m), S('+'), NUM(it.n)], col: C.teal }], fs: 32, col: C.text });
     rows.push({ p: [S(neg(it.c)), PW(it.L, it.e)], fs: 34, col: C.green });
   } else {
-    rows.push({ p: [PW(it.b, it.r, C.gold), S('×'), PW(it.b, it.n)], fs: 32, col: C.gold });
+    rows.push({ p: [PW(it.b, it.r, C.gold), S('·'), PW(it.b, it.n)], fs: 32, col: C.gold });
     rows.push({ p: [PW(it.b, it.e)], fs: 34, col: C.green });
   }
   ROWS.drawRows(A, rows, V);
@@ -237,7 +237,7 @@ function prodSlots(it) { return it.form === 'miss' ? ['? =', { k: 'e', label: 'm
 const T_PROD = {
   id: 'prod', code: 'PE3', name: 'Multiply', sec: 3, q: it => it.form === 'miss' ? 'Missing exponent' : it.form === 'rew' ? 'One power of ' + it.b : it.form === 'coef' ? 'Simplify' : 'One power', kind: 'slots',
   gen: MODEL.genProd, typeOf: it => typeKey(it, LV3_PROD, t => t.b.letter ? 'letter' : t.b.v < 0 ? 'neg' : 'num'),
-  prompt: it => LV3_PROD.has(it.form) ? rowHTML(partsOfProd(it)) : pH(it.b, it.m) + ' × ' + pH(it.b, it.n),
+  prompt: it => LV3_PROD.has(it.form) ? rowHTML(partsOfProd(it)) : pH(it.b, it.m) + ' · ' + pH(it.b, it.n),
   slots: it => LV3_PROD.has(it.form) ? prodSlots(it) : lawSlots(it), check: MODEL.checkProd,
   answer: it => it.form === 'miss' || it.form === 'rew' ? { e: Q.q(it.e) } : it.form === 'coef' ? { c: Q.q(it.c), e: Q.q(it.e) } : lawAns(it),
   draw(A, it, V) { if (LV3_PROD.has(it.form)) return drawProd3(A, it, V); prodPic(A, it.b, it.m, it.n, V); }
@@ -246,8 +246,8 @@ const LV3_QUOT = new Set(['two', 'stack', 'miss', 'coef']);
 function partsOfQuot(it) {
   if (it.form === 'coef') return [{ top: [S(neg(it.k)), PW(it.L, it.m)], bot: [S(neg(it.j)), PW(it.L, it.n)] }];
   const bs = it.b.s;
-  if (it.form === 'two') return [PW(bs, it.m), S('×'), PW(bs, it.n), S('÷'), PW(bs, it.p)];
-  if (it.form === 'stack') return [{ top: [PW(bs, it.m)], bot: [PW(bs, it.n), S('×'), PW(bs, it.p)] }];
+  if (it.form === 'two') return [PW(bs, it.m), S('·'), PW(bs, it.n), S('÷'), PW(bs, it.p)];
+  if (it.form === 'stack') return [{ top: [PW(bs, it.m)], bot: [PW(bs, it.n), S('·'), PW(bs, it.p)] }];
   return it.top ? [{ b: bs, e: '?' }, S('÷'), PW(bs, it.n), S('='), PW(bs, it.t)] : [PW(bs, it.m), S('÷'), { b: bs, e: '?' }, S('='), PW(bs, it.t)];
 }
 function drawQuot3(A, it, V) {
@@ -281,7 +281,7 @@ const T_QUOT = {
 const LV3_POW = new Set(['mul', 'div', 'miss', 'rew']);
 function partsOfPow(it) {
   const bs = it.b.s;
-  if (it.form === 'mul') return [{ open: true }, PW(bs, it.m), { close: true, e: it.n }, S('×'), PW(bs, it.p)];
+  if (it.form === 'mul') return [{ open: true }, PW(bs, it.m), { close: true, e: it.n }, S('·'), PW(bs, it.p)];
   if (it.form === 'div') return [{ open: true }, PW(bs, it.m), { close: true, e: it.n }, S('÷'), PW(bs, it.p)];
   if (it.form === 'miss') return it.inner ? [{ open: true }, { b: bs, e: '?' }, { close: true, e: it.n }, S('='), PW(bs, it.t)] : [{ open: true }, PW(bs, it.m), { close: true, e: '?' }, S('='), PW(bs, it.t)];
   return [PW(it.K, it.n)];
@@ -289,16 +289,16 @@ function partsOfPow(it) {
 function drawPow3(A, it, V) {
   const ex = partsOfPow(it), rows = [{ p: ex, fs: 40 }];
   if (it.form === 'mul' || it.form === 'div') {
-    rows.push({ p: [PW(it.b.s, it.m + ' × ' + it.n, C.gold), S(it.form === 'mul' ? '×' : '÷'), PW(it.b.s, it.p)], fs: 32, col: C.gold });
+    rows.push({ p: [PW(it.b.s, it.m + ' · ' + it.n, C.gold), S(it.form === 'mul' ? '·' : '÷'), PW(it.b.s, it.p)], fs: 32, col: C.gold });
     rows.push({ p: [PW(it.b.s, it.e)], fs: 34, col: C.green });
   } else if (it.form === 'miss') {
     const known = it.inner ? it.n : it.m;
-    rows.push({ p: it.inner ? [S('?'), S('×'), S(it.n), S('='), S(it.t)] : [S(it.m), S('×'), S('?'), S('='), S(it.t)], fs: 34, col: C.gold });
+    rows.push({ p: it.inner ? [S('?'), S('·'), S(it.n), S('='), S(it.t)] : [S(it.m), S('·'), S('?'), S('='), S(it.t)], fs: 34, col: C.gold });
     rows.push({ p: [S('?'), S('='), S(it.t), S('÷'), S(known), S('='), S(it.e)], fs: 32, col: C.gold });
     rows.push({ p: it.inner ? [{ open: true }, PW(it.b.s, it.e, null, C.gold), { close: true, e: it.n }, S('='), PW(it.b.s, it.t)] : [{ open: true }, PW(it.b.s, it.m), { close: true, e: it.e, ecol: C.gold }, S('='), PW(it.b.s, it.t)], fs: 34, col: C.green });
   } else {
     rows.push({ p: [{ open: true }, PW(it.b, it.r, C.gold), { close: true, e: it.n }], fs: 32, col: C.gold });
-    rows.push({ p: [PW(it.b, it.r + ' × ' + it.n)], fs: 32, col: C.gold });
+    rows.push({ p: [PW(it.b, it.r + ' · ' + it.n)], fs: 32, col: C.gold });
     rows.push({ p: [PW(it.b, it.e)], fs: 34, col: C.green });
   }
   ROWS.drawRows(A, rows, V);
@@ -371,7 +371,7 @@ function drawBr2(A, it, V) {
     }
     if (done(V)) {
       A.mtx(A.svg, 190, yb + 92, Array(it.n).fill(kS).join('·'), { 'font-size': 18, fill: C.gold, class: 'fade' });
-      A.mtx(A.svg, 330, yb + 92, it.m + ' × ' + it.n, { 'font-size': 18, fill: C.teal, class: 'fade' });
+      A.mtx(A.svg, 330, yb + 92, it.m + ' · ' + it.n, { 'font-size': 18, fill: C.teal, class: 'fade' });
     }
 }
 
@@ -381,7 +381,7 @@ const qP = (v, col) => v.d === 1 ? S(neg(v.n), col) : FR(Math.abs(v.n), v.d, v.n
 function partsOfNeg(it) {
   if (it.form === 'negfrac') return [{ open: true }, FR(it.p, it.q, true, null), { close: true, e: '−' + it.n }];
   if (it.form === 'coef') return [S(it.k), S('·'), PW(it.a, '−' + it.n)];
-  if (it.form === 'prod') return it.op === '×' ? [PW(it.a, it.m), S('×'), PW(it.a, '−' + it.n)] : [PW(it.a, it.m), S('÷'), PW(it.a, it.n)];
+  if (it.form === 'prod') return it.op === '·' ? [PW(it.a, it.m), S('·'), PW(it.a, '−' + it.n)] : [PW(it.a, it.m), S('÷'), PW(it.a, it.n)];
   return [{ top: [S(it.k)], bot: [PW(it.a, '−' + it.n)] }];
 }
 function drawNeg3(A, it, V) {
@@ -390,14 +390,14 @@ function drawNeg3(A, it, V) {
     rows.push({ p: [{ open: true }, it.p === 1 ? NUM(-it.q) : FR(it.q, it.p, true, null), { close: true, e: it.n }], fs: 32, col: C.gold });
     rows.push({ p: [qP(it.v)], fs: 34, col: C.green });
   } else if (it.form === 'coef') {
-    rows.push({ p: [S(it.k), S('×'), { top: [S(1)], bot: [S(Math.pow(it.a, it.n), C.gold)] }], fs: 30, col: C.gold });
+    rows.push({ p: [S(it.k), S('·'), { top: [S(1)], bot: [S(Math.pow(it.a, it.n), C.gold)] }], fs: 30, col: C.gold });
     rows.push({ p: [{ top: [S(it.k)], bot: [S(Math.pow(it.a, it.n))] }, S('='), qP(it.v)], fs: 30, col: C.green });
   } else if (it.form === 'prod') {
-    const eTxt = it.op === '×' ? it.m + ' + (−' + it.n + ')' : it.m + ' − ' + it.n;
+    const eTxt = it.op === '·' ? it.m + ' + (−' + it.n + ')' : it.m + ' − ' + it.n;
     rows.push({ p: [PW(it.a, eTxt)], fs: 32, col: C.gold });
     rows.push({ p: [PW(it.a, it.m - it.n), S('='), qP(it.v)], fs: 32, col: C.green });
   } else {
-    rows.push({ p: it.k === 1 ? [PW(it.a, it.n)] : [S(it.k), S('×'), PW(it.a, it.n)], fs: 32, col: C.gold });
+    rows.push({ p: it.k === 1 ? [PW(it.a, it.n)] : [S(it.k), S('·'), PW(it.a, it.n)], fs: 32, col: C.gold });
     rows.push({ p: [qP(it.v)], fs: 34, col: C.green });
   }
   ROWS.drawRows(A, rows, V);
@@ -416,20 +416,20 @@ const WLAB = { 'add-sub': 'Add, then subtract', 'mul-add': 'Multiply, then add',
 const wX = it => it.L;
 function partsOfWhich(it) {
   const x = wX(it), y = it.other;
-  if (it.form === 'muldiv') return [{ open: true }, PW(x, it.m), S('×'), PW(x, it.n), { close: true }, S('÷'), PW(x, it.p)];
-  if (it.form === 'powmul') return [{ open: true }, PW(x, it.m), { close: true, e: it.n }, S('×'), PW(x, it.p)];
+  if (it.form === 'muldiv') return [{ open: true }, PW(x, it.m), S('·'), PW(x, it.n), { close: true }, S('÷'), PW(x, it.p)];
+  if (it.form === 'powmul') return [{ open: true }, PW(x, it.m), { close: true, e: it.n }, S('·'), PW(x, it.p)];
   if (it.form === 'powdiv') return [{ open: true }, PW(x, it.m), { close: true, e: it.n }, S('÷'), PW(x, it.p)];
-  if (it.form === 'prodpow') return [{ open: true }, PW(x, it.m), S('×'), PW(x, it.n), { close: true, e: it.p }];
+  if (it.form === 'prodpow') return [{ open: true }, PW(x, it.m), S('·'), PW(x, it.n), { close: true, e: it.p }];
   if (it.form === 'quotpow') return [{ open: true }, PW(x, it.m), S('÷'), PW(x, it.n), { close: true, e: it.p }];
   if (it.sub === 'a') return [{ open: true }, PW(x, it.m), S('+'), PW(y, it.n), { close: true, e: it.p }];
-  return [PW(x, it.m), S('×'), PW(y, it.n), S('+'), PW(y, it.p)];
+  return [PW(x, it.m), S('·'), PW(y, it.n), S('+'), PW(y, it.p)];
 }
 function drawWhich3(A, it, V) {
   const rows = [{ p: partsOfWhich(it), fs: 40 }];
   const x = wX(it);
   if (it.form === 'muldiv') { const e = it.m + it.n - it.p; rows.push({ p: [PW(x, it.m + ' + ' + it.n), S('÷'), PW(x, it.p)], fs: 32, col: C.gold }, { p: [PW(x, e)], fs: 34, col: C.green }); }
-  else if (it.form === 'powmul') { const e = it.m * it.n + it.p; rows.push({ p: [PW(x, it.m + ' × ' + it.n), S('×'), PW(x, it.p)], fs: 32, col: C.gold }, { p: [PW(x, e)], fs: 34, col: C.green }); }
-  else if (it.form === 'powdiv') { const e = it.m * it.n - it.p; rows.push({ p: [PW(x, it.m + ' × ' + it.n), S('÷'), PW(x, it.p)], fs: 32, col: C.gold }, { p: [PW(x, e)], fs: 34, col: C.green }); }
+  else if (it.form === 'powmul') { const e = it.m * it.n + it.p; rows.push({ p: [PW(x, it.m + ' · ' + it.n), S('·'), PW(x, it.p)], fs: 32, col: C.gold }, { p: [PW(x, e)], fs: 34, col: C.green }); }
+  else if (it.form === 'powdiv') { const e = it.m * it.n - it.p; rows.push({ p: [PW(x, it.m + ' · ' + it.n), S('÷'), PW(x, it.p)], fs: 32, col: C.gold }, { p: [PW(x, e)], fs: 34, col: C.green }); }
   else if (it.form === 'prodpow') { rows.push({ p: [{ open: true }, PW(x, it.m + ' + ' + it.n), { close: true, e: it.p }], fs: 32, col: C.gold }, { p: [PW(x, (it.m + it.n) * it.p)], fs: 34, col: C.green }); }
   else if (it.form === 'quotpow') { rows.push({ p: [{ open: true }, PW(x, it.m + ' − ' + it.n), { close: true, e: it.p }], fs: 32, col: C.gold }, { p: [PW(x, (it.m - it.n) * it.p)], fs: 34, col: C.green }); }
   else rows.push({ p: [S(it.sub === 'a' ? 'plus: no law' : 'different bases: no law')], fs: 30, col: C.gold });
@@ -441,7 +441,7 @@ const T_WHICH = {
   prompt: it => {
     if (LV3_W.has(it.form)) return rowHTML(partsOfWhich(it));
     const x = '<i>' + it.L + '</i>';
-    return it.kind === 'add' ? x + SUP(it.m) + ' × ' + x + SUP(it.n) : it.kind === 'sub' ? x + SUP(it.m) + ' ÷ ' + x + SUP(it.n) : it.kind === 'mul' ? '(' + x + SUP(it.m) + ')' + SUP(it.n) : it.form === 'plus' ? x + SUP(it.m) + ' + ' + x + SUP(it.n) : x + SUP(it.m) + ' × <i>' + it.other + '</i>' + SUP(it.n);
+    return it.kind === 'add' ? x + SUP(it.m) + ' · ' + x + SUP(it.n) : it.kind === 'sub' ? x + SUP(it.m) + ' ÷ ' + x + SUP(it.n) : it.kind === 'mul' ? '(' + x + SUP(it.m) + ')' + SUP(it.n) : it.form === 'plus' ? x + SUP(it.m) + ' + ' + x + SUP(it.n) : x + SUP(it.m) + ' · <i>' + it.other + '</i>' + SUP(it.n);
   },
   choices: it => {
     if (LV3_W.has(it.form)) {
@@ -462,7 +462,7 @@ const T_WHICH = {
     else if (it.kind === 'mul') powPic(A, b, m, n, V2);
     else {
       chipRow(A, A.svg, 180, 180, Array(Math.min(m, 4)).fill(it.L), { col: C.blue, maxW: 220 });
-      A.mtx(A.svg, 320, 180, it.form === 'plus' ? '+' : '×', { 'font-size': 36, fill: C.muted });
+      A.mtx(A.svg, 320, 180, it.form === 'plus' ? '+' : '·', { 'font-size': 36, fill: C.muted });
       chipRow(A, A.svg, 460, 180, Array(Math.min(n, 4)).fill(it.form === 'plus' ? it.L : it.other), { col: it.form === 'plus' ? C.blue : C.pink, maxW: 220 });
       A.mtx(A.svg, 320, 290, it.form === 'plus' ? 'adding powers: no exponent law' : 'different bases: no exponent law', { 'font-size': 24, fill: C.gold, class: 'fade' });
     }

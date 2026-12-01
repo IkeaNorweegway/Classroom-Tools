@@ -72,10 +72,10 @@ Everyone does math. Roles decide who is responsible for *checking* each part.
 **What you will do**
 
 1. **Guess (M1).** Each person guesses the number of folds: 50? 1000? a million? Plan: how will you find the thickness of **one** sheet when it's too thin to measure?
-2. **Model (M2).** Measure the ream and divide to find the thickness of one sheet. Fold a sheet 0, 1, 2, 3, 4 and 5 times and count the layers. Make a table of folds → layers → thickness, and write a rule: **thickness = (one sheet) × 2^n^**.
+2. **Model (M2).** Measure the ream and divide to find the thickness of one sheet. Fold a sheet 0, 1, 2, 3, 4 and 5 times and count the layers. Make a table of folds → layers → thickness, and write a rule: **thickness = (one sheet) · 2^n^**.
 
    Then answer: *Why does 0 folds give 2^0^ layers, and what does 2^0^ equal?*
-3. **Calculate (M3).** Write the Moon's distance in millimetres as a number × a power of 10. Work out how many layers you need. Then find the number of folds *n* that gives at least that many layers. **Estimate first:** 2^10^ ≈ 1000, so what is 2^20^ roughly? 2^40^?
+3. **Calculate (M3).** Write the Moon's distance in millimetres as a number · a power of 10. Work out how many layers you need. Then find the number of folds *n* that gives at least that many layers. **Estimate first:** 2^10^ ≈ 1000, so what is 2^20^ roughly? 2^40^?
 
    **Then:** after 32 folds, what fraction as thick is the stack as the one that reaches the Moon? Write it as a power of 2 and as a fraction. How many kilometres thick is it? (The International Space Station orbits about 400 km up.)
 4. **Critique and revise (M4).** Gallery walk. Fix anything the feedback finds.
@@ -154,7 +154,7 @@ Everyone does math. Roles decide who is responsible for *checking* each part.
 ::: {.data-card}
 **Record swing:** In January 1962, the temperature in **Pincher Creek** went from **−19 °C to 22 °C**. Most sources say it took about one hour, but some say a few hours. The record was kept in °F: from **−2 °F to 72 °F**.\
 **Your week:** your teacher gives you real daily highs and lows for one winter week in Calgary or Lethbridge, from Environment and Climate Change Canada's historical weather data.\
-**Conversion:** °C = 5/9 × (°F − 32)
+**Conversion:** °C = 5/9 · (°F − 32)
 :::
 
 **What you will do**
@@ -178,7 +178,7 @@ Everyone does math. Roles decide who is responsible for *checking* each part.
 - Script or infographic
 
 ::: {.stretch-card}
-**★★ Extended.** The reverse formula is °F = 9/5 × °C + 32. Is there a temperature where the °C number and the °F number are the same? Find it with an equation.
+**★★ Extended.** The reverse formula is °F = 9/5 · °C + 32. Is there a temperature where the °C number and the °F number are the same? Find it with an equation.
 :::
 
 *Math you will use: RN1, RN2, RN3, RN4, RN5*

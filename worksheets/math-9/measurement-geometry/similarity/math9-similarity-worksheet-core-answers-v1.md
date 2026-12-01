@@ -7,12 +7,12 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 **1.** Are the rectangles similar?
 
-**(a) A: 4×6, B: 6×9:**
+**(a) A: 4·6, B: 6·9:**
 
 > Ratio of lengths: 6/4 = **1.5** | Ratio of widths: 9/6 = **1.5**
 > Equal? **Yes** | **Similar — scale factor 3/2**
 
-**(b) A: 3×8, B: 6×15:**
+**(b) A: 3·8, B: 6·15:**
 
 > Ratio of lengths: 6/3 = **2** | Ratio of widths: 15/8 = **1.875**
 > Equal? **No** | **NOT similar**
@@ -27,9 +27,9 @@ AB=8, BC=12, AC=16, angle B=55°; DE=6
 
 **(a) Scale factor:** 6/8 = **3/4**
 
-**(b) EF:** 12 × 3/4 = **9**
+**(b) EF:** 12 · 3/4 = **9**
 
-**(c) DF:** 16 × 3/4 = **12**
+**(c) DF:** 16 · 3/4 = **12**
 
 **(d) Angle E:** **55°** (corresponding to angle B)
 
@@ -80,7 +80,7 @@ AB=8, BC=12, AC=16, angle B=55°; DE=6
 
 **(a) 3.2 cm on map:**
 
-> 3.2 × 250,000 = 800,000 cm = **8 km**
+> 3.2 · 250,000 = 800,000 cm = **8 km**
 
 **(b) Trail 8.5 km real:**
 
@@ -88,7 +88,7 @@ AB=8, BC=12, AC=16, angle B=55°; DE=6
 
 **(c) Lake 2.4 cm × 1.8 cm:**
 
-> 2.4 × 250,000 = 600,000 cm = **6 km** × 1.8 × 250,000 = **4.5 km**
+> 2.4 · 250,000 = 600,000 cm = **6 km** · 1.8 · 250,000 = **4.5 km**
 
 ---
 
@@ -100,7 +100,7 @@ AB=8, BC=12, AC=16, angle B=55°; DE=6
 
 **(b) Building height:**
 
-> h = 36 × (2/1.2) = 36 × (5/3) = **60 m**
+> h = 36 · (2/1.2) = 36 · (5/3) = **60 m**
 
 **(c) Why same time?**
 
@@ -112,7 +112,7 @@ AB=8, BC=12, AC=16, angle B=55°; DE=6
 
 **(a) △STU sides:**
 
-> ST = 8 × 3/2 = **12 cm** | TU = 10 × 3/2 = **15 cm** | SU = 12 × 3/2 = **18 cm**
+> ST = 8 · 3/2 = **12 cm** | TU = 10 · 3/2 = **15 cm** | SU = 12 · 3/2 = **18 cm**
 
 **(b) Perimeter △PQR:** 8+10+12 = **30 cm**
 
@@ -140,4 +140,4 @@ AB=8, BC=12, AC=16, angle B=55°; DE=6
 
 **(b) Elevator height:**
 
-> h = 72 × (1.65/3) = 72 × 0.55 = **39.6 m**
+> h = 72 · (1.65/3) = 72 · 0.55 = **39.6 m**

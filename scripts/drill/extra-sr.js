@@ -197,7 +197,7 @@ window.EXTRA = ok => {
   ok(M.checkPerfect(pd, { v: q(8) }).code === 'half', 'perfect diff: half named');
   const px = { form: 'expr', k: 2, n: 49, r: 7, op: '−', j: 5, v: 9 };
   ok(M.checkPerfect(px, { v: q(4) }).code === 'both' && M.checkPerfect(px, { v: q(4) }).cue === 'Multiply first, then subtract', 'perfect expr: k(r − j) named');
-  ok(M.checkPerfect(px, { v: q(2) }).code === 'nomult', 'perfect expr: forgot × k named');
+  ok(M.checkPerfect(px, { v: q(2) }).code === 'nomult', 'perfect expr: forgot · k named');
   ok(M.checkPerfect(px, { v: q(93) }).code === 'noroot', 'perfect expr: kept the square named');
   ok(M.checkPerfect(px, { v: q(44) }).code === 'half', 'perfect expr: half named');
   const pt = { form: 'two', n: 9, m: 16, r: 3, s: 4, op: '+', v: 7 };

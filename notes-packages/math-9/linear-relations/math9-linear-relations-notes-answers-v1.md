@@ -269,7 +269,7 @@ Table:
 | 1. y=4x: direct or partial? y=4x+3? | y=4x: **direct**. y=4x+3: **partial** (b=3≠0) |
 | 2. Taxi: $2.50 + $1.80/km | Equation: **C = 1.8d + 2.5**. **Partial variation** (base fare b≠0) |
 | 3. Table (x:0,2,4,6; y:6,10,14,18) | y=6 at x=0 → b=6. Slope=2. **y=2x+6. Partial variation.** |
-| 4. Why does direct always pass through origin? | y=kx: when x=0, y=k×0=0 always. The origin is always on the graph by definition. |
+| 4. Why does direct always pass through origin? | y=kx: when x=0, y=k·0=0 always. The origin is always on the graph by definition. |
 | 5. (Stretch) Same slope, one direct one partial | Same steepness (slope = same). Different y-intercepts → one passes through origin, other doesn't. **Parallel lines** at different heights. |
 
 ---

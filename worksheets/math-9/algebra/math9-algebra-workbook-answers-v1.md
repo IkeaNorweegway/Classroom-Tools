@@ -143,7 +143,7 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 ---
 
-## Q11 ★ — Monomial × polynomial
+## Q11 ★ — Monomial · polynomial
 
 **(a) 3x(2x²−x+4):**
 
@@ -299,7 +299,7 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 > (a) Area = (3x+2)(x−1) = **3x²−x−2**
 > (b) 3x²−x−2 = 22, so 3x²−x−24 = 0.
 > Try x=3: 3(3²) − 3 − 24 = 27 − 3 − 24 = **0 ✓** It works.
-> (c) **x = 3** (the other root, x = −8/3, is negative, so it can't be a length). Length 3(3)+2 = **11**, width 3 − 1 = **2**. Check: 11 × 2 = 22 ✓
+> (c) **x = 3** (the other root, x = −8/3, is negative, so it can't be a length). Length 3(3)+2 = **11**, width 3 − 1 = **2**. Check: 11 · 2 = 22 ✓
 
 **S3** — Inequality sign flip error
 

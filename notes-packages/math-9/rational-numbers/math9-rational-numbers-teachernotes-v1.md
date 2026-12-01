@@ -381,18 +381,18 @@ Flags appear in callout blocks:
 ---
 
 **Beat 2 — The multiplication rule: no common denominator needed**
-**SHOW:** Board: (a/b) × (c/d) = ac/bd. Large and clear. Emphasize: multiply numerators, multiply denominators.
+**SHOW:** Board: (a/b) · (c/d) = ac/bd. Large and clear. Emphasize: multiply numerators, multiply denominators.
 **SAY:**
 - "This is the good news about multiplication: you do NOT need a common denominator."
 - "Multiply the numerators. Multiply the denominators. That is it."
 - "Why no common denominator? Because multiplication is fundamentally different from addition. Adding fractions means counting like pieces — you need the pieces to be the same size. Multiplying a fraction by a fraction means taking a fraction of a fraction — the denominators multiply naturally."
-- "Example: 1/2 × 1/3 means 'half of one-third.' That is one-sixth. And 2 × 3 = 6 — it works."
-**CUE:** ★ Write: "(a/b) × (c/d) = **[ac/bd]** — multiply numerators × multiply denominators."
+- "Example: 1/2 · 1/3 means 'half of one-third.' That is one-sixth. And 2 · 3 = 6 — it works."
+**CUE:** ★ Write: "(a/b) · (c/d) = **[ac/bd]** — multiply numerators · multiply denominators."
 
 ---
 
 **Beat 3 — Sign rules for multiplication**
-**SHOW:** Board: Table with four rows — Positive × Positive / Negative × Negative / Positive × Negative / Negative × Positive. Leave the sign-of-product column blank.
+**SHOW:** Board: Table with four rows — Positive · Positive / Negative · Negative / Positive · Negative / Negative · Positive. Leave the sign-of-product column blank.
 **SAY:**
 - "Sign rules — these apply to all rational number multiplication."
 - "Positive times positive: both factors are positive, product is positive. Easy."
@@ -400,42 +400,42 @@ Flags appear in callout blocks:
 - "Positive times negative: negative."
 - "Negative times positive: negative."
 - "Quick rule: count the negative signs. Odd number of negatives — product is negative. Even number — product is positive."
-**CUE:** ★ Write: "Negative × Negative = **[positive]**. Positive × Negative = **[negative]**. Quick rule: **[odd]** number of negatives → negative product."
+**CUE:** ★ Write: "Negative · Negative = **[positive]**. Positive · Negative = **[negative]**. Quick rule: **[odd]** number of negatives → negative product."
 
 ---
 
-**Beat 4 — Deriving negative × negative using a pattern table**
+**Beat 4 — Deriving negative · negative using a pattern table**
 **SHOW:** Board: Pattern table:
 ```
-3 × (−2) = −6
-2 × (−2) = −4
-1 × (−2) = −2
-0 × (−2) =  0
-(−1) × (−2) = ?
-(−2) × (−2) = ?
+3 · (−2) = −6
+2 · (−2) = −4
+1 · (−2) = −2
+0 · (−2) =  0
+(−1) · (−2) = ?
+(−2) · (−2) = ?
 ```
 **SAY:**
-- "Here is where negative × negative comes from. Do not just accept the rule — see where it comes from."
+- "Here is where negative · negative comes from. Do not just accept the rule — see where it comes from."
 - "The pattern: as the first factor decreases by 1, the product increases by 2."
-- "3 × (−2) = −6. 2 × (−2) = −4. 1 × (−2) = −2. 0 × (−2) = 0."
-- "Pattern continues: (−1) × (−2) = +2. (−2) × (−2) = +4."
+- "3 · (−2) = −6. 2 · (−2) = −4. 1 · (−2) = −2. 0 · (−2) = 0."
+- "Pattern continues: (−1) · (−2) = +2. (−2) · (−2) = +4."
 - "The pattern demands a positive result. The rule is not arbitrary — it comes from extending the number pattern."
 
-> **FLAG — Misconception:** Negative × negative = positive: students accept the rule but cannot explain why. This matters for two reasons: (1) they apply it incorrectly under pressure, (2) they will need this reasoning for exponent work later in the course. Spend 2 minutes on the pattern table. Ask students to fill in the last two rows before revealing the answers. The pattern makes the result feel inevitable rather than arbitrary.
+> **FLAG — Misconception:** Negative · negative = positive: students accept the rule but cannot explain why. This matters for two reasons: (1) they apply it incorrectly under pressure, (2) they will need this reasoning for exponent work later in the course. Spend 2 minutes on the pattern table. Ask students to fill in the last two rows before revealing the answers. The pattern makes the result feel inevitable rather than arbitrary.
 
-**CUE:** ★ Write: "Pattern table — (−1) × (−2) = **[+2]** and (−2) × (−2) = **[+4]**. Pattern: each step increases by **[2]**."
+**CUE:** ★ Write: "Pattern table — (−1) · (−2) = **[+2]** and (−2) · (−2) = **[+4]**. Pattern: each step increases by **[2]**."
 
 ---
 
 **Beat 5 — Worked Example 1: two fractions with signs**
-**SHOW:** Board: (−3/5) × (2/7). Step through — numerators, denominators, sign separately.
+**SHOW:** Board: (−3/5) · (2/7). Step through — numerators, denominators, sign separately.
 **SAY:**
-- "Example 1: (−3/5) × (2/7)."
-- "Numerators: −3 × 2 = −6. Denominators: 5 × 7 = 35."
+- "Example 1: (−3/5) · (2/7)."
+- "Numerators: −3 · 2 = −6. Denominators: 5 · 7 = 35."
 - "Sign separately: one negative factor, one positive factor — odd number of negatives — product is negative."
 - "Result: −6/35."
-- "Does this simplify? Check: GCF of 6 and 35. 6 = 2 × 3. 35 = 5 × 7. No common factors. Already simplified."
-- Blanks: numerators **[−3] × [2] = [−6]** / denominators **[5] × [7] = [35]** / sign **[negative]** / result **[−6/35]**.
+- "Does this simplify? Check: GCF of 6 and 35. 6 = 2 · 3. 35 = 5 · 7. No common factors. Already simplified."
+- Blanks: numerators **[−3] · [2] = [−6]** / denominators **[5] · [7] = [35]** / sign **[negative]** / result **[−6/35]**.
 **CUE:** ★ Write: "Fill in all blanks for Example 1. Result: **[−6/35]**."
 
 **Self-explanation beat:**
@@ -445,15 +445,15 @@ Flags appear in callout blocks:
 ---
 
 **Beat 6 — Cross-cancellation**
-**SHOW:** Board: (8/15) × (5/4). Show the cross-cancel before multiplying. Circle 8 and 4 (share factor 4). Circle 5 and 15 (share factor 5). Reduce, then multiply.
+**SHOW:** Board: (8/15) · (5/4). Show the cross-cancel before multiplying. Circle 8 and 4 (share factor 4). Circle 5 and 15 (share factor 5). Reduce, then multiply.
 **SAY:**
 - "Cross-cancellation is simplifying before you multiply — instead of after."
-- "8/15 × 5/4. Before multiplying: can any numerator share a factor with any denominator?"
+- "8/15 · 5/4. Before multiplying: can any numerator share a factor with any denominator?"
 - "8 and 4 share factor 4: 8÷4=2, 4÷4=1."
 - "5 and 15 share factor 5: 5÷5=1, 15÷5=3."
-- "Now multiply the reduced fractions: (2/3) × (1/1) = 2/3."
+- "Now multiply the reduced fractions: (2/3) · (1/1) = 2/3."
 - "Compare: if we multiplied first — 40/60 — then we would have to simplify by dividing by 20. Same answer, much messier."
-- Blanks: 8 and 4 share factor **[4]** / 5 and 15 share factor **[5]** / 8÷4 = **[2]** / 5÷15 = **[1/3]** / multiply: **[(2/3) × (1/1) = 2/3]**.
+- Blanks: 8 and 4 share factor **[4]** / 5 and 15 share factor **[5]** / 8÷4 = **[2]** / 5÷15 = **[1/3]** / multiply: **[(2/3) · (1/1) = 2/3]**.
 **CUE:** ★ Write: "Cross-cancel example — factors **[4]** and **[5]**. Result: **[2/3]**."
 
 **Self-explanation beat:**
@@ -462,23 +462,23 @@ Flags appear in callout blocks:
 
 ---
 
-**Beat 7 — Worked Example 2: fraction × integer**
-**SHOW:** Board: (−3/4) × 8. Rewrite 8 as 8/1. Then multiply.
+**Beat 7 — Worked Example 2: fraction · integer**
+**SHOW:** Board: (−3/4) · 8. Rewrite 8 as 8/1. Then multiply.
 **SAY:**
 - "Multiplying a fraction by an integer: rewrite the integer as a fraction over 1."
-- "−3/4 × 8 = −3/4 × 8/1."
-- "Numerators: −3 × 8 = −24. Denominators: 4 × 1 = 4."
+- "−3/4 · 8 = −3/4 · 8/1."
+- "Numerators: −3 · 8 = −24. Denominators: 4 · 1 = 4."
 - "Simplify: −24/4 = −6."
-- Blanks: 8 = **[8/1]** / (−3/4) × (8/1) = −**[24]**/4 = **[−6]**.
+- Blanks: 8 = **[8/1]** / (−3/4) · (8/1) = −**[24]**/4 = **[−6]**.
 **CUE:** ★ Write: "Fill in Example 2. Rewrite 8 as **[8/1]**. Result: **[−6]**."
 
 ---
 
 **Beat 8 — The cross-cancel misconception**
-**SHOW:** Board: (3/8) × (4/9). Show valid cross-cancel: 3 and 9 (diagonal — valid, one is a numerator, one a denominator from the other fraction). Show invalid: 8 and 4 — are they valid? Yes (8 is denominator, 4 is numerator). Add a fake example: show trying to cancel two numerators — invalid.
+**SHOW:** Board: (3/8) · (4/9). Show valid cross-cancel: 3 and 9 (diagonal — valid, one is a numerator, one a denominator from the other fraction). Show invalid: 8 and 4 — are they valid? Yes (8 is denominator, 4 is numerator). Add a fake example: show trying to cancel two numerators — invalid.
 **SAY:**
 - "Cross-cancellation works between a numerator and a denominator. That is the only rule."
-- "3/8 × 4/9: can we cancel? 3 (numerator, first fraction) and 9 (denominator, second fraction) share factor 3. Valid — cancel."
+- "3/8 · 4/9: can we cancel? 3 (numerator, first fraction) and 9 (denominator, second fraction) share factor 3. Valid — cancel."
 - "8 (denominator, first) and 4 (numerator, second) share factor 4. Valid — cancel."
 - "What you cannot do: cancel two numerators with each other, or two denominators with each other."
 - "In the student notes: can you cancel the 8 and the 4? Yes — 8 is a denominator, 4 is a numerator. Why? They share factor 4, and they are on opposite roles in the multiplication."
@@ -490,16 +490,16 @@ Flags appear in callout blocks:
 ---
 
 **Beat 9 — Alberta context: pipeline flow rate**
-**SHOW:** Board: Pipeline carries −5/6 of capacity per hour. Over 3/4 of a day. Total? (−5/6) × (3/4).
+**SHOW:** Board: Pipeline carries −5/6 of capacity per hour. Over 3/4 of a day. Total? (−5/6) · (3/4).
 **SAY:**
 - "Alberta context — pipeline flow."
-- "(−5/6) × (3/4). Cross-cancel: 3 and 6 share factor 3. 3÷3=1, 6÷3=2."
-- "(−5/2) × (1/4) = −5/8."
+- "(−5/6) · (3/4). Cross-cancel: 3 and 6 share factor 3. 3÷3=1, 6÷3=2."
+- "(−5/2) · (1/4) = −5/8."
 - "The pipeline delivers −5/8 of designed capacity over the period. The negative indicates below-target delivery."
 
 > **FLAG — Alberta Context:** The pipeline context is genuine — the negative sign represents below-target flow, not literal negative flow. Spend 30 seconds connecting the sign to the real situation: in Alberta, pipeline capacity metrics are reported as deviation from designed flow. A negative means the pipeline is underperforming. This is not decorative — it is why the answer is negative.
 
-**CUE:** ★ Write: "(−5/6) × (3/4) = **[−5/8]** — cross-cancel using factor **[3]**."
+**CUE:** ★ Write: "(−5/6) · (3/4) = **[−5/8]** — cross-cancel using factor **[3]**."
 
 ---
 
@@ -509,11 +509,11 @@ Flags appear in callout blocks:
 **CUE:** ↩ Check: "Notes closed. Multiplication, sign rules, cross-cancellation. Go."
 
 **Answer guide:**
-1. (−2/3) × (−3/4): two negatives — product positive. 2×3=6, 3×4=12. 6/12 = 1/2.
-2. (5/6) × (−9/10) with cross-cancellation: 5 and 10 share factor 5 (5÷5=1, 10÷5=2). 9 and 6 share factor 3 (9÷3=3, 6÷3=2). Result: (1/2) × (−3/2) = −3/4. One negative factor — negative product.
-3. (−3) × (−2/5): rewrite −3 as −3/1. Two negatives — positive. 3×2=6, 1×5=5. Result: 6/5 = 1 1/5.
-4. The error: (−2/3) × (−4/5). Two negative factors — should give a positive result. The student got −8/15 (negative) — they applied the wrong sign rule, treating negative × negative as negative. Correct answer: +8/15.
-5. Stretch: (−3/4)³ = (−3/4) × (−3/4) × (−3/4). First two: (−3/4) × (−3/4) = +9/16. Then (+9/16) × (−3/4) = −27/64. Three negative factors = odd = negative. Result: −27/64.
+1. (−2/3) · (−3/4): two negatives — product positive. 2·3=6, 3·4=12. 6/12 = 1/2.
+2. (5/6) · (−9/10) with cross-cancellation: 5 and 10 share factor 5 (5÷5=1, 10÷5=2). 9 and 6 share factor 3 (9÷3=3, 6÷3=2). Result: (1/2) · (−3/2) = −3/4. One negative factor — negative product.
+3. (−3) · (−2/5): rewrite −3 as −3/1. Two negatives — positive. 3·2=6, 1·5=5. Result: 6/5 = 1 1/5.
+4. The error: (−2/3) · (−4/5). Two negative factors — should give a positive result. The student got −8/15 (negative) — they applied the wrong sign rule, treating negative · negative as negative. Correct answer: +8/15.
+5. Stretch: (−3/4)³ = (−3/4) · (−3/4) · (−3/4). First two: (−3/4) · (−3/4) = +9/16. Then (+9/16) · (−3/4) = −27/64. Three negative factors = odd = negative. Result: −27/64.
 
 ---
 
@@ -529,7 +529,7 @@ Flags appear in callout blocks:
 - "Three terms. Reciprocal is the new one."
 - "A reciprocal is the flip of a fraction — numerator and denominator swap."
 - "The reciprocal of 3/4 is 4/3. The reciprocal of 5 is 1/5."
-- "One important fact: a number times its reciprocal always equals 1. 3/4 × 4/3 = 12/12 = 1."
+- "One important fact: a number times its reciprocal always equals 1. 3/4 · 4/3 = 12/12 = 1."
 **CUE:** ★ Write: "Reciprocal of a/b = **[b/a]**. A number times its reciprocal = **[1]**."
 
 ---
@@ -545,7 +545,7 @@ Flags appear in callout blocks:
 ---
 
 **Beat 3 — The big idea: dividing = multiplying by reciprocal**
-**SHOW:** Board: a ÷ (b/c) = a × (c/b). Large, centred.
+**SHOW:** Board: a ÷ (b/c) = a · (c/b). Large, centred.
 **SAY:**
 - "The key move: dividing by a fraction is the same as multiplying by its reciprocal."
 - "This is not a trick. It comes from the definition of division."
@@ -563,7 +563,7 @@ Flags appear in callout blocks:
 - "Most students believe: dividing always makes things smaller. That is only true when you divide by a number greater than 1."
 - "6 ÷ 2 = 3. Yes — smaller. Divided by 2, got less."
 - "6 ÷ (1/2) = 12. Bigger. Why? How many halves fit in 6? Twelve halves."
-- "Think of it as: 6 ÷ (1/2) = 6 × 2 = 12. Dividing by a half doubles it."
+- "Think of it as: 6 ÷ (1/2) = 6 · 2 = 12. Dividing by a half doubles it."
 - "6 ÷ (1/3): even bigger — 18. Three thirds in every whole, six wholes, 18 thirds."
 - "On the number line: the result lands further from zero, not closer."
 
@@ -579,11 +579,11 @@ Flags appear in callout blocks:
 **SAY:**
 - "Example 1: (−3/4) ÷ (2/5)."
 - "Reciprocal of 2/5: 5/2."
-- "Rewrite: (−3/4) × (5/2)."
-- "Multiply numerators: −3 × 5 = −15. Denominators: 4 × 2 = 8."
+- "Rewrite: (−3/4) · (5/2)."
+- "Multiply numerators: −3 · 5 = −15. Denominators: 4 · 2 = 8."
 - "Sign: one negative factor — negative product."
 - "Result: −15/8 = −1 7/8."
-- Blanks: reciprocal = **[5/2]** / (−3/4) × **[(5/2)]** = **[−15/8]**.
+- Blanks: reciprocal = **[5/2]** / (−3/4) · **[(5/2)]** = **[−15/8]**.
 **CUE:** ★ Write: "Fill in Example 1. Reciprocal of 2/5 = **[5/2]**. Result: **[−15/8]**."
 
 **Self-explanation beat:**
@@ -596,25 +596,25 @@ Flags appear in callout blocks:
 **SHOW:** Board: 2½ ÷ (−3/4). Step 1: convert 2½ to improper fraction. Step 2: multiply by reciprocal. Apply sign.
 **SAY:**
 - "Example 2 — mixed number involved."
-- "First step: convert 2½ to an improper fraction. 2 × 2 + 1 = 5. So 2½ = 5/2."
-- "Rewrite: (5/2) ÷ (−3/4) = (5/2) × (−4/3)."
-- "Multiply: 5 × (−4) = −20. 2 × 3 = 6. Result: −20/6 = −10/3 = −3⅓."
+- "First step: convert 2½ to an improper fraction. 2 · 2 + 1 = 5. So 2½ = 5/2."
+- "Rewrite: (5/2) ÷ (−3/4) = (5/2) · (−4/3)."
+- "Multiply: 5 · (−4) = −20. 2 · 3 = 6. Result: −20/6 = −10/3 = −3⅓."
 - "Sign: one negative — negative product."
-- Blanks: 2½ = **[5/2]** / (5/2) × **[(−4/3)]** = **[−20/6]** = **[−10/3]** / sign **[negative]** / result **[−3⅓]**.
+- Blanks: 2½ = **[5/2]** / (5/2) · **[(−4/3)]** = **[−20/6]** = **[−10/3]** / sign **[negative]** / result **[−3⅓]**.
 **CUE:** ★ Write: "Fill in Example 2. 2½ = **[5/2]**. Reciprocal of −3/4 = **[−4/3]**. Result: **[−3⅓]**."
 
 ---
 
 **Beat 7 — Why the rule works (algebraic derivation)**
-**SHOW:** Board: (2/3) ÷ (4/5) = n. So n × (4/5) = 2/3. Solve: n = (2/3) × (5/4) = 10/12 = 5/6. Check: (5/6) × (4/5) = 20/30 = 2/3. ✓
+**SHOW:** Board: (2/3) ÷ (4/5) = n. So n · (4/5) = 2/3. Solve: n = (2/3) · (5/4) = 10/12 = 5/6. Check: (5/6) · (4/5) = 20/30 = 2/3. ✓
 **SAY:**
 - "Why does Keep-Change-Flip work? Here is the proof — follow along."
 - "Division asks: what number times 4/5 equals 2/3?"
-- "Let that number be n. Then n × (4/5) = 2/3."
-- "Multiply both sides by 5/4 — the reciprocal of 4/5. On the left: n × (4/5) × (5/4) = n × 1 = n. On the right: (2/3) × (5/4) = 10/12 = 5/6."
-- "So n = 5/6. And we can check: (5/6) × (4/5) = 20/30 = 2/3. ✓"
+- "Let that number be n. Then n · (4/5) = 2/3."
+- "Multiply both sides by 5/4 — the reciprocal of 4/5. On the left: n · (4/5) · (5/4) = n · 1 = n. On the right: (2/3) · (5/4) = 10/12 = 5/6."
+- "So n = 5/6. And we can check: (5/6) · (4/5) = 20/30 = 2/3. ✓"
 - "The rule comes directly from the definition of division. It is not a shortcut — it is the definition."
-**CUE:** ★ Write: "Proof — n = (2/3) × (5/4) = **[5/6]**. Check: **[(5/6) × (4/5) = 2/3]** ✓."
+**CUE:** ★ Write: "Proof — n = (2/3) · (5/4) = **[5/6]**. Check: **[(5/6) · (4/5) = 2/3]** ✓."
 
 ---
 
@@ -622,10 +622,10 @@ Flags appear in callout blocks:
 **SHOW:** Board: Edmonton — three families splitting 2/3 of shared firewood equally. (2/3) ÷ 3.
 **SAY:**
 - "Real context — Edmonton. Three families, 2/3 of a supply to share equally."
-- "(2/3) ÷ 3 = (2/3) × (1/3) = 2/9."
+- "(2/3) ÷ 3 = (2/3) · (1/3) = 2/9."
 - "Each family receives 2/9 of the total firewood."
 - "Notice: dividing by 3 (a number greater than 1) — the result gets smaller. That is the familiar case."
-- Blanks: (2/3) × **[1/3]** = **[2/9]**.
+- Blanks: (2/3) · **[1/3]** = **[2/9]**.
 
 > **FLAG — Alberta Context:** Edmonton and Fort McMurray winter fuel sharing is a genuine context. The problem is incoherent without the context — "2/3 divided by 3" only makes sense if you know what the 2/3 represents and what "divided equally among 3" means. Use this to contrast with the Section 4 misconception: dividing by a whole number (> 1) does give a smaller result. Dividing by a fraction (< 1) does not.
 
@@ -640,10 +640,10 @@ Flags appear in callout blocks:
 
 **Answer guide:**
 1. Reciprocal of −4/7: −7/4. (Sign stays; numerator and denominator swap.)
-2. (3/4) ÷ (−9/8): reciprocal of −9/8 = −8/9. (3/4) × (−8/9). Cross-cancel: 3 and 9 share factor 3 → 1 and 3. 4 and 8 share factor 4 → 1 and 2. (1/1) × (−2/3) = −2/3. One negative — negative result: −2/3.
-3. (−5/6) ÷ (−5/3): reciprocal of −5/3 = −3/5. (−5/6) × (−3/5). Two negatives — positive. Cross-cancel: 5 and 5 share factor 5. 3 and 6 share factor 3. (1/2) × (1/1) = 1/2.
+2. (3/4) ÷ (−9/8): reciprocal of −9/8 = −8/9. (3/4) · (−8/9). Cross-cancel: 3 and 9 share factor 3 → 1 and 3. 4 and 8 share factor 4 → 1 and 2. (1/1) · (−2/3) = −2/3. One negative — negative result: −2/3.
+3. (−5/6) ÷ (−5/3): reciprocal of −5/3 = −3/5. (−5/6) · (−3/5). Two negatives — positive. Cross-cancel: 5 and 5 share factor 5. 3 and 6 share factor 3. (1/2) · (1/1) = 1/2.
 4. Dividing by 1/3 means multiplying by 3/1 = 3. One-third fits into a whole 3 times, so any number has three times as many thirds as it has ones. The reciprocal of 1/3 is 3, so multiplying by the reciprocal is equivalent.
-5. Stretch: 5¼ ÷ ¾. Convert: 5¼ = 21/4. (21/4) ÷ (3/4) = (21/4) × (4/3). Cross-cancel: 4 and 4 cancel (both = 4). (21/1) × (1/3) = 21/3 = 7. Seven complete batches. No remainder — 7 × ¾ = 21/4 = 5¼ exactly.
+5. Stretch: 5¼ ÷ ¾. Convert: 5¼ = 21/4. (21/4) ÷ (3/4) = (21/4) · (4/3). Cross-cancel: 4 and 4 cancel (both = 4). (21/1) · (1/3) = 21/3 = 7. Seven complete batches. No remainder — 7 · ¾ = 21/4 = 5¼ exactly.
 
 ---
 
@@ -686,7 +686,7 @@ Flags appear in callout blocks:
 **SAY:**
 - "This is the trap that catches students most often in BEDMAS."
 - "−(3/4)²: the negative sign is OUTSIDE the brackets. Apply the exponent first: (3/4)² = 9/16. Then apply the negative: −9/16."
-- "(−3/4)²: the negative sign is INSIDE the brackets. The base is −3/4. Apply the exponent: (−3/4) × (−3/4) = +9/16. Positive."
+- "(−3/4)²: the negative sign is INSIDE the brackets. The base is −3/4. Apply the exponent: (−3/4) · (−3/4) = +9/16. Positive."
 - "Same fraction, same exponent — different answers because of where the negative sign is."
 - "Ask yourself: is the negative sign part of the base? If it is inside the brackets — yes. If it is outside — no."
 - "Which answer is negative? The first: −(3/4)² = −9/16. The second: (−3/4)² = +9/16."
@@ -704,9 +704,9 @@ Flags appear in callout blocks:
 - "Full example. Three steps — B, E, D."
 - "B: bracket first. −1/2 + 3/4. LCD = 4. −2/4 + 3/4 = 1/4."
 - "E: exponent. (1/4)² = 1/16."
-- "D: division. (1/16) ÷ (−1/4) = (1/16) × (−4) = −4/16 = −1/4."
+- "D: division. (1/16) ÷ (−1/4) = (1/16) · (−4) = −4/16 = −1/4."
 - "Sign: one negative factor in the final step — negative result."
-- Blanks: B: **[1/4]** / E: **[1/16]** / D: **[(1/16) × (−4) = −1/4]**.
+- Blanks: B: **[1/4]** / E: **[1/16]** / D: **[(1/16) · (−4) = −1/4]**.
 **CUE:** ★ Write: "Fill in each step: B = **[1/4]**, E = **[1/16]**, D = **[−1/4]**."
 
 **Self-explanation beat:**
@@ -718,22 +718,22 @@ Flags appear in callout blocks:
 ---
 
 **Beat 5 — Common sequence error: adding before multiplying**
-**SHOW:** Board: 1/2 + 3/4 × (−2/3). Show wrong order (add first). Show correct order (multiply first). Compare answers.
+**SHOW:** Board: 1/2 + 3/4 · (−2/3). Show wrong order (add first). Show correct order (multiply first). Compare answers.
 **SAY:**
 - "Common sequence error: student adds 1/2 and 3/4 first."
-- "Wrong: (1/2 + 3/4) × (−2/3) = (5/4) × (−2/3) = −10/12 = −5/6."
-- "Correct: multiplication before addition. 3/4 × (−2/3) first. Cross-cancel: 3 and 3, 2 and 4. (1/4) × (−1/1) = −1/4. Wait — let me redo this. 3/4 × (−2/3): numerators 3×(−2)=−6, denominators 4×3=12, result −6/12 = −1/2. Then: 1/2 + (−1/2) = 0."
+- "Wrong: (1/2 + 3/4) · (−2/3) = (5/4) · (−2/3) = −10/12 = −5/6."
+- "Correct: multiplication before addition. 3/4 · (−2/3) first. Cross-cancel: 3 and 3, 2 and 4. (1/4) · (−1/1) = −1/4. Wait — let me redo this. 3/4 · (−2/3): numerators 3·(−2)=−6, denominators 4·3=12, result −6/12 = −1/2. Then: 1/2 + (−1/2) = 0."
 - "Wrong answer: −5/6. Correct answer: 0. That is a significant difference."
 - "No brackets around the addition — multiplication comes first. That is BEDMAS."
-- Blanks for interleaved table: correct approach: multiply first → 3/4 × (−2/3) = **[−1/2]** / then 1/2 + **[−1/2]** = **[0]**.
-**CUE:** ★ Write: "Sequence error — correct approach: multiply first. 3/4 × (−2/3) = **[−1/2]**. Then 1/2 + **[−1/2]** = **[0]**."
+- Blanks for interleaved table: correct approach: multiply first → 3/4 · (−2/3) = **[−1/2]** / then 1/2 + **[−1/2]** = **[0]**.
+**CUE:** ★ Write: "Sequence error — correct approach: multiply first. 3/4 · (−2/3) = **[−1/2]**. Then 1/2 + **[−1/2]** = **[0]**."
 
 ---
 
 **Beat 6 — Interleaved practice: name the first step**
 **SHOW:** Board: Four-row table (fill columns 2 and 3 live or leave as student work):
 ```
-3/4 × (−2/3) + 1/2        | First step: Multiplication (D/M)  | Answer: 0
+3/4 · (−2/3) + 1/2        | First step: Multiplication (D/M)  | Answer: 0
 (1/3 + 1/6) ÷ (−1/2)      | First step: Brackets (B)          | Answer: −1
 −(−2/3)²                  | First step: Exponent (E)          | Answer: −4/9
 1/2 ÷ 1/4 − 3/2           | First step: Division (D/M)        | Answer: 1/2
@@ -757,10 +757,10 @@ Flags appear in callout blocks:
 **CUE:** ↩ Check: "Notes closed. Five multi-step expressions. Name the first step before calculating each one."
 
 **Answer guide:**
-1. (−3/4 + 1/2) × (−8/3): B first. −3/4 + 1/2 = −3/4 + 2/4 = −1/4. Then (−1/4) × (−8/3) = +8/12 = 2/3.
-2. 2/3 ÷ (1/3)²: E first. (1/3)² = 1/9. Then 2/3 ÷ 1/9 = 2/3 × 9 = 18/3 = 6.
-3. (−1/2)³ + 3/4 × (−2/3): two operations after the exponent — do the exponent first, then multiplication, then addition. E: (−1/2)³ = −1/8. Then D/M: 3/4 × (−2/3) = −6/12 = −1/2. Then A/S: −1/8 + (−1/2) = −1/8 + (−4/8) = −5/8.
-4. Student evaluates 1/2 + 3/4 × (−2) as −5/4. Error: they added 1/2 + 3/4 first, getting 5/4, then multiplied (5/4) × (−2) = −10/4 = −5/2. The correct BEDMAS approach: multiply first. 3/4 × (−2) = −6/4 = −3/2. Then 1/2 + (−3/2) = 1/2 − 3/2 = −2/2 = −1.
+1. (−3/4 + 1/2) · (−8/3): B first. −3/4 + 1/2 = −3/4 + 2/4 = −1/4. Then (−1/4) · (−8/3) = +8/12 = 2/3.
+2. 2/3 ÷ (1/3)²: E first. (1/3)² = 1/9. Then 2/3 ÷ 1/9 = 2/3 · 9 = 18/3 = 6.
+3. (−1/2)³ + 3/4 · (−2/3): two operations after the exponent — do the exponent first, then multiplication, then addition. E: (−1/2)³ = −1/8. Then D/M: 3/4 · (−2/3) = −6/12 = −1/2. Then A/S: −1/8 + (−1/2) = −1/8 + (−4/8) = −5/8.
+4. Student evaluates 1/2 + 3/4 · (−2) as −5/4. Error: they added 1/2 + 3/4 first, getting 5/4, then multiplied (5/4) · (−2) = −10/4 = −5/2. The correct BEDMAS approach: multiply first. 3/4 · (−2) = −6/4 = −3/2. Then 1/2 + (−3/2) = 1/2 − 3/2 = −2/2 = −1.
 5. Stretch: (1/3 − 2/3)² ÷ (−1/9) + (−1/2)². B: 1/3 − 2/3 = −1/3. E: (−1/3)² = 1/9 and (−1/2)² = 1/4. D: (1/9) ÷ (−1/9) = −1. A: −1 + 1/4 = −3/4.
 
 ---
@@ -784,15 +784,15 @@ Flags appear in callout blocks:
 ---
 
 **Beat 2 — Part B: synthesis problem from memory**
-**SHOW:** Board: Evaluate: (−3/4 + 1/2) ÷ (−5/6) × (−2/5). Label each step as you show it.
+**SHOW:** Board: Evaluate: (−3/4 + 1/2) ÷ (−5/6) · (−2/5). Label each step as you show it.
 **SAY:**
 - "Part B — work through this problem step by step. Show each operation and name it."
 - "First step: BEDMAS — what comes first?"
 - Pause for student responses: "Brackets — there are no explicit brackets here, but the conventional reading is that addition has lower priority. Actually: no brackets, no exponents, so D/M left to right? Wait — is there a bracket around −3/4 + 1/2? If not, apply BEDMAS order: division/multiplication before addition."
 - "Actually looking at the expression: (−3/4 + 1/2) IS in brackets. So bracket first."
 - "B: −3/4 + 1/2 = −3/4 + 2/4 = −1/4."
-- "Then left to right D/M: (−1/4) ÷ (−5/6) = (−1/4) × (−6/5) = +6/20 = +3/10."
-- "Then: (3/10) × (−2/5) = −6/50 = −3/25."
+- "Then left to right D/M: (−1/4) ÷ (−5/6) = (−1/4) · (−6/5) = +6/20 = +3/10."
+- "Then: (3/10) · (−2/5) = −6/50 = −3/25."
 - "Two negatives in the division cancel to positive. Then one negative in the final multiplication — negative result."
 **CUE:** ★ Write: "Work through the synthesis problem. Name each step. Answer: **[−3/25]**."
 
@@ -862,14 +862,14 @@ Quick reference — all fill-in blank answers in section order.
 
 | Blank | Answer |
 |---|---|
-| (a/b) × (c/d) = ___ | ac/bd |
-| Negative × Negative = ___ | positive |
-| Positive × Negative = ___ | negative |
+| (a/b) · (c/d) = ___ | ac/bd |
+| Negative · Negative = ___ | positive |
+| Positive · Negative = ___ | negative |
 | Quick rule: ___ number of negatives → negative product | odd |
-| Pattern table: (−1) × (−2) = ___ | +2 |
-| Pattern table: (−2) × (−2) = ___ | +4 |
-| Example 1: numerators −3 × 2 = ___ | −6 |
-| Denominators 5 × 7 = ___ | 35 |
+| Pattern table: (−1) · (−2) = ___ | +2 |
+| Pattern table: (−2) · (−2) = ___ | +4 |
+| Example 1: numerators −3 · 2 = ___ | −6 |
+| Denominators 5 · 7 = ___ | 35 |
 | Sign: ___ | negative |
 | Result: ___ | −6/35 |
 | Cross-cancel: 8 and 4 share factor ___ | 4 |
@@ -878,16 +878,16 @@ Quick reference — all fill-in blank answers in section order.
 | 5÷15 = ___ | 1/3 |
 | Cross-cancel result: ___ | 2/3 |
 | Example 2: 8 = ___/1 | 8 |
-| (−3/4) × (8/1) = −___/4 = ___ | 24; −6 |
+| (−3/4) · (8/1) = −___/4 = ___ | 24; −6 |
 | Cross-cancel rule: numerator of one fraction with ___ of the other | denominator |
-| Pipeline context: (−5/6) × (3/4) = ___ | −5/8 |
+| Pipeline context: (−5/6) · (3/4) = ___ | −5/8 |
 
 ### Section 4
 
 | Blank | Answer |
 |---|---|
 | Reciprocal of a/b = ___ | b/a |
-| A number × its reciprocal = ___ | 1 |
+| A number · its reciprocal = ___ | 1 |
 | Reciprocal of 3/4 = ___ | 4/3 |
 | Reciprocal of −5/2 = ___ | −2/5 |
 | Reciprocal of 7 = ___ | 1/7 |
@@ -896,12 +896,12 @@ Quick reference — all fill-in blank answers in section order.
 | 6 ÷ (1/2) = ___ | 12 |
 | Dividing by a fraction less than 1 gives a ___ result | larger |
 | Example 1: reciprocal of 2/5 = ___ | 5/2 |
-| (−3/4) × (5/2) = ___ | −15/8 |
+| (−3/4) · (5/2) = ___ | −15/8 |
 | Example 2: 2½ = ___/2 | 5 |
-| (5/2) × (−4/3) = ___/6 = ___ | −20; −10/3 |
+| (5/2) · (−4/3) = ___/6 = ___ | −20; −10/3 |
 | Result in mixed number: ___ | −3⅓ |
-| Proof: n = (2/3) × (5/4) = ___ | 5/6 |
-| Firewood: (2/3) × 1/___ = 2/___ | 3; 9 |
+| Proof: n = (2/3) · (5/4) = ___ | 5/6 |
+| Firewood: (2/3) · 1/___ = 2/___ | 3; 9 |
 | Each family: ___ | 2/9 |
 
 ### Section 5
@@ -913,8 +913,8 @@ Quick reference — all fill-in blank answers in section order.
 | Sign trap: (−3/4)² = ___ | +9/16 |
 | Full example B step: −1/2 + 3/4 = ___ | 1/4 |
 | Full example E step: (1/4)² = ___ | 1/16 |
-| Full example D step: (1/16) × (−4) = ___ | −1/4 |
-| Sequence error correction: 3/4 × (−2/3) = ___ | −1/2 |
+| Full example D step: (1/16) · (−4) = ___ | −1/4 |
+| Sequence error correction: 3/4 · (−2/3) = ___ | −1/2 |
 | Then: 1/2 + (−1/2) = ___ | 0 |
 | Table row 1 first step: ___ / answer: ___ | D/M; 0 |
 | Table row 2 first step: ___ / answer: ___ | B; −1 |
@@ -931,8 +931,8 @@ Quick reference — all fill-in blank answers in section order.
 | S1 | "−3/4 > −1/4 because 3/4 > 1/4" — applying positive comparison to negative fractions | Beat 5 — number line and debt context are the fix |
 | S2 | "1/2 + 1/3 = 2/5" — add numerators AND denominators | Beat 7 — decimal check and number line required; this is the highest-priority flag in the unit |
 | S2 | "Subtracting and adding are different procedures" — students forget to rewrite a − b as a + (−b) | Beat 8 — reinforce: subtraction is adding the opposite |
-| S3 | "Negative × negative = negative" — accepting the rule without understanding | Beat 4 — pattern table derives the rule; students fill in the table before the answer is revealed |
-| S3 | Cross-cancellation across wrong pairs (numerator × numerator) | Beat 8 — diagram showing valid and invalid cancel pairs |
+| S3 | "Negative · negative = negative" — accepting the rule without understanding | Beat 4 — pattern table derives the rule; students fill in the table before the answer is revealed |
+| S3 | Cross-cancellation across wrong pairs (numerator · numerator) | Beat 8 — diagram showing valid and invalid cancel pairs |
 | S4 | "Dividing always makes things smaller" | Beat 4 — number line and "how many halves fit in 6?" framing; this is the second-highest-priority flag |
 | S5 | −(−3) = −3 — forgetting that negating a negative gives positive | Beat 3 — sign trap with exponents; slow down here |
 | S5 | Adding before multiplying (no brackets present) | Beat 5 — sequence error; have students name the first step before calculating |

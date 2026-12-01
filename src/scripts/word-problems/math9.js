@@ -1,4 +1,4 @@
-// Math 9 word problems: 11 units × 3 levels.
+// Math 9 word problems: 11 units · 3 levels.
 // Level 1 = one step, Level 2 = two steps, Level 3 = three or more steps.
 import { randInt, pick, round, fmt, money, frac, mixed, polyStr, binom, paren, P, PI, piTol } from './helpers.js';
 
@@ -35,7 +35,7 @@ const rational = {
         q: `A submarine drone dives ${fmt(depth, 1)} m every minute. Write its change in depth after ${times} minutes as a rational number (use a negative for going down).`,
         num: total, display: `${fmt(total, 1)} m`, unit: 'm',
         hint: 'Going down is negative. Multiply the change per minute by the number of minutes.',
-        steps: [`${times} × (−${fmt(depth, 1)}) = ${fmt(total, 1)} m`],
+        steps: [`${times} · (−${fmt(depth, 1)}) = ${fmt(total, 1)} m`],
       });
     },
   ],
@@ -47,7 +47,7 @@ const rational = {
         q: `At 6 p.m. it is ${fmt(start, 1)}°C. The temperature falls ${fmt(rate, 1)}°C every hour for ${h} hours. What is the temperature at the end?`,
         num: end, display: `${fmt(end, 1)}°C`, unit: '°C',
         hint: 'First find the total drop, then subtract it from the starting temperature.',
-        steps: [`Total drop = ${fmt(rate, 1)} × ${h} = ${fmt(drop, 1)}°C`, `Final = ${fmt(start, 1)} − ${fmt(drop, 1)} = ${fmt(end, 1)}°C`],
+        steps: [`Total drop = ${fmt(rate, 1)} · ${h} = ${fmt(drop, 1)}°C`, `Final = ${fmt(start, 1)} − ${fmt(drop, 1)} = ${fmt(end, 1)}°C`],
       });
     },
     () => {
@@ -61,7 +61,7 @@ const rational = {
           num: rem8 / 8, display: `${mixed(rem8, 8)} m (${fmt(rem8 / 8, 3)} m)`, unit: 'm',
           hint: 'Find the total length cut off, then subtract. Use a common denominator of 8.',
           steps: [
-            `Cut off: 2 × ${mixed(piece8, 8)} = ${mixed(2 * piece8, 8)} m`,
+            `Cut off: 2 · ${mixed(piece8, 8)} = ${mixed(2 * piece8, 8)} m`,
             `Left: ${mixed(total8, 8)} − ${mixed(2 * piece8, 8)} = ${total8}/8 − ${2 * piece8}/8 = ${rem8}/8 = ${mixed(rem8, 8)} m`,
           ],
         });
@@ -74,7 +74,7 @@ const rational = {
         q: `Hot chocolate at the rink costs ${money(price)} a cup. You buy ${n} cups and pay with ${money(paid)}. How much change do you get?`,
         num: change, display: money(change), unit: '$',
         hint: 'Multiply to find the cost, then subtract from what you paid.',
-        steps: [`Cost = ${n} × ${money(price)} = ${money(cost)}`, `Change = ${money(paid)} − ${money(cost)} = ${money(change)}`],
+        steps: [`Cost = ${n} · ${money(price)} = ${money(cost)}`, `Change = ${money(paid)} − ${money(cost)} = ${money(change)}`],
       });
     },
   ],
@@ -106,7 +106,7 @@ const rational = {
         num: end, display: `${fmt(end, 2)} m`, unit: 'm',
         hint: '3/4 of the way to the surface means she rises 3/4 of her depth. Then go down again.',
         steps: [
-          `Rise = 3/4 × ${fmt(d, 1)} = ${fmt(rise, 2)} m`,
+          `Rise = 3/4 · ${fmt(d, 1)} = ${fmt(rise, 2)} m`,
           `Position = ${fmt(-d, 1)} + ${fmt(rise, 2)} = ${fmt(after, 2)} m`,
           `Final = ${fmt(after, 2)} − ${fmt(down, 1)} = ${fmt(end, 2)} m`,
         ],
@@ -122,7 +122,7 @@ const rational = {
         steps: [
           `Change per share = ${chg.map(paren).join(' + ')} = ${fmt(round(chg[0] + chg[1] + chg[2], 2))}`,
           `Final price = ${money(buy)} + ${paren(round(chg[0] + chg[1] + chg[2], 2))} = ${money(finalP)}`,
-          `Total = ${shares} × ${paren(round(finalP - buy, 2))} = ${money(gain)}`,
+          `Total = ${shares} · ${paren(round(finalP - buy, 2))} = ${money(gain)}`,
         ],
       });
     },
@@ -148,7 +148,7 @@ const squareRoots = {
         q: `A square floor tile has an area of ${fmt(A, 2)} m². What is the side length of the tile?`,
         num: s, display: `${fmt(s, 1)} m`, unit: 'm',
         hint: 'Think: what decimal times itself gives this area?',
-        steps: [`side = √${fmt(A, 2)} = ${fmt(s, 1)} m, because ${fmt(s, 1)} × ${fmt(s, 1)} = ${fmt(A, 2)}`],
+        steps: [`side = √${fmt(A, 2)} = ${fmt(s, 1)} m, because ${fmt(s, 1)} · ${fmt(s, 1)} = ${fmt(A, 2)}`],
       });
     },
     () => {
@@ -168,7 +168,7 @@ const squareRoots = {
         q: `A square horse paddock has an area of ${A} m². How many metres of fencing are needed to go all the way around it?`,
         num: 4 * s, display: `${4 * s} m`, unit: 'm',
         hint: 'Find the side length first, then the perimeter.',
-        steps: [`side = √${A} = ${s} m`, `perimeter = 4 × ${s} = ${4 * s} m`],
+        steps: [`side = √${A} = ${s} m`, `perimeter = 4 · ${s} = ${4 * s} m`],
       });
     },
     () => {
@@ -243,7 +243,7 @@ const powers = {
         q: `A single bacterium splits into 2 every hour. Write the number after ${n} hours as a power, then evaluate it.`,
         num: v, display: `2^${n} = ${v.toLocaleString()} bacteria`, unit: 'bacteria',
         hint: 'Each hour multiplies the count by 2.',
-        steps: [`After ${n} hours: 2 × 2 × … (${n} times) = 2^${n} = ${v.toLocaleString()}`],
+        steps: [`After ${n} hours: 2 · 2 · … (${n} times) = 2^${n} = ${v.toLocaleString()}`],
       });
     },
     () => {
@@ -252,7 +252,7 @@ const powers = {
         q: `A cube-shaped storage box has edges ${s} dm long. What is its volume?`,
         num: v, display: `${s}³ = ${v} dm³`, unit: 'dm³',
         hint: 'Volume of a cube = edge³.',
-        steps: [`V = ${s}³ = ${s} × ${s} × ${s} = ${v} dm³`],
+        steps: [`V = ${s}³ = ${s} · ${s} · ${s} = ${v} dm³`],
       });
     },
     () => {
@@ -272,7 +272,7 @@ const powers = {
         q: `A culture starts with ${P0} bacteria and doubles every ${h} hours. How many bacteria are there after ${t} hours?`,
         num: v, display: `${v.toLocaleString()} bacteria`, unit: 'bacteria',
         hint: 'How many doubling periods fit into the time? Then multiply by 2 that many times.',
-        steps: [`Doublings: ${t} ÷ ${h} = ${k}`, `${P0} × 2^${k} = ${P0} × ${2 ** k} = ${v.toLocaleString()}`],
+        steps: [`Doublings: ${t} ÷ ${h} = ${k}`, `${P0} · 2^${k} = ${P0} · ${2 ** k} = ${v.toLocaleString()}`],
       });
     },
     () => {
@@ -290,7 +290,7 @@ const powers = {
         q: `A square solar-panel field is ${b}^${m} m on each side. Write its area as a single power of ${b}, then evaluate it.`,
         num: v, display: `${b}^${e} = ${v.toLocaleString()} m²`, unit: 'm²',
         hint: 'Area of a square = side². A power of a power: multiply the exponents.',
-        steps: [`Area = (${b}^${m})² = ${b}^(${m} × 2) = ${b}^${e}`, `${b}^${e} = ${v.toLocaleString()} m²`],
+        steps: [`Area = (${b}^${m})² = ${b}^(${m} · 2) = ${b}^${e}`, `${b}^${e} = ${v.toLocaleString()} m²`],
       });
     },
   ],
@@ -301,7 +301,7 @@ const powers = {
         q: `A large cube has edges 2^${a} cm long. Small cubes with edges 2^${b} cm are packed inside with no gaps. How many small cubes fit?`,
         num: v, display: `2^${e} = ${v.toLocaleString()} cubes`, unit: 'cubes',
         hint: 'Find how many small edges fit along one big edge, then cube that number.',
-        steps: [`Along one edge: 2^${a} ÷ 2^${b} = 2^${a - b}`, `Cubes = (2^${a - b})³ = 2^(${a - b} × 3) = 2^${e}`, `2^${e} = ${v.toLocaleString()}`],
+        steps: [`Along one edge: 2^${a} ÷ 2^${b} = 2^${a - b}`, `Cubes = (2^${a - b})³ = 2^(${a - b} · 3) = 2^${e}`, `2^${e} = ${v.toLocaleString()}`],
       });
     },
     () => {
@@ -311,7 +311,7 @@ const powers = {
         q: `A medical tracer has a half-life of ${hl} days. A hospital receives ${start.toLocaleString()} mg. How many milligrams have decayed after ${t} days?`,
         num: decayed, display: `${decayed.toLocaleString()} mg`, unit: 'mg',
         hint: 'Count half-lives, find what is left using (1/2)^n, then subtract from the start.',
-        steps: [`Half-lives: ${t} ÷ ${hl} = ${halfs}`, `Left = ${start.toLocaleString()} × (1/2)^${halfs} = ${start.toLocaleString()} ÷ ${2 ** halfs} = ${left.toLocaleString()} mg`, `Decayed = ${start.toLocaleString()} − ${left.toLocaleString()} = ${decayed.toLocaleString()} mg`],
+        steps: [`Half-lives: ${t} ÷ ${hl} = ${halfs}`, `Left = ${start.toLocaleString()} · (1/2)^${halfs} = ${start.toLocaleString()} ÷ ${2 ** halfs} = ${left.toLocaleString()} mg`, `Decayed = ${start.toLocaleString()} − ${left.toLocaleString()} = ${decayed.toLocaleString()} mg`],
       });
     },
     () => {
@@ -503,7 +503,7 @@ const linEq = {
         q: `A rectangular dog run is ${k} m longer than twice its width. Its perimeter is ${Per} m. What is its area?`,
         num: A, display: `${A} m²`, unit: 'm²',
         hint: `Let width = w, so length = 2w + ${k}. Use P = 2(l + w) to find w, then find the area.`,
-        steps: [`2(w + 2w + ${k}) = ${Per} → 6w + ${2 * k} = ${Per}`, `6w = ${Per - 2 * k} → w = ${w} m, length = 2(${w}) + ${k} = ${L} m`, `Area = ${L} × ${w} = ${A} m²`],
+        steps: [`2(w + 2w + ${k}) = ${Per} → 6w + ${2 * k} = ${Per}`, `6w = ${Per - 2 * k} → w = ${w} m, length = 2(${w}) + ${k} = ${L} m`, `Area = ${L} · ${w} = ${A} m²`],
       });
     },
     () => {
@@ -514,7 +514,7 @@ const linEq = {
         return P({
           q: `A farmer pays $${booth} for a market booth. Each bag of vegetables sells for $${price} and costs ${money(cost)} to grow. What is the fewest bags she must sell to make a profit of at least $${goal}?`,
           num: n, display: `${n} bags`, unit: 'bags',
-          hint: 'Profit per bag = price − cost. Then profit per bag × bags − booth ≥ goal. Round up.',
+          hint: 'Profit per bag = price − cost. Then profit per bag · bags − booth ≥ goal. Round up.',
           steps: [`Profit per bag = ${price} − ${cost} = ${fmt(prof)}`, `${fmt(prof)}b − ${booth} ≥ ${goal} → ${fmt(prof)}b ≥ ${booth + goal}`, `b ≥ ${fmt(need, 2)}, so round up: ${n} bags`],
         });
       }
@@ -636,7 +636,7 @@ const circleGeo = {
         q: `A camera at the centre of a circular arena sees an arc of the wall with a central angle of ${c}°. A second camera on the wall (on the circle) sees exactly the same arc. What angle does the second camera see?`,
         num: c / 2, display: `${c / 2}°`, unit: '°',
         hint: 'An inscribed angle is half the central angle on the same arc.',
-        steps: [`Inscribed angle = ½ × ${c}° = ${c / 2}°`],
+        steps: [`Inscribed angle = ½ · ${c}° = ${c / 2}°`],
       });
     },
     () => {
@@ -665,7 +665,7 @@ const circleGeo = {
         q: `A circular table has a radius of ${r} dm. A straight crack (a chord) is ${d} dm from the centre. How long is the crack?`,
         num: 2 * h, display: `${2 * h} dm`, unit: 'dm',
         hint: 'The perpendicular from the centre bisects the chord. Use Pythagoras with the radius as the hypotenuse.',
-        steps: [`Half-chord² = ${r}² − ${d}² = ${r * r} − ${d * d} = ${h * h} → half = ${h} dm`, `Chord = 2 × ${h} = ${2 * h} dm`],
+        steps: [`Half-chord² = ${r}² − ${d}² = ${r * r} − ${d * d} = ${h * h} → half = ${h} dm`, `Chord = 2 · ${h} = ${2 * h} dm`],
       });
     },
     () => {
@@ -683,7 +683,7 @@ const circleGeo = {
         q: `Points A, B, C lie on a circle with centre O. Inscribed angle ACB = ${x}°. Triangle AOB is formed by joining A and B to the centre. What is angle OAB?`,
         num: (180 - c) / 2, display: `${(180 - c) / 2}°`, unit: '°',
         hint: 'Find the central angle AOB first. Triangle AOB is isosceles because OA and OB are radii.',
-        steps: [`Central angle AOB = 2 × ${x}° = ${c}°`, `OA = OB, so the base angles are equal: (180° − ${c}°) ÷ 2 = ${(180 - c) / 2}°`],
+        steps: [`Central angle AOB = 2 · ${x}° = ${c}°`, `OA = OB, so the base angles are equal: (180° − ${c}°) ÷ 2 = ${(180 - c) / 2}°`],
       });
     },
   ],
@@ -703,7 +703,7 @@ const circleGeo = {
         q: `Two tangents from an external point P touch a circle (centre O) at A and B. Angle APB = ${a}°. Point C is on the major arc. Find inscribed angle ACB.`,
         num: acb, display: `${acb}°`, unit: '°',
         hint: 'Tangent ⟂ radius gives two 90° angles in quadrilateral PAOB. Then use the inscribed-angle property.',
-        steps: [`∠OAP = ∠OBP = 90° (tangent ⟂ radius)`, `∠AOB = 360° − 90° − 90° − ${a}° = ${aob}°`, `∠ACB = ½ × ${aob}° = ${acb}°`],
+        steps: [`∠OAP = ∠OBP = 90° (tangent ⟂ radius)`, `∠AOB = 360° − 90° − 90° − ${a}° = ${aob}°`, `∠ACB = ½ · ${aob}° = ${acb}°`],
       });
     },
     () => {
@@ -728,7 +728,7 @@ const measurement = {
         q: `A cylindrical water tank has a radius of ${r} m and a height of ${h} m. What is its volume? Round to one decimal place.`,
         num: V, tol: piTol(V), display: `${fmt(V, 1)} m³`, unit: 'm³',
         hint: 'V = πr²h',
-        steps: [`V = π(${r})²(${h}) = π × ${r * r * h} ≈ ${fmt(V, 1)} m³`],
+        steps: [`V = π(${r})²(${h}) = π · ${r * r * h} ≈ ${fmt(V, 1)} m³`],
       });
     },
     () => {
@@ -774,8 +774,8 @@ const measurement = {
       return P({
         q: `A square-based pyramid tent has a base ${s} m by ${s} m. Each triangular face has a slant height of ${sl} m. How much fabric covers the tent, including the floor?`,
         num: SA, display: `${SA} m²`, unit: 'm²',
-        hint: 'SA = base area + 4 triangles (½ × base × slant height).',
-        steps: [`Base = ${s} × ${s} = ${s * s} m²`, `4 triangles = 4 × ½ × ${s} × ${sl} = ${2 * s * sl} m²`, `SA = ${s * s} + ${2 * s * sl} = ${SA} m²`].slice(0, 3),
+        hint: 'SA = base area + 4 triangles (½ · base · slant height).',
+        steps: [`Base = ${s} · ${s} = ${s * s} m²`, `4 triangles = 4 · ½ · ${s} · ${sl} = ${2 * s * sl} m²`, `SA = ${s * s} + ${2 * s * sl} = ${SA} m²`].slice(0, 3),
       });
     },
   ],
@@ -785,8 +785,8 @@ const measurement = {
       return P({
         q: `A model grain elevator is a rectangular prism ${s} m by ${s} m by ${h} m tall, with a square-based pyramid roof ${p} m tall on top. What is the total volume?`,
         num: V, display: `${V} m³`, unit: 'm³',
-        hint: 'Find the prism volume, find the pyramid volume (⅓ × base area × height), then add.',
-        steps: [`Prism = ${s} × ${s} × ${h} = ${s * s * h} m³`, `Pyramid = ⅓ × ${s * s} × ${p} = ${s * s * p / 3} m³`, `Total = ${s * s * h} + ${s * s * p / 3} = ${V} m³`],
+        hint: 'Find the prism volume, find the pyramid volume (⅓ · base area · height), then add.',
+        steps: [`Prism = ${s} · ${s} · ${h} = ${s * s * h} m³`, `Pyramid = ⅓ · ${s * s} · ${p} = ${s * s * p / 3} m³`, `Total = ${s * s * h} + ${s * s * p / 3} = ${V} m³`],
       });
     },
     () => {
@@ -795,7 +795,7 @@ const measurement = {
         q: `A farm silo is a cylinder with radius ${r} m and height ${h} m, topped by a hemisphere (half sphere) roof. What is its total volume? Round to one decimal.`,
         num: V, tol: piTol(V), display: `${fmt(V, 1)} m³`, unit: 'm³',
         hint: 'Cylinder: πr²h. Hemisphere: half of (4/3)πr³. Add them.',
-        steps: [`Cylinder = π(${r})²(${h}) ≈ ${fmt(Vc, 1)} m³`, `Hemisphere = ½ × (4/3)π(${r})³ ≈ ${fmt(Vh, 1)} m³`, `Total ≈ ${fmt(Vc, 1)} + ${fmt(Vh, 1)} = ${fmt(V, 1)} m³`],
+        steps: [`Cylinder = π(${r})²(${h}) ≈ ${fmt(Vc, 1)} m³`, `Hemisphere = ½ · (4/3)π(${r})³ ≈ ${fmt(Vh, 1)} m³`, `Total ≈ ${fmt(Vc, 1)} + ${fmt(Vh, 1)} = ${fmt(V, 1)} m³`],
       });
     },
     () => {
@@ -805,7 +805,7 @@ const measurement = {
         q: `A cylindrical rain barrel tank has a radius of ${fmt(r, 1)} m and a height of ${fmt(h, 1)} m. A hose fills it at ${rate} L per minute. How many minutes will it take to fill? (1 m³ = 1000 L) Round to one decimal.`,
         num: t, tol: piTol(t), display: `${fmt(t, 1)} minutes`, unit: 'min',
         hint: 'Volume in m³ → convert to litres → divide by the fill rate.',
-        steps: [`V = π(${fmt(r, 1)})²(${fmt(h, 1)}) ≈ ${fmt(V, 3)} m³`, `${fmt(V, 3)} m³ × 1000 ≈ ${fmt(L, 0)} L`, `Time = ${fmt(L, 0)} ÷ ${rate} ≈ ${fmt(t, 1)} min`],
+        steps: [`V = π(${fmt(r, 1)})²(${fmt(h, 1)}) ≈ ${fmt(V, 3)} m³`, `${fmt(V, 3)} m³ · 1000 ≈ ${fmt(L, 0)} L`, `Time = ${fmt(L, 0)} ÷ ${rate} ≈ ${fmt(t, 1)} min`],
       });
     },
   ],
@@ -820,7 +820,7 @@ const similarity = {
         q: `On a map of Alberta, 1 cm represents ${k} km. Two towns are ${fmt(d, 1)} cm apart on the map. How far apart are they in real life?`,
         num: round(d * k, 1), display: `${fmt(d * k, 1)} km`, unit: 'km',
         hint: 'Multiply the map distance by the scale.',
-        steps: [`${fmt(d, 1)} × ${k} = ${fmt(d * k, 1)} km`],
+        steps: [`${fmt(d, 1)} · ${k} = ${fmt(d * k, 1)} km`],
       });
     },
     () => {
@@ -828,8 +828,8 @@ const similarity = {
       return P({
         q: `A ${w} cm wide photo is enlarged by a scale factor of ${k}. How wide is the enlargement?`,
         num: round(w * k, 1), display: `${fmt(w * k, 1)} cm`, unit: 'cm',
-        hint: 'New length = scale factor × original length.',
-        steps: [`${k} × ${w} = ${fmt(w * k, 1)} cm`],
+        hint: 'New length = scale factor · original length.',
+        steps: [`${k} · ${w} = ${fmt(w * k, 1)} cm`],
       });
     },
     () => {
@@ -850,7 +850,7 @@ const similarity = {
         q: `A ${fmt(h)} m tall student casts a ${fmt(s)} m shadow. At the same time, a flagpole casts a ${fmt(S)} m shadow. How tall is the flagpole?`,
         num: H, display: `${fmt(H)} m`, unit: 'm',
         hint: 'Similar triangles: height ÷ shadow is the same for both.',
-        steps: [`Scale factor = ${fmt(S)} ÷ ${fmt(s)} = ${k}`, `Flagpole = ${fmt(h)} × ${k} = ${fmt(H)} m`],
+        steps: [`Scale factor = ${fmt(S)} ÷ ${fmt(s)} = ${k}`, `Flagpole = ${fmt(h)} · ${k} = ${fmt(H)} m`],
       });
     },
     () => {
@@ -860,7 +860,7 @@ const similarity = {
         q: `A triangle has sides ${a} cm, ${b} cm, and ${c} cm. A similar triangle has a longest side of ${fmt(C)} cm. How long is its shortest side?`,
         num: round(a * k, 2), display: `${fmt(a * k)} cm`, unit: 'cm',
         hint: 'Find the scale factor using the longest sides, then apply it to the shortest side.',
-        steps: [`Scale factor = ${fmt(C)} ÷ ${c} = ${k}`, `Shortest = ${a} × ${k} = ${fmt(a * k)} cm`],
+        steps: [`Scale factor = ${fmt(C)} ÷ ${c} = ${k}`, `Shortest = ${a} · ${k} = ${fmt(a * k)} cm`],
       });
     },
     () => {
@@ -880,7 +880,7 @@ const similarity = {
         q: `A house plan uses a scale of 1:${s}. A bedroom measures ${l} cm by ${w} cm on the plan. What is the real floor area of the bedroom in square metres?`,
         num: A, display: `${fmt(A)} m²`, unit: 'm²',
         hint: 'Scale each length to real centimetres, convert to metres, then multiply.',
-        steps: [`Length: ${l} × ${s} = ${l * s} cm = ${fmt(L)} m`, `Width: ${w} × ${s} = ${w * s} cm = ${fmt(W)} m`, `Area = ${fmt(L)} × ${fmt(W)} = ${fmt(A)} m²`],
+        steps: [`Length: ${l} · ${s} = ${l * s} cm = ${fmt(L)} m`, `Width: ${w} · ${s} = ${w * s} cm = ${fmt(W)} m`, `Area = ${fmt(L)} · ${fmt(W)} = ${fmt(A)} m²`],
       });
     },
     () => {
@@ -889,7 +889,7 @@ const similarity = {
         q: `Two rectangular gardens are similar. The small one has an area of ${a} m². The large garden's sides are ${k} times as long. Sod costs ${money(c)} per m². How much will it cost to sod the large garden?`,
         num: cost, display: money(cost), unit: '$',
         hint: 'When lengths are multiplied by k, area is multiplied by k².',
-        steps: [`Area factor = ${k}² = ${k * k}`, `Large area = ${a} × ${k * k} = ${A} m²`, `Cost = ${A} × ${money(c)} = ${money(cost)}`],
+        steps: [`Area factor = ${k}² = ${k * k}`, `Large area = ${a} · ${k * k} = ${A} m²`, `Cost = ${A} · ${money(c)} = ${money(cost)}`],
       });
     },
     () => {
@@ -898,7 +898,7 @@ const similarity = {
         q: `To find the height of a grain elevator, a student whose eyes are ${fmt(h, 1)} m above the ground places a mirror on the ground. She stands ${fmt(d1, 1)} m from the mirror and sees the top of the elevator in it. The mirror is ${fmt(d2)} m from the elevator. How much taller is the elevator than a 4 m tall barn?`,
         num: extra, display: `${fmt(extra)} m`, unit: 'm',
         hint: 'The two triangles (student–mirror and elevator–mirror) are similar. Find the elevator height, then compare.',
-        steps: [`Scale factor = ${fmt(d2)} ÷ ${fmt(d1, 1)} = ${fmt(d2 / d1, 3)}`, `Elevator = ${fmt(h, 1)} × ${fmt(d2 / d1, 3)} = ${fmt(H)} m`, `Difference = ${fmt(H)} − 4 = ${fmt(extra)} m`],
+        steps: [`Scale factor = ${fmt(d2)} ÷ ${fmt(d1, 1)} = ${fmt(d2 / d1, 3)}`, `Elevator = ${fmt(h, 1)} · ${fmt(d2 / d1, 3)} = ${fmt(H)} m`, `Difference = ${fmt(H)} − 4 = ${fmt(extra)} m`],
       });
     },
   ],
@@ -945,8 +945,8 @@ const statistics = {
       return P({
         q: `After 4 tests, ${pick(NAMES)}'s mean mark is ${cur}%. What mark is needed on the 5th test to raise the mean to ${target}%?`,
         num: need, display: `${need}%`, unit: '%',
-        hint: 'Total needed for 5 tests = 5 × target. Total so far = 4 × current mean.',
-        steps: [`Total so far = 4 × ${cur} = ${4 * cur}`, `Total needed = 5 × ${target} = ${5 * target}`, `5th test = ${5 * target} − ${4 * cur} = ${need}%`],
+        hint: 'Total needed for 5 tests = 5 · target. Total so far = 4 · current mean.',
+        steps: [`Total so far = 4 · ${cur} = ${4 * cur}`, `Total needed = 5 · ${target} = ${5 * target}`, `5th test = ${5 * target} − ${4 * cur} = ${need}%`],
       });
     },
     () => {
@@ -1003,7 +1003,7 @@ const statistics = {
         q: `A random sample of ${n} students at a school of ${total} were asked if they want a longer lunch. ${yes} said yes. Based on the sample, about how many students in the whole school want a longer lunch?`,
         num: est, tol: 1, display: `about ${est} students`, unit: 'students',
         hint: 'Find the sample fraction (or percent), then apply it to the whole population.',
-        steps: [`Sample fraction = ${yes}/${n} = ${fmt(yes / n * 100, 1)}%`, `Estimate = ${fmt(yes / n, 3)} × ${total}`, `≈ ${est} students`],
+        steps: [`Sample fraction = ${yes}/${n} = ${fmt(yes / n * 100, 1)}%`, `Estimate = ${fmt(yes / n, 3)} · ${total}`, `≈ ${est} students`],
       });
     },
   ],
@@ -1048,7 +1048,7 @@ const probability = {
         q: `You flip a coin and roll a standard die. What is the probability of getting heads AND a number greater than ${k}?`,
         ...probAns(good, 12),
         hint: 'The events are independent, so multiply their probabilities.',
-        steps: [`P(heads) = 1/2; P(> ${k}) = ${good}/6 = ${frac(good, 6)}`, `P(both) = 1/2 × ${frac(good, 6)} = ${frac(good, 12)}`],
+        steps: [`P(heads) = 1/2; P(> ${k}) = ${good}/6 = ${frac(good, 6)}`, `P(both) = 1/2 · ${frac(good, 6)} = ${frac(good, 12)}`],
       });
     },
     () => {
@@ -1056,8 +1056,8 @@ const probability = {
       return P({
         q: `A spinner has 8 equal sections, ${k} of which are blue. If you spin it ${spins} times, how many times would you expect to land on blue?`,
         num: exp, display: `${fmt(exp, 1)} times`, unit: 'times',
-        hint: 'Expected count = probability × number of trials.',
-        steps: [`P(blue) = ${k}/8`, `Expected = ${k}/8 × ${spins} = ${fmt(exp, 1)}`],
+        hint: 'Expected count = probability · number of trials.',
+        steps: [`P(blue) = ${k}/8`, `Expected = ${k}/8 · ${spins} = ${fmt(exp, 1)}`],
       });
     },
     () => {
@@ -1065,8 +1065,8 @@ const probability = {
       return P({
         q: `A die is rolled ${N} times and lands on 4 a total of ${obs} times. How many more (+) or fewer (−) 4s were rolled than the theoretical probability predicts?`,
         num: diff, display: `${diff > 0 ? '+' : ''}${diff}`, unit: '',
-        hint: 'Expected number = (1/6) × rolls. Then compare: actual − expected.',
-        steps: [`Expected = 1/6 × ${N} = ${exp}`, `Difference = ${obs} − ${exp} = ${diff}`],
+        hint: 'Expected number = (1/6) · rolls. Then compare: actual − expected.',
+        steps: [`Expected = 1/6 · ${N} = ${exp}`, `Difference = ${obs} − ${exp} = ${diff}`],
       });
     },
   ],
@@ -1077,7 +1077,7 @@ const probability = {
         q: `A bag has ${r} red and ${b} blue tokens. You draw one, keep it, then draw another. What is the probability that both are red?`,
         ...probAns(r * (r - 1), t * (t - 1)),
         hint: 'Dependent events: after the first red is taken, there is one fewer red and one fewer token.',
-        steps: [`P(1st red) = ${r}/${t}`, `P(2nd red | 1st red) = ${r - 1}/${t - 1}`, `P(both) = ${r}/${t} × ${r - 1}/${t - 1} = ${frac(r * (r - 1), t * (t - 1))}`],
+        steps: [`P(1st red) = ${r}/${t}`, `P(2nd red | 1st red) = ${r - 1}/${t - 1}`, `P(both) = ${r}/${t} · ${r - 1}/${t - 1} = ${frac(r * (r - 1), t * (t - 1))}`],
       });
     },
     () => {
@@ -1088,7 +1088,7 @@ const probability = {
         q: `The forecast gives a ${a}% chance of rain on Saturday and a ${b}% chance on Sunday (independent). What is the probability that it rains on ${atLeast ? 'at least one of the days' : 'neither day'}?`,
         num: ans, display: `${fmt(ans, 2)} (${fmt(ans * 100, 0)}%)`, prob: true,
         hint: atLeast ? 'Find P(no rain both days) first, then subtract from 1.' : 'Find P(no rain) for each day, then multiply.',
-        steps: [`P(no rain Sat) = ${fmt(1 - a / 100, 2)}; P(no rain Sun) = ${fmt(1 - b / 100, 2)}`, `P(neither) = ${fmt(1 - a / 100, 2)} × ${fmt(1 - b / 100, 2)} = ${fmt(none, 2)}`, ...(atLeast ? [`P(at least one) = 1 − ${fmt(none, 2)} = ${fmt(ans, 2)}`] : [])],
+        steps: [`P(no rain Sat) = ${fmt(1 - a / 100, 2)}; P(no rain Sun) = ${fmt(1 - b / 100, 2)}`, `P(neither) = ${fmt(1 - a / 100, 2)} · ${fmt(1 - b / 100, 2)} = ${fmt(none, 2)}`, ...(atLeast ? [`P(at least one) = 1 − ${fmt(none, 2)} = ${fmt(ans, 2)}`] : [])],
       });
     },
     () => {
@@ -1098,7 +1098,7 @@ const probability = {
         q: `In a card game, you draw a card from a pile of ${t} (${g} are aces), put it back, shuffle, and draw again. You win a round only if both draws are aces. About how many rounds would you expect to win out of ${games}?`,
         num: exp, tol: 0.15, display: `about ${fmt(exp, 1)} rounds`, unit: 'rounds',
         hint: 'With replacement, the draws are independent. Find P(both aces), then multiply by the number of rounds.',
-        steps: [`P(ace) = ${g}/${t} each draw`, `P(both) = ${g}/${t} × ${g}/${t} = ${frac(g * g, t * t)}`, `Expected wins = ${frac(g * g, t * t)} × ${games} ≈ ${fmt(exp, 1)}`],
+        steps: [`P(ace) = ${g}/${t} each draw`, `P(both) = ${g}/${t} · ${g}/${t} = ${frac(g * g, t * t)}`, `Expected wins = ${frac(g * g, t * t)} · ${games} ≈ ${fmt(exp, 1)}`],
       });
     },
   ],

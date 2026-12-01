@@ -173,7 +173,7 @@ Verify: 2(7) − 5 = 14 − 5 = 9 ✓
 
 ```
 x/4 = −3
-x/4 × 4 = −3 × 4         ← multiply both sides by 4
+x/4 · 4 = −3 · 4         ← multiply both sides by 4
 x = −12
 Verify: (−12)/4 = −3 ✓
 ```
@@ -213,7 +213,7 @@ Verify: (−12)/4 = −3 ✓
 2. **x/3 + 4 = 1:** Subtract 4: x/3 = −3. Multiply by 3: x = −9. Verify: (−9)/3 + 4 = −3 + 4 = 1 ✓
 3. **Student error on x − 7 = 12:** The student subtracted 7 instead of adding 7. The equation says "x minus 7 equals 12," so to isolate x you undo the subtraction by adding 7. Correct solution: x = 19. Verify: 19 − 7 = 12 ✓
 4. **What does "verify" mean?** Substituting the solution back into the original equation to confirm it makes the equation true. Use the original (not a derived step) because the original has not been manipulated — it is the problem as stated.
-5. *(Stretch)* **−x = 4:** The inverse of multiplying by −1 is also multiplying by −1. Both sides × −1: x = −4. The solution tells you that x is −4; the negative sign on x means x is the opposite of 4.
+5. *(Stretch)* **−x = 4:** The inverse of multiplying by −1 is also multiplying by −1. Both sides · −1: x = −4. The solution tells you that x is −4; the negative sign on x means x is the opposite of 4.
 
 *Q3 and Q4 are the diagnostic questions here — if students can articulate the verify reason and catch an error, Section 1 understanding is solid. Move on. If Q3 errors are widespread, take 2 minutes to re-run the balance model before starting Section 2.*
 
@@ -257,7 +257,7 @@ Verify: (−12)/4 = −3 ✓
 
 ```
 3(x + 4) = 21
-3x + 12 = 21             ← distribute: 3 × x and 3 × 4
+3x + 12 = 21             ← distribute: 3 · x and 3 · 4
 3x = 21 − 12
 3x = 9
 x = 3
@@ -353,7 +353,7 @@ Verify: LHS: 4(7 − 2) = 4(5) = 20   RHS: 2(7) + 6 = 14 + 6 = 20 ✓
 1. **3(2x − 4) = 18:** Distribute: 6x − 12 = 18. Add 12: 6x = 30. Divide: x = 5. Verify: 3(2(5) − 4) = 3(6) = 18 ✓
 2. **6x − 5 = 4x + 3:** Move variable: 2x = 8. x = 4. Verify: LHS: 6(4) − 5 = 19. RHS: 4(4) + 3 = 19 ✓
 3. **2(x + 3) = −(x − 9):** Distribute both sides: 2x + 6 = −x + 9. Move variable: 3x = 3. x = 1. Verify: LHS: 2(4) = 8. RHS: −(1 − 9) = 8 ✓
-4. **Shortcut question — 2(x + 5) = 20:** Dividing both sides by 2 first gives x + 5 = 10, then x = 5. This works because the 2 is a factor of every term. The shortcut fails when the bracket is part of a larger expression — e.g., 3(x + 4) + 7 = 22. You cannot divide by 3 first because the 7 is not inside a "3 × something" structure.
+4. **Shortcut question — 2(x + 5) = 20:** Dividing both sides by 2 first gives x + 5 = 10, then x = 5. This works because the 2 is a factor of every term. The shortcut fails when the bracket is part of a larger expression — e.g., 3(x + 4) + 7 = 22. You cannot divide by 3 first because the 7 is not inside a "3 · something" structure.
 5. *(Stretch)* **3(x + 2) − 2(x − 1) = 5(x − 1) + 3:** Distribute: 3x + 6 − 2x + 2 = 5x − 5 + 3. Collect like terms: x + 8 = 5x − 2. Move variable: −4x = −10. x = 5/2 (or 2.5). Verify: LHS: 3(4.5) − 2(1.5) = 13.5 − 3 = 10.5. RHS: 5(1.5) + 3 = 7.5 + 3 = 10.5 ✓
 
 *Watch for students who correctly distribute in Q3 but forget to distribute the negative sign — −(x − 9) = −x + 9, not −x − 9. If this error appears widely, pause before moving to Section 3 and write both versions on the board.*
@@ -424,7 +424,7 @@ Verify: (1)/3 + 1/2 = 2/6 + 3/6 = 5/6 ✓
 (2/3)x − 4 = x/4
 LCD of 3 and 4 = 12
 12(2/3)x − 12(4) = 12(x/4)   ← multiply every term by 12
-8x − 48 = 3x                 ← fractions cleared; whole number term × 12 too
+8x − 48 = 3x                 ← fractions cleared; whole number term · 12 too
 5x = 48
 x = 48/5
 ```

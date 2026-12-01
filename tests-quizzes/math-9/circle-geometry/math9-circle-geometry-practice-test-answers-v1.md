@@ -48,7 +48,7 @@ CG1–CG4 are the four learning targets from the notes package, one per section.
 - 1 mark: 8 cm
 - 1 mark: names the equal-chords property
 
-**13.** (a) ∠AOB = 2 × 38° = **76°** (b) ∠ADB = **38°** (c) Inscribed angles on the same arc are equal.
+**13.** (a) ∠AOB = 2 · 38° = **76°** (b) ∠ADB = **38°** (c) Inscribed angles on the same arc are equal.
 - 1 mark each
 
 **14.** AB is a diameter, so ∠ACB = 90° (angle in a semicircle). The angles in triangle ABC add to 180°: ∠ABC = 180° − 90° − 32° = **58°**.
@@ -56,7 +56,7 @@ CG1–CG4 are the four learning targets from the notes package, one per section.
 - 1 mark: uses the angle sum of a triangle
 - 1 mark: 58°
 
-**15.** The student halved instead of doubling. The **central** angle is twice the inscribed angle: 2 × 50° = **100°**.
+**15.** The student halved instead of doubling. The **central** angle is twice the inscribed angle: 2 · 50° = **100°**.
 - 1 mark: names the error (halved, or mixed up which angle is bigger)
 - 1 mark: states the theorem the right way round
 - 1 mark: 100°

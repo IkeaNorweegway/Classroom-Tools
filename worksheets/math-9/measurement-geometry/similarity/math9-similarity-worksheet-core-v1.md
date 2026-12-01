@@ -23,9 +23,9 @@ DE = 6, EF = ?, DF = ?, angle E = ?.
 
 (a) Scale factor = DE/AB = ___/8 = ___
 
-(b) EF = BC × scale factor = 12 × ___ = ___
+(b) EF = BC · scale factor = 12 · ___ = ___
 
-(c) DF = AC × scale factor = ___
+(c) DF = AC · scale factor = ___
 
 (d) Angle E = ___ (corresponding to angle B)
 
@@ -75,7 +75,7 @@ A map of Banff National Park uses scale 1 : 250 000.
 
 (b) A trail is 8.5 km long in real life. Map distance = ___ cm.
 
-(c) A lake appears 2.4 cm × 1.8 cm on the map. Actual dimensions = ___ km × ___ km.
+(c) A lake appears 2.4 cm × 1.8 cm on the map. Actual dimensions = ___ km · ___ km.
 
 **7.** Indirect measurement — shadow method.
 

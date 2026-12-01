@@ -235,7 +235,7 @@ x-intercept (set y = 0): x = ___ → point: (___, 0)
 
 ---
 
-**Q11 ★** — Monomial × polynomial
+**Q11 ★** — Monomial · polynomial
 
 Expand and simplify.
 

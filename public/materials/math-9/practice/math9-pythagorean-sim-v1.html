@@ -337,7 +337,7 @@ const TASKS = {
   why:
     '<div class="crumb">Tab 2</div><h2>Why it works</h2>' +
     '<p>Four copies of the same right triangle fit inside a big square with side <i>a</i> + <i>b</i>. Slide the triangles around and watch the space they leave empty.</p>' +
-    '<div class="box example"><div class="label">Worked example</div><p>Legs 3 and 4. The big square is 7 × 7 = 49. The four triangles cover 4 × ½ × 3 × 4 = 24.</p>' +
+    '<div class="box example"><div class="label">Worked example</div><p>Legs 3 and 4. The big square is 7 · 7 = 49. The four triangles cover 4 · ½ · 3 · 4 = 24.</p>' +
     '<p>Empty space: 49 − 24 = 25. In the first picture that space is one square, c². In the second it is two squares, 9 + 16. Same space, so c² = a² + b².</p></div>' +
     '<div class="box todo"><div class="label">Try this</div><ol>' +
     '<li>Before you press <b>Slide the triangles</b>, <b>predict</b> what shapes the empty space will make.</li>' +
@@ -350,7 +350,7 @@ const TASKS = {
     '<p><b>Similar</b> triangles have the same shape. Every side is multiplied by the same <b>scale factor</b>.</p>' +
     '<p>So you can shrink a big triangle to a simple copy, solve the copy, then scale the answer back up.</p>' +
     '<div class="box example"><div class="label">Worked example</div><p>Legs 15 and 20. Both divide by 5, so the small copy has legs 3 and 4. Its hypotenuse is 5.</p>' +
-    '<p>Scale back up: 5 × 5 = 25. Check: 15² + 20² = 225 + 400 = 625, and √625 = 25.</p></div>' +
+    '<p>Scale back up: 5 · 5 = 25. Check: 15² + 20² = 225 + 400 = 625, and √625 = 25.</p></div>' +
     '<div class="box ref"><div class="label">Triple families</div><div class="triples"><span>3, 4, 5</span><span>5, 12, 13</span><span>8, 15, 17</span><span>7, 24, 25</span></div>' +
     '<p style="margin-top:6px">Spot a multiple of one of these and the answer is one multiplication away.</p></div>' +
     '<div class="box todo"><div class="label">Try this</div><ol>' +
@@ -547,7 +547,7 @@ function renderT() {
     if (isInt(c)) {
       const g = gcd(a, b), ci = Math.round(c);
       s += g > 1
-        ? a + ', ' + b + ', ' + ci + ' is ' + g + ' × (' + a / g + ', ' + b / g + ', ' + ci / g + '): a scaled-up copy of a smaller triangle. Tab 3 uses this.'
+        ? a + ', ' + b + ', ' + ci + ' is ' + g + ' · (' + a / g + ', ' + b / g + ', ' + ci / g + '): a scaled-up copy of a smaller triangle. Tab 3 uses this.'
         : a + ', ' + b + ', ' + ci + ' is a <b>Pythagorean triple</b>: all three sides are whole numbers.';
     } else {
       s += sum + ' is not a perfect square, so c = √' + sum + ' is irrational. It is about ' + c.toFixed(2) + '.';
@@ -679,7 +679,7 @@ function afterW() {
   $('wGo').textContent = two ? 'Slide them back' : 'Slide the triangles';
   $('wCount').innerHTML =
     '<div>Big square: (' + a + ' + ' + b + ')² = ' + s + '² = <b>' + big + '</b></div>' +
-    '<div>Four triangles: 4 × ½ × ' + a + ' × ' + b + ' = <b>' + tri + '</b></div>' +
+    '<div>Four triangles: 4 · ½ · ' + a + ' · ' + b + ' = <b>' + tri + '</b></div>' +
     '<div>Empty space: ' + big + ' − ' + tri + ' = <b>' + left + '</b></div>' +
     (two
       ? '<div>The empty space is two squares: <span class="ca">a²</span> + <span class="cb">b²</span> = ' + a * a + ' + ' + b * b + ' = ' + left + '</div>'
@@ -851,7 +851,7 @@ function doneMsg(extra) {
     const F = K.F, sa = small('a'), sb = small('b'), sc = small('c');
     const sq = x => isInt(x * x) ? String(Math.round(x * x)) : (x * x).toFixed(1);
     h += ' Same answer, with smaller numbers. Each square in the big triangle is ' + F + '² = ' + F * F + ' times the matching small square: ' +
-      sq(K.v.a) + ' = ' + F * F + ' × ' + sq(sa) + ', ' + sq(K.v.b) + ' = ' + F * F + ' × ' + sq(sb) + ', ' + sq(K.v.c) + ' = ' + F * F + ' × ' + sq(sc) + '.';
+      sq(K.v.a) + ' = ' + F * F + ' · ' + sq(sa) + ', ' + sq(K.v.b) + ' = ' + F * F + ' · ' + sq(sb) + ', ' + sq(K.v.c) + ' = ' + F * F + ' · ' + sq(sc) + '.';
   } else if (gcd(K.v[knownSides()[0]], K.v[knownSides()[1]]) > 1) {
     h += ' You could have shrunk it first by dividing by ' + gcd(K.v[knownSides()[0]], K.v[knownSides()[1]]) + '. Try <b>Start over</b>.';
   }
@@ -869,7 +869,7 @@ function showMe() {
     const V = small(K.miss) * K.F;
     $('kAns').value = isInt(V) ? Math.round(V) : V.toFixed(2);
     $('kSay').className = 'say';
-    $('kSay').innerHTML = fmt(K.smallAns) + ' × ' + K.F + (isInt(V) ? ' = ' + Math.round(V) : ' ≈ ' + V.toFixed(2) + ' (using the unrounded small answer)') + '. Press <b>Check</b>.';
+    $('kSay').innerHTML = fmt(K.smallAns) + ' · ' + K.F + (isInt(V) ? ' = ' + Math.round(V) : ' ≈ ' + V.toFixed(2) + ' (using the unrounded small answer)') + '. Press <b>Check</b>.';
   }
 }
 
@@ -913,7 +913,7 @@ function renderK() {
       '<div class="hint">If the answer is not a whole number, give two decimal places.</div>';
   } else if (K.stage === 'scale') {
     w.innerHTML = '<div class="pad-label">Scale back up</div>' +
-      '<div class="setup"><div class="faint">big ' + m + ' = small ' + m + ' × scale factor</div><div>big ' + m + ' = ' + fmt(K.smallAns) + ' × ' + K.F + '</div></div>' +
+      '<div class="setup"><div class="faint">big ' + m + ' = small ' + m + ' · scale factor</div><div>big ' + m + ' = ' + fmt(K.smallAns) + ' · ' + K.F + '</div></div>' +
       '<div class="answer"><label for="kAns">' + m + ' =</label><input type="text" id="kAns" inputmode="decimal" autocomplete="off">' +
       '<button type="button" class="btn primary" id="kCheck">Check</button><button type="button" class="btn small" id="kShow">Show me</button></div>';
   } else {
@@ -978,7 +978,7 @@ function renderKSvg() {
     const ay = oy - Math.max(b * ppu / F, 40) - 30, ax1 = x0 + wSmall + 14, ax2 = bigO[0] - 14;
     h += '<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4338ca"/></marker></defs>';
     h += '<path d="M' + r3(ax1) + ',' + r3(ay + 24) + ' Q' + r3((ax1 + ax2) / 2) + ',' + r3(ay - 16) + ' ' + r3(ax2) + ',' + r3(ay + 24) + '" fill="none" stroke="#4338ca" stroke-width="2.5" marker-end="url(#arr)"/>';
-    h += txt([(ax1 + ax2) / 2, ay - 18], '× ' + F, 'font-size="22" fill="#4338ca"');
+    h += txt([(ax1 + ax2) / 2, ay - 18], '· ' + F, 'font-size="22" fill="#4338ca"');
     if (F <= 40) h += txt([VW / 2, 16], F + ' small copies fit along each side', 'font-size="' + (narrow ? 19 : 16) + '" fill="#92400e"');
   }
   $('kSvg').innerHTML = h + '</svg>';

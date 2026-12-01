@@ -18,11 +18,11 @@ const MODEL = (() => {
   }
   function checkArea(it, r) {
     const g = r.v; if (near(g, it.v)) return { ok: true };
-    const w = it.shape === 'tri' ? hit(g, [[it.b * it.h, 'Triangle: ½ × b × h']]) :
+    const w = it.shape === 'tri' ? hit(g, [[it.b * it.h, 'Triangle: ½ · b · h']]) :
       it.shape === 'circle' ? hit(g, [[PI * 4 * it.r * it.r, 'Use the radius: half of d'], [2 * PI * it.r, 'That’s the circumference: πr²'], [PI * it.r, 'Square the radius: πr²'], [PI * it.r * 2, 'That’s the circumference: πr²']]) :
-      it.shape === 'para' ? hit(g, [[it.b * it.s, 'Use the height, not the slant side'], [it.b * it.h / 2, 'Parallelogram: b × h, no ½']]) : null;
+      it.shape === 'para' ? hit(g, [[it.b * it.s, 'Use the height, not the slant side'], [it.b * it.h / 2, 'Parallelogram: b · h, no ½']]) : null;
     if (w) return { code: 'named', cue: w[1] };
-    return { code: 'other', cue: { rect: 'l × w', tri: '½ × b × h', circle: 'π × r × r', para: 'base × height' }[it.shape] };
+    return { code: 'other', cue: { rect: 'l · w', tri: '½ · b · h', circle: 'π · r · r', para: 'base · height' }[it.shape] };
   }
 
   /* ME2 surface area, ME3 volume: right prisms and cylinders */
@@ -42,18 +42,18 @@ const MODEL = (() => {
     if (near(g, VOL(it))) return { code: 'vol', cue: 'That’s volume. Add the face areas' };
     const w = it.shape === 'box' ? hit(g, [[it.v / 2, 'Each face has a twin: × 2']]) :
       it.shape === 'cyl' ? hit(g, [[PI * it.r * it.r + 2 * PI * it.r * it.h, 'Two circles: top and bottom'], [2 * PI * it.r * it.h, 'Add the two circles'], [2 * PI * 4 * it.r * it.r + 2 * PI * 2 * it.r * it.h, 'Use r, not d'], [2 * PI * 4 * it.r * it.r + 2 * PI * it.r * it.h, 'Use r, not d']]) :
-      hit(g, [[it.a * it.b * 2 + (it.a + it.b + it.c) * it.L, 'Triangle: ½ × a × b each'], [it.a * it.b / 2 + (it.a + it.b + it.c) * it.L, 'Two triangles: front and back']]);
+      hit(g, [[it.a * it.b * 2 + (it.a + it.b + it.c) * it.L, 'Triangle: ½ · a · b each'], [it.a * it.b / 2 + (it.a + it.b + it.c) * it.L, 'Two triangles: front and back']]);
     if (w) return { code: 'named', cue: w[1] };
     return { code: 'other', cue: 'Unfold it: add every face' };
   }
   function checkVol(it, r) {
     const g = r.v; if (near(g, it.v)) return { ok: true };
-    if (near(g, SA(it))) return { code: 'sa', cue: 'That’s surface area. V = B × h' };
+    if (near(g, SA(it))) return { code: 'sa', cue: 'That’s surface area. V = B · h' };
     const w = it.shape === 'cyl' ? hit(g, [[PI * 4 * it.r * it.r * it.h, 'Use r, not d'], [2 * PI * it.r * it.h, 'Base is a circle: πr²'], [PI * it.r * it.h, 'Square the radius']]) :
-      it.shape === 'tri' ? hit(g, [[it.a * it.b * it.L, 'Triangle base: ½ × a × b']]) :
-      hit(g, [[it.l + it.w + it.h, 'Multiply, don’t add'], [(it.l * it.w) + it.h, 'Base area × height']]);
+      it.shape === 'tri' ? hit(g, [[it.a * it.b * it.L, 'Triangle base: ½ · a · b']]) :
+      hit(g, [[it.l + it.w + it.h, 'Multiply, don’t add'], [(it.l * it.w) + it.h, 'Base area · height']]);
     if (w) return { code: 'named', cue: w[1] };
-    return { code: 'other', cue: 'Base area × height' };
+    return { code: 'other', cue: 'Base area · height' };
   }
 
   /* ME4 cones and pyramids: one third of the prism or cylinder */
@@ -67,7 +67,7 @@ const MODEL = (() => {
     const B = it.shape === 'cone' ? PI * it.r * it.r : it.s * it.s;
     const w = hit(g, [[B * it.h, 'Cone or pyramid: ⅓ of the cylinder'], [B * it.l / 3, 'Volume uses h, not the slant'], [B * it.h / 2, '⅓, not ½'], [B * it.l, 'Use h and ⅓']]);
     if (w) return { code: 'named', cue: w[1] };
-    return { code: 'other', cue: '⅓ × base area × h' };
+    return { code: 'other', cue: '⅓ · base area · h' };
   }
 
   /* ME4 spheres */
@@ -78,7 +78,7 @@ const MODEL = (() => {
     const w = hit(g, it.what === 'V' ? [[4 / 3 * PI * d * d * d, 'Use r, half of d'], [4 * PI * R * R, 'That’s surface area: ⁴⁄₃πr³'], [PI * R * R * R, 'Don’t forget the ⁴⁄₃'], [4 * PI * R * R * R, '⁴⁄₃, not 4']] :
       [[4 * PI * d * d, 'Use r, half of d'], [4 / 3 * PI * R * R * R, 'That’s volume: 4πr²'], [PI * R * R, 'Four circles: 4πr²']]);
     if (w) return { code: 'named', cue: w[1] };
-    return { code: 'other', cue: it.what === 'V' ? '⁴⁄₃ × π × r³' : '4 × π × r²' };
+    return { code: 'other', cue: it.what === 'V' ? '⁴⁄₃ · π · r³' : '4 · π · r²' };
   }
 
   /* ME5 composite: a small box glued on a big one */
@@ -90,9 +90,9 @@ const MODEL = (() => {
   function checkComp(it, r) {
     const g = r.v; if (near(g, it.v)) return { ok: true };
     if (near(g, it.s1 + it.s2)) return { code: 'nohide', cue: 'The glued faces are hidden' };
-    if (near(g, it.s1 + it.s2 - it.l * it.w)) return { code: 'once', cue: 'Hidden on both boxes: 2 ×' };
+    if (near(g, it.s1 + it.s2 - it.l * it.w)) return { code: 'once', cue: 'Hidden on both boxes: 2 ·' };
     if (near(g, it.L * it.W * it.H + it.l * it.w * it.h)) return { code: 'vol', cue: 'That’s volume. Add the faces' };
-    return { code: 'other', cue: 'Both surfaces, minus 2 × glued' };
+    return { code: 'other', cue: 'Both surfaces, minus 2 · glued' };
   }
 
   /* SA or V? */

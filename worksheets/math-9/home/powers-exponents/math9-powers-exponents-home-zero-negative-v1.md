@@ -17,17 +17,17 @@ sections: s1, s2, s7
 ::: example
 **Evaluate −3² + (−3)² + 3⁰.**
 
-1. −3² means −(3 × 3) = −9
-2. (−3)² means (−3) × (−3) = 9
+1. −3² means −(3 · 3) = −9
+2. (−3)² means (−3) · (−3) = 9
 3. 3⁰ = 1 (any non-zero number to the power 0 is 1)
 4. Add: −9 + 9 + 1 = 1
 :::
 
 ## Your turn
 
-**1.** (−4)² = (−4) × (−4) = ___
+**1.** (−4)² = (−4) · (−4) = ___
 
-**2.** −4² = −(4 × 4) = ___
+**2.** −4² = −(4 · 4) = ___
 
 **3.** Find (−2)³ and −2³. Are they the same? Why?
 
@@ -37,7 +37,7 @@ sections: s1, s2, s7
 
 (work 2)
 
-**5.** 2 + 3 × 2³ *(Remember the order of operations.)*
+**5.** 2 + 3 · 2³ *(Remember the order of operations.)*
 
 (work 3)
 

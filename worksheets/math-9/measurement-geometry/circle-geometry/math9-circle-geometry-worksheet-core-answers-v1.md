@@ -44,12 +44,12 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 **(a) Central angle AOB = 76°:**
 
-> Inscribed angle = ½ × central
+> Inscribed angle = ½ · central
 > APB = **38°**
 
 **(b) Inscribed angle APB = 33°:**
 
-> Central angle = 2 × inscribed
+> Central angle = 2 · inscribed
 > AOB = **66°**
 
 **(c) AB is a diameter — find angle APB:**
@@ -100,7 +100,7 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 Given: Central angle AOB = 3x+10°; Inscribed angle APB = x+15°
 
-> Setting up: inscribed = ½ × central
+> Setting up: inscribed = ½ · central
 > x + 15 = ½(3x+10) = 1.5x + 5
 > 10 = 0.5x
 > **x = 20**
@@ -115,7 +115,7 @@ Given: Central angle AOB = 3x+10°; Inscribed angle APB = x+15°
 
 **(a) Any angle inscribed in a circle equals 90°: FALSE**
 
-> Correction: Only inscribed angles that subtend a **diameter** (a semicircle) equal 90°. In general, inscribed angle = ½ × central angle for the same arc.
+> Correction: Only inscribed angles that subtend a **diameter** (a semicircle) equal 90°. In general, inscribed angle = ½ · central angle for the same arc.
 
 **(b) A chord that passes through the centre is a diameter: TRUE**
 
@@ -135,4 +135,4 @@ Given: Central angle AOB = 3x+10°; Inscribed angle APB = x+15°
 
 **(c) Full chord length:**
 
-> 2 × 10√3 = 20√3 ≈ **34.6 m** (exact: 20√3 m)
+> 2 · 10√3 = 20√3 ≈ **34.6 m** (exact: 20√3 m)

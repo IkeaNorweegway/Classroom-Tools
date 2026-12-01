@@ -225,7 +225,7 @@ Example 2: "Add the negatives together first: [−4.5 − 1.2 − 6.3 = −12.0]
 
 ::: {.flag .flag-misconception}
 [Flag — Misconception]{.flag-label}
-**Order of operations in the °F → °C formula.** 5/9 × (−2 − 32): the brackets come first [−34], *then* × 5/9. Teams that do 5/9 × −2 − 32 get −33.1 °C. The Checker's estimate catches it: −2 °F is cold, but it isn't −33 °C.
+**Order of operations in the °F → °C formula.** 5/9 · (−2 − 32): the brackets come first [−34], *then* · 5/9. Teams that do 5/9 · −2 − 32 get −33.1 °C. The Checker's estimate catches it: −2 °F is cold, but it isn't −33 °C.
 :::
 
 ::: {.flag .flag-misconception}
@@ -252,7 +252,7 @@ Each team's M2–M3 work posted on chart paper. Focus question for round 1: **"P
 
 ::: {.cue}
 [Cue]{.cue-label .beat-label}
-Two rounds × 8 min, each team visiting a different poster. Yellow sticky = round 1, pink = round 2. ★ Write: one sticky per round, plus a copy in your journal.
+Two rounds · 8 min, each team visiting a different poster. Yellow sticky = round 1, pink = round 2. ★ Write: one sticky per round, plus a copy in your journal.
 :::
 :::
 
@@ -296,19 +296,19 @@ Last 10–15 min: the individual reflection on journal page M5. This is not home
 
 **One sheet.** A 500-sheet ream of copy paper is usually about 5 cm thick → 50 mm ÷ 500 = **0.1 mm** = 1 × 10^−1^ mm. Measured values of 0.09–0.11 mm are fine.
 
-**Model.** Folds *n* → layers 2^*n*^ → thickness 0.1 × 2^*n*^ mm: 0 → 1 → 0.1; 1 → 2 → 0.2; 2 → 4 → 0.4; 3 → 8 → 0.8; 4 → 16 → 1.6; 5 → 32 → 3.2 mm. Measured stacks come out thicker because of the air between layers. **2^0^ = 1**: zero folds is the one sheet you started with.
+**Model.** Folds *n* → layers 2^*n*^ → thickness 0.1 · 2^*n*^ mm: 0 → 1 → 0.1; 1 → 2 → 0.2; 2 → 4 → 0.4; 3 → 8 → 0.8; 4 → 16 → 1.6; 5 → 32 → 3.2 mm. Measured stacks come out thicker because of the air between layers. **2^0^ = 1**: zero folds is the one sheet you started with.
 
 **Moon.** 384 400 km = 3.844 × 10^5^ km = 3.844 × 10^5^ × 10^6^ mm = **3.844 × 10^11^ mm** (product of powers).
 Layers needed: 3.844 × 10^11^ ÷ 10^−1^ = **3.844 × 10^12^** (quotient of powers: 11 − (−1) = 12).
 Estimate: 2^40^ = (2^10^)^4^ ≈ (10^3^)^4^ = 10^12^, a bit short. 2^41^ ≈ 2.2 × 10^12^ (still short), 2^42^ ≈ 4.4 × 10^12^ ✓ → **42 folds**.
 
-**32 folds.** 2^32^ ÷ 2^42^ = **2^−10^ = 1/1024** as thick as the 42-fold stack. Thickness: 2^32^ × 0.1 mm ≈ 4.29 × 10^8^ mm ≈ **430 km**, about the height of the Space Station's orbit.
+**32 folds.** 2^32^ ÷ 2^42^ = **2^−10^ = 1/1024** as thick as the 42-fold stack. Thickness: 2^32^ · 0.1 mm ≈ 4.29 × 10^8^ mm ≈ **430 km**, about the height of the Space Station's orbit.
 
 **★★ Everest (8849 m):** 8.849 × 10^6^ mm ÷ 0.1 = 8.849 × 10^7^ layers. 2^26^ ≈ 6.7 × 10^7^ (short), 2^27^ ≈ 1.3 × 10^8^ ✓ → **27 folds**. Shortcut: Moon ÷ Everest ≈ 3.844 × 10^11^ ÷ 8.849 × 10^6^ ≈ 43 000, between 2^15^ and 2^16^, so about 15–16 fewer folds than 42 → 26–27; check → 27.
 :::
 
 ::: {.answer-guide}
-[Option 2 — Will It Fit? (sample locker 30 cm wide × 38 cm deep × 150 cm tall inside; use yours)]{.ag-label}
+[Option 2 — Will It Fit? (sample locker 30 cm wide · 38 cm deep · 150 cm tall inside; use yours)]{.ag-label}
 
 **Floor diagonal:** √(30² + 38²) = **√2344**. 48² = 2304 and 49² = 2401, so it's between 48 and 49, closer to 48. Calculator: **48.4 cm**.
 
@@ -328,7 +328,7 @@ Estimate: 2^40^ = (2^10^)^4^ ≈ (10^3^)^4^ = 10^12^, a bit short. 2^41^ ≈ 2.2
 
 **Pincher Creek (January 1962):** 22 − (−19) = 22 + 19 = **41 °C**. Rate: **41 °C per hour** over 1 hour; over 4 hours 41 ÷ 4 = **10 1/4 °C per hour**.
 
-**°F → °C:** −2 °F: 5/9 × (−2 − 32) = 5/9 × (−34) = −170/9 = **−18 8/9 ≈ −18.9 °C**. 72 °F: 5/9 × (72 − 32) = 5/9 × 40 = 200/9 = **22 2/9 ≈ 22.2 °C**. Change: 200/9 − (−170/9) = 370/9 = **41 1/9 °C** (or 74 °F × 5/9). It matches the 41 °C record, which was rounded from these readings.
+**°F → °C:** −2 °F: 5/9 · (−2 − 32) = 5/9 · (−34) = −170/9 = **−18 8/9 ≈ −18.9 °C**. 72 °F: 5/9 · (72 − 32) = 5/9 · 40 = 200/9 = **22 2/9 ≈ 22.2 °C**. Change: 200/9 − (−170/9) = 370/9 = **41 1/9 °C** (or 74 °F · 5/9). It matches the 41 °C record, which was rounded from these readings.
 
 **Your week:** depends on your data. *Made-up sample, to show the method only:* highs −12.5, −8.0, 6.5, 9.0, −3.5, −15.0, −10.5; lows −22.0, −18.5, −9.0, −1.5, −14.0, −26.5, −21.0. Swings: 9.5, 10.5, **15.5**, 10.5, 10.5, 11.5, 10.5. Mean high −34.0 ÷ 7 ≈ **−4.9 °C**. Mean low −112.5 ÷ 7 ≈ **−16.1 °C**. Biggest swing: day 3 (15.5 °C), well under the record's 41 °C. A real chinook day will often show a swing over 20 °C in the *hourly* data.
 
@@ -341,7 +341,7 @@ Estimate: 2^40^ = (2^10^)^4^ ≈ (10^3^)^4^ = 10^12^, a bit short. 2^41^ ≈ 2.2
 
 ## Assessment
 
-- **Rubric** (in the brief): 4 criteria × 3 = 12. Criteria 1, 2 and 4 are marked from the Recorder's journal and the final product, and every team member gets the same mark. Criterion 3 is marked from **each student's** blue *On your own* box (M2) and reflection question 2 (M5). That's the individual mark.
+- **Rubric** (in the brief): 4 criteria · 3 = 12. Criteria 1, 2 and 4 are marked from the Recorder's journal and the final product, and every team member gets the same mark. Criterion 3 is marked from **each student's** blue *On your own* box (M2) and reflection question 2 (M5). That's the individual mark.
 - **Outcome codes** are local, one per notes-package section: RN1–RN5 (Rational Numbers S1–S5, as on the Rational Numbers test), PE1–PE7 (Powers & Exponents S1–S7), SR1–SR4 (Square Roots S1–S4).
 - **The project doesn't replace the strand test.** The test checks individual knowledge. The project checks application and explanation.
 - **Returning work:** hand it back with a comment on each criterion. Students write one paragraph in class (10 min, not homework): (1) What did I misunderstand or leave incomplete? (2) What would I change if I could redo it?

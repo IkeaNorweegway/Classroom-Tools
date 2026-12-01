@@ -124,7 +124,7 @@ function eqParts(m, b) {
 function productParts(m, x) {
   m = Q.of(m); const out = [];
   if (m.d === 1) out.push(RN(m.n)); else out.push(ROWS.FR(Math.abs(m.n), m.d, m.n < 0));
-  out.push(RS('×'), RN(x));
+  out.push(RS('·'), RN(x));
   return out;
 }
 function tableCells(A, it, V) {
@@ -224,7 +224,7 @@ function drawSlope3(A, it, V) {
   A.mtx(A.svg, 400, 70, ptTxt(it.P) + ' and ' + ptTxt(it.Q, true), { 'font-size': 24 });
   if (V.phase !== 'ask') A.mtx(A.svg, 320, 160, 'run: ' + numTxt(it.Q.x) + ' − ' + numTxt(it.P.x) + ' = ' + numTxt(it.run), { 'font-size': 24 });
   if (done) {
-    ROWS.row(A, 320, 250, valParts(M).concat([RS('×'), RN(it.run), RS('='), RN(rise)]), 26);
+    ROWS.row(A, 320, 250, valParts(M).concat([RS('·'), RN(it.run), RS('='), RN(rise)]), 26);
     ROWS.row(A, 320, 340, [RN(py), RS(rise < 0 ? '−' : '+'), RN(Math.abs(rise)), RS('='), RN(it.Q.y)], 26, null, C.green);
   }
 }
@@ -351,7 +351,7 @@ function drawRead3(A, it, V) {
     if (V.phase === 'wrong' && ['sign', 'recip', 'm', 'win', 'other', 'swap'].includes(code)) tri(A, P, L, R, { dash: true, anim: true });
     if (done) {
       tri(A, P, L, R, { nums: true, anim: V.anim }); slopeNote(A, R.y - L.y, R.x - L.x);
-      ROWS.row(A, 320, 396, [RS('b'), RS('='), RN(L.y), RS('−'), coefOperand(M), RS('×'), RN(L.x), RS('='), RN(it.b)], 24);
+      ROWS.row(A, 320, 396, [RS('b'), RS('='), RN(L.y), RS('−'), coefOperand(M), RS('·'), RN(L.x), RS('='), RN(it.b)], 24);
     }
     it.pts.forEach(p => dot(A, P.X(p.x), P.Y(p.y), C.text, 6));
     return;
@@ -362,7 +362,7 @@ function drawRead3(A, it, V) {
     if (V.phase !== 'ask') ROWS.row(A, 320, 122, [RS('m'), RS('='), { top: [RN(c.y), RS('−'), RN(a.y)], bot: [RN(c.x), RS('−'), RN(a.x)] }], 28);
     if (done) {
       ROWS.row(A, 320, 204, [RS('m'), RS('=')].concat(valParts(M)), 24);
-      ROWS.row(A, 320, 288, [RS('b'), RS('='), RN(a.y), RS('−'), coefOperand(M), RS('×'), RN(a.x), RS('='), RN(it.b)], 24);
+      ROWS.row(A, 320, 288, [RS('b'), RS('='), RN(a.y), RS('−'), coefOperand(M), RS('·'), RN(a.x), RS('='), RN(it.b)], 24);
       ROWS.row(A, 320, 368, eqParts(M, it.b), 24, null, C.green);
     }
     return;
@@ -378,7 +378,7 @@ function drawRead3(A, it, V) {
     const hint = [RN(it.p.y), RS('=')];
     if (M.n < 0) hint.push(RS('−'));
     hint.push.apply(hint, absCoef(M));
-    hint.push(RS('×'), RN(it.p.x), RS('+'), RS('b'));
+    hint.push(RS('·'), RN(it.p.x), RS('+'), RS('b'));
     ROWS.row(A, 320, 160, hint, 26);
   }
   if (done) {
@@ -448,7 +448,7 @@ function drawVary3(A, it, V) {
   if (it.form === 'std') {
     const r1 = stdParts(it), r2 = [];
     if (it.p < 0) r2.push(RS('−'));
-    r2.push(RN(Math.abs(it.p)), RS('×'), ROWS.NUM(0, C.gold), RS(it.k < 0 ? '−' : '+'));
+    r2.push(RN(Math.abs(it.p)), RS('·'), ROWS.NUM(0, C.gold), RS(it.k < 0 ? '−' : '+'));
     if (Math.abs(it.k) !== 1) r2.push(RN(Math.abs(it.k)));
     r2.push(RS('y'), RS('='), RN(it.c));
     const r3 = it.direct ? [RS('y'), RS('='), RN(0)] : [RS('y'), RS('=')].concat(valParts(Q.q(it.c, it.k)));

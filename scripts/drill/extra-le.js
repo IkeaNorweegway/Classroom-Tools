@@ -350,9 +350,9 @@ window.EXTRA = ok => {
     const bo = { form: 'both', kind: 'two-step', rel: '<', a: 1, c: 5, b: 4, d: -1, v: 2, flip: true, ans: '>', t: 3 };
     ok(M.checkFlip(bo, { v: '<' }).cue === '÷ by a negative: flip it', 'flip L3 both: missed flip named');
     const on = { form: 'over', kind: 'two-step', rel: '<', a: Q.q(-1, 2), w: 2, s: -1, c: 1, b: 0, d: 0, v: 2, flip: true, ans: '>', t: 3 };
-    ok(M.checkFlip(on, { v: '<' }).cue === '× by a negative: flip it', 'flip L3 over: missed flip named');
+    ok(M.checkFlip(on, { v: '<' }).cue === '· by a negative: flip it', 'flip L3 over: missed flip named');
     const op = { form: 'over', kind: 'two-step', rel: '<', a: Q.q(1, 2), w: 2, s: 1, c: 1, b: 0, d: 2, v: 2, flip: false, ans: '<', t: 1 };
-    ok(M.checkFlip(op, { v: '>' }).cue === '× by a positive: no flip', 'flip L3 over: flipped a positive named');
+    ok(M.checkFlip(op, { v: '>' }).cue === '· by a positive: no flip', 'flip L3 over: flipped a positive named');
     const ri = { form: 'right', kind: 'two-step', rel: '<', a: 2, c: 1, b: 0, d: 7, v: 3, flip: true, ans: '>', t: 4 };
     ok(M.checkFlip(ri, { v: '<' }).cue === 'Read it from x', 'flip L3 right: wrong pick named');
     ok(M.checkFlip({ ...ri, a: -2, c: 13, flip: false, ans: '<' }, { v: '>' }).cue === 'Flip it, then read from x', 'flip L3 right: negative x term named');

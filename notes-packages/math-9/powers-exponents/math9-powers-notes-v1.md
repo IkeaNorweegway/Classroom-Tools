@@ -13,12 +13,12 @@ What does the 4 mean in the expression 3⁴?
 
 _______________________________________________
 
-Is 3⁴ the same as 3 × 4? Explain your thinking.
+Is 3⁴ the same as 3 · 4? Explain your thinking.
 
 _______________________________________________
 _______________________________________________
 
-What do you think happens when you multiply two powers together — like 2³ × 2⁴? Make your best guess.
+What do you think happens when you multiply two powers together — like 2³ · 2⁴? Make your best guess.
 
 _______________________________________________
 
@@ -52,10 +52,10 @@ A **power** is shorthand for repeated multiplication of the same factor.
 
 | Verbal | Symbolic | Expanded (numerical) | Value |
 |---|---|---|---|
-| "3 multiplied by itself 4 times" | 3⁴ | 3 × 3 × 3 × 3 | ___ |
-| "5 multiplied by itself 2 times" | ___ | 5 × 5 | ___ |
-| ___________________________ | 2⁶ | ___ × ___ × ___ × ___ × ___ × ___ | ___ |
-| ___________________________ | ___ | 4 × 4 × 4 | ___ |
+| "3 multiplied by itself 4 times" | 3⁴ | 3 · 3 · 3 · 3 | ___ |
+| "5 multiplied by itself 2 times" | ___ | 5 · 5 | ___ |
+| ___________________________ | 2⁶ | ___ · ___ · ___ · ___ · ___ · ___ | ___ |
+| ___________________________ | ___ | 4 · 4 · 4 | ___ |
 
 Notice: the **base** is the factor being repeated. The **exponent** is _______________________________________________.
 
@@ -90,7 +90,7 @@ A base can be any integer: positive, negative, or zero (except we will see later
 
 Evaluate 2⁵.
 
-> 2⁵ = 2 × 2 × 2 × 2 × 2 = ___
+> 2⁵ = 2 · 2 · 2 · 2 · 2 = ___
 
 **Explain Step 1:** Why do we write five 2s, and not 2 fives?
 
@@ -103,11 +103,11 @@ _____________________________________________
 
 Evaluate (−3)⁴.
 
-> (−3)⁴ = (−3) × (−3) × (−3) × (−3)
+> (−3)⁴ = (−3) · (−3) · (−3) · (−3)
 >
-> Step 1: (−3) × (−3) = ___ (negative × negative = ___)
-> Step 2: ___ × (−3) = ___ (positive × negative = ___)
-> Step 3: ___ × (−3) = ___ (negative × negative = ___)
+> Step 1: (−3) · (−3) = ___ (negative · negative = ___)
+> Step 2: ___ · (−3) = ___ (positive · negative = ___)
+> Step 3: ___ · (−3) = ___ (negative · negative = ___)
 >
 > (−3)⁴ = ___
 
@@ -207,8 +207,8 @@ The value of a⁰ is not arbitrary. It follows directly from a pattern. Complete
 
 | Power | Expanded form | Value | How to get to the next row |
 |---|---|---|---|
-| 3⁵ | 3 × 3 × 3 × 3 × 3 | 243 | Divide by 3 |
-| 3⁴ | 3 × 3 × 3 × 3 | 81 | Divide by 3 |
+| 3⁵ | 3 · 3 · 3 · 3 · 3 | 243 | Divide by 3 |
+| 3⁴ | 3 · 3 · 3 · 3 | 81 | Divide by 3 |
 | 3³ | | ___ | Divide by 3 |
 | 3² | | ___ | Divide by 3 |
 | 3¹ | | ___ | Divide by 3 |
@@ -309,10 +309,10 @@ Expand each product and count the total factors. The first row is done for you.
 
 | Expression | Expanded | Total factors | Simplified power |
 |---|---|---|---|
-| 2³ × 2⁴ | (2×2×2) × (2×2×2×2) | 7 twos | 2⁷ |
-| 3² × 3⁵ | | ___ threes | ___ |
-| 5⁴ × 5¹ | | | ___ |
-| a³ × a⁶ | | | ___ |
+| 2³ · 2⁴ | (2·2·2) · (2·2·2·2) | 7 twos | 2⁷ |
+| 3² · 3⁵ | | ___ threes | ___ |
+| 5⁴ · 5¹ | | | ___ |
+| a³ · a⁶ | | | ___ |
 
 **What pattern do you see?** When you multiply powers with the same base, what happens to the exponents?
 
@@ -320,17 +320,17 @@ _____________________________________________
 
 Write the rule in words: "When multiplying powers with the same base, ___________________________."
 
-Write the rule in symbols: aᵐ × aⁿ = ___
+Write the rule in symbols: aᵐ · aⁿ = ___
 
 ---
 
 **Worked Example — Applying the rule:**
 
-Simplify: (−4)³ × (−4)⁵
+Simplify: (−4)³ · (−4)⁵
 
 > **Step 1:** Check the bases. Are they the same? ___
 >
-> **Step 2:** Apply the product rule: (−4)³ × (−4)⁵ = (−4)^(___+___) = (−4)^___
+> **Step 2:** Apply the product rule: (−4)³ · (−4)⁵ = (−4)^(___+___) = (−4)^___
 >
 > **Step 3:** Evaluate if asked: (−4)⁸ = ___ (positive or negative? ___  because the exponent is ___)
 
@@ -343,7 +343,7 @@ _____________________________________________
 
 **Multiple terms:**
 
-Simplify: x⁴ × x² × x³
+Simplify: x⁴ · x² · x³
 
 > The rule works for more than two factors. Add all the exponents: x^(___ + ___ + ___) = x^___
 
@@ -351,11 +351,11 @@ Simplify: x⁴ × x² × x³
 
 > **MISCONCEPTION: The product rule only applies to the same base**
 >
-> Wrong idea: 2³ × 3⁴ = 6⁷
+> Wrong idea: 2³ · 3⁴ = 6⁷
 >
-> Why it fails: Expand it: 2³ × 3⁴ = (2×2×2) × (3×3×3×3). You cannot combine these into a single base because the factors are different numbers. 6⁷ would mean 6×6×6×6×6×6×6 — that is a completely different number.
+> Why it fails: Expand it: 2³ · 3⁴ = (2·2·2) · (3·3·3·3). You cannot combine these into a single base because the factors are different numbers. 6⁷ would mean 6·6·6·6·6·6·6 — that is a completely different number.
 >
-> Verify: Evaluate 2³ × 3⁴ (calculator allowed). Now evaluate 6⁷. Are they equal? ___
+> Verify: Evaluate 2³ · 3⁴ (calculator allowed). Now evaluate 6⁷. Are they equal? ___
 
 ---
 
@@ -369,11 +369,11 @@ Put a ✓ if the product rule applies, and a ✗ if it does not. If it does not 
 
 | Expression | ✓ or ✗ | If ✗: Why? |
 |---|---|---|
-| 5⁴ × 5³ | | |
-| 3² × 4² | | |
-| m⁵ × m | | |
-| 2x³ × 3x² | | |
-| a⁴b² × a³b | | |
+| 5⁴ · 5³ | | |
+| 3² · 4² | | |
+| m⁵ · m | | |
+| 2x³ · 3x² | | |
+| a⁴b² · a³b | | |
 
 *(Hint on the last two: treat each base separately.)*
 
@@ -387,16 +387,16 @@ Put a ✓ if the product rule applies, and a ✗ if it does not. If it does not 
 
 _______________________________________________
 
-**2.** Simplify: a⁵ × a⁴
+**2.** Simplify: a⁵ · a⁴
 
-**3.** Simplify: (−2)³ × (−2)⁶
+**3.** Simplify: (−2)³ · (−2)⁶
 
-**4.** A student writes 4³ × 4⁵ = 4¹⁵. Identify the error and correct it.
+**4.** A student writes 4³ · 4⁵ = 4¹⁵. Identify the error and correct it.
 
 _______________________________________________
 _______________________________________________
 
-**5.** *(Stretch)* Simplify and evaluate: 3² × 3⁰ × 3³. Does the zero exponent term change the product? Explain why.
+**5.** *(Stretch)* Simplify and evaluate: 3² · 3⁰ · 3³. Does the zero exponent term change the product? Explain why.
 
 _______________________________________________
 _______________________________________________
@@ -427,7 +427,7 @@ Simplify each quotient by expanding and cancelling common factors. The first row
 
 | Expression | Expanded form | After cancelling | Result |
 |---|---|---|---|
-| 3⁵ ÷ 3² | (3×3×3×3×3) ÷ (3×3) | Three 3s remain | 3³ |
+| 3⁵ ÷ 3² | (3·3·3·3·3) ÷ (3·3) | Three 3s remain | 3³ |
 | 4⁶ ÷ 4² | | | ___ |
 | a⁷ ÷ a³ | | | ___ |
 | (−2)⁸ ÷ (−2)⁵ | | | ___ |
@@ -474,7 +474,7 @@ What if the exponent on top is *smaller* than the exponent on the bottom?
 
 Expand and cancel to see what this means:
 
-3² ÷ 3⁵ = (3×3) / (3×3×3×3×3) = 1 / (3×3×3) = 1/3³
+3² ÷ 3⁵ = (3·3) / (3·3·3·3·3) = 1 / (3·3·3) = 1/3³
 
 So 3⁻³ = ___. A **negative exponent** means the power moves to the _______________ of a fraction.
 
@@ -529,8 +529,8 @@ _______________________________________________
 
 | Expression | Expanded (outer exponent first) | Fully expanded | Simplified |
 |---|---|---|---|
-| (2³)² | 2³ × 2³ | (2×2×2) × (2×2×2) | 2⁶ |
-| (3²)⁴ | 3² × 3² × 3² × 3² | | ___ |
+| (2³)² | 2³ · 2³ | (2·2·2) · (2·2·2) | 2⁶ |
+| (3²)⁴ | 3² · 3² · 3² · 3² | | ___ |
 | (a⁴)³ | | | ___ |
 | (5²)⁵ | | | ___ |
 
@@ -546,7 +546,7 @@ Write the rule: (aᵐ)ⁿ = ___
 
 Simplify: ((−2)³)⁴
 
-> Step 1: Apply power of a power rule: (−2)^(___×___) = (−2)^___
+> Step 1: Apply power of a power rule: (−2)^(___·___) = (−2)^___
 >
 > Step 2: Is the result positive or negative? ___ (because the exponent is ___)
 
@@ -559,10 +559,10 @@ _____________________________________________
 
 > **MISCONCEPTION: Product rule vs. Power of a Power rule**
 >
-> Wrong idea: 2³ × 2⁴ = 2¹² because "you multiply exponents when powers are involved."
+> Wrong idea: 2³ · 2⁴ = 2¹² because "you multiply exponents when powers are involved."
 >
 > Why it fails: These are different operations.
-> - **Multiplying two powers** (same base): 2³ × 2⁴ → **add** the exponents → 2⁷
+> - **Multiplying two powers** (same base): 2³ · 2⁴ → **add** the exponents → 2⁷
 > - **Raising a power to a power**: (2³)⁴ → **multiply** the exponents → 2¹²
 >
 > The operation that connects the two powers tells you what to do with the exponents.
@@ -572,9 +572,9 @@ _____________________________________________
 > | Expression | Rule | Simplified |
 > |---|---|---|
 > | (x²)³ | | |
-> | x² × x³ | | |
+> | x² · x³ | | |
 > | (y⁵)² | | |
-> | y⁵ × y² | | |
+> | y⁵ · y² | | |
 
 ---
 
@@ -593,7 +593,7 @@ _____________________________________________
 _______________________________________________
 _______________________________________________
 
-**5.** *(Stretch)* Simplify in one step: (x³)⁴ × (x²)⁵. Show your reasoning.
+**5.** *(Stretch)* Simplify in one step: (x³)⁴ · (x²)⁵. Show your reasoning.
 
 _______________________________________________
 _______________________________________________
@@ -623,8 +623,8 @@ _______________________________________________
 
 | Expression | Expanded | Regrouped | Result |
 |---|---|---|---|
-| (2 × 3)² | (2×3) × (2×3) | (2×2) × (3×3) | 2² × 3² = ___ |
-| (ab)³ | (ab)(ab)(ab) | (a×a×a) × (b×b×b) | a³ × ___ |
+| (2 · 3)² | (2·3) · (2·3) | (2·2) · (3·3) | 2² · 3² = ___ |
+| (ab)³ | (ab)(ab)(ab) | (a·a·a) · (b·b·b) | a³ · ___ |
 | (2x)⁴ | | | ___ |
 | (3mn)² | | | ___ |
 
@@ -634,7 +634,7 @@ Write the rule: (ab)ⁿ = ___
 
 **Power of a quotient — same logic:**
 
-(a/b)³ = (a/b) × (a/b) × (a/b) = (a×a×a) / (b×b×b) = ___/___
+(a/b)³ = (a/b) · (a/b) · (a/b) = (a·a·a) / (b·b·b) = ___/___
 
 Write the rule: (a/b)ⁿ = ___
 
@@ -644,7 +644,7 @@ Write the rule: (a/b)ⁿ = ___
 
 Simplify: (3x²)⁴
 
-> Step 1: Distribute the exponent to both factors: 3⁴ × (x²)⁴
+> Step 1: Distribute the exponent to both factors: 3⁴ · (x²)⁴
 >
 > Step 2: Evaluate 3⁴ = ___
 >
@@ -773,7 +773,7 @@ Complete from memory before checking your notes:
 
 | Rule | Expression | Simplified form |
 |---|---|---|
-| Product of powers | aᵐ × aⁿ | |
+| Product of powers | aᵐ · aⁿ | |
 | Quotient of powers | aᵐ ÷ aⁿ | |
 | Power of a power | (aᵐ)ⁿ | |
 | Power of a product | (ab)ⁿ | |
@@ -814,22 +814,22 @@ _______________________________________________
 
 | # | Expression | Rule(s) used | Simplified |
 |---|---|---|---|
-| 1 | 3⁴ × 3³ | | |
+| 1 | 3⁴ · 3³ | | |
 | 2 | (x⁵)² | | |
 | 3 | a⁸ ÷ a³ | | |
 | 4 | (2y)³ | | |
-| 5 | 7⁰ × 7² | | |
+| 5 | 7⁰ · 7² | | |
 | 6 | (3a²)⁰ | | |
 | 7 | b⁻⁴ | | |
-| 8 | (m³)² × m⁴ | | |
+| 8 | (m³)² · m⁴ | | |
 | 9 | (4x³)² ÷ (2x)² | | |
-| 10 | 5⁻² × 5⁴ | | |
+| 10 | 5⁻² · 5⁴ | | |
 
 ---
 
 **Harder — multi-step. Show all steps.**
 
-**11.** Simplify: (2x²y)³ × (xy²)²
+**11.** Simplify: (2x²y)³ · (xy²)²
 
 &nbsp;
 
@@ -857,7 +857,7 @@ _______________________________________________
 > Corrected: _______________________________________________
 
 **15.**
-> a³ × a⁴ = a¹²
+> a³ · a⁴ = a¹²
 > Error: _______________________________________________
 > Corrected: _______________________________________________
 
@@ -880,7 +880,7 @@ Fill in the right side of each rule without looking at your notes:
 
 | Rule | Symbol form |
 |---|---|
-| Product of powers | aᵐ × aⁿ = |
+| Product of powers | aᵐ · aⁿ = |
 | Quotient of powers | aᵐ ÷ aⁿ = |
 | Power of a power | (aᵐ)ⁿ = |
 | Power of a product | (ab)ⁿ = |

@@ -19,7 +19,7 @@ Grade 9 Mathematics · Alberta Curriculum
 | Tangent | | |
 | Inscribed angle | | |
 
-**2.** What is the difference between a chord and a diameter? Complete: diameter = _____ × radius
+**2.** What is the difference between a chord and a diameter? Complete: diameter = _____ · radius
 
 _______________________________________________
 
@@ -90,7 +90,7 @@ _______________________________________________
 
 ## Section 1
 1. Chord: a line segment with both endpoints on the circle — any chord passes through two points on the circle. Tangent: a line that touches the circle at exactly one point — it is perpendicular to the radius at the point of tangency. Inscribed angle: an angle formed by two chords with the vertex on the circle — it equals half the central angle subtending the same arc.
-2. A diameter is a chord that passes through the centre — it is the longest possible chord. diameter = 2 × radius.
+2. A diameter is a chord that passes through the centre — it is the longest possible chord. diameter = 2 · radius.
 
 ## Section 2
 1. The perpendicular from the centre bisects the chord, so the half-chord = 5 cm. Using Pythagorean theorem: r² = 5² + 4² = 25 + 16 = 41. r = √41 ≈ 6.4 cm.

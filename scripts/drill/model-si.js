@@ -33,9 +33,9 @@ const MODEL = (() => {
   function checkScale(it, r) {
     const g = r.v; if (near(g, it.v, .005)) return { ok: true };
     if (it.form === 'k' && near(g, it.o / it.i, .005)) return { code: 'flip', cue: 'k = image ÷ original' };
-    if (it.form === 'img' && near(g, it.o / it.k)) return { code: 'div', cue: 'Image = k × original' };
+    if (it.form === 'img' && near(g, it.o / it.k)) return { code: 'div', cue: 'Image = k · original' };
     if (it.form === 'orig' && near(g, it.i * it.k)) return { code: 'mul', cue: 'Original = image ÷ k' };
-    return { code: 'other', cue: 'image = k × original' };
+    return { code: 'other', cue: 'image = k · original' };
   }
 
   /* SI2 missing side of similar triangles: △ABC ~ △DEF */
@@ -95,8 +95,8 @@ const MODEL = (() => {
     const g = r.v; if (near(g, it.v, .005)) return { ok: true };
     if (near(g, it.m * it.n, .5)) return { code: 'cm', cue: 'That’s cm: ÷ 100 for metres' };
     if (near(g, it.m * it.n / 1000, .005) || near(g, it.m * it.n / 10, .05)) return { code: 'unit', cue: '100 cm in a metre' };
-    if (near(g, it.m / it.n, .001)) return { code: 'div', cue: 'Real = map × ' + it.n };
-    return { code: 'other', cue: 'map cm × ' + it.n + ', then ÷ 100' };
+    if (near(g, it.m / it.n, .001)) return { code: 'div', cue: 'Real = map · ' + it.n };
+    return { code: 'other', cue: 'map cm · ' + it.n + ', then ÷ 100' };
   }
 
   return { near, ans1, genProp, checkProp, genScale, checkScale, genSide, checkSide, genSim, checkSim, genRule, checkRule, genShadow, checkShadow, genMap, checkMap };

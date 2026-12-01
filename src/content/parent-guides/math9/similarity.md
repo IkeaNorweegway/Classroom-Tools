@@ -37,7 +37,7 @@ tips:
 
 1. **Match the shortest sides and find the scale factor.** 9 ÷ 3 = 3.
    *Say:* "How many times bigger is the new triangle?"
-2. **Multiply every side by 3.** 4 × 3 = 12 cm and 5 × 3 = 15 cm.
+2. **Multiply every side by 3.** 4 · 3 = 12 cm and 5 · 3 = 15 cm.
 
 ### Example 2: Measuring a tree with a shadow
 
@@ -52,7 +52,7 @@ tips:
 
 **A map has a scale of 1 : 50 000. Two towns are 3 cm apart on the map. How far apart are they really?**
 
-1. **Each map centimetre stands for 50 000 real centimetres.** 3 × 50 000 = 150 000 cm.
+1. **Each map centimetre stands for 50 000 real centimetres.** 3 · 50 000 = 150 000 cm.
 2. **Convert.** 150 000 cm = 1500 m = 1.5 km.
 
 **Common slip:** forgetting to convert centimetres to kilometres.

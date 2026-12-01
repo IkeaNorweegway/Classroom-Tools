@@ -345,7 +345,7 @@ _______________________________________________
 | 5 | 12 | 13 |
 | 8 | 15 | 17 |
 
-Multiples also work: 6, 8, 10 is a ___ × (3, 4, 5) triple.
+Multiples also work: 6, 8, 10 is a ___ · (3, 4, 5) triple.
 
 **Alberta context — Pipeline diagonal:**
 A rectangular section of land near Leduc is 9 km × 40 km. How long is the diagonal pipeline crossing the rectangle?
@@ -395,7 +395,7 @@ This works because: (√a/√b)² = (√a)²/(√b)² = a/b ✓
 √0.49 = √(49/100) = √49/√100 = ___/___  = ___
 
 **Method 2:** Think of a decimal that squares to 0.49.
-___ × ___ = 0.49, so √0.49 = ___
+___ · ___ = 0.49, so √0.49 = ___
 
 **Practise:**
 
@@ -412,9 +412,9 @@ ___ × ___ = 0.49, so √0.49 = ___
 
 Pattern from the power laws:
 
-x^(1/2) × x^(1/2) = x^(1/2 + 1/2) = x^1 = x
+x^(1/2) · x^(1/2) = x^(1/2 + 1/2) = x^1 = x
 
-But also: √x × √x = x
+But also: √x · √x = x
 
 So x^(1/2) = ___ (the square root of x)
 
@@ -433,7 +433,7 @@ Verify: 9^(1/2) = ___ and √9 = ___. They match ✓
 > Verify: √(a + b) = √a + √b?
 > Let a = 16, b = 9: Left side = ___ Right side = ___. Equal? ___
 >
-> What DOES work: √(a × b) = √a × √b (roots distribute over multiplication, not addition).
+> What DOES work: √(a · b) = √a · √b (roots distribute over multiplication, not addition).
 
 ---
 
@@ -441,7 +441,7 @@ Verify: 9^(1/2) = ___ and √9 = ___. They match ✓
 
 | Expression | Distributes? | Example |
 |---|---|---|
-| √(a × b) | Yes | √(4 × 9) = √4 × √9 = ___ |
+| √(a · b) | Yes | √(4 · 9) = √4 · √9 = ___ |
 | √(a ÷ b) | Yes | √(36/4) = √36/√4 = ___ |
 | √(a + b) | No | √(9 + 16) ≠ 3 + 4 |
 | √(a − b) | No | √(25 − 9) ≠ 5 − 3 |

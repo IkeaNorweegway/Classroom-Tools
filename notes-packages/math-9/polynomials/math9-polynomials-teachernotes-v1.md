@@ -558,20 +558,20 @@ Write: Opposite of (2x² − 3x + 1) = −2x² + 3x − 1
 
 **Beat 2 — Exponent rule: multiplying powers with the same base**
 **SHOW:** Board: Rule box:
-- x^m × x^n = x^(m+n)   ← add the exponents
-- x × x = x²            ← not 2x
-- x² × x³ = x⁵
+- x^m · x^n = x^(m+n)   ← add the exponents
+- x · x = x²            ← not 2x
+- x² · x³ = x⁵
 
 **SAY:**
 - "Before we can multiply a monomial by a polynomial, we need the exponent rule."
 - "When multiplying two powers with the same base, you ADD the exponents."
-- "x times x: x¹ × x¹ = x². Not 2x."
-- "This is the most important distinction: x + x = 2x, but x × x = x²."
+- "x times x: x¹ · x¹ = x². Not 2x."
+- "This is the most important distinction: x + x = 2x, but x · x = x²."
 - "Addition combines coefficients. Multiplication combines exponents."
-- "x² × x³: add the exponents. 2 + 3 = 5. Answer: x⁵."
-**CUE:** ★ Write: "Exponent rule: x^m × x^n = x**[m+n]** / x × x = x**[²]** / x² × x³ = x**[⁵]**."
+- "x² · x³: add the exponents. 2 + 3 = 5. Answer: x⁵."
+**CUE:** ★ Write: "Exponent rule: x^m · x^n = x**[m+n]** / x · x = x**[²]** / x² · x³ = x**[⁵]**."
 
-> **FLAG — Misconception:** "x × x = 2x." Students confuse addition and multiplication of the same variable. This error makes every monomial-by-polynomial problem wrong. Draw side by side on the board: *x + x = 2x* (adding tiles — two x-tiles, two of them) versus *x × x = x²* (x rows of x-tiles, an area). The area model makes the distinction visual. If algebra tiles are available, physically show: laying two x-tiles end to end (addition = 2x) versus arranging them as rows and columns (multiplication = x²).
+> **FLAG — Misconception:** "x · x = 2x." Students confuse addition and multiplication of the same variable. This error makes every monomial-by-polynomial problem wrong. Draw side by side on the board: *x + x = 2x* (adding tiles — two x-tiles, two of them) versus *x · x = x²* (x rows of x-tiles, an area). The area model makes the distinction visual. If algebra tiles are available, physically show: laying two x-tiles end to end (addition = 2x) versus arranging them as rows and columns (multiplication = x²).
 
 ---
 
@@ -591,18 +591,18 @@ Then write: 3x(2x² − 4x + 1) — with arrows showing 3x distributing to each 
 **SHOW:** Board: Work through step by step:
 
 3x(2x² − 4x + 1)
-= 3x × 2x²  +  3x × (−4x)  +  3x × 1
+= 3x · 2x²  +  3x · (−4x)  +  3x · 1
 = 6x³        −  12x²         +  3x
 
 **SAY:**
 - "Three terms in the bracket — three products."
-- "First term: 3x × 2x². Coefficients: 3 × 2 = 6. Variables: x × x² = x³. Answer: 6x³."
-- "Second term: 3x × (−4x). Coefficients: 3 × −4 = −12. Variables: x × x = x². Answer: −12x²."
-- "Third term: 3x × 1. Coefficients: 3 × 1 = 3. Variable stays: x. Answer: 3x."
+- "First term: 3x · 2x². Coefficients: 3 · 2 = 6. Variables: x · x² = x³. Answer: 6x³."
+- "Second term: 3x · (−4x). Coefficients: 3 · −4 = −12. Variables: x · x = x². Answer: −12x²."
+- "Third term: 3x · 1. Coefficients: 3 · 1 = 3. Variable stays: x. Answer: 3x."
 - "Final: 6x³ − 12x² + 3x. Already in standard form."
 **CUE:** ★ Write: "Fill in the example: **[6x³]** + **[−12x²]** + **[3x]**."
 
-> **FLAG — Self-Explanation:** SAY: "Before moving on — explain Step 2 in your own words: when you multiplied 3x × 2x², why is the answer 6x³ and not 6x²?"
+> **FLAG — Self-Explanation:** SAY: "Before moving on — explain Step 2 in your own words: when you multiplied 3x · 2x², why is the answer 6x³ and not 6x²?"
 > **CUE:** ★ Write: "Write one sentence: the exponent becomes 3 because ___."
 
 ---
@@ -613,18 +613,18 @@ Then write: 3x(2x² − 4x + 1) — with arrows showing 3x distributing to each 
 - "Your turn. Fill in the expanded form step by step."
 - "First: write out the three multiplications."
 - "Then: calculate each product."
-**CUE:** ★ Write: "4x × **[3x²]** + 4x × **[−2x]** + 4x × **[5]** = **[12x³]** + **[−8x²]** + **[20x]**."
+**CUE:** ★ Write: "4x · **[3x²]** + 4x · **[−2x]** + 4x · **[5]** = **[12x³]** + **[−8x²]** + **[20x]**."
 
-*Walk the room. Common errors: 4x × 3x² = 12x² (forgetting x × x² = x³) and 4x × 5 = 20 (dropping the x). Address both when reviewing.*
+*Walk the room. Common errors: 4x · 3x² = 12x² (forgetting x · x² = x³) and 4x · 5 = 20 (dropping the x). Address both when reviewing.*
 
 ---
 
 **Beat 6 — Alberta context**
 **SHOW:** Board: "Width: 2x m. Length: (x² + 3x − 1) m. Write a simplified expression for the area."
 **SAY:**
-- "Area = length × width."
+- "Area = length · width."
 - "2x(x² + 3x − 1)"
-- "Distribute: 2x × x² = 2x³. 2x × 3x = 6x². 2x × (−1) = −2x."
+- "Distribute: 2x · x² = 2x³. 2x · 3x = 6x². 2x · (−1) = −2x."
 - "Area = 2x³ + 6x² − 2x"
 **CUE:** ★ Write: "Area = 2x(**[x² + 3x − 1]**) = **[2x³ + 6x² − 2x]** m²."
 
@@ -640,9 +640,9 @@ Then write: 3x(2x² − 4x + 1) — with arrows showing 3x distributing to each 
 **CUE:** ★ Write: "Open and correct now."
 
 **Answer guide:**
-1. x² × x³ = x⁵ (add the exponents: 2 + 3 = 5).
-2. 2x(x + 5) = 2x × x + 2x × 5 = **2x² + 10x**.
-3. −3x(2x² − x + 4): distribute → −3x × 2x² = −6x³. −3x × (−x) = 3x². −3x × 4 = −12x. Answer: **−6x³ + 3x² − 12x**.
+1. x² · x³ = x⁵ (add the exponents: 2 + 3 = 5).
+2. 2x(x + 5) = 2x · x + 2x · 5 = **2x² + 10x**.
+3. −3x(2x² − x + 4): distribute → −3x · 2x² = −6x³. −3x · (−x) = 3x². −3x · 4 = −12x. Answer: **−6x³ + 3x² − 12x**.
 4. Width x m, length (4x − 3) m. Area = x(4x − 3) = **4x² − 3x** m².
 5. Stretch — 2x(x + 3) + x(x − 1): expand each bracket → 2x² + 6x + x² − x. Combine like terms: **3x² + 5x**.
 
@@ -673,10 +673,10 @@ Write: (x + 3)(x + 4) → four arrows: x→x, x→4, 3→x, 3→4
 - "When you multiply two binomials, every term in the first bracket must reach every term in the second bracket."
 - "Two terms times two terms. How many multiplications? Four."
 - "We call each of those four a partial product."
-- "The most common error is to multiply only the 'matching' terms — x × x and 3 × 4 — and miss the middle two."
+- "The most common error is to multiply only the 'matching' terms — x · x and 3 · 4 — and miss the middle two."
 **CUE:** ★ Write: "Every term in the first bracket must multiply every term in the **[second]** bracket. Two binomials always produce **[4]** partial products."
 
-> **FLAG — Misconception:** "(x + 2)(x + 3) = x² + 6 — just multiply the numbers." Students multiply the first terms and the last terms, ignoring the cross terms. The area model is specifically designed to prevent this. Every cell in the grid is a partial product. **Before the area model beat, say directly:** "Some students write (x + 2)(x + 3) = x² + 6. They got x by multiplying x × x, and 6 by multiplying 2 × 3. They missed two entire products. The middle terms — 3x and 2x — disappear entirely. The area model won't let you do this because you can see every cell."
+> **FLAG — Misconception:** "(x + 2)(x + 3) = x² + 6 — just multiply the numbers." Students multiply the first terms and the last terms, ignoring the cross terms. The area model is specifically designed to prevent this. Every cell in the grid is a partial product. **Before the area model beat, say directly:** "Some students write (x + 2)(x + 3) = x² + 6. They got x by multiplying x · x, and 6 by multiplying 2 · 3. They missed two entire products. The middle terms — 3x and 2x — disappear entirely. The area model won't let you do this because you can see every cell."
 
 ---
 
@@ -691,10 +691,10 @@ Write: (x + 3)(x + 4) → four arrows: x→x, x→4, 3→x, 3→4
 **SAY:**
 - "Area model: put the first binomial on the top, the second on the left."
 - "Each cell is a product: row header times column header."
-- "Top-left: x × x = x²."
-- "Top-right: x × 4 = 4x."
-- "Bottom-left: 3 × x = 3x."
-- "Bottom-right: 3 × 4 = 12."
+- "Top-left: x · x = x²."
+- "Top-right: x · 4 = 4x."
+- "Bottom-left: 3 · x = 3x."
+- "Bottom-right: 3 · 4 = 12."
 - "Four partial products: x², 4x, 3x, 12."
 - "Now collect like terms: 4x + 3x = 7x."
 - "Final answer: x² + 7x + 12."
@@ -712,10 +712,10 @@ Write: (x + 3)(x + 4) → four arrows: x→x, x→4, 3→x, 3→4
 
 **SAY:**
 - "Same process. Top: x and +5. Left: 2x and +1."
-- "Top-left: 2x × x = 2x²."
-- "Top-right: 2x × 5 = 10x."
-- "Bottom-left: 1 × x = x."
-- "Bottom-right: 1 × 5 = 5."
+- "Top-left: 2x · x = 2x²."
+- "Top-right: 2x · 5 = 10x."
+- "Bottom-left: 1 · x = x."
+- "Bottom-right: 1 · 5 = 5."
 - "Like terms: 10x + x = 11x."
 - "Simplified: 2x² + 11x + 5."
 **CUE:** ★ Write: "Fill in the four cells: **[2x²]**, **[10x]**, **[x]**, **[5]**. Simplified: **[2x² + 11x + 5]**."
@@ -728,7 +728,7 @@ Write: (x + 3)(x + 4) → four arrows: x→x, x→4, 3→x, 3→4
 **Beat 5 — Alberta context**
 **SHOW:** Board: "An Edmonton hockey rink expansion adds a section with length (x + 8) m and width (x + 5) m. What is the area?"
 **SAY:**
-- "Area = length × width. Expand (x + 8)(x + 5)."
+- "Area = length · width. Expand (x + 8)(x + 5)."
 - "Four partial products: x², 5x, 8x, 40."
 - "Combine like terms: 5x + 8x = 13x."
 - "Area = x² + 13x + 40 m²."
@@ -739,8 +739,8 @@ Write: (x + 3)(x + 4) → four arrows: x→x, x→4, 3→x, 3→4
 **Beat 6 — Thread-back: the distributive property in three situations**
 **SHOW:** Board: Three bullet points:
 - Subtracting polynomials: distributing −1 to every term
-- Monomial × polynomial: distributing the monomial to every term
-- Binomial × binomial: distributing both terms of the first bracket to both terms of the second
+- Monomial · polynomial: distributing the monomial to every term
+- Binomial · binomial: distributing both terms of the first bracket to both terms of the second
 
 **SAY:**
 - "You've now used the distributive property three different ways."
@@ -764,7 +764,7 @@ Write: (x + 3)(x + 4) → four arrows: x→x, x→4, 3→x, 3→4
 1. Two binomials always produce **4** partial products.
 2. (x + 2)(x + 7): partial products → x², 7x, 2x, 14. Like terms: 7x + 2x = 9x. Answer: **x² + 9x + 14**.
 3. (2x − 1)(x + 3): partial products → 2x², 6x, −x, −3. Like terms: 6x − x = 5x. Answer: **2x² + 5x − 3**.
-4. Student got x² + 8 from (x + 4)(x + 2) — they multiplied x × x = x² and 4 × 2 = 8, skipping the two middle products (4x and 2x). Correct: partial products are x², 2x, 4x, 8. Like terms: 2x + 4x = 6x. Correct answer: **x² + 6x + 8**.
+4. Student got x² + 8 from (x + 4)(x + 2) — they multiplied x · x = x² and 4 · 2 = 8, skipping the two middle products (4x and 2x). Correct: partial products are x², 2x, 4x, 8. Like terms: 2x + 4x = 6x. Correct answer: **x² + 6x + 8**.
 5. Stretch — (x + 3)² = (x + 3)(x + 3): partial products → x², 3x, 3x, 9. Like terms: 3x + 3x = 6x. Answer: **x² + 6x + 9**.
 
 ---
@@ -889,15 +889,15 @@ Quick reference — all fill-in blank answers in section order.
 |---|---|
 | Distributive property: a(b + c) = ___ | ab + ac |
 | Multiply the monomial by ___ in the brackets | every term |
-| x^m × x^n = x^___ | m+n |
-| x × x = x___ | x² |
-| x² × x³ = x___ | x⁵ |
+| x^m · x^n = x^___ | m+n |
+| x · x = x___ | x² |
+| x² · x³ = x___ | x⁵ |
 | 3x(2x² − 4x + 1) first product: ___ | 6x³ |
 | 3x(2x² − 4x + 1) second product: ___ | −12x² |
 | 3x(2x² − 4x + 1) third product: ___ | 3x |
-| 4x × 3x² = ___ | 12x³ |
-| 4x × −2x = ___ | −8x² |
-| 4x × 5 = ___ | 20x |
+| 4x · 3x² = ___ | 12x³ |
+| 4x · −2x = ___ | −8x² |
+| 4x · 5 = ___ | 20x |
 | Building context: area = ___ | 2x³ + 6x² − 2x |
 
 ### Section 6
@@ -931,6 +931,6 @@ Quick reference — all fill-in blank answers in section order.
 | S1 | "A polynomial with 3 terms is always a trinomial" — naming before simplifying | Beat 3 — address briefly; revisit in Section 2 |
 | S2 | "3x + 4x² = 7x² (or 7x³)" — combining unlike terms | Beat 2 — FLAG; Retrieval Check Q3; algebraic tile comparison |
 | S4 | "−(2x² − x + 6) = −2x² − x + 6" — distributing the negative to first term only | Beat 3 — DANGER ZONE board callout; Retrieval Check Q4 |
-| S5 | "x × x = 2x" — confusing multiplication with addition | Beat 2 — address with side-by-side comparison; area model visualizes correctly |
+| S5 | "x · x = 2x" — confusing multiplication with addition | Beat 2 — address with side-by-side comparison; area model visualizes correctly |
 | S5 | "3(x + 4) = 3x + 4" — failing to distribute to the second term | Beat 3 — address directly; practice exercise |
 | S6 | "(x + 2)(x + 3) = x² + 6" — missing the two middle products | Beat 2 — FLAG before the area model; area model makes all four cells visible |

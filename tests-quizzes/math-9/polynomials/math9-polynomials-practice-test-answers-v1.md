@@ -27,7 +27,7 @@ PO1–PO6 are the six learning targets from the notes package, one per section.
 | 4 | C | Same variable, same power | A: different powers. B: different variables. D: one has no variable |
 | 5 | C | 2x² + x² = 3x² and 3x − 5x = −2x | B: added 5x instead of −5x. A: added the exponents. D: dropped a term |
 | 6 | A | Every sign changes | B: changed only the first sign. C: kept the x² positive. D: missed the last term |
-| 7 | D | 4x × x = 4x² and 4x × (−2) = −8x | A: multiplied only the first term. C: lost the x on −8x. B: x × x is not x |
+| 7 | D | 4x · x = 4x² and 4x · (−2) = −8x | A: multiplied only the first term. C: lost the x on −8x. B: x · x is not x |
 | 8 | B | x² − 2x + 5x − 10 = x² + 3x − 10 | A: missed the middle terms. C: sign of the middle term. D: added 5 + 2 |
 
 ## Part B — Short Answer
@@ -65,7 +65,7 @@ PO1–PO6 are the six learning targets from the notes package, one per section.
 - 1 mark: sets up 2x(3x + 5)
 - 1 mark: 6x² + 10x
 
-(b) 6(9) + 10(3) = 54 + 30 = **84 cm²** (check: 6 cm × 14 cm = 84 cm²)
+(b) 6(9) + 10(3) = 54 + 30 = **84 cm²** (check: 6 cm · 14 cm = 84 cm²)
 - 1 mark
 
 **17.** Area model with 2x and 3 across, x and 4 down: 2x² | 3x over 8x | 12. Total **2x² + 11x + 12**.
@@ -73,7 +73,7 @@ PO1–PO6 are the six learning targets from the notes package, one per section.
 - 1 mark: the four partial products 2x², 8x, 3x, 12
 - 1 mark: 2x² + 11x + 12
 
-**18.** 3x² − 3x − 2x + 2 = **3x² − 5x + 2**. Check with x = 2: (3(2) − 2)(2 − 1) = 4 × 1 = 4, and 3(4) − 5(2) + 2 = 12 − 10 + 2 = 4 ✓
+**18.** 3x² − 3x − 2x + 2 = **3x² − 5x + 2**. Check with x = 2: (3(2) − 2)(2 − 1) = 4 · 1 = 4, and 3(4) − 5(2) + 2 = 12 − 10 + 2 = 4 ✓
 - 1 mark: four partial products
 - 1 mark: 3x² − 5x + 2
 - 1 mark: both sides checked with x = 2

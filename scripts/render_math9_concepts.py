@@ -38,7 +38,7 @@ def rational():
         T(107, 143, 'a and b are integers, b ≠ 0', 14), pin(1, 20, 24, 46, 58))
     rec = panel('Reciprocal', 2, 150, 'Two thirds flips to three halves. Two thirds times three halves equals one.',
         frac(58, 66, '2', '3', 34), A(88, 66, 128, 66, BLUE, 3), frac(158, 66, '3', '2', 34, BLUE), T(108, 54, 'flip', 13),
-        M(107, 142, '2/3 × 3/2 = 1', 17), pin(4, 20, 24, 44, 48))
+        M(107, 142, '2/3 · 3/2 = 1', 17), pin(4, 20, 24, 44, 48))
     def strip(y, k, c):
         w = 15
         return ''.join(R(17 + i * w, y, w, 22, c if i < k else '#fff', '#94a3b8', 1, 0) for i in range(12))
@@ -62,14 +62,14 @@ def rational():
         ('Opposite', 'The number the same distance from 0 on the other side. That distance is the absolute value.', 'opposite of −3/4 is 3/4'),
         ('LCD', 'Least common denominator: the smallest denominator the fractions can share.', 'LCD of 1/4 and 1/6 is 12'),
         ('Reciprocal', 'The fraction flipped. A number times its reciprocal is 1.', 'reciprocal of 2/3 is 3/2'),
-        ('BEDMAS', 'Order of operations: Brackets, Exponents, Divide/Multiply, Add/Subtract.', '2 + 3 × 4 = 14'),
+        ('BEDMAS', 'Order of operations: Brackets, Exponents, Divide/Multiply, Add/Subtract.', '2 + 3 · 4 = 14'),
     ], [
         dict(name='Compare negatives', eq='−1/4 &gt; −3/4', move='→ closer to zero is greater', eg='−1/4 is closer to 0, so it is greater.'),
         dict(name='Add or subtract fractions', eq='1/2 + 1/3 = 3/6 + 2/6 = 5/6', move='→ find the LCD first', eg='Add only the numerators. Keep the denominator.'),
-        dict(name='Multiply fractions', eq='(−3/4) × (2/5) = −6/20 = −3/10', move='→ multiply across', eg='Negative × positive = negative.'),
-        dict(name='Divide fractions', eq='(3/4) ÷ (2/5) = (3/4) × (5/2) = 15/8', move='→ multiply by the reciprocal', eg='Keep the first, flip the second, multiply.'),
-        dict(name='Sign rules', eq='(−) × (−) = (+) &nbsp;·&nbsp; (−) × (+) = (−)', move='→ count negative factors', eg='Odd number of negative factors → negative result.'),
-        dict(name='BEDMAS order', eq='B → E → D/M → A/S', move='→ left to right within a step', eg='2 + 3 × 4 = 2 + 12 = 14'),
+        dict(name='Multiply fractions', eq='(−3/4) · (2/5) = −6/20 = −3/10', move='→ multiply across', eg='Negative · positive = negative.'),
+        dict(name='Divide fractions', eq='(3/4) ÷ (2/5) = (3/4) · (5/2) = 15/8', move='→ multiply by the reciprocal', eg='Keep the first, flip the second, multiply.'),
+        dict(name='Sign rules', eq='(−) · (−) = (+);&nbsp; (−) · (+) = (−)', move='→ count negative factors', eg='Odd number of negative factors → negative result.'),
+        dict(name='BEDMAS order', eq='B → E → D/M → A/S', move='→ left to right within a step', eg='2 + 3 · 4 = 2 + 12 = 14'),
     ], [frac_p, rec, lcd, line, bed], 'Number',
         dek='A visual reference: the parts of a rational number, the words you need, and the rules for computing with fractions and signs.',
         big_mark='a/b', big_text='<strong>The big idea:</strong> every rational number can be written as a fraction. Find the LCD to add or subtract, multiply by the reciprocal to divide, and count the negative signs.',
@@ -81,7 +81,7 @@ def roots():
     s = 22
     sq = panel('A perfect square', 3, 150, 'A five by five grid of 25 squares with side 5. The square root of 25 is 5.',
         ''.join(R(70 + i * s, 18 + j * s, s, s, PALE, '#93c5fd', 1.2, 0) for i in range(5) for j in range(5)),
-        M(125, 146, '5', 18), M(56, 79, '5', 18), M(250, 64, '5 × 5 = 25', 20), M(250, 98, '√25 = 5', 20, BLUE), pin(1, 30, 24, 70, 34))
+        M(125, 146, '5', 18), M(56, 79, '5', 18), M(250, 64, '5 · 5 = 25', 20), M(250, 98, '√25 = 5', 20, BLUE), pin(1, 30, 24, 70, 34))
     rad = panel('Parts of a square root', 3, 150, 'The square root of 49 equals 7. The 49 under the radical symbol is the radicand and 7 is the principal square root.',
         path('M70 82 L82 76 L98 110 L118 34 H196', c=NAVY, sw=4.5), M(156, 98, '49', 56), M(216, 98, '=', 40, anchor='middle'), M(262, 98, '7', 56, BLUE),
         T(156, 140, 'radicand', 14), T(262, 140, 'positive root', 14), pin(3, 100, 136, 134, 104), pin(2, 304, 34, 274, 62))
@@ -104,7 +104,7 @@ def roots():
     ], [
         dict(name='Principal square root', eq='√a ≥ 0', move='→ take the positive root', eg='√9 = 3, not ±3'),
         dict(name='Square root of a fraction', eq='√(a/b) = √a / √b', move='→ root the top and the bottom', eg='√(9/25) = 3/5'),
-        dict(name='Works over ×, not over +', eq='√(ab) = √a × √b' + sec('√(a + b) ≠ √a + √b'), move='→ add first, then root', eg='√(9 + 16) = √25 = 5, but √9 + √16 = 3 + 4 = 7'),
+        dict(name='Works over ×, not over +', eq='√(ab) = √a · √b' + sec('√(a + b) ≠ √a + √b'), move='→ add first, then root', eg='√(9 + 16) = √25 = 5, but √9 + √16 = 3 + 4 = 7'),
         dict(name='Perfect square test', eq='whole number n: √n is rational only if n is a perfect square', move='→ check the list of squares', eg='√49 = 7 &nbsp;·&nbsp; √50 is irrational'),
         dict(name='Estimate a square root', eq='36 &lt; 40 &lt; 49, so 6 &lt; √40 &lt; 7', move='→ bracket between perfect squares', eg='40 is closer to 36, so √40 ≈ 6.3'),
         dict(name='Pythagorean theorem', eq='a² + b² = c²', move='→ c is the hypotenuse', eg='6² + 8² = 36 + 64 = 100 = 10²'),
@@ -238,9 +238,9 @@ def polynomials():
     ], [
         dict(name='Add polynomials', eq='(3x² + 2x) + (x² − 5x)' + sec('= 4x² − 3x'), move='→ remove brackets, collect like terms', eg='Only like terms combine.'),
         dict(name='Subtract polynomials', eq='(3x² + 2x) − (x² − 5x)' + sec('= 2x² + 7x'), move='→ change every sign in the second bracket', eg='−(−5x) becomes +5x.'),
-        dict(name='Monomial × polynomial', eq='3x(2x − 4) = 6x² − 12x', move='→ multiply every term inside', eg='3x × 2x = 6x² and 3x × (−4) = −12x'),
-        dict(name='Binomial × binomial', eq='(x + 3)(2x − 1) = 2x² + 5x − 3', move='→ four partial products', eg='Use the area model to keep track of all four.'),
-        dict(name='Multiply powers', eq='x<sup>m</sup> × x<sup>n</sup> = x<sup>m+n</sup>', move='→ add the exponents', eg='x × x = x², not 2x'),
+        dict(name='Monomial · polynomial', eq='3x(2x − 4) = 6x² − 12x', move='→ multiply every term inside', eg='3x · 2x = 6x² and 3x · (−4) = −12x'),
+        dict(name='Binomial · binomial', eq='(x + 3)(2x − 1) = 2x² + 5x − 3', move='→ four partial products', eg='Use the area model to keep track of all four.'),
+        dict(name='Multiply powers', eq='x<sup>m</sup> · x<sup>n</sup> = x<sup>m+n</sup>', move='→ add the exponents', eg='x · x = x², not 2x'),
         dict(name='Standard form', eq='7 − x + 4x² → 4x² − x + 7', move='→ highest degree first', eg='Keep each sign with its term.'),
     ], [ana, std, like, area], 'Algebra',
         dek='A visual reference: the parts of a polynomial, the words you need, and the rules for adding, subtracting and multiplying.',
@@ -300,7 +300,7 @@ def circle():
     ], [
         dict(name='Perpendicular from the centre bisects a chord', visual=v1, eq='OM ⊥ AB → AM = MB', move='→ the perpendicular cuts the chord in half', eg='AB = 16 → AM = 8'),
         dict(name='Equal chords are the same distance from the centre', visual=v2, eq='PQ = RS → equal distances from O', move='→ measure at right angles to the chord', eg='A longer chord is closer to the centre.'),
-        dict(name='Inscribed angle theorem', visual=v3, eq='inscribed = ½ × central', move='→ when both stand on the same arc', eg='central 90° → inscribed 45°'),
+        dict(name='Inscribed angle theorem', visual=v3, eq='inscribed = ½ · central', move='→ when both stand on the same arc', eg='central 90° → inscribed 45°'),
         dict(name='Tangent–radius', visual=v4, eq='tangent ⊥ radius at T', move='→ 90° at the point of tangency', eg='OT² + TP² = OP²'),
     ], [parts, ang, tan, semi], 'Measurement &amp; Geometry',
         dek='A visual reference: the parts of a circle, the words you need, and the four properties that connect chords, angles and tangents.',
@@ -322,7 +322,7 @@ def measurement():
     box = panel('Prism', 2, 186, 'A rectangular prism with its base, the bottom face, shaded, and height h.',
         poly([f[3], f[2], (f[2][0] + dx, f[2][1] + dy), (f[3][0] + dx, f[3][1] + dy)], '#bfdbfe', '#93c5fd', 1.5), L(f[3][0], f[3][1], f[3][0] + dx, f[3][1] + dy, '#93c5fd', 1.8, '4 4'), L(f[3][0] + dx, f[3][1] + dy, f[2][0] + dx, f[2][1] + dy, '#93c5fd', 1.8, '4 4'), L(f[0][0] + dx, f[0][1] + dy, f[3][0] + dx, f[3][1] + dy, '#93c5fd', 1.8, '4 4'),
         poly(f, 'none', BLUE), poly([f[0], f[1], (f[1][0] + dx, f[1][1] + dy), (f[0][0] + dx, f[0][1] + dy)], 'none', BLUE), poly([f[1], f[2], (f[2][0] + dx, f[2][1] + dy), (f[1][0] + dx, f[1][1] + dy)], 'none', BLUE),
-        M(108, 131, 'B', 17, NAVY), M(190, 78, 'h', 16, GREEN), L(183, 34, 183, 110, GREEN, 2), M(107, 180, 'V = B × h', 15), pin(6, 22, 166, 66, 130))
+        M(108, 131, 'B', 17, NAVY), M(190, 78, 'h', 16, GREEN), L(183, 34, 183, 110, GREEN, 2), M(107, 180, 'V = B · h', 15), pin(6, 22, 166, 66, 130))
     ap, bl, br_ = (148, 18), (60, 118), (196, 118)
     sx, sy = 44, -32; b2 = (br_[0] + sx, br_[1] + sy); b1 = (bl[0] + sx, bl[1] + sy); cen = ((bl[0] + b2[0]) / 2, (bl[1] + b2[1]) / 2); ap = (cen[0], 16); mid = ((bl[0] + br_[0]) / 2, 118)
     pyr = panel('Square-based pyramid', 3, 160, 'A square-based pyramid with base side s, perpendicular height h to the centre of the base, and slant height l to the middle of a base side. Half the base side, h and l make a right triangle.',
@@ -338,7 +338,7 @@ def measurement():
         ('Radius (r)', 'Distance from the centre of a circle to its edge.', 'half the diameter'),
         ('Perpendicular height (h)', 'Height at 90° to the base; used for volume.', 'not the slant height'),
         ('Slant height (l)', 'Height measured along the sloping side; used for surface area.', 'cone or pyramid'),
-        ('Base area (B)', 'Area of the base of a prism or cylinder.', 'prism, cylinder: V = B × h'),
+        ('Base area (B)', 'Area of the base of a prism or cylinder.', 'prism, cylinder: V = B · h'),
         ('Composite object', 'A solid made by joining two or more solids.', 'cylinder + hemisphere'),
     ], [
         dict(name='Rectangular prism', eq='SA = 2(lw + lh + wh)' + sec('V = lwh'), move='→ six faces', eg='l = 4 cm, w = 3 cm, h = 2 cm → V = 24 cm³'),
@@ -364,11 +364,11 @@ def similarity():
     u = 13.5
     a, b, c = tri(30, 176, u); d, e, f = tri(200, 176, 2 * u)
     mid = lambda p, q: ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
-    main = panel('Similar triangles: every side × 2', 4, 206, 'Triangle ABC with sides AB 6, BC 8, AC 7 and triangle DEF with sides DE 12, EF 16, DF 14. Angles B and E are marked equal.',
+    main = panel('Similar triangles: every side · 2', 4, 206, 'Triangle ABC with sides AB 6, BC 8, AC 7 and triangle DEF with sides DE 12, EF 16, DF 14. Angles B and E are marked equal.',
         poly([a, b, c], PALE), poly([d, e, f], SKY), angle_arc(b, a, c, 20), angle_arc(e, d, f, 20),
         M(a[0], a[1] - 7, 'A', 16), M(b[0] - 10, b[1] + 14, 'B', 16), M(c[0] + 8, c[1] + 14, 'C', 16), M(d[0], d[1] - 6, 'D', 16), M(e[0] - 10, e[1] + 14, 'E', 16), M(f[0] + 8, f[1] + 14, 'F', 16),
         M(mid(a, b)[0] - 13, mid(a, b)[1], '6', 17), M(mid(b, c)[0], 196, '8', 17), M(mid(a, c)[0] + 13, mid(a, c)[1], '7', 17), M(mid(d, e)[0] - 16, mid(d, e)[1], '12', 17), M(mid(e, f)[0], 196, '16', 17), M(mid(d, f)[0] + 15, mid(d, f)[1], '14', 17),
-        A(132, 60, 186, 60, BLUE, 3), M(159, 50, '× 2', 17, BLUE), T(88, 20, '△ABC ~ △DEF', 15, INK, math_=True, w=700),
+        A(132, 60, 186, 60, BLUE, 3), M(159, 50, '· 2', 17, BLUE), T(88, 20, '△ABC ~ △DEF', 15, INK, math_=True, w=700),
         pin(1, 30, 40), pin(3, 159, 84, 159, 62), pin(4, 340, 36, mid(d, f)[0] - 22, mid(d, f)[1] - 19), pin(5, 168, 146, e[0] + 19, e[1] - 8))
     t1 = tri(14, 108, 10); t2 = tri(118, 108, 10)
     cong = panel('Congruent: scale factor 1', 2, 206, 'Two identical triangles, each with sides 6, 8 and 7.', poly(t1, PALE), poly(t2, PALE), M(107, 84, '≅', 22, BLUE),
@@ -391,8 +391,8 @@ def similarity():
         dict(name='Triangle shortcuts', eq='AA &nbsp;·&nbsp; SSS &nbsp;·&nbsp; SAS', move='→ any one proves triangles similar', eg='AA: two pairs of equal angles. SSS, SAS: the sides are proportional.'),
         dict(name='Scale factor', eq='k = image length / original length', move='→ multiply every side by k', eg='image 12, original 6 → k = 2'),
         dict(name='Proportions', eq='AB/DE = BC/EF', move='→ match parts, then cross-multiply', eg='6/12 = 8/x → 6x = 96 → x = 16'),
-        dict(name='Indirect measurement', eq='h/6 = 1.5/0.9', move='→ same sun angle, similar triangles', eg='h = 6 × 1.5 ÷ 0.9 = 10 m'),
-        dict(name='Map scale 1 : 50 000', eq='real = map × 50 000', move='→ multiply, then convert units', eg='3.6 cm × 50 000 = 180 000 cm = 1.8 km'),
+        dict(name='Indirect measurement', eq='h/6 = 1.5/0.9', move='→ same sun angle, similar triangles', eg='h = 6 · 1.5 ÷ 0.9 = 10 m'),
+        dict(name='Map scale 1 : 50 000', eq='real = map · 50 000', move='→ multiply, then convert units', eg='3.6 cm · 50 000 = 180 000 cm = 1.8 km'),
     ], [main, cong, prop, sun], 'Measurement &amp; Geometry',
         dek='A visual reference: two similar triangles, the words that compare their parts, and the rules for scaling and measuring indirectly.',
         big_mark='~', big_text='<strong>The big idea:</strong> similar figures have the same shape, and one scale factor connects every pair of sides. Match the corresponding parts, write a proportion, then solve.',
@@ -473,10 +473,10 @@ def probability():
         return out
     ind = panel('Replace → independent', 3, 168, 'A bag with 3 red and 5 blue. After drawing red and putting it back, the bag still has 3 red and 5 blue. P of red then blue is 3 eighths times 5 eighths.',
         bag(64, 22), A(116, 56, 212, 56, GREY, 2.5), T(164, 44, 'draw red,', 13), T(164, 76, 'put it back', 13), bag(264, 22), T(64, 108, '3 red, 5 blue', 13), T(264, 108, '3 red, 5 blue', 13),
-        M(165, 148, 'P(red, then blue) = 3/8 × 5/8 = 15/64', 16), pin(6, 164, 18))
+        M(165, 148, 'P(red, then blue) = 3/8 · 5/8 = 15/64', 16), pin(6, 164, 18))
     dep = panel('Do not replace → dependent', 3, 168, 'A bag with 3 red and 5 blue. After drawing red and keeping it, the bag has 2 red and 5 blue. P of red then red is 3 eighths times 2 sevenths.',
         bag(64, 22), A(116, 56, 212, 56, GREY, 2.5), T(164, 44, 'draw red,', 13), T(164, 76, 'keep it', 13), bag(264, 22, True), T(64, 108, '3 red, 5 blue', 13), T(264, 108, '2 red, 5 blue', 13),
-        M(165, 148, 'P(red, then red) = 3/8 × 2/7 = 3/28', 16), pin(7, 164, 18))
+        M(165, 148, 'P(red, then red) = 3/8 · 2/7 = 3/28', 16), pin(7, 164, 18))
     write('probability', 'Probability', [
         ('Sample space', 'All the possible outcomes.', '{HH, HT, TH, TT}'),
         ('Event', 'One or more outcomes of interest.', 'at least one head'),
@@ -489,9 +489,9 @@ def probability():
         dict(name='Theoretical probability', eq='P(A) = favourable / total', move='→ count equally likely outcomes', eg='P(even on a die) = 3/6 = 1/2'),
         dict(name='Experimental probability', eq='P(A) = successes / trials', move='→ use the data you collected', eg='14 heads in 20 flips = 14/20 = 0.7'),
         dict(name='Complement', eq='P(not A) = 1 − P(A)', move='→ subtract from 1', eg='P(not a 6) = 1 − 1/6 = 5/6'),
-        dict(name='Counting outcomes', eq='n₁ × n₂', move='→ multiply the choices at each step', eg='one coin and one die: 2 × 6 = 12 outcomes'),
-        dict(name='Independent events', eq='P(A and B) = P(A) × P(B)', move='→ the second fraction does not change', eg='red, then blue, with replacement: 3/8 × 5/8 = 15/64'),
-        dict(name='Dependent events', eq='P(A then B) = P(A) × P(B | A)', move='→ update the second fraction', eg='P(B | A) means “B, given that A happened”: 3/8 × 2/7 = 3/28'),
+        dict(name='Counting outcomes', eq='n₁ · n₂', move='→ multiply the choices at each step', eg='one coin and one die: 2 · 6 = 12 outcomes'),
+        dict(name='Independent events', eq='P(A and B) = P(A) · P(B)', move='→ the second fraction does not change', eg='red, then blue, with replacement: 3/8 · 5/8 = 15/64'),
+        dict(name='Dependent events', eq='P(A then B) = P(A) · P(B | A)', move='→ update the second fraction', eg='P(B | A) means “B, given that A happened”: 3/8 · 2/7 = 3/28'),
     ], [ss, te, ps, ind, dep], 'Statistics &amp; Probability',
         dek='A visual reference: sample spaces, the words for events, and the rules for independent and dependent probabilities.',
         big_mark='P(A)', big_text='<strong>The big idea:</strong> when outcomes are equally likely, probability is favourable outcomes over total outcomes. With replacement the draws are independent; without replacement the sample space changes.',

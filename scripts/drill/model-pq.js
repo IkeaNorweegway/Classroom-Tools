@@ -16,32 +16,32 @@ const MODEL = (() => {
   /* ---------- the released items ---------- */
   const BANK = [
     /* Number */
-    { id: 'n1', s: 'num', yr: '2019', code: 'PE2', topic: 'pe', sec: 2, fmt: 'nr', ask: 'Evaluate', stem: '2³ × 2⁰', a: 8,
-      miss: [[0, 'Any power to 0 is 1'], [6, '2³ means 2 × 2 × 2'], [2, 'Any power to 0 is 1']], cue: 'Any power to 0 is 1', steps: ['2³ × 2⁰', '= 8 × 1', '= 8'] },
+    { id: 'n1', s: 'num', yr: '2019', code: 'PE2', topic: 'pe', sec: 2, fmt: 'nr', ask: 'Evaluate', stem: '2³ · 2⁰', a: 8,
+      miss: [[0, 'Any power to 0 is 1'], [6, '2³ means 2 · 2 · 2'], [2, 'Any power to 0 is 1']], cue: 'Any power to 0 is 1', steps: ['2³ · 2⁰', '= 8 · 1', '= 8'] },
     { id: 'n2', s: 'num', yr: '2019', code: 'PE5', topic: 'pe', sec: 5, fmt: 'nr', ask: 'Simplify, then evaluate', stem: '(3²)⁴ ÷ [3(3)(3⁴)]', a: 9,
       miss: [[1, 'Power of a power: multiply'], [81, '3(3)(3⁴) is 3⁶']], cue: 'Write both as powers of 3', steps: ['(3²)⁴ ÷ [3(3)(3⁴)]', '= 3⁸ ÷ 3⁶', '= 3²', '= 9'] },
     { id: 'n3', s: 'num', yr: '2019', code: 'RN2', topic: 'rn', sec: 2, fmt: 'nr', ask: 'Simplest form', stem: '1/6 + 1/3 + 2½', a: 3,
       miss: [[2.5, 'Add the fractions too']], cue: 'Common denominator: 6', steps: ['1/6 + 1/3 + 2½', '= 1/6 + 2/6 + 15/6', '= 18/6', '= 3'] },
-    { id: 'n4', s: 'num', yr: '2019', code: 'RN3', topic: 'rn', sec: 3, fmt: 'nr', ask: 'Simplest form', stem: '−½ × (−⅓) × 12', a: 2,
-      miss: [[-2, 'Negative × negative is positive']], cue: 'Multiply the fractions first', steps: ['−½ × (−⅓) × 12', '= ⅙ × 12', '= 2'] },
+    { id: 'n4', s: 'num', yr: '2019', code: 'RN3', topic: 'rn', sec: 3, fmt: 'nr', ask: 'Simplest form', stem: '−½ · (−⅓) · 12', a: 2,
+      miss: [[-2, 'Negative · negative is positive']], cue: 'Multiply the fractions first', steps: ['−½ · (−⅓) · 12', '= ⅙ · 12', '= 2'] },
     { id: 'n5', s: 'num', yr: '2019', code: 'RN2', topic: 'rn', sec: 2, fmt: 'nr', ask: 'Evaluate', stem: '13.2 + 0.05 − 5.45', a: 7.8,
       miss: [[8.25, 'Line up the decimal points'], [7.75, 'Line up the decimal points']], cue: 'Line up the decimal points', steps: ['13.2 + 0.05 − 5.45', '= 13.25 − 5.45', '= 7.8'] },
-    { id: 'n6', s: 'num', yr: '2019', code: 'RN5', topic: 'rn', sec: 5, fmt: 'nr', ask: 'As a decimal', stem: '(2 + 2 × 5)² ÷ [2(4 × 5)]', a: 3.6,
-      miss: [[10, 'Multiply before you add'], [0.6, 'Square the bracket']], cue: 'Brackets, then the square', steps: ['(2 + 2 × 5)² ÷ [2(4 × 5)]', '= (2 + 10)² ÷ [2(20)]', '= 12² ÷ 40', '= 144 ÷ 40', '= 3.6'] },
+    { id: 'n6', s: 'num', yr: '2019', code: 'RN5', topic: 'rn', sec: 5, fmt: 'nr', ask: 'As a decimal', stem: '(2 + 2 · 5)² ÷ [2(4 · 5)]', a: 3.6,
+      miss: [[10, 'Multiply before you add'], [0.6, 'Square the bracket']], cue: 'Brackets, then the square', steps: ['(2 + 2 · 5)² ÷ [2(4 · 5)]', '= (2 + 10)² ÷ [2(20)]', '= 12² ÷ 40', '= 144 ÷ 40', '= 3.6'] },
     { id: 'n7', s: 'num', yr: '2019', code: 'SR4', topic: 'sr', sec: 4, fmt: 'nr', ask: 'Evaluate', stem: '√(100/25) + √(36/9)', a: 4,
       miss: [[8, '√4 is 2, not 4']], cue: 'Simplify inside each root', steps: ['√(100/25) + √(36/9)', '= √4 + √4', '= 2 + 2', '= 4'] },
     { id: 'n8', s: 'num', yr: '2019', code: 'SR1', topic: 'sr', sec: 1, fmt: 'nr', ask: 'How many?', stem: 'How many whole numbers between ' + B(39) + ' and ' + B(160) + ' are perfect squares?', story: true,
       a: 6, unit: 'squares', miss: [[7, 'Check the ends: 39 and 160']], cue: 'List 7², 8², … to 160', pic: 'squares', lo: 39, hi: 160 },
     { id: 'n9', s: 'num', yr: '2019', code: 'RN5', topic: 'rn', sec: 5, fmt: 'nr', ask: 'Evaluate', stem: '6 ÷ (2 − 3)³', a: -6,
       miss: [[6, '(−1)³ is −1'], [2, 'Brackets first: 2 − 3']], cue: 'Brackets first: 2 − 3', steps: ['6 ÷ (2 − 3)³', '= 6 ÷ (−1)³', '= 6 ÷ (−1)', '= −6'] },
-    { id: 'n10', s: 'num', yr: '2019', code: 'PE3', topic: 'pe', sec: 3, fmt: 'nr', ask: 'Simplify, then evaluate', stem: '(3⁴ × 3³) − (3⁷ × 3⁰)', a: 0,
-      miss: [[2187, '3⁷ × 3⁰ is 3⁷ too'], [-2187, '3⁴ × 3³ is 3⁷']], cue: 'Add exponents when multiplying', steps: ['(3⁴ × 3³) − (3⁷ × 3⁰)', '= 3⁷ − 3⁷', '= 0'] },
+    { id: 'n10', s: 'num', yr: '2019', code: 'PE3', topic: 'pe', sec: 3, fmt: 'nr', ask: 'Simplify, then evaluate', stem: '(3⁴ · 3³) − (3⁷ · 3⁰)', a: 0,
+      miss: [[2187, '3⁷ · 3⁰ is 3⁷ too'], [-2187, '3⁴ · 3³ is 3⁷']], cue: 'Add exponents when multiplying', steps: ['(3⁴ · 3³) − (3⁷ · 3⁰)', '= 3⁷ − 3⁷', '= 0'] },
     { id: 'n11', s: 'num', yr: '2013', code: 'SR2', topic: 'sr', sec: 2, fmt: 'mc', ask: 'How many?', story: true,
       stem: 'How many of these are between ' + B('7.8') + ' and ' + B('8.8') + '?<br><span class="mrow">√51, √55, √61, √66, √71, √77, √81, √88</span>',
       opts: ['2', '3', '4', '5'], a: 2, om: true, cue: 'Square 7.8 and 8.8 first', pic: 'between', vals: [51, 55, 61, 66, 71, 77, 81, 88], lo: 7.8, hi: 8.8 },
     { id: 'n12', s: 'num', yr: '2013', code: 'PE1', topic: 'pe', sec: 1, fmt: 'mc', ask: 'Which means the same?', stem: '7² + 7³',
-      opts: ['(7 + 7)²⁺³', '(7 + 7)²ˣ³', '(7 × 7) + (7 × 7 × 7)', '(7 + 7) × (7 + 7 + 7)'], a: 2, om: true, cue: 'Write each power out',
-      steps: ['7² = 7 × 7', '7³ = 7 × 7 × 7', '7² + 7³ = (7 × 7) + (7 × 7 × 7)'] },
+      opts: ['(7 + 7)²⁺³', '(7 + 7)²ˣ³', '(7 · 7) + (7 · 7 · 7)', '(7 + 7) · (7 + 7 + 7)'], a: 2, om: true, cue: 'Write each power out',
+      steps: ['7² = 7 · 7', '7³ = 7 · 7 · 7', '7² + 7³ = (7 · 7) + (7 · 7 · 7)'] },
     { id: 'n13', s: 'num', yr: '2013', code: 'PE5', topic: 'pe', sec: 5, fmt: 'nr', ask: 'Whole number x', stem: '(x³)² ÷ x⁴ = 144', pre: 'x =', a: 12,
       miss: [[72, 'x² = 144: take √'], [144, 'x² = 144: take √']], cue: 'Simplify the left side first', steps: ['(x³)² ÷ x⁴ = 144', 'x⁶ ÷ x⁴ = 144', 'x² = 144', 'x = 12'] },
     { id: 'n14', s: 'num', yr: '2013', code: 'PE1', topic: 'pe', sec: 1, fmt: 'mc', ask: 'Least to greatest', stem: 'Which list goes from least to greatest?', story: true,
@@ -51,13 +51,13 @@ const MODEL = (() => {
       stem: 'A phone plan is ' + B('$5.00') + ' a month, plus ' + B('$0.05') + ' a text and ' + B('$0.06') + ' a minute. Emily sends ' + B(33) + ' texts and talks ' + B(47) + ' minutes.',
       opts: ['$5.11', '$6.65', '$7.82', '$9.47'], a: 3, cues: ['Multiply each rate first', 'Add the minutes too', 'Add the texts too'], cue: 'fee + texts + minutes', pic: 'phone' },
     { id: 'n16', s: 'num', yr: '2015', code: 'PE1', topic: 'pe', sec: 1, fmt: 'mc', ask: 'Another way to write it', stem: '(2/3)⁴',
-      opts: ['(2 + 4)/(3 + 4)', '(2 × 4)/(3 × 4)', '(2 + 2 + 2 + 2)/(3 + 3 + 3 + 3)', '(2 × 2 × 2 × 2)/(3 × 3 × 3 × 3)'], a: 3, om: true,
-      cue: 'The exponent counts the factors', steps: ['(2/3)⁴ = 2/3 × 2/3 × 2/3 × 2/3', '= (2 × 2 × 2 × 2)/(3 × 3 × 3 × 3)'] },
+      opts: ['(2 + 4)/(3 + 4)', '(2 · 4)/(3 · 4)', '(2 + 2 + 2 + 2)/(3 + 3 + 3 + 3)', '(2 · 2 · 2 · 2)/(3 · 3 · 3 · 3)'], a: 3, om: true,
+      cue: 'The exponent counts the factors', steps: ['(2/3)⁴ = 2/3 · 2/3 · 2/3 · 2/3', '= (2 · 2 · 2 · 2)/(3 · 3 · 3 · 3)'] },
     { id: 'n17', s: 'num', yr: '2015', code: 'RN3', topic: 'rn', sec: 3, fmt: 'mc', ask: 'How far in all?', story: true,
       stem: 'Patrick bikes at ' + B('14.4 km/h') + ' for ' + B('¾ h') + ', then at ' + B('13.2 km/h') + ' for ' + B('⅓ h') + '.',
-      opts: ['15.2 km', '15.0 km', '14.7 km', '14.3 km'], a: 0, cue: 'speed × time for each part', pic: 'trip', sp: [14.4, 13.2], tt: ['¾ h', '⅓ h'], d: [10.8, 4.4], icon: '🚲' },
-    { id: 'n18', s: 'num', yr: '2015', code: 'RN5', topic: 'rn', sec: 5, fmt: 'mc', ask: 'Evaluate', stem: '6 − 1/4 ÷ 1/2 − 2³ × 0.75',
-      opts: ['−1/2', '−1/8', '1/8', '1/2'], a: 0, om: true, cue: '÷ and × before −', steps: ['6 − 1/4 ÷ 1/2 − 2³ × 0.75', '= 6 − 1/2 − 8 × 0.75', '= 6 − 1/2 − 6', '= −1/2'] },
+      opts: ['15.2 km', '15.0 km', '14.7 km', '14.3 km'], a: 0, cue: 'speed · time for each part', pic: 'trip', sp: [14.4, 13.2], tt: ['¾ h', '⅓ h'], d: [10.8, 4.4], icon: '🚲' },
+    { id: 'n18', s: 'num', yr: '2015', code: 'RN5', topic: 'rn', sec: 5, fmt: 'mc', ask: 'Evaluate', stem: '6 − 1/4 ÷ 1/2 − 2³ · 0.75',
+      opts: ['−1/2', '−1/8', '1/8', '1/2'], a: 0, om: true, cue: '÷ and × before −', steps: ['6 − 1/4 ÷ 1/2 − 2³ · 0.75', '= 6 − 1/2 − 8 · 0.75', '= 6 − 1/2 − 6', '= −1/2'] },
 
     /* Patterns and relations */
     { id: 'p1', s: 'pat', yr: '2019', code: 'LE2', topic: 'le', sec: 2, fmt: 'nr', ask: 'Solve', stem: 'x + 1 = 2x + 2', pre: 'x =', a: -1,
@@ -67,12 +67,12 @@ const MODEL = (() => {
     { id: 'p3', s: 'pat', yr: '2019', code: 'LE3', topic: 'le', sec: 3, fmt: 'nr', ask: 'Solve', stem: '2x = −4(1/4 − 3/4x) + 4', pre: 'x =', a: -3,
       miss: [[3, '−x = 3, so x = −3']], cue: '−4 times both terms', steps: ['2x = −4(1/4 − 3/4x) + 4', '2x = −1 + 3x + 4', '2x = 3x + 3', '−x = 3', 'x = −3'] },
     { id: 'p4', s: 'pat', yr: '2019', code: 'LE3', topic: 'le', sec: 3, fmt: 'nr', ask: 'Solve', stem: 'x/3 + 7 = −2', pre: 'x =', a: -27,
-      miss: [[15, '−2 − 7 = −9'], [-3, 'Multiply by 3, don’t divide'], [27, '−9 × 3 = −27']], cue: 'Subtract 7, then × 3', steps: ['x/3 + 7 = −2', 'x/3 = −9', 'x = −27'] },
+      miss: [[15, '−2 − 7 = −9'], [-3, 'Multiply by 3, don’t divide'], [27, '−9 · 3 = −27']], cue: 'Subtract 7, then × 3', steps: ['x/3 + 7 = −2', 'x/3 = −9', 'x = −27'] },
     { id: 'p5', s: 'pat', yr: '2019', code: 'LE4', topic: 'le', sec: 4, fmt: 'mc', ask: 'Solve', stem: '−3x + 7 > −17',
       opts: ['x < 8', 'x > 8', 'x < −8', 'x > −8'], a: 0, om: true, cues: [null, 'Dividing by −3 flips the sign', '−24 ÷ (−3) = 8', '−24 ÷ (−3) = 8'], cue: 'Dividing by −3 flips the sign', pic: 'ineq' },
     { id: 'p6', s: 'pat', yr: '2013', code: 'LR4', topic: 'lr', sec: 4, fmt: 'nr', ask: 'One-time fee', story: true,
       stem: 'A club charges a one-time fee plus ' + B('$15') + ' a month. The total is ' + B('$135') + ' after ' + B(4) + ' months, ' + B('$165') + ' after ' + B(6) + ', and ' + B('$255') + ' after ' + B(12) + '.',
-      pre: '$', a: 75, miss: [[135, 'That’s the 4-month total'], [60, 'That’s 4 months of $15'], [15, 'That’s the monthly rate']], cue: 'Total − months × $15', pic: 'member' },
+      pre: '$', a: 75, miss: [[135, 'That’s the 4-month total'], [60, 'That’s 4 months of $15'], [15, 'That’s the monthly rate']], cue: 'Total − months · $15', pic: 'member' },
     { id: 'p7', s: 'pat', yr: '2013', code: 'LE2', topic: 'le', sec: 2, fmt: 'mc', ask: 'Solve', stem: '2(x + 5) − 12 = 50',
       opts: ['24', '26', '32', '36'], a: 1, om: true, cue: 'Add 12, then ÷ 2', steps: ['2(x + 5) − 12 = 50', '2(x + 5) = 62', 'x + 5 = 31', 'x = 26'] },
     { id: 'p8', s: 'pat', yr: '2013', code: 'LE2', topic: 'le', sec: 2, fmt: 'mc', ask: 'Tara’s amount', story: true,
@@ -167,10 +167,10 @@ const MODEL = (() => {
   }
   function gBed() {
     const a = rnd(2, 8), b = rnd(2, 5), c = rnd(2, 4), d = rnd(2, 4), p = Math.pow(c, d), v = a + b * p;
-    const st = a + ' + ' + b + ' × ' + c + SUP(d);
+    const st = a + ' + ' + b + ' · ' + c + SUP(d);
     return { id: 'g:bed', s: 'num', code: 'RN5', topic: 'rn', sec: 5, fmt: 'nr', ask: 'Evaluate', stem: st, a: v,
-      miss: [[(a + b) * p, 'Multiply before you add'], [a + Math.pow(b * c, d), 'The exponent is on ' + c + ' only'], [a + b * c * d, c + SUP(d) + ' is not ' + c + ' × ' + d]], cue: 'Exponent, then ×, then +',
-      steps: [st, '= ' + a + ' + ' + b + ' × ' + p, '= ' + a + ' + ' + b * p, '= ' + v] };
+      miss: [[(a + b) * p, 'Multiply before you add'], [a + Math.pow(b * c, d), 'The exponent is on ' + c + ' only'], [a + b * c * d, c + SUP(d) + ' is not ' + c + ' · ' + d]], cue: 'Exponent, then ×, then +',
+      steps: [st, '= ' + a + ' + ' + b + ' · ' + p, '= ' + a + ' + ' + b * p, '= ' + v] };
   }
   function gSq() {
     for (;;) {
@@ -226,7 +226,7 @@ const MODEL = (() => {
     const w = rnd(4, 20), x = rnd(2, 15), P = 2 * (2 * w + x);
     return { id: 'g:garden', s: 'pat', code: 'LE2', topic: 'le', sec: 2, fmt: 'nr', ask: 'Width of the garden', story: true,
       stem: 'A rectangular garden has a perimeter of ' + B(P + ' m') + '. Its length is ' + B(x + ' m') + ' more than its width.',
-      a: w, unit: 'm', miss: [[w + x, 'That’s the length'], [r2((P - x) / 4), 'Two lengths: take off 2 × ' + x], [r2(P / 4), 'Take off the extra first'], [r2((P - x) / 2), 'Four sides, not two']],
+      a: w, unit: 'm', miss: [[w + x, 'That’s the length'], [r2((P - x) / 4), 'Two lengths: take off 2 · ' + x], [r2(P / 4), 'Take off the extra first'], [r2((P - x) / 2), 'Four sides, not two']],
       cue: '2 widths + 2 lengths = ' + P, pic: 'garden', w, x, P };
   }
   function gTix() {
@@ -245,7 +245,7 @@ const MODEL = (() => {
         : 'A round window has centre O. From C on the rim, A and B on the rim make ' + B('∠ACB = ' + ins + '°') + '.');
     return { id: 'g:insc', s: 'ss', code: 'CG3', topic: 'cg', sec: 3, fmt: 'nr', ask: mode === 'toIns' ? 'Find ∠ACB' : 'Find ∠AOB', story: true, stem: st,
       a: mode === 'toIns' ? ins : 2 * ins, unit: '°', miss: mode === 'toIns' ? [[4 * ins, 'Inscribed is half of central'], [2 * ins, 'Inscribed is half of central']] : [[ins / 2, 'Central is twice inscribed'], [ins, 'Central is twice inscribed']],
-      cue: 'Central = 2 × inscribed', pic: 'angles', ins, mode, ctx };
+      cue: 'Central = 2 · inscribed', pic: 'angles', ins, mode, ctx };
   }
   function gScale() {
     const sf = rnd(2, 5), o = rnd(10, 50), big = o * sf, mode = pick(['sf', 'orig']);

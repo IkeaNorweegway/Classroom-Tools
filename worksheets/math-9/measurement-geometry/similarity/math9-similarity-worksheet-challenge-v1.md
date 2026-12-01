@@ -69,7 +69,7 @@ Cross-multiply: ___ &nbsp;&nbsp; Solve: ___ &nbsp;&nbsp; x = ___
 
 **5.** Scale diagram design.
 
-You want to draw a scale diagram of a rectangular soccer field (100 m × 70 m) on a piece of paper that is 25 cm × 20 cm.
+You want to draw a scale diagram of a rectangular soccer field (100 m · 70 m) on a piece of paper that is 25 cm × 20 cm.
 
 (a) What is the largest scale you can use and still fit the field on the paper? (Consider both dimensions.)
 

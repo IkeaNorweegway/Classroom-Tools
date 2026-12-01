@@ -3,7 +3,7 @@ Grade 9 Mathematics
 
 Name: _____________________________ Date: _______________
 
-**Learning target:** I can explain — using at least two different methods — why 3⁴ means 3 × 3 × 3 × 3, and not 3 × 4.
+**Learning target:** I can explain — using at least two different methods — why 3⁴ means 3 · 3 · 3 · 3, and not 3 · 4.
 
 ---
 
@@ -16,7 +16,7 @@ What does your brain want to write for each of these?
 | Expression | My first instinct |
 |---|---|
 | 3 + 3 + 3 + 3 | |
-| 3 × 4 | |
+| 3 · 4 | |
 | 3⁴ | |
 
 Did you write 12 for 3⁴? Most people do at first, and it makes sense — the "4" looks like something you'd multiply by. The rest of this lesson explains exactly why that instinct is wrong, and gives you three different ways to see what exponents actually mean.
@@ -29,24 +29,24 @@ Here is something most people have never been shown directly:
 
 **Multiplication is shorthand for repeated addition.**
 
-3 × 4 means "add 3, four times":
-> 3 × 4 = 3 + 3 + 3 + 3 = 12
+3 · 4 means "add 3, four times":
+> 3 · 4 = 3 + 3 + 3 + 3 = 12
 
 **Exponentiation is shorthand for repeated multiplication.**
 
 3⁴ means "multiply 3, four times":
-> 3⁴ = 3 × 3 × 3 × 3 = 81
+> 3⁴ = 3 · 3 · 3 · 3 = 81
 
 Look at the staircase:
 
 | Level | Operation | Written | What it means |
 |---|---|---|---|
 | 1 | Repeated addition | 3 + 3 + 3 + 3 | Add 3, four times |
-| 2 (shorthand) | Multiplication | 3 × 4 | Shorthand for level 1 |
-| 3 | Repeated multiplication | 3 × 3 × 3 × 3 | Multiply 3, four times |
+| 2 (shorthand) | Multiplication | 3 · 4 | Shorthand for level 1 |
+| 3 | Repeated multiplication | 3 · 3 · 3 · 3 | Multiply 3, four times |
 | 4 (shorthand) | Exponentiation | 3⁴ | Shorthand for level 3 |
 
-**The key insight:** The 4 in both 3 × 4 and 3⁴ means the same thing — "four repetitions." What changes is *what you are repeating*. In 3 × 4 you repeat addition. In 3⁴ you repeat multiplication. Same count, different operation.
+**The key insight:** The 4 in both 3 · 4 and 3⁴ means the same thing — "four repetitions." What changes is *what you are repeating*. In 3 · 4 you repeat addition. In 3⁴ you repeat multiplication. Same count, different operation.
 
 ---
 
@@ -57,15 +57,15 @@ Look at the staircase:
 | Level | Written | What it means | Value |
 |---|---|---|---|
 | Repeated addition | 5 + 5 + 5 | Add 5, three times | ___ |
-| Multiplication shorthand | 5 × 3 | — | ___ |
-| Repeated multiplication | 5 × 5 × 5 | Multiply 5, three times | ___ |
+| Multiplication shorthand | 5 · 3 | — | ___ |
+| Repeated multiplication | 5 · 5 · 5 | Multiply 5, three times | ___ |
 | Exponentiation shorthand | 5³ | — | ___ |
 
 **2.** In the expression 2⁵, the 5 tells you the number of _______________. What is being repeated?
 
 _______________________________________________
 
-**3.** A student says: "3⁴ is the same as 3 × 4 because the 4 tells you to multiply by 4."
+**3.** A student says: "3⁴ is the same as 3 · 4 because the 4 tells you to multiply by 4."
 
 Using the staircase idea, explain in one sentence what is wrong with this.
 
@@ -88,10 +88,10 @@ This explanation gives you a reliable step-by-step procedure. Use it any time yo
 | Step | Running total | What happened |
 |---|---|---|
 | Start | 1 | Neutral starting point |
-| Apply ×3 once | 3 | This is 3¹ |
-| Apply ×3 again | 9 | This is 3² |
-| Apply ×3 again | 27 | This is 3³ |
-| Apply ×3 again | **81** | This is 3⁴ |
+| Apply ·3 once | 3 | This is 3¹ |
+| Apply ·3 again | 9 | This is 3² |
+| Apply ·3 again | 27 | This is 3³ |
+| Apply ·3 again | **81** | This is 3⁴ |
 
 **Why start at 1?** Because 1 is the identity element for multiplication — it doesn't change anything. Starting at 1 and multiplying zero times gives you 1. That is not a coincidence: it is why a⁰ = 1 for any nonzero base.
 
@@ -104,11 +104,11 @@ This explanation gives you a reliable step-by-step procedure. Use it any time yo
 | Step | Running total |
 |---|---|
 | Start | 1 |
-| Apply ×2 once | ___ |
-| Apply ×2 again | ___ |
-| Apply ×2 again | ___ |
-| Apply ×2 again | ___ |
-| Apply ×2 again | ___ |
+| Apply ·2 once | ___ |
+| Apply ·2 again | ___ |
+| Apply ·2 again | ___ |
+| Apply ·2 again | ___ |
+| Apply ·2 again | ___ |
 
 **2⁵ = ___**
 
@@ -117,9 +117,9 @@ This explanation gives you a reliable step-by-step procedure. Use it any time yo
 | Step | Running total |
 |---|---|
 | Start | 1 |
-| Apply ×(−3) once | ___ |
-| Apply ×(−3) again | ___ |
-| Apply ×(−3) again | ___ |
+| Apply ·(−3) once | ___ |
+| Apply ·(−3) again | ___ |
+| Apply ·(−3) again | ___ |
 
 **(−3)³ = ___** &nbsp; Sign: positive / negative (circle one)
 
@@ -160,7 +160,7 @@ A **factor** is a number being multiplied. When you see:
 | 3⁴ | Three, as a factor, four times | Three times four |
 | 2⁵ | Two, as a factor, five times | Two times five |
 
-**Why this matters for the error:** 3 × 4 = 12 uses three as an *addend* four times (3+3+3+3). But 3⁴ = 81 uses three as a *factor* four times (3·3·3·3). The 4 has the same meaning in both — but the question is: factor of what kind of operation?
+**Why this matters for the error:** 3 · 4 = 12 uses three as an *addend* four times (3+3+3+3). But 3⁴ = 81 uses three as a *factor* four times (3·3·3·3). The 4 has the same meaning in both — but the question is: factor of what kind of operation?
 
 ---
 
@@ -175,7 +175,7 @@ A **factor** is a number being multiplied. When you see:
 | 10⁵ | | |
 | n³ | | |
 
-**8.** A student writes: 7² = 7 × 2 = 14.
+**8.** A student writes: 7² = 7 · 2 = 14.
 
 What did they actually compute (in words)?
 
@@ -193,7 +193,7 @@ _______________________________________________
 
 Write the correct expanded form and evaluate:
 
-4³ = ___ × ___ × ___ = ___
+4³ = ___ · ___ · ___ = ___
 
 ---
 
@@ -274,7 +274,7 @@ _______________________________________________
 
 &nbsp;
 
-**2.** A student writes: "2⁵ = 10 because 2 × 5 = 10."
+**2.** A student writes: "2⁵ = 10 because 2 · 5 = 10."
 
 Write 2–3 sentences correcting this student. Use one of the three explanations from today.
 

@@ -67,9 +67,9 @@ Five periods is tight. The two points that run over are **Period 1** (Option 1 t
 
 | Card | Rider | Rides in a typical month |
 |---|---|---|
-| A | **Ava** takes the bus to school and back every school day, plus about 6 weekend trips. | 2 × 20 + 6 = **46** |
-| B | **Jordan** rides to school and back only on the 3 days a week they don't get a ride, about 4 weeks a month. | 2 × 3 × 4 = **24** |
-| C | **Sam** rides to school and back every school day, nothing else. | 2 × 20 = **40**, but only **30** in a month with a week off |
+| A | **Ava** takes the bus to school and back every school day, plus about 6 weekend trips. | 2 · 20 + 6 = **46** |
+| B | **Jordan** rides to school and back only on the 3 days a week they don't get a ride, about 4 weeks a month. | 2 · 3 · 4 = **24** |
+| C | **Sam** rides to school and back every school day, nothing else. | 2 · 20 = **40**, but only **30** in a month with a week off |
 
 ---
 
@@ -270,7 +270,7 @@ Each team's M2–M3 work posted on chart paper. Focus question for round 1: **"T
 
 ::: {.cue}
 [Cue]{.cue-label .beat-label}
-Two rounds × 8 min, each team visiting a different poster. Yellow sticky = round 1, pink = round 2. ★ Write: one sticky per round, plus a copy in your journal's "Feedback I gave" table.
+Two rounds · 8 min, each team visiting a different poster. Yellow sticky = round 1, pink = round 2. ★ Write: one sticky per round, plus a copy in your journal's "Feedback I gave" table.
 :::
 :::
 
@@ -354,7 +354,7 @@ Table: *n* = 0, 10, 20, 30, 40, 50 → 0, 26.50, 53.00, 79.50, 106.00, 132.50 vs
 (3 + 2*x*)(1.2 + 2*x*) = 3.6 + 6*x* + 2.4*x* + 4*x*² = 4*x*² + 8.4*x* + 3.6.
 Path area **A = 4x² + 8.4x** (the bed's 3.6 m² is subtracted).
 **Edging E = 2(3 + 2x) + 2(1.2 + 2x) = 8x + 8.4** (partial variation; slope 8 m of edging per metre of width; intercept 8.4 m = the bed's own perimeter).
-Check at *x* = 0.5: outer 4.0 × 2.2 = 8.8 − 3.6 = **5.2 m²** ✓, and 4(0.25) + 8.4(0.5) = 1 + 4.2 = 5.2 ✓. Edging 2(4.0) + 2(2.2) = **12.4 m** ✓.
+Check at *x* = 0.5: outer 4.0 · 2.2 = 8.8 − 3.6 = **5.2 m²** ✓, and 4(0.25) + 8.4(0.5) = 1 + 4.2 = 5.2 ✓. Edging 2(4.0) + 2(2.2) = **12.4 m** ✓.
 
 | *x* (m) | Path area (m²) | Stone cost | Edging (m) |
 |---|---|---|---|
@@ -370,8 +370,8 @@ Check at *x* = 0.5: outer 4.0 × 2.2 = 8.8 − 3.6 = **5.2 m²** ✓, and 4(0.25
 
 | Width | Stone, 12 beds | Edging, 12 beds | Total |
 |---|---|---|---|
-| 0.56 m | $3575.04 | 12.88 m × $5 × 12 = $772.80 | **$4347.84** |
-| 0.65 m | $4290.00 | 13.6 m × $5 × 12 = $816.00 | **$5106.00** |
+| 0.56 m | $3575.04 | 12.88 m · $5 · 12 = $772.80 | **$4347.84** |
+| 0.65 m | $4290.00 | 13.6 m · $5 · 12 = $816.00 | **$5106.00** |
 
 **Doubling?** *x* = 0.5 → 5.2 m²; *x* = 1.0 → 12.4 m². That's **more than double**, because of the four corner squares (the 4*x*² term). Only the edging line grows at a steady rate.
 
@@ -382,7 +382,7 @@ Check at *x* = 0.5: outer 4.0 × 2.2 = 8.8 − 3.6 = **5.2 m²** ✓, and 4(0.25
 
 ## Assessment
 
-- **Rubric** (in the brief): 4 criteria × 3 = 12. Criteria 1, 2 and 4 are marked from the Recorder's journal and the final product, and every team member gets the same mark. Criterion 3 is marked from **each student's** blue *On your own* box (M2) and reflection question 2 (M5). That's the individual mark, and it stops students coasting on the team.
+- **Rubric** (in the brief): 4 criteria · 3 = 12. Criteria 1, 2 and 4 are marked from the Recorder's journal and the final product, and every team member gets the same mark. Criterion 3 is marked from **each student's** blue *On your own* box (M2) and reflection question 2 (M5). That's the individual mark, and it stops students coasting on the team.
 - **Outcome codes** are local: Math 9 has no official codes in the course context. They follow the notes package sections. LR1–LR4 are Linear Relations Sections 1–4, LE1–LE5 are Linear Equations Sections 1–5, and PO1–PO6 are Polynomials Sections 1–6. Same pattern as RN1–RN5 on the Rational Numbers test.
 - **The project doesn't replace the strand test.** The test checks individual knowledge. The project checks application and explanation.
 - **Returning work:** hand it back with a comment on each criterion. Students write one paragraph in class (10 min, not homework): (1) What did I misunderstand or leave incomplete? (2) What would I change if I could redo it?

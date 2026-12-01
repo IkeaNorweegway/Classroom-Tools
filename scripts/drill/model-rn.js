@@ -70,13 +70,13 @@ const MODEL = (() => {
   function genCmp3() {
     const wantEq = chance(1 / 6);
     for (;;) {
-      const op = pick(['+', '−', '×']), fracHalf = op === '×' && chance(.5);
+      const op = pick(['+', '−', '·']), fracHalf = op === '·' && chance(.5);
       let fd, fn;
       if (fracHalf) { fd = 2; fn = chance(.5) ? 1 : -1; }
       else { fd = pick([2, 4, 5, 10]); fn = nz(-(fd - 1), fd - 1); if (gcd(Math.abs(fn), fd) !== 1) continue; }
       const fv = q(fn, fd);
       let dv = pick(DECV); if (chance(.5)) dv = neg(dv);
-      if (op === '×' && !fracHalf) dv = chance(.5) ? q(1, 2) : q(-1, 2);
+      if (op === '·' && !fracHalf) dv = chance(.5) ? q(1, 2) : q(-1, 2);
       const swap = chance(.5), x = swap ? dv : fv, y = swap ? fv : dv;
       const fx = swap ? 'dec' : 'frac', fy = swap ? 'frac' : 'dec';
       const b = op === '+' ? add(x, y) : op === '−' ? sub(x, y) : mul(x, y);
@@ -339,7 +339,7 @@ const MODEL = (() => {
     }
     const { x, y } = it;
     if (eq(g, neg(it.v))) return { code: 'sign', cue: val(it.v) > 0 ? 'Same signs: positive' : 'Different signs: negative' };
-    if (eq(g, q(x.n * y.d, x.d * y.n)) || eq(g, neg(q(x.n * y.d, x.d * y.n)))) return { code: 'cross', cue: 'Top × top, bottom × bottom' };
+    if (eq(g, q(x.n * y.d, x.d * y.n)) || eq(g, neg(q(x.n * y.d, x.d * y.n)))) return { code: 'cross', cue: 'Top · top, bottom · bottom' };
     if (eq(g, add(x, y)) || eq(g, q(x.n + y.n, x.d + y.d))) return { code: 'added', cue: 'Multiply, don’t add' };
     return { code: 'other', cue: 'Multiply across, then the sign' };
   }
@@ -423,7 +423,7 @@ const MODEL = (() => {
     return { code: 'other', cue: 'Multiply by the reciprocal' };
   }
 
-  /* RN4 bigger or smaller? n ÷ f or n × f */
+  /* RN4 bigger or smaller? n ÷ f or n · f */
   function genBig(n, lv = 2) {
     if (lv === 1) return genBig1();
     if (lv === 3) return genBig3();
@@ -431,14 +431,14 @@ const MODEL = (() => {
   }
   function genBig2() {
     for (;;) {
-      const n = rnd(2, 12), op = pick(['÷', '÷', '×']), small = chance(.65);
+      const n = rnd(2, 12), op = pick(['÷', '÷', '·']), small = chance(.65);
       const d = rnd(2, 6), p = small ? rnd(1, d - 1) : rnd(d + 1, 2 * d); if (gcd(p, d) !== 1) continue;
       const f = q(p, d), v = op === '÷' ? div(n, f) : mul(n, f);
       return { n, op, f, v, ans: val(v) > n ? 'bigger' : 'smaller' };
     }
   }
   function genBig1() {
-    const n = rnd(2, 12), op = chance(.5) ? '÷' : '×';
+    const n = rnd(2, 12), op = chance(.5) ? '÷' : '·';
     const f = chance(.5) ? q(1, rnd(2, 6)) : q(rnd(2, 5));
     const v = op === '÷' ? div(n, f) : mul(n, f);
     return { n, op, f, v, ans: val(v) > n ? 'bigger' : 'smaller' };
@@ -448,7 +448,7 @@ const MODEL = (() => {
     for (;;) {
       const n = pick([12, 24, 36]);
       const f = pick(BIGSET); let g = pick(BIGSET); if (eq(f, g)) continue;
-      const op1 = pick(['÷', '×']), op2 = pick(['÷', '×']);
+      const op1 = pick(['÷', '·']), op2 = pick(['÷', '·']);
       const v1 = op1 === '÷' ? div(n, f) : mul(n, f);
       const v = op2 === '÷' ? div(v1, g) : mul(v1, g);
       if (v.d !== 1) continue;
@@ -461,7 +461,7 @@ const MODEL = (() => {
     if (r.v === it.ans) return { ok: true };
     if (it.form) return { code: 'other', cue: 'Work left to right, then compare' };
     const lt1 = val(it.f) < 1;
-    return { code: 'pick', cue: it.op === '÷' ? (lt1 ? '÷ by less than 1: more fit' : '÷ by more than 1: fewer fit') : (lt1 ? '× by less than 1: a part' : '× by more than 1: more') };
+    return { code: 'pick', cue: it.op === '÷' ? (lt1 ? '÷ by less than 1: more fit' : '÷ by more than 1: fewer fit') : (lt1 ? '· by less than 1: a part' : '· by more than 1: more') };
   }
 
   /* RN5 order of operations: pick the first step */
@@ -469,18 +469,18 @@ const MODEL = (() => {
   const N = v => ({ t: 'n', v: of(v) }), O = o => ({ t: 'op', o }), LP = { t: '(' }, RP = { t: ')' }, SQ = { t: '^' };
   function operand() { return chance(.75) ? q(nz(-9, 9)) : pick([q(1, 2), q(-1, 2), q(3, 2), q(1, 4), q(-3, 4)]); }
   const TEMPL = [
-    () => [N(operand()), O('+'), N(operand()), O('×'), N(operand())],
-    () => [LP, N(operand()), O('+'), N(operand()), RP, O('×'), N(operand())],
+    () => [N(operand()), O('+'), N(operand()), O('·'), N(operand())],
+    () => [LP, N(operand()), O('+'), N(operand()), RP, O('·'), N(operand())],
     () => [N(operand()), O('−'), N(operand()), O('÷'), N(q(pick([2, -2, 4])))],
-    () => [N(operand()), O('÷'), N(q(pick([2, -2, 3]))), O('×'), N(operand())],
+    () => [N(operand()), O('÷'), N(q(pick([2, -2, 3]))), O('·'), N(operand())],
     () => [N(operand()), O('−'), N(operand()), O('+'), N(operand())],
-    () => [N(operand()), O('×'), LP, N(operand()), O('−'), N(operand()), RP],
+    () => [N(operand()), O('·'), LP, N(operand()), O('−'), N(operand()), RP],
     () => [N(operand()), O('+'), N(q(nz(-5, 5))), SQ],
-    () => [N(operand()), O('×'), N(q(nz(-4, 4))), SQ, O('−'), N(operand())],
-    () => [N(operand()), O('+'), N(operand()), O('×'), N(operand()), O('−'), N(operand())],
-    () => [N(operand()), O('×'), N(operand()), O('−'), N(operand()), O('÷'), N(q(pick([2, -2])))]
+    () => [N(operand()), O('·'), N(q(nz(-4, 4))), SQ, O('−'), N(operand())],
+    () => [N(operand()), O('+'), N(operand()), O('·'), N(operand()), O('−'), N(operand())],
+    () => [N(operand()), O('·'), N(operand()), O('−'), N(operand()), O('÷'), N(q(pick([2, -2])))]
   ];
-  const RANK = { '^': 3, '×': 2, '÷': 2, '+': 1, '−': 1 };
+  const RANK = { '^': 3, '·': 2, '÷': 2, '+': 1, '−': 1 };
   function firstOp(ts) {
     let s = 0, e = ts.length - 1;
     for (let i = 0; i < ts.length; i++) if (ts[i].t === '(') { let j = i + 1; while (ts[j].t !== ')' && ts[j].t !== '(') j++; if (ts[j].t === ')') { s = i + 1; e = j - 1; break; } }
@@ -492,7 +492,7 @@ const MODEL = (() => {
     const t = ts[i]; let out;
     if (t.t === '^') { const v = ts[i - 1].v; out = ts.slice(0, i - 1).concat([N(mul(v, v))], ts.slice(i + 1)); }
     else {
-      const a = ts[i - 1].v, b = ts[i + 1].v, v = t.o === '+' ? add(a, b) : t.o === '−' ? sub(a, b) : t.o === '×' ? mul(a, b) : div(a, b);
+      const a = ts[i - 1].v, b = ts[i + 1].v, v = t.o === '+' ? add(a, b) : t.o === '−' ? sub(a, b) : t.o === '·' ? mul(a, b) : div(a, b);
       out = ts.slice(0, i - 1).concat([N(v)], ts.slice(i + 2));
     }
     // drop brackets around a single number
@@ -501,11 +501,11 @@ const MODEL = (() => {
   }
   const W = () => q(nz(-9, 9));
   const TEMPL1 = [
-    () => [N(W()), O('+'), N(W()), O('×'), N(W())],
+    () => [N(W()), O('+'), N(W()), O('·'), N(W())],
     () => { for (;;) { const a = W(), b = W(), c = W(); if (c.n !== 0 && b.n % c.n === 0) return [N(a), O('−'), N(b), O('÷'), N(c)]; } },
-    () => [LP, N(W()), O('+'), N(W()), RP, O('×'), N(W())],
+    () => [LP, N(W()), O('+'), N(W()), RP, O('·'), N(W())],
     () => [N(W()), O('−'), N(W()), O('+'), N(W())],
-    () => { for (;;) { const a = W(), b = W(), c = W(); if (b.n !== 0 && a.n % b.n === 0) return [N(a), O('÷'), N(b), O('×'), N(c)]; } }
+    () => { for (;;) { const a = W(), b = W(), c = W(); if (b.n !== 0 && a.n % b.n === 0) return [N(a), O('÷'), N(b), O('·'), N(c)]; } }
   ];
   function sim(ts, maxAbs) {
     const steps = [ts]; let cur = ts;
@@ -534,17 +534,17 @@ const MODEL = (() => {
   }
   const LONG = [
     () => { const [a, b, c, d] = longOps(); return [N(a), O('−'), LP, N(b), O('+'), N(c), RP, SQ, O('÷'), N(d)]; },
-    () => { const [a, b, c, d] = longOps(); return [N(a), O('×'), LP, N(b), O('−'), N(c), RP, O('+'), N(d), SQ]; },
-    () => { const [a, b, c, d] = longOps(); return [N(a), O('+'), N(b), SQ, O('×'), LP, N(c), O('−'), N(d), RP]; },
+    () => { const [a, b, c, d] = longOps(); return [N(a), O('·'), LP, N(b), O('−'), N(c), RP, O('+'), N(d), SQ]; },
+    () => { const [a, b, c, d] = longOps(); return [N(a), O('+'), N(b), SQ, O('·'), LP, N(c), O('−'), N(d), RP]; },
     () => { const [a, b, c, d] = longOps(); return [LP, N(a), O('−'), N(b), RP, O('÷'), N(c), O('+'), N(d), SQ]; },
-    () => { const [a, b, c, d] = longOps(); return [N(a), O('−'), N(b), O('×'), LP, N(c), O('+'), N(d), RP, SQ]; },
-    () => { const [a, b, c, d] = longOps(); return [N(a), O('÷'), LP, N(b), O('−'), N(c), RP, O('×'), N(d), SQ]; }
+    () => { const [a, b, c, d] = longOps(); return [N(a), O('−'), N(b), O('·'), LP, N(c), O('+'), N(d), RP, SQ]; },
+    () => { const [a, b, c, d] = longOps(); return [N(a), O('÷'), LP, N(b), O('−'), N(c), RP, O('·'), N(d), SQ]; }
   ];
   function bracketsOk(ts) {
     for (let i = 0; i < ts.length; i++) if (ts[i].t === '(') {
       let j = i + 1; while (ts[j].t !== ')') j++;
       let v = ts[i + 1].v;
-      for (let k = i + 2; k < j; k += 2) v = ts[k].o === '+' ? add(v, ts[k + 1].v) : ts[k].o === '−' ? sub(v, ts[k + 1].v) : ts[k].o === '×' ? mul(v, ts[k + 1].v) : div(v, ts[k + 1].v);
+      for (let k = i + 2; k < j; k += 2) v = ts[k].o === '+' ? add(v, ts[k + 1].v) : ts[k].o === '−' ? sub(v, ts[k + 1].v) : ts[k].o === '·' ? mul(v, ts[k + 1].v) : div(v, ts[k + 1].v);
       if (val(v) === 0) return false;
     }
     return true;

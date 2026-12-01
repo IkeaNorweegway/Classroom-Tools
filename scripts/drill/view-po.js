@@ -305,7 +305,7 @@ const T_SUB = {
   }
 };
 
-/* PO5 monomial × polynomial, PO6 binomial × binomial (area model) */
+/* PO5 monomial · polynomial, PO6 binomial · binomial (area model) */
 function monoTwoParts(it) {
   const m1 = it.m[0], m2 = it.m[1], P1 = it.P[0], P2 = it.P[1];
   const sgn = (it.op === '+' ? 1 : -1) * m2.c, m2d = { c: Math.abs(m2.c), e: m2.e };
@@ -334,7 +334,7 @@ function drawMonoCut(A, it, V) {
   }
 }
 const T_MONO = {
-  id: 'mono', code: 'PO5', name: 'Monomial ×', sec: 5, q: it => it.form === 'cut' ? 'Area left' : it.form === 'two' ? 'Expand and simplify' : 'Multiply', kind: 'slots',
+  id: 'mono', code: 'PO5', name: 'Monomial ·', sec: 5, q: it => it.form === 'cut' ? 'Area left' : it.form === 'two' ? 'Expand and simplify' : 'Multiply', kind: 'slots',
   gen: MODEL.genMono, typeOf: it => it.form || "e" + it.m.e + (it.m.c < 0 ? "-" : "+"),
   prompt: it => it.form === 'two' ? rowHTML(monoTwoParts(it)) : it.form === 'cut' ? '' : mathHTML(termStr(it.m, true)) + '(' + mathHTML(polyStr(it.P)) + ')',
   slots: () => [{ k: 'c3', label: 'x cubed coefficient', narrow: true }, 'x³ +', { k: 'c2', label: 'x squared coefficient', narrow: true }, 'x² +', { k: 'c1', label: 'x coefficient', narrow: true }, 'x +', { k: 'c0', label: 'constant', narrow: true }],
@@ -372,7 +372,7 @@ function drawBinLess(A, it, V) {
   ], V);
 }
 const T_BIN = {
-  id: 'bin', code: 'PO6', name: 'Binomial ×', sec: 6, q: it => it.form === 'less' ? 'Expand and simplify' : 'Multiply', kind: 'slots',
+  id: 'bin', code: 'PO6', name: 'Binomial ·', sec: 6, q: it => it.form === 'less' ? 'Expand and simplify' : 'Multiply', kind: 'slots',
   gen: MODEL.genBin, typeOf: it => it.form || ((it.p * it.s > 1 ? "coef" : "plain") + (it.a < 0 || it.b < 0 ? "-" : "+")),
   prompt: it => it.form === 'sq' ? '(' + mathHTML(termStr({ c: it.p, e: 1 }, true) + ' ' + termStr({ c: it.a, e: 0 }, false)) + ')<sup>2</sup>' : it.form === 'mult' ? rowHTML(binMultParts(it)) : it.form === 'less' ? rowHTML(binLessParts(it)) : '(' + mathHTML(termStr({ c: it.p, e: 1 }, true) + ' ' + termStr({ c: it.a, e: 0 }, false)) + ')(' + mathHTML(termStr({ c: it.s, e: 1 }, true) + ' ' + termStr({ c: it.b, e: 0 }, false)) + ')',
   slots: stdSlots, check: MODEL.checkBin, answer: it => MODEL.toResp(it.r),

@@ -44,8 +44,8 @@ const T_PROP = {
     cell(200, 150, String(it.a), C.blue); cell(200, 270, String(it.b), C.gold); cell(440, 150, top2, it.form === 'num' ? C.yellow : C.blue); cell(440, 270, bot2, it.form === 'num' ? C.gold : C.yellow);
     if (!hint) return;
     const known = it.form === 'num' ? 270 : 150, other = it.form === 'num' ? 150 : 270;
-    [known, other].forEach((y, i) => { if (i && !done(V)) return; A.el('path', { d: 'M256 ' + y + 'H382', stroke: C.green, 'stroke-width': 2.5, 'marker-end': 'url(#aN)', class: 'fade' }, A.svg); lab(A, 320, y - 16, '× ' + F(k), C.green, { class: 'fade' }); });
-    if (!done(V)) lab(A, 320, other - 16, '× same', C.muted, { class: 'fade' });
+    [known, other].forEach((y, i) => { if (i && !done(V)) return; A.el('path', { d: 'M256 ' + y + 'H382', stroke: C.green, 'stroke-width': 2.5, 'marker-end': 'url(#aN)', class: 'fade' }, A.svg); lab(A, 320, y - 16, '· ' + F(k), C.green, { class: 'fade' }); });
+    if (!done(V)) lab(A, 320, other - 16, '· same', C.muted, { class: 'fade' });
   }
 };
 
@@ -60,8 +60,8 @@ const T_SCALE = {
     lab(A, 60 + w1 / 2, y + 26, it.form === 'orig' && !done(V) ? '?' : String(it.o), C.muted); lab(A, 340 + w2 / 2, y + 26, it.form === 'img' && !done(V) ? '?' : F(it.i), C.blue);
     lab(A, 60 + w1 / 2, 340, 'original', C.muted, { 'font-size': 16 }); lab(A, 340 + w2 / 2, 340, 'image', C.blue, { 'font-size': 16 });
     A.el('path', { d: 'M' + (60 + w1 / 2) + ' 80Q320 56 ' + (340 + w2 / 2) + ' 80', stroke: C.gold, 'stroke-width': 2.5, fill: 'none', 'marker-end': 'url(#aG)' }, A.svg);
-    lab(A, 320, 34, '× ' + (it.form === 'k' && !done(V) ? 'k' : F(it.k)), C.gold, { 'font-size': 24 });
-    if (V.phase !== 'ask') lab(A, 320, 390, 'image = k × original', C.muted, { class: 'fade' });
+    lab(A, 320, 34, '· ' + (it.form === 'k' && !done(V) ? 'k' : F(it.k)), C.gold, { 'font-size': 24 });
+    if (V.phase !== 'ask') lab(A, 320, 390, 'image = k · original', C.muted, { class: 'fade' });
   }
 };
 
@@ -156,7 +156,7 @@ const T_MAP = {
     A.el('line', { x1: 80, x2: 80 + 4 * cm, y1: 262, y2: 262, stroke: C.text, 'stroke-width': 2 }, A.svg); lab(A, 80 + 2 * cm, 240, '0 – 4 cm', C.muted, { 'font-size': 14 });
     if (V.phase === 'ask') return;
     A.tx(A.svg, 320, 320, '1 cm on the map = ' + it.n.toLocaleString('en-CA') + ' cm = ' + F(it.n / 100) + ' m', { fill: C.muted, 'font-size': 20, class: 'fade' });
-    if (done(V)) A.tx(A.svg, 320, 362, it.m + ' × ' + F(it.n / 100) + ' = ' + F(it.v) + ' m', { fill: C.green, 'font-size': 24, class: 'fade' });
+    if (done(V)) A.tx(A.svg, 320, 362, it.m + ' · ' + F(it.n / 100) + ' = ' + F(it.v) + ' m', { fill: C.green, 'font-size': 24, class: 'fade' });
   }
 };
 

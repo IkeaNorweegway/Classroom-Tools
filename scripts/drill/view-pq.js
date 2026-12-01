@@ -94,7 +94,7 @@ PICS.order4 = (A, it, V) => {
     if (after(V)) mlab(A, x, 150, '= ' + String(v).replace('-', '−'), v < 0 && s[0] === '−' ? C.yellow : C.muted, fade(i, { 'font-size': 20 }));
     if (done(V)) { A.el('path', { d: 'M' + x + ' 166 L' + X(v) + ' 278', stroke: C.blue, 'stroke-width': 1.5, 'stroke-dasharray': '4 4', fill: 'none' }, A.svg); dot(A, X(v), 290, 8, C.green, fade(i)); }
   });
-  if (V.phase === 'wrong') mlab(A, 320, 370, '−2² = −(2 × 2) = −4', C.yellow, { 'font-size': 20 });
+  if (V.phase === 'wrong') mlab(A, 320, 370, '−2² = −(2 · 2) = −4', C.yellow, { 'font-size': 20 });
   if (done(V)) lab(A, 320, 370, 'least → greatest: −2², −1², (−1)², (−2)²', C.green, { 'font-size': 18 });
 };
 PICS.ineq = (A, it, V) => {
@@ -115,14 +115,14 @@ PICS.trip = (A, it, V) => {
     const m = (a + b) / 2;
     lab(A, m, y - 30, it.sp[i] + ' km/h', cols[i], { 'font-size': 19 });
     lab(A, m, y + 32, it.tt[i], C.text, { 'font-size': 20 });
-    if (after(V)) lab(A, m, y + 66, done(V) ? it.sp[i] + ' × ' + it.tt[i].replace(' h', '') + ' = ' + it.d[i] + ' km' : 'speed × time', done(V) ? cols[i] : C.muted, fade(i, { 'font-size': 18 }));
+    if (after(V)) lab(A, m, y + 66, done(V) ? it.sp[i] + ' · ' + it.tt[i].replace(' h', '') + ' = ' + it.d[i] + ' km' : 'speed · time', done(V) ? cols[i] : C.muted, fade(i, { 'font-size': 18 }));
   });
   dot(A, x0, y, 9, C.text); line(A, x0 + W, y - 40, x0 + W, y + 10, C.text, 3);
   A.el('path', { d: 'M' + (x0 + W) + ' ' + (y - 40) + 'h26l-8 9l8 9h-26', fill: C.green }, A.svg);
   if (done(V)) brace(A, x0, x0 + W, y + 100, it.d[0] + ' + ' + it.d[1] + ' = ' + (it.d[0] + it.d[1]).toFixed(1) + ' km', C.green);
 };
 PICS.phone = (A, it, V) => {
-  const segs = [['fee', '$5.00', 5, C.teal, ''], ['33 texts', '× $0.05', 1.65, C.gold, '$1.65'], ['47 minutes', '× $0.06', 2.82, C.blue, '$2.82']];
+  const segs = [['fee', '$5.00', 5, C.teal, ''], ['33 texts', '· $0.05', 1.65, C.gold, '$1.65'], ['47 minutes', '· $0.06', 2.82, C.blue, '$2.82']];
   const x0 = 60, W = 520, y = 150, h = 84, ws = [190, 160, 170];
   emo(A, 40, 60, '📱', 38);
   let x = x0;
@@ -175,7 +175,7 @@ PICS.dale = (A, it, V) => {
   emo(A, (x0 + cx) / 2, y + h + 34, '🚗', 26);
   if (!done(V)) {
     A.el('rect', { x: cx, y, width: x0 + W - cx, height: h, rx: 6, fill: C.green, 'fill-opacity': .08, stroke: C.green, 'stroke-width': 2, 'stroke-dasharray': '6 5' }, A.svg);
-    lab(A, (cx + x0 + W) / 2, y + h / 2, after(V) ? '$180 − $45 = $135' : 'lawns × $9', after(V) ? C.yellow : C.green, { 'font-size': 19 });
+    lab(A, (cx + x0 + W) / 2, y + h / 2, after(V) ? '$180 − $45 = $135' : 'lawns · $9', after(V) ? C.yellow : C.green, { 'font-size': 19 });
   } else {
     for (let i = 0; i < 15; i++) A.el('rect', { x: cx + i * 9 * px + 1, y, width: 9 * px - 2, height: h, rx: 3, fill: C.green, 'fill-opacity': i % 2 ? .42 : .26, stroke: C.green, 'stroke-width': 1.5, class: 'fade', style: 'animation-delay:' + i * 40 + 'ms' }, A.svg);
     brace(A, cx, x0 + W, y + h + 16, '$135 ÷ $9 = 15 lawns', C.green);
@@ -186,9 +186,9 @@ PICS.tix = (A, it, V) => {
   const x0 = 60, W = 520, y = 170, h = 70, aw = Math.max(150, Math.min(300, W * it.ap * it.ad / it.T)), sx = x0 + aw, ad = it.ap * it.ad, rest = it.T - ad;
   emo(A, 44, 66, '🎭', 34);
   brace(A, x0, x0 + W, y - 14, '$' + it.T + ' in all', C.text, true);
-  box(A, x0, y, aw, h, C.teal); lab(A, x0 + aw / 2, y + 24, it.ad + ' adults', C.teal, { 'font-size': 16 }); lab(A, x0 + aw / 2, y + 48, '× $' + it.ap, C.text, { 'font-size': 18 });
+  box(A, x0, y, aw, h, C.teal); lab(A, x0 + aw / 2, y + 24, it.ad + ' adults', C.teal, { 'font-size': 16 }); lab(A, x0 + aw / 2, y + 48, '· $' + it.ap, C.text, { 'font-size': 18 });
   box(A, sx, y, x0 + W - sx, h, C.gold, done(V) ? {} : { 'stroke-dasharray': '6 5' });
-  lab(A, (sx + x0 + W) / 2, y + 24, (done(V) ? it.st : '?') + ' students', C.gold, { 'font-size': 16 }); lab(A, (sx + x0 + W) / 2, y + 48, '× $' + it.sp, C.text, { 'font-size': 18 });
+  lab(A, (sx + x0 + W) / 2, y + 24, (done(V) ? it.st : '?') + ' students', C.gold, { 'font-size': 16 }); lab(A, (sx + x0 + W) / 2, y + 48, '· $' + it.sp, C.text, { 'font-size': 18 });
   if (after(V)) { lab(A, x0 + aw / 2, y + h + 30, '= $' + ad, C.teal, fade(0, { 'font-size': 18 })); lab(A, (sx + x0 + W) / 2, y + h + 30, '$' + it.T + ' − $' + ad + ' = $' + rest, C.yellow, fade(1, { 'font-size': 18 })); }
   if (done(V)) lab(A, 320, y + h + 90, '$' + rest + ' ÷ $' + it.sp + ' = ' + it.st + ' student tickets', C.green, fade(2, { 'font-size': 20 }));
 };
@@ -201,7 +201,7 @@ PICS.plans2 = (A, it, V) => {
     box(A, x0, y, dx - x0, h, C.teal); lab(A, (x0 + dx) / 2, y + h / 2, '$' + down, C.text, { 'font-size': 16 });
     if (!done(V)) {
       A.el('rect', { x: dx, y, width: x0 + W - dx, height: h, rx: 6, fill: C.gold, 'fill-opacity': .08, stroke: C.gold, 'stroke-width': 2, 'stroke-dasharray': '6 5' }, A.svg);
-      lab(A, (dx + x0 + W) / 2, y + h / 2, '? × $' + r, C.gold, { 'font-size': 18 });
+      lab(A, (dx + x0 + W) / 2, y + h / 2, '? · $' + r, C.gold, { 'font-size': 18 });
       if (after(V)) lab(A, (dx + x0 + W) / 2, y + h + 26, '$' + (750 - down) + ' ÷ $' + r, C.yellow, fade(i, { 'font-size': 18 }));
     } else {
       for (let k = 0; k < n; k++) A.el('rect', { x: dx + k * r * px + 1, y, width: r * px - 2, height: h, rx: 3, fill: C.gold, 'fill-opacity': k % 2 ? .42 : .26, stroke: C.gold, 'stroke-width': 1.2, class: 'fade', style: 'animation-delay:' + k * 30 + 'ms' }, A.svg);
@@ -252,7 +252,7 @@ PICS.member = (A, it, V) => {
   if (done(V)) {
     dot(A, P.X(0), P.Y(75), 9, C.green, { filter: 'url(#glow)' });
     lab(A, P.X(0) + 16, P.Y(75) + 2, '$75 at 0 months: the fee', C.green, { 'font-size': 16, 'text-anchor': 'start' });
-    lab(A, P.X(8), P.Y(260), '135 − 4 × 15 = 75', C.green, fade(1, { 'font-size': 18 }));
+    lab(A, P.X(8), P.Y(260), '135 − 4 · 15 = 75', C.green, fade(1, { 'font-size': 18 }));
   }
 };
 PICS.lines = (A, it, V) => {
@@ -285,7 +285,7 @@ PICS.garden = (A, it, V) => {
 /* ---------- algebra: whose step is wrong ---------- */
 PICS.error = (A, it, V) => {
   mlab(A, 320, 48, '3(x² + 4x − 1) − (2x + 5)', C.text, { 'font-size': 24 });
-  const cols = [['Robert', ['3x² + 12x − 3', '3x² + 10x + 2'], 1, '−5, not +5'], ['Jacob', ['3x² + 12x − 1', '3x² + 10x − 6'], 0, '3 × (−1) = −3']];
+  const cols = [['Robert', ['3x² + 12x − 3', '3x² + 10x + 2'], 1, '−5, not +5'], ['Jacob', ['3x² + 12x − 1', '3x² + 10x − 6'], 0, '3 · (−1) = −3']];
   cols.forEach(([nm, st, bad, why], c) => {
     const x = 170 + c * 300;
     lab(A, x, 102, nm, C.blue, { 'font-size': 18 });
@@ -312,7 +312,7 @@ PICS.rug = (A, it, V) => {
   lab(A, rx + side / 2, ry + side / 2, it.p + '%', C.yellow, { 'font-size': 18 });
   lab(A, rx + side / 2, y0 + h + 22, done(V) ? it.side + ' m' : '?', done(V) ? C.green : C.yellow, { 'font-size': 20 });
   if (!after(V)) return;
-  panel(A, 530, 120, [['room: ' + it.L + ' × ' + it.W + ' = ' + it.L * it.W, C.blue], [it.p + '% of ' + it.L * it.W + ' = ' + it.area, C.yellow], done(V) ? ['√' + it.area + ' = ' + it.side + ' m', C.green] : null], 52, 20);
+  panel(A, 530, 120, [['room: ' + it.L + ' · ' + it.W + ' = ' + it.L * it.W, C.blue], [it.p + '% of ' + it.L * it.W + ' = ' + it.area, C.yellow], done(V) ? ['√' + it.area + ' = ' + it.side + ' m', C.green] : null], 52, 20);
 };
 // Unit cubes seen from the front-right and above. Not true isometric: looking straight down a cube's
 // diagonal stacks the cross's front arms over its back arms and it reads as a hexagon. Faces that touch another cube are not drawn.
@@ -334,7 +334,7 @@ PICS.cubes = (A, it, V) => {
   });
   const L = [['7 cubes, ' + (it.shape === 'cross' ? '56 cm³ in all' : '8 cm³ each'), C.text]];
   if (after(V)) L.push(['one cube: 8 cm³', C.muted], ['edge 2 cm, face 4 cm²', C.yellow]);
-  if (done(V)) L.push(['7 × 6 = 42 faces', C.muted], ['6 joins hide 12', C.muted], ['30 faces × 4 = 120 cm²', C.green]);
+  if (done(V)) L.push(['7 · 6 = 42 faces', C.muted], ['6 joins hide 12', C.muted], ['30 faces · 4 = 120 cm²', C.green]);
   panel(A, 520, 70, L, 46, 18);
 };
 PICS.angles = (A, it, V) => {
@@ -351,9 +351,9 @@ PICS.angles = (A, it, V) => {
   lab(A, Cp.x, Cp.y + 70, done(V) || knowI ? it.ins + '°' : '?', done(V) && !knowI ? C.green : C.teal, { 'font-size': 18 });
   const L = [];
   if (sum) L.push(['∠AOB + ∠ACB = ' + sum + '°', C.text]);
-  if (after(V)) L.push(['∠AOB = 2 × ∠ACB', C.yellow]);
+  if (after(V)) L.push(['∠AOB = 2 · ∠ACB', C.yellow]);
   if (done(V) && sum) L.push(['2x + x = ' + sum + '°', C.muted], ['x = ' + it.ins + '°', C.green]);
-  else if (done(V)) L.push([knowC ? c + '° ÷ 2 = ' + it.ins + '°' : '2 × ' + it.ins + '° = ' + c + '°', C.green]);
+  else if (done(V)) L.push([knowC ? c + '° ÷ 2 = ' + it.ins + '°' : '2 · ' + it.ins + '° = ' + c + '°', C.green]);
   panel(A, 510, 140, L, 44, 19);
   lab(A, 510, 330, 'central', C.gold, { 'font-size': 15 }); lab(A, 510, 356, 'inscribed', C.teal, { 'font-size': 15 });
 };
@@ -388,7 +388,7 @@ PICS.sail = (A, it, V) => {
     lab(A, x - 26, by - h / 2, i ? '280 cm' : done(V) ? '112 cm' : '?', i ? C.text : done(V) ? C.green : C.yellow, { 'font-size': 18, 'text-anchor': 'end' });
   });
   A.el('path', { d: 'M170 ' + (by - 130) + ' Q 240 ' + (by - 240) + ' 316 ' + (by - 250), stroke: C.gold, 'stroke-width': 2.5, fill: 'none', 'marker-end': 'url(#aG)' }, A.svg);
-  lab(A, 230, by - 240, '× 2.5', C.gold, { 'font-size': 19 });
+  lab(A, 230, by - 240, '· 2.5', C.gold, { 'font-size': 19 });
   if (V.phase === 'wrong') lab(A, 560, 150, 'going smaller: ÷', C.red, { 'font-size': 18 });
   if (done(V)) lab(A, 540, 200, '280 ÷ 2.5 = 112', C.green, fade(0, { 'font-size': 22 }));
 };
@@ -419,7 +419,7 @@ PICS.scale = (A, it, V) => {
     lab(A, x - 12, by - h / 2, known[i] ? (i ? it.big : it.o) + ' cm' : '?', !known[i] ? C.yellow : i || !show || it.mode === 'sf' ? C.text : C.green, { 'font-size': 17, 'text-anchor': 'end' });
     lab(A, x + (it.mode === 'sf' ? w : h * .75) / 2, by + 22, i ? (it.mode === 'sf' ? 'real' : 'poster') : (it.mode === 'sf' ? 'model' : 'photo'), C.muted, { 'font-size': 15 });
   });
-  lab(A, 250, 60, '× ' + (it.mode === 'sf' && !show ? '?' : it.sf), it.mode === 'sf' && show ? C.green : C.gold, { 'font-size': 22 });
+  lab(A, 250, 60, '· ' + (it.mode === 'sf' && !show ? '?' : it.sf), it.mode === 'sf' && show ? C.green : C.gold, { 'font-size': 22 });
   if (V.phase === 'wrong') lab(A, 320, 395, it.mode === 'sf' ? 'real ÷ model' : 'photo is smaller: ÷', C.yellow, { 'font-size': 17 });
   if (show) lab(A, 320, 395, it.mode === 'sf' ? it.big + ' ÷ ' + it.o + ' = ' + it.sf : it.big + ' ÷ ' + it.sf + ' = ' + it.o, C.green, { 'font-size': 20 });
 };
@@ -445,7 +445,7 @@ PICS.nina = (A, it, V) => {
   A.el('rect', { x: 118, y: 160, width: 148, height: 64, rx: 12, fill: 'none', stroke: C.yellow, 'stroke-width': 2, 'stroke-dasharray': '5 4' }, A.svg);
   lab(A, 192, 250, 'Nina’s sample: 10 girls', C.yellow, { 'font-size': 15 });
   if (after(V)) lab(A, 450, 210, 'no one asked here', C.red, { 'font-size': 17 });
-  if (done(V)) { lab(A, 320, 350, '6/10 × 410 = 246: the math is fine', C.muted, { 'font-size': 16 }); lab(A, 320, 382, 'but the sample is only girls', C.green, { 'font-size': 18 }); }
+  if (done(V)) { lab(A, 320, 350, '6/10 · 410 = 246: the math is fine', C.muted, { 'font-size': 16 }); lab(A, 320, 382, 'but the sample is only girls', C.green, { 'font-size': 18 }); }
 };
 PICS.mascot = (A, it, V) => {
   lab(A, 320, 44, '🏫 the mascot is for the whole school', C.text, { 'font-size': 17 });
@@ -481,9 +481,9 @@ PICS.predict = (A, it, V) => {
   lab(A, 485, 64, it.N + ' in all', C.blue, { 'font-size': 20 });
   A.el('path', { d: 'M290 200H345', stroke: C.yellow, 'stroke-width': 3, 'marker-end': 'url(#aY)' }, A.svg);
   if (!after(V)) return;
-  lab(A, 318, 178, '× ' + it.m, C.yellow, fade(0, { 'font-size': 20 }));
+  lab(A, 318, 178, '· ' + it.m, C.yellow, fade(0, { 'font-size': 20 }));
   lab(A, 320, 350, it.N + ' = ' + it.m + ' groups of ' + it.n, C.muted, fade(1, { 'font-size': 17 }));
-  if (done(V)) lab(A, 320, 388, it.fmt === 'mc' ? '3/25 = 12% only if the sample is like all 750' : it.m + ' × ' + it.h + ' = ' + it.a, C.green, fade(2, { 'font-size': 19 }));
+  if (done(V)) lab(A, 320, 388, it.fmt === 'mc' ? '3/25 = 12% only if the sample is like all 750' : it.m + ' · ' + it.h + ' = ' + it.a, C.green, fade(2, { 'font-size': 19 }));
 };
 // A Grade 7–9 school: 3 classes per grade, 8 students per class. Each sample is a set of [grade, class, seat].
 const SAMPLE = {

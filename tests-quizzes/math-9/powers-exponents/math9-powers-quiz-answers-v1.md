@@ -1,7 +1,7 @@
 # Powers and Exponents — Mid-Unit Quiz — Answer Key
 Teacher use only · Keep off student copies
 
-1. **32** (2 × 2 × 2 × 2 × 2). (1 mark)
+1. **32** (2 · 2 · 2 · 2 · 2). (1 mark)
 2. **3⁴**. (1 mark)
 3. **x⁷** (add the exponents). (2 marks)
 4. **y¹⁰** (multiply the exponents). (2 marks)
@@ -10,4 +10,4 @@ Teacher use only · Keep off student copies
 7. 2⁻³ = 1/2³ = 1/8, which is positive. A negative exponent means reciprocal, not a negative answer. (3 marks: rule, calculation, why it is not −8)
 8. (2x²)³ = 2³ · x⁶ = **8x⁶**. (3 marks: cube the coefficient, multiply the exponent, answer)
 
-**Common errors to watch for:** 2⁵ calculated as 2 × 5 (Q1); 7⁰ = 0 (Q5); negative exponent giving a negative answer (Q6, Q7); coefficient not cubed (Q8).
+**Common errors to watch for:** 2⁵ calculated as 2 · 5 (Q1); 7⁰ = 0 (Q5); negative exponent giving a negative answer (Q6, Q7); coefficient not cubed (Q8).
