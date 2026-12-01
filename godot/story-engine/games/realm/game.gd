@@ -49,6 +49,7 @@ var blurb := "On harvest night the gorge bridge falls, and you saw the gold line
 var start_map := "brindle"
 var start_at := Vector2i(12, 27)
 var avatar_title := "Name your apprentice"
+var mini_map := true         # Map in the top bar turns a small map on the screen on and off (engine/ui/mini_map.gd)
 var model_portraits := true   # the dialogue box shows each speaker's voxel model (head and shoulders), not the drawn head
 var avatar_looks := false   # the hero is set: no skin, hair or shirt pickers at the start
 var pronouns := true
