@@ -357,7 +357,7 @@ func where(pid: String, S: Dictionary) -> Variant:
 			return null
 		"pell":
 			if not f.get("met_orrin", false):
-				return {"map": "brindle", "x": 45, "y": 26 if not fell else 28, "dir": "right" if not fell else "up"}
+				return {"map": "brindle", "x": 46 if not fell else 45, "y": 25 if not fell else 28, "dir": "right" if not fell else "up"}
 			match _quest(S):
 				"lesson", "recipe", "low_road":
 					return {"map": "cottage", "x": 2, "y": 3, "dir": "down"}

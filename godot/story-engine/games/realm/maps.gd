@@ -338,7 +338,9 @@ static func _brindle(f: Dictionary, sig: bool) -> Dictionary:
 	props.append(_beast("lamb", lb[0], lb[1], "idle", _h(lb[0], lb[1]) * 360.0))
 	props.append(_beast("dog", 9, 14, "sit", 200.0))
 	# the prologue crowd's spot, the sigil spots
-	if not built:
+	if not fallen:   # the whole deck can be tapped, and walking up to its near end is enough (step)
+		props.append({"k": "none", "x": 47, "y": 26, "w": 7, "h": 2, "solid": false, "id": "bridge", "label": "The gorge bridge", "step": true})
+	elif not built:
 		props.append({"k": "none", "x": 47, "y": 27, "solid": false, "id": "bridge", "label": "The gorge bridge"})
 	props.append({"k": "none", "x": 43, "y": 18, "solid": false, "id": "tower_door", "label": "Orrin's tower"})
 	if f.get("ch2", false):

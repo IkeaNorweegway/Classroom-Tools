@@ -1086,6 +1086,8 @@ func interact_front() -> void:
 		interacted.emit("person", who)
 		return
 	var th := map.thing_at(p.x, p.y)
+	if th == "":
+		th = map.thing_at(me.tile.x, me.tile.y)   # nothing in front: the thing you are standing on (a ring, the bridge end)
 	if th != "":
 		interacted.emit("thing", th)
 

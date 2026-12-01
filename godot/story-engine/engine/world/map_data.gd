@@ -84,7 +84,8 @@ func _init(map_id: String, d: Dictionary) -> void:
 				if is_solid:
 					_solid(x, y)
 		if p.has("id"):
-			things[p.id] = {"x": int(p.x), "y": int(p.y), "w": int(p.get("w", 1)), "h": int(p.get("h", 1)), "label": p.get("label", p.id)}
+			things[p.id] = {"x": int(p.x), "y": int(p.y), "w": int(p.get("w", 1)), "h": int(p.get("h", 1)), "label": p.get("label", p.id),
+				"step": bool(p.get("step", false))}   # step: as a goal, walking onto it is enough
 	for k in d.get("spots", {}):
 		var s: Dictionary = d.spots[k]
 		things[k] = {"x": int(s.x), "y": int(s.y), "w": 1, "h": 1, "label": s.get("label", k)}
