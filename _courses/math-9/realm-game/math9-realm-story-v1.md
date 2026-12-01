@@ -167,17 +167,18 @@ Orrin keeps one thing from the apprentice: he saw a strange carving on the broke
 - **Sigil opens:** see a steady change as a glowing line and see where it goes next — a drifting barge, a draining lock, a line of marks in the mist. Five pips; all five light drowned steps down the Greyrush floodgate to the pier, where old flood-marks climb to *O.V.* and, beside it, *held*.
 
 ### Chapter 5 — Linear equations & inequalities · Sigils: **the Scales** and **Wards**
-*The Scales unlock by balancing. Wards raise walls that hold any amount in a safe range.*
+*The Scales unlock by balancing. A Ward holds everything on one side of a mark.*
 **Codes:** LE1–LE5.
 
-- **Lesson:** at the Great Scales. Taddeus: "Whatever you do to one side, you do to the other."
-- **Help quests:**
-  - **The sealed lock gates** (LE1, LE2): a gate opens only to the value that balances 3(x − 2) + 4 = 19.
-  - **The lost cargo** (LE3, LE5): a merchant's crate weighs ⅔ of its label plus 4 kg, and the scale reads 22 kg.
-  - **Safe barge loads** (LE4): a barge sinks above 600 kg; the boatman weighs 80 kg and each sack 40 kg. How many sacks? Shown on a number line as a Ward.
-  - **The floodwall** (LE4): keep the water level below a mark; dividing by a negative flips the inequality.
-- **False rune:** on the **floodgate seal**: *divide by a negative, flip the sign* used on an *equation*. The seal gives the wrong key. The hero shows flipping is only for inequalities. Second puzzle: two doors marked "unsolvable". One is 2(x + 3) = 2x + 6 (an identity: every key opens it); the other is x + 5 = x + 2 (a contradiction: no key ever will). The Hollow left a guard behind the second.
-- **Sigil opens:** Scales open locked doors; Wards hold back water and Hollow so the hero can pass.
+- **Lesson** (LE1): at the Great Scales, 2x + 3 = 11. Roan takes weights off one pan and it tips. Taddeus: "Whatever you do to one side, you do to the other."
+- **Help quests** (one per notes section; full design in `math9-realm-ch5-design-v1.md`):
+  - **The cistern ledger** (LE1, new): Hollis's smudged lines, such as 10 − 4x = −18.
+  - **The sealed lock gates** (LE2): a gate opens only to the value that balances 3(x − 2) + 4 = 19. Then the Chapter 4 ferries as a given equation, 2n = n + 5.
+  - **The lost cargo** (LE3): Bram's crate weighs ⅔ of its label plus 4 kg, and the scale reads 22 kg. Then the Scales sigil.
+  - **The floodwall** (LE4): 6.5 − 0.5t ≤ 4; dividing by a negative flips the inequality, and nothing else does.
+  - **Safe barge loads** (LE5): a barge carries at most 620 kg; the boatman weighs 80 kg and each sack 40 kg. n ≤ 13.5, so 13 sacks.
+- **False rune:** on the **floodgate seal**: *divide by a negative, flip the sign* used on an *equation* (−3x + 5 = 17, "x = 4"; true x = −4). Last stage: two doors marked "unsolvable". One is 2(x + 3) = 2x + 6 (every key opens it); the other is x + 5 = x + 2 (no key ever will). **Sefa** was left to guard the second and shut behind it. The apprentice chooses: let them go, talk, or call the watch (`sefa_ch5`; the first two are "spared").
+- **Sigils open:** Scales (three pips, mid-chapter) open locked doors; Wards (two pips, after the rune) hold everything on one side of a mark: water, and one Hollow. One-sided only (no compound inequalities).
 
 ### Chapter 6 — Polynomials · Sigil: **Shaping**
 *Build and resize things with tiles of area.*
