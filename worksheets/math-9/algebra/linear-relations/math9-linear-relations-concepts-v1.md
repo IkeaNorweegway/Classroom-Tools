@@ -1,86 +1,31 @@
 # Linear Relations — Concept Summary
 Grade 9 Mathematics · Alberta Curriculum
 
+This sheet uses one large numbered diagram, a matching vocabulary legend, and a visual card for each rule. Worked examples and misconception tables are in the notes and practice, not here.
+
 ---
 
 ## Key Vocabulary
 
-| Term | Meaning | Example |
-|---|---|---|
-| Linear relation | A relationship where equal changes in x produce equal changes in y | y = 3x + 2 |
-| Slope (m) | Rate of change; steepness and direction of a line | m = rise/run |
-| y-intercept (b) | Where the line crosses the y-axis (x = 0) | In y = 2x + 5, b = 5 |
-| x-intercept | Where the line crosses the x-axis (y = 0) | Set y = 0 and solve |
-| Direct variation | Linear relation with y-intercept = 0; passes through origin | y = kx |
-| Partial variation | Linear relation with non-zero y-intercept | y = kx + b |
-| Rate of change | How much y changes per unit increase in x; same as slope | $50/hour → m = 50 |
+| Pin | Term | Meaning | Example |
+|---|---|---|---|
+| 1 | Linear relation | Equal changes in x produce equal changes in y. | y = −2x + 8 |
+| 2 | Slope (m) | Rate of change; steepness and direction of the line. | m = rise/run |
+| 3 | y-intercept (b) | Where the line crosses the y-axis (x = 0). | in y = 2x + 5, b = 5 |
+| 4 | x-intercept | Where the line crosses the x-axis (y = 0). | set y = 0 and solve |
+| 5 | Direct variation | Linear relation with y-intercept 0; passes through the origin. | y = kx |
+| 6 | Partial variation | Linear relation with a non-zero y-intercept. | y = kx + b |
+| 7 | Rate of change | How much y changes per unit increase in x; the same as slope. | $50/hour → m = 50 |
 
 ---
 
-## Key Formulas
+## Rules at a Glance
 
-**Slope from two points:**
-
-m = (y₂ − y₁) / (x₂ − x₁)
-
-**Slope-intercept form:**
-
-y = mx + b &nbsp;&nbsp; where m = slope and b = y-intercept
-
-**Finding the equation given slope and a point (x₁, y₁):**
-
-Substitute into y = mx + b and solve for b.
-
----
-
-## The Rule of Four
-
-Every linear relation can be shown four ways:
-
-| Form | What it looks like |
-|---|---|
-| **Verbal** | "Starting at 8, increasing by 3 each time x increases by 1" |
-| **Table** | x: 0, 1, 2, 3 → y: 8, 11, 14, 17 |
-| **Equation** | y = 3x + 8 |
-| **Graph** | Straight line, y-intercept 8, slope 3 |
-
----
-
-## Worked Example 1 — Find slope and equation
-
-**Two points: (1, 3) and (4, 12)**
-
-> Slope: m = (12 − 3)/(4 − 1) = 9/3 = **3**
->
-> Equation: Use y = mx + b → 3 = 3(1) + b → b = **0**
->
-> Equation: **y = 3x** (direct variation — passes through origin)
-
----
-
-## Worked Example 2 — Partial variation from context
-
-**A plumber charges $80 call-out + $60/hour.**
-
-> Starting value (b) = **80** (paid even with 0 hours)
->
-> Rate of change (m) = **60** (per hour)
->
-> Equation: **C = 60h + 80**
->
-> Type: partial variation (y-intercept ≠ 0)
-
----
-
-## Common Mistakes
-
-| Mistake | Fix |
-|---|---|
-| y-intercept = where line crosses the x-axis | y-intercept is where it crosses the **y-axis** (at x = 0) |
-| Slope is always positive | Slope is negative when the line falls left to right |
-| Slope changes depending on which points you pick | Slope is constant on a straight line — any two points give the same m |
-| y = 3x is partial variation | y = kx with no constant is **direct** variation (passes through origin) |
-
----
-
-*Self-check: Given y = −4x + 7, can you state the slope, y-intercept, and what both mean in a real context?*
+| Rule | Statement | What to do | Example |
+|---|---|---|---|
+| Slope from two points | m = (y₂ − y₁) / (x₂ − x₁) | rise over run | (1, 3) and (4, 12): m = 9/3 = 3 |
+| Slope-intercept form | y = mx + b | m is slope, b is y-intercept | y = 2x + 5: m = 2, b = 5 |
+| Find b from a point | y = mx + b | substitute a point, solve for b | m = 3, point (1, 3): 3 = 3(1) + b → b = 0 |
+| Direct vs partial variation | y = kx  ·  y = kx + b | direct passes through the origin | y = 3x is direct; y = 3x + 2 is partial |
+| Rate of change | m = Δy / Δx | change in y per one unit of x | $50/hour → m = 50 |
+| Rule of Four | verbal · table · equation · graph | one relation, four views | y = 3x + 8 in all four forms |

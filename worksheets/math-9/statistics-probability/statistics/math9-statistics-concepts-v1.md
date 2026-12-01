@@ -1,80 +1,31 @@
-# Statistics and Data Analysis — Concept Summary
+# Statistics and Scatter Plots — Concept Summary
 Grade 9 Mathematics · Alberta Curriculum
+
+This sheet uses one large numbered diagram, a matching vocabulary legend, and a visual card for each rule. Worked examples and misconception tables are in the notes and practice, not here.
 
 ---
 
 ## Key Vocabulary
 
-| Term | Meaning |
-|---|---|
-| Bivariate data | Data with two variables measured per subject |
-| Scatter plot | Graph of bivariate data — each point is one subject |
-| Correlation | The tendency of two variables to change together |
-| Line of best fit | A straight line drawn to represent the trend in a scatter plot |
-| Interpolation | Predicting within the data range — more reliable |
-| Extrapolation | Predicting beyond the data range — less reliable |
-| Outlier | A data point far from the general pattern |
+| Pin | Term | Meaning | Example |
+|---|---|---|---|
+| 1 | Bivariate data | Data with two variables measured on each subject. | (height, shoe size) |
+| 2 | Scatter plot | Graph of bivariate data; each point is one subject. | x and y axes |
+| 3 | Correlation | The tendency of two variables to change together. | positive or negative |
+| 4 | Line of best fit | A straight line that represents the trend. | follows the middle |
+| 5 | Interpolation | Predicting inside the data range; more reliable. | within the points |
+| 6 | Extrapolation | Predicting beyond the data range; less reliable. | past the last point |
+| 7 | Outlier | A point far from the general pattern. | an unusual pair |
 
 ---
 
-## Types of Correlation
+## Rules at a Glance
 
-| Type | Description | Scatter plot appearance |
-|---|---|---|
-| Strong positive | Both increase together, close to a line | Points rise steeply left to right, tightly clustered |
-| Weak positive | General upward trend, widely scattered | Points loosely rise left to right |
-| No correlation | No pattern | Points randomly scattered |
-| Weak negative | General downward trend, widely scattered | Points loosely fall left to right |
-| Strong negative | One increases as the other decreases, close to a line | Points fall steeply, tightly clustered |
-
----
-
-## Line of Best Fit — Rules
-
-1. Draw through the **middle** of the data (equal points above and below)
-2. Follows the **direction** of the trend
-3. Does NOT need to pass through the **origin** or any specific data point
-4. Choose two points **on the line** (not data points) to find the equation
-
-**Finding the equation:**
-Slope: m = (y₂ − y₁)/(x₂ − x₁) using two points on the line.
-Then substitute one point into y = mx + b to find b.
-
----
-
-## Worked Example
-
-**Data:** Study time (h): 1, 2, 3, 4, 5, 6 — Test scores (%): 52, 60, 68, 75, 81, 90
-
-Line of best fit passes through approximately (1, 52) and (6, 90).
-
-> m = (90 − 52)/(6 − 1) = 38/5 = **7.6**
->
-> 52 = 7.6(1) + b → b = **44.4**
->
-> Equation: y = 7.6x + 44.4
-
-Predict score for 3.5 hours: y = 7.6(3.5) + 44.4 = **71.0%** (interpolation — within the 1–6 h range)
-
-Predict score for 10 hours: y = 7.6(10) + 44.4 = **120.4%** — unreliable extrapolation (score > 100% is impossible)
-
----
-
-## Correlation ≠ Causation
-
-Two variables correlating strongly does NOT mean one causes the other. A third variable (confounder) often drives both. Always consider alternative explanations before claiming a causal relationship.
-
----
-
-## Common Mistakes
-
-| Mistake | Fix |
-|---|---|
-| Line must pass through the origin | The line of best fit can have any y-intercept |
-| Line of best fit must touch the most points | Equal numbers above and below — trend matters, not touching points |
-| Strong correlation proves causation | Correlation is one piece of evidence; controlled experiments are needed |
-| Extrapolation is as reliable as interpolation | Extrapolation grows increasingly uncertain beyond the data range |
-
----
-
-*Self-check: Can you describe the correlation in a scatter plot using direction and strength? Can you find the equation of a line of best fit from two points?*
+| Rule | Statement | What to do | Example |
+|---|---|---|---|
+| Five correlation types | strong +  ·  weak +  ·  none  ·  weak −  ·  strong − | describe direction and strength | Look at the trend, not one point. |
+| Line of best fit | through the middle of the data | follows the trend; equal points above and below | It need not pass through the origin or a data point. |
+| Find the equation | m = (y₂ − y₁) / (x₂ − x₁) | pick two points on the line, then solve for b | y = 7.6x + 44.4 |
+| Interpolation vs extrapolation | inside the range  ·  beyond the range | inside is more reliable | A prediction past the data can be impossible. |
+| Correlation ≠ causation | a third variable can drive both | do not claim cause from a scatter plot | Ice cream sales and drowning rise together in summer. |
+| Outliers | a point far from the pattern | check it before trusting the line | One unusual pair can pull the line. |
