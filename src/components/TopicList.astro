@@ -4,6 +4,10 @@
 // Items with `art` (a key in src/data/unitArt.ts) show a spot illustration of
 // the unit's core idea, which moves on hover.
 import { unitArt } from '../data/unitArt';
+import EditorialCardList from './editorial/EditorialCardList.astro';
+import { useEditorial, type Design } from '../data/design';
+import type { Audience, CourseKey } from '../data/courses';
+import type { MaterialType } from '../data/materialTypes';
 
 interface Item {
   art?: string;
@@ -12,17 +16,24 @@ interface Item {
   kicker?: string;
   description?: string;
   meta?: string;
+  /** Editorial only: short links under the card (Training Gym, Warm-up…). */
+  quickLinks?: { label: string; href: string; type: MaterialType; hint?: string }[];
 }
 
 interface Props {
   items: Item[];
   heading?: string;
   numbered?: boolean;
+  course?: CourseKey;
+  audience?: Audience;
+  design?: Design;
 }
 
-const { items, heading, numbered = true } = Astro.props;
+const { items, heading, numbered = true, course, audience, design } = Astro.props;
+const editorial = useEditorial(design, course, audience);
 ---
 
+{editorial ? <EditorialCardList items={items} heading={heading} /> : (
 <section class="mb-10">
   {heading && <h2 class="mb-4 text-sm font-semibold text-slate-500">{heading}</h2>}
   <ol class="grid gap-3">
@@ -51,3 +62,4 @@ const { items, heading, numbered = true } = Astro.props;
     ))}
   </ol>
 </section>
+)}

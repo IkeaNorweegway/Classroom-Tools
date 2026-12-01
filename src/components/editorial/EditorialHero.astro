@@ -1,0 +1,88 @@
+---
+// The colour zone and its hero: back link, eyebrow, title, hook, call to
+// action, one quiet stats line, art, and the toolkit. The default slot goes
+// inside the hero (below the buttons); the `zone` slot adds sections to the
+// colour zone under the hero (real-world cards, the teacher note).
+import { materialTypes, type MaterialType } from '../../data/materialTypes';
+import { unitArt } from '../../data/unitArt';
+
+interface Tool { label: string; href: string; type: MaterialType; hint?: string }
+interface Props {
+  title: string;
+  eyebrow?: string;
+  description?: string;
+  back?: { href: string; label: string };
+  cta?: { label: string; href: string };
+  ghost?: { label: string; href: string };
+  /** A key in unitArt (unit or strand slug). No key, no art. */
+  art?: string;
+  numeral?: string;
+  vtName?: string;
+  /** One quiet line, e.g. "5 steps · 13 materials". */
+  meta?: string;
+  toolkit?: Tool[];
+  toolkitLabel?: string;
+  chip?: string;
+  wide?: boolean;
+}
+
+const { title, eyebrow, description, back, cta, ghost, art, numeral, vtName, meta, toolkit = [], toolkitLabel = 'Your toolkit', chip, wide = false } = Astro.props;
+const picture = art ? unitArt[art] : undefined;
+---
+
+<div class="ed-zone">
+  <div class="ed-ring ed-ring--one" aria-hidden="true"></div>
+  <header class="ed-hero">
+    {(back || chip) && (
+      <div class="ed-hero-top">
+        {back ? <a class="ed-back" href={back.href}><span aria-hidden="true">←</span> {back.label}</a> : <span></span>}
+        {chip && <span class="ed-chip" data-no-define>{chip}</span>}
+      </div>
+    )}
+    <div class="ed-hero-grid">
+      <div class="ed-hero-main">
+        {eyebrow && <p class="ed-kicker" data-no-define>{eyebrow}</p>}
+        <h1 class:list={['ed-title', { 'ed-title--wide': wide }]}>{title}</h1>
+        {description && <p class="ed-hook">{description}</p>}
+        {(cta || ghost) && (
+          <div class="ed-actions">
+            {cta && <a class="ed-cta" href={cta.href}>{cta.label} <span aria-hidden="true">→</span></a>}
+            {ghost && <a class="ed-ghost" href={ghost.href}>{ghost.label}</a>}
+          </div>
+        )}
+        {meta && <p class="ed-meta" data-no-define>{meta}</p>}
+        <div class="ed-hero-extra"><slot /></div>
+      </div>
+      <div class="ed-art" aria-hidden="true">
+        <span class="ed-shape ed-shape--yellow"></span>
+        <span class="ed-shape ed-shape--pink"></span>
+        <span class="ed-shape ed-shape--mint"></span>
+        {(picture || numeral) && (
+          <span class="ed-disc">
+            {picture
+              ? <svg class="unit-art" data-m={picture.m} viewBox="0 0 64 64" fill="none" set:html={picture.svg} />
+              : <span class="ed-disc-numeral" style={vtName ? `view-transition-name: ${vtName}` : undefined}>{numeral}</span>}
+          </span>
+        )}
+      </div>
+    </div>
+    {toolkit.length > 0 && (
+      <nav class="ed-toolkit" aria-label={toolkitLabel} data-no-define>
+        <p class="ed-toolkit-label">{toolkitLabel}</p>
+        <ul class="ed-toolkit-row">
+          {toolkit.map((t) => (
+            <li>
+              <a class="ed-tool" href={t.href} title={t.hint} style={`--t: ${materialTypes[t.type].rgb}`}>
+                <span class="ed-tool-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" set:html={materialTypes[t.type].icon} />
+                </span>
+                {t.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+  </header>
+  <slot name="zone" />
+</div>

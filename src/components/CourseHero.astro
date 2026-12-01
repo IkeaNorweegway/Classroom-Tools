@@ -2,7 +2,17 @@
 // Page header for course and unit pages. `numeral` renders the large grade
 // mark; it shares a view-transition name with the home page tile so the
 // numeral glides into place when you open a course.
+import EditorialHero from './editorial/EditorialHero.astro';
+import { useEditorial, type Design } from '../data/design';
+import { courseByKey } from '../data/courses';
+import type { Audience, CourseKey } from '../data/courses';
+
 interface Props {
+  course?: CourseKey;
+  audience?: Audience;
+  design?: Design;
+  /** Editorial only: a key in unitArt for the hero art. */
+  art?: string;
   eyebrow: string;
   title: string;
   description?: string;
@@ -13,9 +23,14 @@ interface Props {
   italic?: boolean;
 }
 
-const { eyebrow, title, description, numeral, vtName, facts, back, italic = false } = Astro.props;
+const { eyebrow, title, description, numeral, vtName, facts, back, italic = false, course, audience, design, art } = Astro.props;
+const editorial = useEditorial(design, course, audience);
+const meta = facts?.map((f) => `${f.n} ${f.label}`).join(' · ');
 ---
 
+{editorial ? (
+  <EditorialHero back={back} eyebrow={eyebrow} title={title} description={description} numeral={numeral ?? courseByKey(course!)?.numeral} vtName={vtName} art={art} meta={meta}><slot /></EditorialHero>
+) : (
 <header class="mb-12 sm:mb-16">
   {back && (
     <a
@@ -58,3 +73,4 @@ const { eyebrow, title, description, numeral, vtName, facts, back, italic = fals
     </div>
   </div>
 </header>
+)}

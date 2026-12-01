@@ -1,6 +1,14 @@
 ---
 // Secondary destination (Practice, Problem of the Day, PAT Prep, Year Review…).
+import EditorialActionCard from './editorial/EditorialActionCard.astro';
+import { useEditorial, type Design } from '../data/design';
+import type { Audience, CourseKey } from '../data/courses';
+
 interface Props {
+  course?: CourseKey;
+  audience?: Audience;
+  design?: Design;
+  tone?: 'cream' | 'yellow' | 'pink' | 'mint';
   href: string;
   title: string;
   description: string;
@@ -9,9 +17,11 @@ interface Props {
   lang?: string;
 }
 
-const { href, title, description, cta, index = 0, lang } = Astro.props;
+const { href, title, description, cta, index = 0, lang, course, audience, design, tone } = Astro.props;
+const editorial = useEditorial(design, course, audience);
 ---
 
+{editorial ? <EditorialActionCard href={href} title={title} description={description} cta={cta} index={index} lang={lang} tone={tone} /> : (
 <a
   href={href}
   lang={lang}
@@ -24,3 +34,4 @@ const { href, title, description, cta, index = 0, lang } = Astro.props;
     {cta} <span class="arrow" aria-hidden="true">→</span>
   </span>
 </a>
+)}

@@ -1,0 +1,235 @@
+---
+// Editorial student unit page. Same props as StudentUnit, which hands over to
+// this when a course is switched to the editorial look (src/data/design.ts).
+//
+// Order: colour zone (hero, where you'll see this, note from your teacher) on
+// the canvas colour; then on cream: Get ready (warm-up), Your path, other
+// extras, Last check, Before the test, answer keys, previous/next.
+// Nothing is dropped: path steps are only moved, and every item of every step
+// is rendered. Only Math 7, 8 and 9 get a new order.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EditorialHero from './EditorialHero.astro';
+import EditorialSection from './EditorialSection.astro';
+import EditorialMaterialCard from './EditorialMaterialCard.astro';
+import EditorialActionCard from './EditorialActionCard.astro';
+import { unitArt } from '../../data/unitArt';
+import { courseByKey } from '../../data/courses';
+import { inferType, type MaterialType } from '../../data/materialTypes';
+import { materialCopy, isMath, taglines } from '../../data/materialCopy';
+import type { Doc, PathStep } from '../../data/manifest';
+import type { StudentUnitProps, ToolItem } from './types';
+
+const { manifest: m, unit: u, title, eyebrow, back, intro, Content, description, hasParentGuide = true, actions = [], prev, next, strandWorkbook, preview = false } = Astro.props as StudentUnitProps;
+const base = import.meta.env.BASE_URL;
+const course = courseByKey(m.course)!;
+const href = (d: Doc) => `${base}${d.href ?? m.viewHref(u.slug, d.doc)}`;
+const kindOf = (d: Doc): MaterialType => d.type ?? inferType(d.label);
+const copyOf = (d: Doc, heading?: string) => materialCopy(d, { heading });
+
+const audienceLinks = {
+  parent: course.parentPath && (hasParentGuide ? m.parentHref(u.slug) : course.parentPath),
+  teacher: m.teacherHref?.(u.slug),
+};
+const noun = m.noun;
+const math = isMath(m.course);
+
+// Math 7, 8 and 9: notes, workbook, reference, challenge, then the rest in order.
+const rank: Partial<Record<MaterialType, number>> = { notes: 0, workbook: 1, reference: 2, challenge: 3 };
+const ordered: PathStep[] = math
+  ? u.path
+      .map((s, i) => ({ s, i, r: rank[kindOf(s.items[0])] ?? 4 }))
+      .sort((a, b) => a.r - b.r || a.i - b.i)
+      .map((x) => x.s)
+  : u.path;
+
+// A final exit-ticket step is a "last check", outside the numbered path.
+const last = ordered[ordered.length - 1];
+const lastCheck = ordered.length > 1 && last.items.every((d) => kindOf(d) === 'exit') ? last : undefined;
+const steps = lastCheck ? ordered.slice(0, -1) : ordered;
+
+const allExtras = u.extras.flatMap((g) => g.items);
+const getReady = u.extras.filter((g) => g.heading === 'Get ready');
+const otherExtras = u.extras.filter((g) => g.heading !== 'Get ready');
+const hasWarmup = getReady.some((g) => g.items.some((d) => copyOf(d).role === 'warmup'));
+const shownActions = actions.filter((a) => !(hasWarmup && a.href.includes('-prereq-practice-')));
+const hasTests = [...allExtras, ...u.path.flatMap((s) => s.items)].some((d) => ['quiz', 'practiceTest', 'unitTest'].includes(copyOf(d).role) || kindOf(d) === 'assessment');
+
+const first = ordered[0]?.items[0];
+const materialTotal = [...u.path.flatMap((s) => s.items), ...allExtras, ...u.keys].filter((d) => !d.href).length;
+const meta = `${steps.length} ${steps.length === 1 ? 'step' : 'steps'} · ${materialTotal} materials`;
+
+// Toolkit: only the entries this unit has; fewer than three means none.
+const pathDocs = u.path.flatMap((s) => s.items);
+const findRole = (docs: Doc[], role: string) => docs.find((d) => copyOf(d).role === role);
+const tool = (label: string, d: Doc | undefined, type: MaterialType): ToolItem | undefined =>
+  d ? { label, href: href(d), type, hint: copyOf(d).tagline } : undefined;
+const notesDoc = pathDocs.find((d) => kindOf(d) === 'notes');
+const practiceDoc = findRole(pathDocs, 'core');
+const oneWorkbook = pathDocs.find((d) => kindOf(d) === 'workbook');
+const toolkitAll = [
+  tool('Notes', notesDoc, 'notes'),
+  strandWorkbook ? { label: 'Workbook', href: strandWorkbook.href, type: 'workbook' as MaterialType, hint: taglines.strandWorkbook } : tool('Workbook', oneWorkbook, 'workbook'),
+  strandWorkbook ? tool('Practice', practiceDoc, 'workbook') : undefined,
+  tool('Training Gym', findRole(allExtras, 'trainer'), 'interactive'),
+  tool('Practice Test', findRole(allExtras, 'practiceTest'), 'assessment'),
+].filter((x): x is ToolItem => Boolean(x));
+const toolkit = toolkitAll.length >= 3 ? toolkitAll : [];
+
+// Hero art: the unit's own picture, else its strand's or grade's (the last part
+// of the back link), else the course numeral. CEFL and STEAM slugs carry the grade.
+const bare = u.slug.replace(/^(grade-)?\d+-/, '');
+const parent = back.href.split('/').filter(Boolean).pop() ?? '';
+const art = [u.slug, bare, `steam-${bare}`, parent, `${m.course}-${parent}`].find((k) => unitArt[k]);
+
+const hook = intro?.hook ?? description;
+const hasNote = !!intro && (intro.guidingQuestion || Content);
+const hasIcan = !!intro && intro.iCan?.length > 0;
+const pathHeading = u.path.some((s) => s.title) ? 'Your projects' : 'Your path';
+---
+
+<BaseLayout course={m.course} title={title} description={hook} audienceLinks={audienceLinks}>
+  <article class="ed-page ed-unit">
+    {preview && <p class="ed-preview-note" data-no-define>Style preview</p>}
+    <EditorialHero
+      back={back}
+      eyebrow={eyebrow}
+      title={u.label}
+      description={hook}
+      cta={first ? { label: 'Start the unit', href: href(first) } : undefined}
+      ghost={{ label: 'Jump to your path', href: '#your-path' }}
+      art={art}
+      numeral={course.numeral}
+      meta={meta}
+      toolkit={toolkit}
+    >
+      <Fragment slot="zone">
+        {intro && intro.realWorld?.length > 0 && (
+          <EditorialSection title="Where you’ll see this" id="real-world">
+            <ul class="ed-real">
+              {intro.realWorld.map((r) => (
+                <li class="ed-tile">
+                  <h3>{r.title}</h3>
+                  <p>{r.blurb}</p>
+                </li>
+              ))}
+            </ul>
+          </EditorialSection>
+        )}
+        {(hasNote || hasIcan) && (
+          <EditorialSection title="A note from your teacher" id="note">
+            <div class:list={['ed-note', { 'ed-note--two': hasNote && hasIcan }]}>
+              {hasNote && (
+                <div class="ed-surface ed-note-card">
+                  {intro?.guidingQuestion && <blockquote class="ed-guiding">{intro.guidingQuestion}</blockquote>}
+                  {Content && <div class="ed-prose"><Content /></div>}
+                </div>
+              )}
+              {hasIcan && (
+                <aside class="ed-ican" aria-labelledby="ican-title">
+                  <h3 id="ican-title">By the end, you can say…</h3>
+                  <ul>
+                    {intro.iCan.map((s) => (
+                      <li><span class="ed-check" aria-hidden="true">✓</span><span>{s}</span></li>
+                    ))}
+                  </ul>
+                </aside>
+              )}
+            </div>
+          </EditorialSection>
+        )}
+      </Fragment>
+    </EditorialHero>
+
+    {getReady.map((g) => (
+      <EditorialSection title={g.heading} id="get-ready">
+        <div class="ed-cards ed-cards--auto">
+          {g.items.map((d, i) => (
+            <EditorialMaterialCard label={d.label} href={href(d)} doc={d.doc} badge={d.badge} type={d.type} heading={g.heading} index={i} />
+          ))}
+        </div>
+      </EditorialSection>
+    ))}
+
+    <EditorialSection title={pathHeading} id="your-path" intro="Work through these in order.">
+      <ol class="ed-path">
+        {steps.map((step, i) => {
+          const multi = step.items.length > 1;
+          // Math: the approved tagline replaces the generic hint. Other courses keep
+          // their hint; the tagline only stands in when a single item has none.
+          const tagline = copyOf(step.items[0]).tagline;
+          const text = math ? tagline ?? step.hint : step.hint ?? (multi ? undefined : tagline);
+          const isHint = Boolean(step.hint) && text === step.hint;
+          return (
+            <li class="ed-step ed-surface">
+              <span class="ed-num" aria-hidden="true">{i + 1}</span>
+              <div class="ed-step-body">
+                {step.title && <h3 class="ed-step-title">{step.title}</h3>}
+                {text && <p class={isHint ? 'ed-hint' : 'ed-tagline'}>{text}</p>}
+                <div class:list={['ed-cards', { 'ed-cards--two': multi }]}>
+                  {step.items.map((d, j) => (
+                    <EditorialMaterialCard label={d.label} href={href(d)} doc={d.doc} badge={d.badge} type={d.type} tagline={false} compact={multi} index={i + j} />
+                  ))}
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </EditorialSection>
+
+    {otherExtras.map((g) => (
+      <EditorialSection title={g.heading}>
+        <div class="ed-cards ed-cards--auto">
+          {g.items.map((d, i) => (
+            <EditorialMaterialCard label={d.label} href={href(d)} doc={d.doc} badge={d.badge} type={d.type} heading={g.heading} index={i} />
+          ))}
+        </div>
+      </EditorialSection>
+    ))}
+
+    {lastCheck && (
+      <EditorialSection title="Last check" id="last-check">
+        {lastCheck.hint && !math && <p class="ed-hint">{lastCheck.hint}</p>}
+        <div class="ed-cards ed-cards--auto">
+          {lastCheck.items.map((d, i) => (
+            <EditorialMaterialCard label={d.label} href={href(d)} doc={d.doc} badge={d.badge} type={d.type} tagline={lastCheck.hint && !math ? false : undefined} index={i} />
+          ))}
+        </div>
+      </EditorialSection>
+    )}
+
+    {shownActions.length > 0 && (
+      <EditorialSection title={hasTests ? 'Before the test' : 'Keep going'} id="actions">
+        <div class="ed-actions-grid">
+          {shownActions.map((a, i) => <EditorialActionCard {...a} index={i} />)}
+        </div>
+      </EditorialSection>
+    )}
+
+    {u.keys.length > 0 && (
+      <section class="ed-section" aria-label="Answer keys">
+        <details class="ed-keys">
+          <summary><span class="ed-keys-chev" aria-hidden="true">▶</span> Show answer keys</summary>
+          <div class="ed-cards ed-cards--auto">
+            {u.keys.map((k) => <EditorialMaterialCard label={k.label} href={href(k)} doc={k.doc} type="key" tagline={false} compact />)}
+          </div>
+        </details>
+      </section>
+    )}
+
+    <nav aria-label={`Other ${noun}s`} class="ed-nav">
+      {prev ? (
+        <a href={`${base}${m.studentHref(prev.slug)}`} class="ed-nav-card">
+          <span class="ed-nav-label">← Previous {noun}</span>
+          <span class="ed-nav-title">{prev.label}</span>
+        </a>
+      ) : <span></span>}
+      {next && (
+        <a href={`${base}${m.studentHref(next.slug)}`} class="ed-nav-card ed-nav-card--next">
+          <span class="ed-nav-label">Next {noun} →</span>
+          <span class="ed-nav-title">{next.label}</span>
+        </a>
+      )}
+    </nav>
+  </article>
+</BaseLayout>

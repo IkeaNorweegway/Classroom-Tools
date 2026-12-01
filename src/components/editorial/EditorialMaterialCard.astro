@@ -1,0 +1,36 @@
+---
+// One openable document: icon in the type's colour, a small type line, the
+// title, an optional badge and tagline.
+import { materialTypes, type MaterialType } from '../../data/materialTypes';
+import { materialCopy } from '../../data/materialCopy';
+
+interface Props {
+  label: string;
+  href: string;
+  badge?: string;
+  heading?: string;
+  type?: MaterialType;
+  /** The document's viewer path, used to name its role. Falls back to href. */
+  doc?: string;
+  tagline?: string | false;
+  compact?: boolean;
+  index?: number;
+}
+const { label, href, badge, heading, type, doc, tagline, compact = false, index = 0 } = Astro.props;
+const copy = materialCopy({ label, doc: doc ?? href, type }, { heading });
+const t = materialTypes[copy.kind];
+const line = tagline === false ? undefined : tagline ?? copy.tagline;
+---
+
+<a href={href} class:list={['ed-mcard', { 'ed-mcard--compact': compact }]} data-type={copy.kind} style={`--t: ${t.rgb}; --t-soft: ${t.soft}`}>
+  <span class="ed-micon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" set:html={t.icon} />
+  </span>
+  <span class="ed-mtext">
+    <span class="ed-mtype" data-no-define>{copy.typeLine}</span>
+    <span class="ed-mtitle">{copy.title}</span>
+    {line && <span class="ed-mtag ed-tagline">{line}</span>}
+  </span>
+  {badge && <span class="ed-badge" data-no-define>{badge}</span>}
+  <span class="ed-open" aria-hidden="true"><span class="ed-open-word">Open </span>→</span>
+</a>

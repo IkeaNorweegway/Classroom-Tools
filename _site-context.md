@@ -191,6 +191,21 @@ Materials (HTML notes, worksheets, teacher guides) are served as static files fr
 | `BaseLayout` | `BaseLayout.astro` | Base layout wrapping all pages |
 | `UnitLayout`, `LessonLayout` | `layouts/` | Grade 6 unit and lesson pages; both wrap `BaseLayout` |
 
+
+### Editorial look (student landing, grade, strand, materials-index and unit pages)
+
+All eleven courses use it for student pages. A colour zone (the course canvas) holds the hero, and on unit pages the "Where you'll see this" cards and the teacher note; everything below is cream.
+
+- **Switch:** `src/data/design.ts`: `editorialCourses` (a `Set<CourseKey>`; remove a key to send a course back to classic), `isEditorial(course, audience)` and `useEditorial(design, course, audience)`. Never decided from the URL. `StudentUnit` uses `manifest.course`; other pages pass `course` to `CourseHero`, `TopicList`, `ActionCard`, `MaterialRow` and `Block`. `design="editorial" | "classic"` forces a look (previews). Without `course` the output is classic.
+- **Stay classic (no `course` passed):** parent, teacher, hub, resources, morning routine, home, viewers, practice, potd, pat-prep, word-problems (Math 9, Science 7), `materials/fr`, `units/[unit]/[lesson]`. New student pages should pass `course`; new parent and teacher pages must not.
+- **CSS:** `src/styles/editorial.css` (imported by `BaseLayout`; every selector `.ed-*`, inert otherwise). Shared accents on every course: yellow `#ffd23f`, pink `#ff6b9d`, mint `#6ee7b7`, cream `#f6f4ef`; kicker text on the canvas is pale yellow `#fff3b0`. Text on the canvas is solid cream (never opacity).
+- **Canvas tokens:** `--ed-canvas-glow`, `--ed-canvas`, `--ed-canvas-deep` per `[data-course]` in `global.css` (Math 9: `#3d57ff / #2f4bff / #1b2fd6`). Glow is the lightest colour behind text. `python3 scripts/check_editorial_contrast.py` must pass after any change to them (cream and pale yellow >= 4.5:1 on glow, dark ink on yellow, pink and mint).
+- **Components** (`src/components/editorial/`): `EditorialHero` (zone, back link, kicker, title, hook, CTA, one quiet stats line, art, toolkit; `zone` slot for sections inside the colour zone), `EditorialSection`, `EditorialCardList` (cards with optional `quickLinks`), `EditorialActionCard`, `EditorialMaterialCard`, `EditorialStudentUnit` (`StudentUnit` hands over to it). `Block` is a titled section that is classic or editorial.
+- **Copy:** `src/data/materialCopy.ts` names each material's role, type line, title and tagline from its path and label (trainer: type line "Training Gym", title "Circle Geometry"; prereq: "Warm-up"). `step.hint` wins over a tagline, except Math 7, 8 and 9 path steps, where the approved taglines replace the hints. Manifests in `src/data/` are never altered for this.
+- **Unit page order:** hero zone, Get ready (warm-up), Your path (only the path is numbered), other extras, Last check (a final exit-ticket step), Before the test (or "Keep going" when the unit has no test; the warm-up action is dropped when Get ready has it), answer keys (collapsed), previous/next. Only Math 7, 8 and 9 reorder the path (notes, workbook, reference, challenge). Nothing is filtered. Toolkit (in the hero): Notes, Workbook (strand workbook via the `strandWorkbook` prop in Math), Practice, Training Gym, Practice Test; only entries that exist, none when fewer than three.
+- **Word help:** `.ed-zone ::highlight(wh-term)` in `public/dictionary/dictionary.css` (pale underline on the canvas, normal look on cream cards inside it); stats, toolkit, kickers and chips carry `data-no-define`.
+- **Checks:** `node scripts/check_editorial_links.mjs <classic-dist> <new-dist>` (hrefs and hints of every student page equal the classic build's), the contrast script, and at 1366x768 the "Start the unit" button and toolkit must be visible without scrolling; no horizontal overflow at 390 px.
+
 ---
 
 ## Routing Map

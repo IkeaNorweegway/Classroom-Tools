@@ -1,0 +1,61 @@
+---
+// List of units, strands or topics as cream cards. Not numbered. Each item may
+// carry quickLinks (Training Gym, Warm-up, Practice Test…), drawn as separate
+// links under the card so links never nest.
+import { unitArt } from '../../data/unitArt';
+import { materialTypes, type MaterialType } from '../../data/materialTypes';
+
+interface QuickLink { label: string; href: string; type: MaterialType; hint?: string }
+interface Item {
+  art?: string;
+  href: string;
+  title: string;
+  kicker?: string;
+  description?: string;
+  meta?: string;
+  quickLinks?: QuickLink[];
+}
+interface Props { items: Item[]; heading?: string; id?: string; intro?: string }
+const { items, heading, id = 'list', intro } = Astro.props;
+---
+
+<section class="ed-section" id={id} aria-labelledby={heading ? `${id}-title` : undefined}>
+  {heading && (
+    <div class="ed-section-head">
+      <h2 class="ed-h2" id={`${id}-title`}>{heading}</h2>
+      {intro && <p class="ed-section-intro">{intro}</p>}
+    </div>
+  )}
+  <ul class="ed-list">
+    {items.map((item) => (
+      <li class="ed-item ed-surface">
+        <a href={item.href} class="ed-item-main">
+          {item.art && unitArt[item.art] && (
+            <span class="ed-art-tile" aria-hidden="true">
+              <svg class="unit-art" data-m={unitArt[item.art].m} viewBox="0 0 64 64" fill="none" set:html={unitArt[item.art].svg} />
+            </span>
+          )}
+          <span class="ed-item-body">
+            {item.kicker && <span class="ed-item-kicker">{item.kicker}</span>}
+            <span class="ed-item-title">{item.title}</span>
+            {item.description && <span class="ed-item-desc">{item.description}</span>}
+            {item.meta && <span class="ed-item-meta">{item.meta}</span>}
+          </span>
+          <span class="ed-item-arrow" aria-hidden="true">→</span>
+        </a>
+        {item.quickLinks && item.quickLinks.length > 0 && (
+          <div class="ed-quick" data-no-define>
+            {item.quickLinks.map((q) => (
+              <a class="ed-quick-link" href={q.href} title={q.hint} style={`--t: ${materialTypes[q.type].rgb}; --t-soft: ${materialTypes[q.type].soft}`}>
+                <span class="ed-quick-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" set:html={materialTypes[q.type].icon} />
+                </span>
+                {q.label}
+              </a>
+            ))}
+          </div>
+        )}
+      </li>
+    ))}
+  </ul>
+</section>

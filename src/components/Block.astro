@@ -1,0 +1,19 @@
+---
+// A titled block on a course page: the classic small grey heading, or the
+// editorial section when the course is switched over.
+import EditorialSection from './editorial/EditorialSection.astro';
+import { useEditorial, type Design } from '../data/design';
+import type { Audience, CourseKey } from '../data/courses';
+interface Props { title: string; course?: CourseKey; audience?: Audience; design?: Design; id?: string }
+const { title, course, audience, design, id } = Astro.props;
+const editorial = useEditorial(design, course, audience);
+---
+
+{editorial ? (
+  <EditorialSection title={title} id={id}><slot /></EditorialSection>
+) : (
+  <section class="mb-10">
+    <h2 class="mb-4 text-sm font-semibold text-slate-500">{title}</h2>
+    <slot />
+  </section>
+)}
