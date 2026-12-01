@@ -1,0 +1,47 @@
+---
+// The "Word help" on/off button, at the right end of the top bar's course tab row. It starts
+// hidden. Whatever runs Word help on the page shows and wires it: dictionary.js on student
+// pages, DictionarySupport.astro in the material viewers. So it never appears where Word help
+// does not work. On phones it is the icon only, to leave room for the tabs.
+interface Props {
+  /** Teacher view's dark nav. */
+  dark?: boolean;
+}
+const { dark = false } = Astro.props;
+---
+
+<button type="button" data-wh-toggle hidden aria-pressed="true" class:list={['wh-nav', { 'wh-nav--dark': dark }]}>
+  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5Zm0 0v13" />
+  </svg>
+  <span class="sr-only sm:not-sr-only">Word help</span>
+</button>
+
+<style is:global>
+  /* Same soft pill as the search button; filled editorial yellow when Word help is on. */
+  .wh-nav {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.35rem;
+    height: 1.875rem;
+    margin-bottom: 0.375rem;
+    padding: 0 0.6rem;
+    border-radius: 9999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: rgb(84 79 71);
+    background: rgb(31 29 26 / 0.05);
+    box-shadow: inset 0 0 0 1px rgb(31 29 26 / 0.06);
+    transition: color 200ms, background-color 200ms;
+  }
+  @media (min-width: 640px) { .wh-nav { padding: 0 0.75rem; } }
+  .wh-nav[hidden] { display: none; }
+  .wh-nav:hover { color: rgb(31 29 26); background: rgb(31 29 26 / 0.08); }
+  .wh-nav--dark { color: rgb(210 206 196); background: rgb(255 255 255 / 0.08); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1); }
+  .wh-nav--dark:hover { color: white; background: rgb(255 255 255 / 0.14); }
+  .wh-nav[aria-pressed='true'] { color: #1a1a1a; background: #ffd23f; box-shadow: inset 0 0 0 1px rgb(31 29 26 / 0.12); }
+  .wh-nav[aria-pressed='true']:hover { background: #ffda5c; }
+  @media print { .wh-nav { display: none; } }
+</style>
