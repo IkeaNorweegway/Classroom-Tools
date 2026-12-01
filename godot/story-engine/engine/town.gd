@@ -391,8 +391,22 @@ func _enter(id: String, at: Vector2i, dir: String, fade := true) -> void:
 # ── Districts and the Town Map ──
 var _district := ""
 
+## A goal thing marked "step" (the Realm's gorge bridge) is reached by walking onto it, with no tap or Space.
+func _step_goal() -> void:
+	if not goal_target.begins_with("thing:") or world.map == null or ui.open > 0 or busy_talk or running_day:
+		return
+	var id := goal_target.substr(6)
+	if not world.map.things.get(id, {}).get("step", false):
+		return
+	var t: Dictionary = world.map.things[id]
+	if Rect2i(t.x, t.y, t.w, t.h).has_point(world.me.tile):
+		world._walk_to_cancel()
+		_goal_hit.emit(goal_target)
+
+
 ## A banner names the district when you walk into a new one (maps with "districts").
 func _on_moved() -> void:
+	_step_goal()
 	if world.map == null or not world.map.outdoor:
 		_district = ""
 		return
