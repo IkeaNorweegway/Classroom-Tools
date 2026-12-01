@@ -7,14 +7,15 @@
 <!-- =====================================================================
    SIMILARITY & SCALE TRAINER (narrow trainer format, see _sims-context.md)
    Math 9 | Measurement & Geometry | Similarity. Used after the lesson: it does not teach, it points back to the notes.
-   One narrow skill per tab, 10 items a round:
-     SI1 Proportion    a/b = x/d or a/b = c/x; a ratio table with × k arrows
-     SI1 Scale factor  k = image ÷ original; image or original from k
-     SI2 Missing side  △ABC ~ △DEF: matching sides share a colour; k = DE ÷ AB
-     SI2 Similar?      congruent, similar or neither: the side ratios are listed
-     SI3 Which rule?   AA, SSS, SAS or not enough (an angle not between the sides)
-     SI4 Shadows       stick and tree: height ÷ shadow is the same
-     SI4 Map scale     1 : n, map cm to real metres
+   One narrow skill per tab, 10 items a round, three levels (2 the original mix, no calculator at any level):
+     SI1 Proportion    L1 whole factors; L3 the factor runs down, reduce first, x + c on top, a number times x
+     SI1 Scale factor  L1 k 2 to 5; L3 k a fraction, m and cm, perimeters, two scalings in a row
+     SI2 Missing side  L1 k 2, 3 or 4; L3 nested triangles (whole or part), a turned or flipped triangle, letters only
+     SI2 Similar?      L1 k 2 or 3; L3 turned shapes, sides in mixed order, find the third angle, parallelograms (angles count)
+     SI3 Which rule?   L1 same way up; L3 third angle, three ratios to check, angle between or not, nested triangles
+     SI4 Shadows       L1 whole numbers; L3 shadows that meet, cm and m, find the shadow, how much taller
+     SI4 Map scale     L1 whole cm to m; L3 to km, find the scale, real to map, a route of two legs
+   Every number is whole or a half; k may be typed as a fraction or a decimal.
    Named mistakes: adding instead of multiplying, a flipped proportion, k upside down, the wrong matching side, SSA,
    cm left as cm.
    ?debug=1 puts DRILL (and MODEL) on window, turns off saving and motion.
@@ -237,21 +238,84 @@ const Q = (() => {
 
 /* ===================== MODEL START (no DOM) ===================== */
 const MODEL = (() => {
-  const { q, val, eq, rnd, pick, chance, shuffle } = Q;
+  const { q, val, eq, rnd, pick, chance, shuffle, mul, div, add } = Q;
   const near = (g, x, t) => g != null && Math.abs(val(g) - x) <= (t == null ? .05 : t) + 1e-9;
   const ans1 = x => Math.abs(x - Math.round(x)) < 1e-9 ? String(Math.round(x)) : (Math.round(x * 100) / 100).toString();
 
   /* SI1 solve a proportion */
-  function genProp() {
+  function genProp(n, lv = 2) {
+    if (lv === 3) {
+      const form = pick(['down', 'reduce', 'plus', 'coef']);
+      for (;;) {
+        if (form === 'down') {
+          const m = rnd(2, 5), a = rnd(2, 9), v = rnd(2, 12);
+          if (v === a || v % a === 0 || a % v === 0) continue;
+          return { form, a, b: m * a, d: m * v, v };
+        }
+        if (form === 'reduce') {
+          const [p, q] = pick([[2, 3], [3, 4], [2, 5], [3, 5], [4, 5], [5, 6], [3, 2], [4, 3], [5, 2], [5, 3]]);
+          const g = rnd(2, 6), e = rnd(2, 9), a = p * g, b = q * g, d = q * e, v = p * e;
+          if (e === g || b > 48 || d % b === 0 || v > 30) continue;
+          return { form, a, b, p, q, e, d, v };
+        }
+        if (form === 'plus') {
+          const d = rnd(2, 5), r = rnd(2, 5), b = r * d, a = rnd(2, 9), c = chance(.5) ? rnd(1, 9) : -rnd(1, 6), v = a * r - c;
+          if (v < 1 || v > 20 || a % d === 0) continue;
+          return { form, a, b, c, d, v };
+        }
+        const n2 = rnd(2, 5), d = rnd(2, 5), r = rnd(2, 5), b = r * d, a = rnd(2, 9), t = a * r;
+        if (t % n2 || a % d === 0) continue;
+        const v = t / n2;
+        if (v < 1 || v > 12) continue;
+        return { form, a, b, d, n: n2, v };
+      }
+    }
+    if (lv === 1) {
+      for (;;) {
+        const a = rnd(2, 9), b = rnd(2, 9); if (a === b) continue;
+        const k = rnd(2, 5), form = pick(['num', 'num', 'den']);
+        if (form === 'num') return { form, a, b, d: b * k, v: a * k };
+        return { form, a, b, c: a * k, v: b * k };
+      }
+    }
     for (;;) {
       const a = rnd(2, 12), b = rnd(2, 12); if (a === b) continue;
-      const k = pick([2, 3, 4, 5, 1.5, 2.5]), form = pick(['num', 'num', 'den']);
-      if (form === 'num') { const d = b * k; if (!Number.isInteger(d)) continue; return { form, a, b, d, v: a * d / b }; }
-      const c = a * k; if (!Number.isInteger(c)) continue; return { form, a, b, c, v: b * c / a };
+      const k = pick([2, 3, 4, 5, 1.5, 2.5]), form = pick(['num', 'num', 'den']), frac = !Number.isInteger(k);
+      if (form === 'num') {
+        const d = b * k; if (!Number.isInteger(d) || (frac && d % 2)) continue;
+        const v = a * k; if (!Number.isInteger(v)) continue;
+        return { form, a, b, d, v };
+      }
+      const c = a * k; if (!Number.isInteger(c) || (frac && c % 2)) continue;
+      const v = b * k; if (!Number.isInteger(v)) continue;
+      return { form, a, b, c, v };
     }
   }
   function checkProp(it, r) {
     const g = r.v; if (near(g, it.v)) return { ok: true };
+    if (it.form === 'down') {
+      const m = it.b / it.a;
+      if (it.a + it.d - it.b > 0 && near(g, it.a + it.d - it.b)) return { code: 'add', cue: 'Multiply, don’t add' };
+      if (near(g, it.d * m)) return { code: 'big', cue: 'The bottom is bigger: divide' };
+      return { code: 'other', cue: 'Bottom is ' + m + ' times the top' };
+    }
+    if (it.form === 'reduce') {
+      if (near(g, it.a + it.d - it.b)) return { code: 'add', cue: 'Multiply, don’t add' };
+      const bd = it.b * it.d / it.a;
+      if (Number.isInteger(bd) && near(g, bd)) return { code: 'flip', cue: 'Top to top, bottom to bottom' };
+      if (near(g, it.e)) return { code: 'factor', cue: 'That’s the × factor' };
+      return { code: 'other', cue: 'Reduce the first fraction' };
+    }
+    if (it.form === 'plus') {
+      const top = it.v + it.c;
+      if (near(g, top)) return { code: 'top', cue: 'That’s x ' + (it.c > 0 ? '+ ' + it.c : '− ' + (-it.c)) + ': undo it' };
+      if (near(g, top + it.c)) return { code: 'undo', cue: it.c > 0 ? 'Undo + ' + it.c + ': subtract' : 'Undo − ' + (-it.c) + ': add' };
+      return { code: 'other', cue: 'Find the whole top first' };
+    }
+    if (it.form === 'coef') {
+      if (near(g, it.n * it.v) || near(g, it.n * it.n * it.v)) return { code: 'coef', cue: 'That’s ' + it.n + 'x: divide' };
+      return { code: 'other', cue: 'Find the whole top first' };
+    }
     if (it.form === 'num' && near(g, it.a + it.d - it.b)) return { code: 'add', cue: 'Multiply, don’t add' };
     if (it.form === 'num' && near(g, it.b * it.d / it.a)) return { code: 'flip', cue: 'Top to top, bottom to bottom' };
     if (it.form === 'den' && near(g, it.b + it.c - it.a)) return { code: 'add', cue: 'Multiply, don’t add' };
@@ -260,80 +324,505 @@ const MODEL = (() => {
   }
 
   /* SI1 scale factor k = image ÷ original */
-  function genScale() {
+  const K3 = [q(2, 3), q(4, 3), q(3, 5), q(5, 3), q(3, 4), q(5, 4), q(2, 5)];
+  const CHAIN_K = [q(2), q(3), q(4), q(1, 2), q(3, 2), q(1, 3), q(2, 3), q(3, 4)];
+  function genScale(n, lv = 2) {
+    if (lv === 3) {
+      const form = pick(['frac', 'unit', 'peri', 'chain']);
+      for (;;) {
+        if (form === 'frac') {
+          const k = pick(K3), want = pick(['k', 'k', 'img', 'orig']), o = rnd(4, 40), i = mul(o, k);
+          if (i.d !== 1 || i.n < 4 || i.n > 40) continue;
+          return { form, want, o, k, i: i.n, v: want === 'k' ? k : q(want === 'img' ? i.n : o) };
+        }
+        if (form === 'unit') {
+          const d = pick([4, 5, 10, 20, 25, 40, 50, 100]), R = q(rnd(2, 24), 2), M = q(100 * R.n, R.d * d);
+          if (M.d !== 1 || M.n < 2 || M.n > 60 || (M.n > 12 && M.n % 5)) continue;
+          return { form, R, M: M.n, k: q(1, d), v: q(1, d) };
+        }
+        if (form === 'peri') {
+          const a = rnd(2, 9), b = rnd(2, 9), k = pick([q(2), q(3), q(4), q(1, 2), q(3, 2)]), P = mul(2 * (a + b), k), want = pick(['k', 'P']);
+          if (P.d !== 1) continue;
+          return { form, want, a, b, P: P.n, k, v: want === 'k' ? k : q(P.n) };
+        }
+        const k1 = pick(CHAIN_K), k2 = pick(CHAIN_K), o = rnd(4, 24);
+        if (k1.d === 1 && k2.d === 1) continue;
+        const prod = mul(k1, k2);
+        if (prod.n === prod.d) continue;
+        const mid = mul(o, k1);
+        if (mid.d !== 1) continue;
+        const fin = mul(mid.n, k2);
+        if (fin.d !== 1) continue;
+        const want = pick(['len', 'k']);
+        return { form, want, o, k1, k2, v: want === 'k' ? prod : q(fin.n) };
+      }
+    }
+    const kl = lv === 1 ? [2, 3, 4, 5] : [2, 3, 4, 0.5, 0.25, 1.5, 2.5, 0.75];
     for (;;) {
-      const o = rnd(2, 16), k = pick([2, 3, 4, 0.5, 0.25, 1.5, 2.5, 0.75]), i = o * k, form = pick(['k', 'k', 'img', 'orig']);
-      if (!Number.isInteger(i * 4)) continue;
-      return { o, k, i, form, v: form === 'k' ? k : form === 'img' ? i : o };
+      const o = lv === 1 ? rnd(2, 12) : rnd(2, 16), kn = pick(kl), k = q(kn), i = o * kn, form = pick(['k', 'k', 'img', 'orig']);
+      if (!Number.isInteger(i)) continue;
+      return { o, k, i, form, v: form === 'k' ? k : q(form === 'img' ? i : o) };
     }
   }
   function checkScale(it, r) {
-    const g = r.v; if (near(g, it.v, .005)) return { ok: true };
-    if (it.form === 'k' && near(g, it.o / it.i, .005)) return { code: 'flip', cue: 'k = image ÷ original' };
-    if (it.form === 'img' && near(g, it.o / it.k)) return { code: 'div', cue: 'Image = k × original' };
-    if (it.form === 'orig' && near(g, it.i * it.k)) return { code: 'mul', cue: 'Original = image ÷ k' };
-    return { code: 'other', cue: 'image = k × original' };
+    const g = r.v; if (eq(g, it.v)) return { ok: true };
+    const err = (x, code, cue) => !eq(x, it.v) && near(g, typeof x === 'number' ? x : val(x), .05) ? { code, cue } : null;
+    if (it.form === 'k' || it.form === 'img' || it.form === 'orig') {
+      if (it.form === 'k' && err(div(it.o, it.i), 'flip', 'k = image ÷ original')) return err(div(it.o, it.i), 'flip', 'k = image ÷ original');
+      if (it.form === 'img' && err(div(it.o, it.k), 'div', 'Image = k × original')) return err(div(it.o, it.k), 'div', 'Image = k × original');
+      if (it.form === 'orig' && err(mul(it.i, it.k), 'mul', 'Original = image ÷ k')) return err(mul(it.i, it.k), 'mul', 'Original = image ÷ k');
+      return { code: 'other', cue: 'image = k × original' };
+    }
+    if (it.form === 'frac') {
+      if (it.want === 'k') {
+        if (err(div(1, it.k), 'flip', 'k = image ÷ original')) return err(div(1, it.k), 'flip', 'k = image ÷ original');
+        if (err(it.i - it.o, 'sub', 'Divide, don’t subtract')) return err(it.i - it.o, 'sub', 'Divide, don’t subtract');
+        if (err(it.o - it.i, 'sub', 'Divide, don’t subtract')) return err(it.o - it.i, 'sub', 'Divide, don’t subtract');
+      }
+      if (it.want === 'img' && err(div(it.o, it.k), 'div', 'Image = k × original')) return err(div(it.o, it.k), 'div', 'Image = k × original');
+      if (it.want === 'orig' && err(mul(it.i, it.k), 'mul', 'Original = image ÷ k')) return err(mul(it.i, it.k), 'mul', 'Original = image ÷ k');
+      return { code: 'other', cue: 'image = k × original' };
+    }
+    if (it.form === 'unit') {
+      if (err(div(it.M, it.R), 'units', 'Same units first: cm')) return err(div(it.M, it.R), 'units', 'Same units first: cm');
+      if (err(div(mul(100, it.R), it.M), 'flip', 'k = model ÷ real')) return err(div(mul(100, it.R), it.M), 'flip', 'k = model ÷ real');
+      return { code: 'other', cue: 'Change m to cm first' };
+    }
+    if (it.form === 'peri') {
+      const P0 = 2 * (it.a + it.b);
+      if (it.want === 'k') {
+        if (err(div(it.P, it.a + it.b), 'sides', 'Perimeter: all four sides')) return err(div(it.P, it.a + it.b), 'sides', 'Perimeter: all four sides');
+        if (err(div(1, it.k), 'flip', 'k = image ÷ original')) return err(div(1, it.k), 'flip', 'k = image ÷ original');
+        if (err(div(it.P, it.a * it.b), 'area', 'Perimeter, not area')) return err(div(it.P, it.a * it.b), 'area', 'Perimeter, not area');
+        return { code: 'other', cue: 'Find the first perimeter' };
+      }
+      if (err(mul(mul(it.k, it.k), P0), 'sq', 'Perimeter × k, once')) return err(mul(mul(it.k, it.k), P0), 'sq', 'Perimeter × k, once');
+      if (err(mul(it.k, it.a + it.b), 'sides', 'Perimeter: all four sides')) return err(mul(it.k, it.a + it.b), 'sides', 'Perimeter: all four sides');
+      if (err(P0, 'now', 'Now × k')) return err(P0, 'now', 'Now × k');
+      if (err(mul(it.a * it.b, it.k), 'area', 'Perimeter, not area')) return err(mul(it.a * it.b, it.k), 'area', 'Perimeter, not area');
+      return { code: 'other', cue: 'Find the first perimeter' };
+    }
+    if (it.want === 'k') {
+      if (err(add(it.k1, it.k2), 'add', 'One after the other: multiply')) return err(add(it.k1, it.k2), 'add', 'One after the other: multiply');
+      return { code: 'other', cue: 'Multiply by one, then the other' };
+    }
+    if (err(mul(it.o, add(it.k1, it.k2)), 'add', 'One after the other: multiply')) return err(mul(it.o, add(it.k1, it.k2)), 'add', 'One after the other: multiply');
+    if (err(mul(it.o, it.k1), 'first', 'Then the second one')) return err(mul(it.o, it.k1), 'first', 'Then the second one');
+    if (err(mul(it.o, it.k2), 'second', 'Use both')) return err(mul(it.o, it.k2), 'second', 'Use both');
+    return { code: 'other', cue: 'Multiply by one, then the other' };
   }
 
   /* SI2 missing side of similar triangles: △ABC ~ △DEF */
   const SIDES = [[3, 4, 5], [4, 6, 7], [5, 7, 8], [6, 8, 9], [4, 5, 6], [5, 6, 8], [7, 8, 10]];
-  function genSide() {
-    const [p, qq, rr] = shuffle(pick(SIDES)), k = pick([2, 3, 1.5, 2.5, 0.5]), ask = pick(['EF', 'DF']);
-    return { AB: p, BC: qq, CA: rr, k, DE: p * k, ask, v: (ask === 'EF' ? qq : rr) * k };
+  const SIDE_IDX = { DE: 0, EF: 1, FD: 2 };
+  function sideIdx(name, second) {
+    const a = second.indexOf(name[0]), b = second.indexOf(name[1]);
+    const lo = Math.min(a, b), hi = Math.max(a, b);
+    return lo === 0 && hi === 1 ? 0 : lo === 1 && hi === 2 ? 1 : 2;
+  }
+  function genSide(n, lv = 2) {
+    if (lv === 3) {
+      const form = pick(['nest', 'part', 'turn', 'order']);
+      for (;;) {
+        if (form === 'nest') {
+          const AD = rnd(2, 9), DB = rnd(1, 12);
+          if (DB === AD || AD / (AD + DB) < .3 || AD / (AD + DB) > .75) continue;
+          const DE = rnd(2, 10), AB = AD + DB, v = DE * AB / AD;
+          if (!Number.isInteger(v) || v < 4 || v > 30) continue;
+          return { form, AD, DB, DE, k: div(AB, AD), v };
+        }
+        if (form === 'part') {
+          const AD = rnd(2, 9), DE = rnd(2, 10), BC = rnd(2, 14);
+          const v = AD * BC / DE - AD;
+          if (!Number.isInteger(v) || v < 1 || v > 12 || v === AD || DE === AD || DE / BC < .3 || DE / BC > .75) continue;
+          return { form, AD, DE, BC, k: div(BC, DE), v };
+        }
+        if (form === 'turn') {
+          const s = pick(SIDES), k = pick([q(2), q(3), q(3, 2), q(5, 2), q(1, 2)]);
+          const known = pick(['EF', 'FD']), want = pick(['DE', 'EF', 'FD'].filter(x => x !== known));
+          const ki = SIDE_IDX[known], wi = SIDE_IDX[want];
+          const shown = mul(s[ki], k), v = mul(s[wi], k);
+          if (shown.d !== 1 || v.d !== 1) continue;
+          return { form, s, k, rot: pick([60, 90, 120, 150, 180, 210, 240, 270, 300]), flip: chance(.5), known, want, v: v.n };
+        }
+        const s = pick(SIDES), k = pick([q(2), q(3), q(3, 2), q(5, 2), q(1, 2)]);
+        const names = ['PQR', pick(['XZY', 'YXZ', 'YZX', 'ZXY', 'ZYX'])];
+        const pairs = [[names[1][0], names[1][1]], [names[1][1], names[1][2]], [names[1][2], names[1][0]]];
+        const ki = rnd(0, 2), wi = pick([0, 1, 2].filter(i => i !== ki));
+        const shown = mul(s[ki], k), v = mul(s[wi], k);
+        if (shown.d !== 1 || v.d !== 1) continue;
+        const name = i => chance(.5) ? pairs[i].slice().sort().join('') : pairs[i].join('');
+        return { form, names, s, k, known: name(ki), want: name(wi), v: v.n };
+      }
+    }
+    const ks = lv === 1 ? [q(2), q(3), q(4)] : [q(2), q(3), q(3, 2), q(5, 2), q(1, 2)];
+    for (;;) {
+      const [p, qq, rr] = shuffle(pick(SIDES)), k = pick(ks), ask = pick(['EF', 'DF']);
+      const DE = mul(p, k), v = mul(ask === 'EF' ? qq : rr, k);
+      if (DE.d !== 1 || v.d !== 1) continue;
+      return { AB: p, BC: qq, CA: rr, k, DE: DE.n, ask, v: v.n };
+    }
   }
   function checkSide(it, r) {
     const g = r.v; if (near(g, it.v)) return { ok: true };
+    if (it.form === 'nest') {
+      const AB = it.AD + it.DB, whole = it.DE * it.DB / it.AD;
+      if (Number.isInteger(whole) && whole !== it.v && near(g, whole)) return { code: 'whole', cue: 'BC matches the whole side AB' };
+      if (near(g, it.DE + it.DB)) return { code: 'add', cue: 'Multiply by k, don’t add' };
+      const inv = it.DE * it.AD / AB;
+      if (Number.isInteger(inv) && inv !== it.v && near(g, inv)) return { code: 'short', cue: 'BC is longer than DE' };
+      return { code: 'other', cue: 'k = AB ÷ AD' };
+    }
+    if (it.form === 'part') {
+      const ab = it.AD * it.BC / it.DE, diff = it.BC - it.DE;
+      if (ab !== it.v && near(g, ab)) return { code: 'ab', cue: 'That’s AB: subtract AD' };
+      if (diff !== it.v && near(g, diff)) return { code: 'add', cue: 'Multiply by k, don’t add' };
+      return { code: 'other', cue: 'Find AB first' };
+    }
+    if (it.form === 'turn' || it.form === 'order') {
+      const second = it.form === 'turn' ? 'DEF' : it.names[1];
+      const wi = sideIdx(it.want, second), ki = sideIdx(it.known, second), k = val(it.k);
+      const S1 = it.s[wi], match = it.s[ki];
+      const wrongs = [0, 1, 2].filter(i => i !== wi).map(i => it.s[i] * k);
+      if (wrongs.some(x => x !== it.v && near(g, x))) return { code: 'match', cue: 'Match the letters in order' };
+      if (Number.isInteger(S1 / k) && S1 / k !== it.v && near(g, S1 / k)) return { code: 'flip', cue: 'k = second ÷ first' };
+      const addv = S1 + (match * k - match);
+      if (addv !== it.v && near(g, addv)) return { code: 'add', cue: 'Multiply by k, don’t add' };
+      return { code: 'other', cue: 'Match sides by their letters' };
+    }
+    const k = val(it.k);
     const base = it.ask === 'EF' ? it.BC : it.CA, other = it.ask === 'EF' ? it.CA : it.BC;
-    if (near(g, base / it.k)) return { code: 'flip', cue: 'k = DEF side ÷ ABC side' };
-    if (near(g, other * it.k)) return { code: 'match', cue: it.ask + ' matches ' + (it.ask === 'EF' ? 'BC' : 'CA') };
+    if (near(g, base / k)) return { code: 'flip', cue: 'k = DEF side ÷ ABC side' };
+    if (near(g, other * k)) return { code: 'match', cue: it.ask + ' matches ' + (it.ask === 'EF' ? 'BC' : 'CA') };
     if (near(g, base + (it.DE - it.AB))) return { code: 'add', cue: 'Multiply by k, don’t add' };
     return { code: 'other', cue: 'k = DE ÷ AB, then × k' };
   }
 
   /* SI2 congruent, similar or neither? */
-  function genSim() {
-    const kind = pick(['cong', 'sim', 'sim', 'neither', 'neither']), shape = pick(['rect', 'tri']);
-    const a = shape === 'rect' ? [rnd(2, 8), rnd(2, 8)] : pick(SIDES).slice();
-    if (shape === 'rect' && a[0] === a[1]) a[1] += 1;
-    let b;
-    if (kind === 'cong') b = a.slice();
-    else { const k = pick([2, 3, 1.5, 0.5, 2.5]); b = a.map(x => x * k); if (kind === 'neither') { const i = rnd(0, b.length - 1); b[i] += pick([1, 2, -1]); if (b[i] <= 0) b[i] += 3; } }
-    return { kind, shape, a, b };
+  const simSort = x => x.slice().sort((p, r) => p - r);
+  function simSame(x, y) {
+    const A = simSort(x), B = simSort(y);
+    return A.length === B.length && A.length > 0 && B.every((b, i) => Math.abs(b / A[i] - B[0] / A[0]) < 1e-9);
+  }
+  function simB(a, kind, k, deltas) {
+    if (kind === 'cong') return a.slice();
+    const base = a.map(x => x * k);
+    if (kind === 'sim' || !base.every(Number.isInteger)) return base;
+    for (let t = 0; t < 80; t++) {
+      const c = base.slice(), i = rnd(0, base.length - 1);
+      c[i] += pick(deltas);
+      if (c[i] <= 0) continue;
+      if (i > 0 && c[i] < c[i - 1]) continue;
+      if (i < c.length - 1 && c[i] > c[i + 1]) continue;
+      if (a.length === 3 && !(c[0] + c[1] > c[2] && c[0] + c[2] > c[1] && c[1] + c[2] > c[0])) continue;
+      return c;
+    }
+    const c = base.slice();
+    c[c.length - 1] += 1;
+    return c;
+  }
+  const SIMK = [2, 3, 1.5, 0.5, 2.5], SIMKN = [1, 2, 3, 0.5, 1.5];
+  const simMix = x => {
+    let y = shuffle(x.slice());
+    if (y.join() === simSort(x).join()) y = [y[1], y[2], y[0]];
+    return y;
+  };
+  function genSim(n, lv = 2) {
+    if (lv === 3) {
+      const form = pick(['turn', 'list', 'ang', 'poly']);
+      if (form === 'ang') {
+        const kind = chance(.5) ? 'sim' : 'neither';
+        for (;;) {
+          const p = rnd(30, 100), q2 = rnd(30, 100), r = 180 - p - q2;
+          if (p === q2 || p === r || q2 === r || r < 30 || r > 100) continue;
+          const dd = kind === 'sim' ? 0 : pick([5, 10, 15]);
+          const s = kind === 'sim' ? r : (chance(.5) ? r + dd : r - dd);
+          if (s < 30 || s > 100 || s === p || s === q2) continue;
+          const t = 180 - q2 - s;
+          if (t < 30 || t > 100 || t === q2 || t === s) continue;
+          return { form, kind, a: [p, q2], b: [q2, s] };
+        }
+      }
+      if (form === 'poly') {
+        const kind = pick(['cong', 'sim', 'sim', 'neither', 'neither']), ang1 = pick([50, 60, 70, 80, 90]);
+        for (;;) {
+          const a = simSort([rnd(2, 9), rnd(2, 9)]);
+          if (a[0] === a[1]) continue;
+          if (kind === 'cong') return { form, kind, a, b: a.slice(), ang1, ang2: ang1 };
+          const k = pick(SIMK), b = a.map(x => x * k);
+          if (!b.every(Number.isInteger)) continue;
+          if (kind === 'sim') return { form, kind, a, b, ang1, ang2: chance(.5) ? ang1 : 180 - ang1 };
+          if (chance(.5)) {
+            const ang2 = pick([50, 60, 70, 80, 90].filter(x => x !== ang1 && Math.abs(x - ang1) >= 15 && x + ang1 !== 180));
+            return { form, kind, a, b, ang1, ang2 };
+          }
+          const c = b.slice(), i = rnd(0, 1);
+          c[i] += pick([1, 2, -1]);
+          if (c[i] <= 0 || (i === 0 && c[0] > c[1]) || (i === 1 && c[1] < c[0])) continue;
+          return { form, kind, a, b: c, ang1, ang2: ang1 };
+        }
+      }
+      const kind = pick(['cong', 'sim', 'sim', 'neither', 'neither']);
+      if (form === 'turn' && chance(.5)) {
+        for (;;) {
+          const a = simSort([rnd(2, 8), rnd(2, 8)]);
+          if (a[0] === a[1]) continue;
+          if (kind === 'cong') return { form, kind, shape: 'rect', a, b: a.slice() };
+          const k = pick(SIMK), b = simB(a, kind, k, [1, 2, -1]);
+          if (!b.every(Number.isInteger)) continue;
+          return { form, kind, shape: 'rect', a, b };
+        }
+      }
+      for (;;) {
+        const a = pick(SIDES).slice();
+        if (kind === 'cong') return form === 'list'
+          ? { form, kind, a: simMix(a), b: simMix(a) }
+          : { form, kind, shape: 'tri', a, b: a.slice(), rot: rnd(40, 320) };
+        const k = pick(form === 'list' ? SIMKN : SIMK);
+        if (form === 'list' && kind === 'sim' && k === 1) continue;
+        const b = simB(a, kind, k, [1, 2, -1]);
+        if (!b.every(Number.isInteger)) continue;
+        return form === 'list'
+          ? { form, kind, a: simMix(a), b: simMix(b) }
+          : { form, kind, shape: 'tri', a, b, rot: rnd(40, 320) };
+      }
+    }
+    const shape = pick(['rect', 'tri']), kind = pick(['cong', 'sim', 'sim', 'neither', 'neither']);
+    const ks = lv === 1 ? [2, 3] : SIMK;
+    for (;;) {
+      const a = shape === 'rect' ? simSort([rnd(2, 8), rnd(2, 8)]) : pick(SIDES).slice();
+      if (shape === 'rect' && a[0] === a[1]) continue;
+      if (kind === 'cong') return { kind, shape, a, b: a.slice() };
+      const k = pick(ks), b = simB(a, kind, k, lv === 1 ? [2, 3, -2, -3] : [1, 2, -1]);
+      if (!b.every(Number.isInteger)) continue;
+      return { kind, shape, a, b };
+    }
   }
   function checkSim(it, r) {
     if (r.v === it.kind) return { ok: true };
-    return { code: 'pick', cue: { cong: 'Same size and shape: congruent', sim: 'Every ratio the same: similar', neither: 'Ratios differ: not similar' }[it.kind] };
+    if (!it.form) return { code: 'pick', cue: { cong: 'Same size and shape: congruent', sim: 'Every ratio the same: similar', neither: 'Ratios differ: not similar' }[it.kind] };
+    if (it.form === 'poly' && it.kind === 'neither')
+      return simSame(it.a, it.b) ? { code: 'angle', cue: 'Angles differ: not similar' } : { code: 'ratio', cue: 'Ratios differ: not similar' };
+    if (it.form === 'ang') return it.kind === 'sim' ? { code: 'sim', cue: 'Third angle matches: similar' } : { code: 'third', cue: 'Find the third angle' };
+    if (it.form === 'poly') return it.kind === 'cong' ? { code: 'cong', cue: 'Same sides, same angles' } : { code: 'sim', cue: 'Same angles, same ratio' };
+    const cues = {
+      cong: it.shape === 'rect' ? 'Same two sides: congruent' : 'Same three sides: congruent',
+      sim: 'Match short with short: same ratio',
+      neither: 'Match short with short: ratios differ'
+    };
+    return { code: it.kind, cue: cues[it.kind] };
   }
 
   /* SI3 which test? AA, SSS, SAS or not enough (SSA) */
   // v: the vertex with the marked angle (SAS: between the two marked sides; none: next to them but not between).
   // The second triangle is turned (rot, degrees) and sometimes flipped, so position gives nothing away.
-  function genRule() {
-    const rule = pick(['AA', 'SSS', 'SAS', 'none']), k = pick([2, 1.5, 3, 0.5]), A1 = rnd(35, 75), B1 = rnd(35, 70);
+  function genRule(n, lv = 2) {
+    if (lv === 3) {
+      const form = pick(['third', 'ratio', 'between', 'nest']);
+      const okTri = a => a[0] + a[1] > a[2] && a[0] + a[2] > a[1] && a[1] + a[2] > a[0];
+      const kind = pick(['AA', 'SAS', 'none']), which = pick(['SAS', 'ratio', 'angle']), sss = chance(.5);
+      for (;;) {
+        if (form === 'third') {
+          const p = rnd(30, 100), q = rnd(30, 100), t = 180 - p - q;
+          if (p === q || t < 30 || t > 100 || t === p || t === q) continue;
+          const good = chance(.5);
+          let r = t;
+          if (!good) {
+            r += pick([5, 10, 15]) * (chance(.5) ? 1 : -1);
+            if (r < 30 || r > 100 || r === p || r === q || Math.abs(r - t) < 5 || Math.abs(r - t) > 15) continue;
+          }
+          return { form, rule: good ? 'AA' : 'none', p, q, r };
+        }
+        if (form === 'ratio' || form === 'between') {
+          const s = shuffle(pick(SIDES)), k = pick([2, 3, q(3, 2), q(1, 2)]), kv = Q.val(k);
+          const b = s.map(x => x * kv);
+          if (!b.every(Number.isInteger)) continue;
+          let rule = 'SAS', why = null;
+          if (form === 'ratio') {
+            rule = sss ? 'SSS' : 'none';
+            if (rule === 'none') { const i = rnd(0, 2); b[i] += pick([1, 2]) * (chance(.5) ? 1 : -1); if (b[i] <= 0) continue; const x = s.slice().sort((m, n) => m - n), y = b.slice().sort((m, n) => m - n); if (y[0] * x[1] === y[1] * x[0] && y[1] * x[2] === y[2] * x[1]) continue; }
+          } else {
+            rule = which === 'SAS' ? 'SAS' : 'none';
+            if (which === 'ratio') {
+              // one of the two sides that are shown is changed, and the ratios do not match crossed over either
+              const v = rnd(0, 2), w = (v + 2) % 3, i = pick([v, w]); b[i] += pick([1, 2]) * (chance(.5) ? 1 : -1);
+              if (b[i] <= 0 || b[v] * s[w] === b[w] * s[v] || b[v] * s[v] === b[w] * s[w]) continue;
+              return { form, rule, why: 'ratio', s, b, k, v, v2: null, rot: pick([60, 90, 120, 150, 180, 210]), flip: chance(.5) };
+            }
+            if (which === 'angle') { if (!okTri(b)) continue; const v = rnd(0, 2); return { form, rule, why: 'angle', s, b, k, v, v2: (v + pick([1, 2])) % 3, rot: pick([60, 90, 120, 150, 180, 210]), flip: chance(.5) }; }
+          }
+          if (!okTri(b)) continue;
+          return { form, rule, why, s, b, k, v: rnd(0, 2), v2: null, rot: pick([60, 90, 120, 150, 180, 210]), flip: chance(.5) };
+        }
+        const AD = rnd(2, 9), DB = rnd(2, 12), AE = rnd(2, 9);
+        if (AD === DB || AD / (AD + DB) < .3 || AD / (AD + DB) > .75) continue;
+        if (kind !== 'none') {
+          const EC = AE * DB / AD;
+          if (!Number.isInteger(EC) || EC < 1 || EC > 24) continue;
+          return { form: 'nest', rule: kind, AD, DB, AE, EC };
+        }
+        const EC = rnd(1, 12);
+        // neither the sides in order nor crossed over (A is shared either way)
+        if (EC === AE * DB / AD || AD * (AD + DB) === AE * (AE + EC) || AE === EC) continue;
+        return { form: 'nest', rule: 'none', AD, DB, AE, EC };
+      }
+    }
+    if (lv === 1) {
+      const rule = pick(['AA', 'SSS', 'SAS']), k = pick([2, 3]), A1 = rnd(35, 75), B1 = rnd(35, 70);
+      const s = shuffle(pick(SIDES));
+      return { rule, k, A1, B1, s, v: rnd(0, 2), rot: 0, flip: false };
+    }
+    const rule = pick(['AA', 'SSS', 'SAS', 'none']), k = q(pick([2, 1.5, 3, 0.5])), A1 = rnd(35, 75), B1 = rnd(35, 70);
     const s = shuffle(pick(SIDES));
     return { rule, k, A1, B1, s, v: rnd(0, 2), rot: pick([0, 0, 25, -25, 50, -50, 180]), flip: chance(.3) };
   }
   function checkRule(it, r) {
     if (r.v === it.rule) return { ok: true };
+    if (it.form) {
+      if (it.rule === 'AA') return { code: 'AA', cue: 'Two angles match: AA' };
+      if (it.rule === 'SSS') return { code: 'SSS', cue: 'All three ratios the same: SSS' };
+      if (it.rule === 'SAS') return { code: 'SAS', cue: 'Two ratios and the angle between' };
+      if (it.form === 'third') return { code: 'third', cue: 'Third angle does not match' };
+      if (it.form === 'ratio') return { code: 'ratio', cue: 'One ratio differs' };
+      if (it.form === 'between') return it.why === 'angle' ? { code: 'angle', cue: 'Angle not between the sides' } : { code: 'ratio', cue: 'The two ratios differ' };
+      return { code: 'ratio', cue: 'The two ratios differ' };
+    }
     return { code: 'pick', cue: { AA: 'Two angles match: AA', SSS: 'All three sides in the same ratio: SSS', SAS: 'Angle between the two sides: SAS', none: 'Angle not between the sides: not enough' }[it.rule] };
   }
 
   /* SI4 shadows */
-  function genShadow() { for (;;) { const h = pick([1, 1.2, 1.5, 1.6, 1.8, 2]), s = pick([1.2, 1.5, 2, 2.4, 3]), S = rnd(4, 30), v = h * S / s; if (v >= 3 && v <= 30) return { h, s, S, v }; } }
+  function genShadow(n, lv = 2) {
+    if (lv === 3) {
+      const form = pick(['total', 'units', 'back', 'more']);
+      for (;;) {
+        if (form === 'total') {
+          const h = pick([1, 2, q(3, 2)]), s = rnd(2, 5), m = rnd(2, 8);
+          const v = mul(h, m);
+          if (v.d !== 1 || v.n < 3 || v.n > 30) continue;
+          return { form, h, s, gap: s * (m - 1), v: v.n };
+        }
+        if (form === 'units') {
+          const hc = pick([50, 100, 150, 200]), sc = pick([40, 50, 60, 80, 100, 120, 200]), S = rnd(2, 24);
+          const v = div(mul(hc, S), sc);
+          if (v.d !== 1 || v.n < 2 || v.n > 30) continue;
+          return { form, hc, sc, S, v: v.n };
+        }
+        if (form === 'back') {
+          const h = pick([1, 2, q(3, 2)]), s = rnd(2, 5), m = rnd(2, 10), Ht = mul(h, m), H = Ht.n, v = q(s * m);
+          if (Ht.d !== 1 || H < 4 || H > 24) continue;
+          return { form, h, s, H, v: v.n };
+        }
+        const h = pick([1, 2, q(3, 2)]), s = rnd(1, 4), m = rnd(3, 8), S = s * m;
+        return { form, h, s, S, v: mul(h, m - 1) };
+      }
+    }
+    const hs = lv === 1 ? [1, 2, 3] : [1, 2, 3, q(3, 2)];
+    const ss = lv === 1 ? [1, 2, 3, 4] : [1, 2, 3, 4, 5];
+    for (;;) {
+      const h = pick(hs), s = pick(ss), m = lv === 1 ? rnd(2, 8) : rnd(2, 10);
+      if (val(h) === s) continue;
+      const v = mul(h, m);
+      if (v.d !== 1 || v.n < 3 || v.n > 30) continue;
+      return { h, s, S: s * m, v: v.n };
+    }
+  }
   function checkShadow(it, r) {
-    const g = r.v; if (near(g, it.v, Math.max(.05, it.v * .01))) return { ok: true };
-    if (near(g, it.h * it.s / it.S, .05) || near(g, it.s * it.S / it.h, Math.max(.05, it.s * it.S / it.h * .01))) return { code: 'flip', cue: 'Height ÷ shadow is the same for both' };
+    const g = r.v; if (eq(g, it.v)) return { ok: true };
+    const hit = (x, code, cue) => { const qx = Q.of(x); return !eq(qx, it.v) && near(g, val(qx), .05) ? { code, cue } : null; };
+    if (it.form === 'total') {
+      let e = hit(div(mul(Q.of(it.h), it.gap), it.s), 'whole', 'The whole shadow: add both'); if (e) return e;
+      e = hit(add(Q.of(it.h), it.gap), 'add', 'Multiply, don’t add'); if (e) return e;
+      return { code: 'other', cue: 'Whole shadow = ' + it.gap + ' + ' + it.s };
+    }
+    if (it.form === 'units') {
+      let e = hit(it.v * 100, 'cm', 'Answer in metres'); if (e) return e;
+      const inv = div(mul(it.sc, it.S), it.hc);
+      if (inv.d === 1) { e = hit(inv, 'flip', 'Height ÷ shadow for both'); if (e) return e; }
+      return { code: 'other', cue: 'height ÷ shadow is the same' };
+    }
+    if (it.form === 'back') {
+      const h = Q.of(it.h);
+      let e = hit(div(mul(h, it.H), it.s), 'flip', 'Shadow ÷ height for both'); if (e) return e;
+      e = hit(add(add(it.s, it.H), mul(h, -1)), 'add', 'Multiply, don’t add'); if (e) return e;
+      return { code: 'other', cue: 'Tree is ' + it.H + ' ÷ ' + ans1(val(h)) + ' times as tall' };
+    }
+    if (it.form === 'more') {
+      const h = Q.of(it.h), m = div(it.S, it.s);
+      let e = hit(mul(h, m), 'tree', 'That’s the tree: subtract'); if (e) return e;
+      e = hit(it.S - it.s, 'shadow', 'Heights, not shadows'); if (e) return e;
+      return { code: 'other', cue: 'Find the tree’s height first' };
+    }
+    const h = Q.of(it.h);
+    const f1 = div(mul(h, it.s), it.S), f2 = div(mul(it.s, it.S), h);
+    const e = hit(f1, 'flip', 'Height ÷ shadow is the same for both') || hit(f2, 'flip', 'Height ÷ shadow is the same for both');
+    if (e) return e;
     return { code: 'other', cue: 'h ÷ shadow = H ÷ Shadow' };
   }
 
   /* SI4 map scale 1 : n, map length in cm, real length in m */
-  function genMap() { const n = pick([500, 1000, 2000, 2500, 5000, 10000, 25000, 50000]), m = rnd(3, 24) / 2; return { n, m, v: m * n / 100 }; }
+  const MAP_N = [500, 1000, 2000, 2500, 5000, 10000, 25000, 50000];
+  const MAP_KM = [20000, 25000, 50000, 100000, 200000, 250000, 500000];
+  const MAP_FIND = [500, 1000, 2000, 2500, 5000, 10000, 20000, 25000, 50000, 100000];
+  const mapM = x => Q.val(Q.of(x));
+  function genMap(n, lv = 2) {
+    if (lv === 3) {
+      const form = pick(['km', 'find', 'back', 'legs']);
+      for (;;) {
+        if (form === 'km') {
+          const n2 = pick(MAP_KM), m = rnd(2, 12), v = q(m * n2, 100000);
+          if (v.d > 2) continue;
+          return { form, n: n2, m, v };
+        }
+        if (form === 'find' || form === 'back') {
+          const n2 = pick(form === 'find' ? MAP_FIND : MAP_KM), m = rnd(2, 12), un = pick(['m', 'km']);
+          const K = un === 'm' ? m * n2 / 100 : m * n2 / 100000;
+          if (!Number.isInteger(K)) continue;
+          return form === 'find' ? { form, n: n2, m, K, un, v: n2 } : { form, n: n2, m, K, un, v: m };
+        }
+        const n2 = pick(MAP_KM), a = rnd(2, 9), b = rnd(2, 9);
+        if (a + b > 14) continue;
+        const v = q((a + b) * n2, 100000);
+        if (v.d > 2) continue;
+        return { form, n: n2, a, b, v };
+      }
+    }
+    const ns = lv === 1 ? [500, 1000, 2000, 5000, 10000] : MAP_N;
+    for (;;) {
+      const n2 = pick(ns);
+      const half = lv === 2 && [1000, 2000, 5000, 10000, 50000].includes(n2);
+      const m = lv === 1 ? rnd(2, 10) : half ? q(rnd(4, 24), 2) : rnd(2, 12);
+      const v = mapM(m) * n2 / 100;
+      if (!Number.isInteger(v)) continue;
+      return { n: n2, m, v };
+    }
+  }
   function checkMap(it, r) {
-    const g = r.v; if (near(g, it.v, .005)) return { ok: true };
-    if (near(g, it.m * it.n, .5)) return { code: 'cm', cue: 'That’s cm: ÷ 100 for metres' };
-    if (near(g, it.m * it.n / 1000, .005) || near(g, it.m * it.n / 10, .05)) return { code: 'unit', cue: '100 cm in a metre' };
-    if (near(g, it.m / it.n, .001)) return { code: 'div', cue: 'Real = map × ' + it.n };
-    return { code: 'other', cue: 'map cm × ' + it.n + ', then ÷ 100' };
+    const g = r.v, m = it.m == null ? null : mapM(it.m), v = mapM(it.v);
+    if (near(g, v, .005)) return { ok: true };
+    if (!it.form) {
+      if (near(g, m * it.n, .5)) return { code: 'cm', cue: 'That’s cm: ÷ 100 for metres' };
+      if (near(g, m * it.n / 1000, .005) || near(g, m * it.n / 10, .05)) return { code: 'unit', cue: '100 cm in a metre' };
+      if (near(g, m / it.n, .001)) return { code: 'div', cue: 'Real = map × ' + it.n };
+      return { code: 'other', cue: 'map cm × ' + it.n + ', then ÷ 100' };
+    }
+    if (it.form === 'km') {
+      if (near(g, m * it.n)) return { code: 'cm', cue: 'That’s cm: change to km' };
+      if (near(g, m * it.n / 100)) return { code: 'm', cue: 'That’s metres: ÷ 1000' };
+      if (near(g, m * it.n / 1000)) return { code: 'unit', cue: '100 cm in 1 m, 1000 m in 1 km' };
+      return { code: 'other', cue: 'map cm × ' + it.n + ', then to km' };
+    }
+    if (it.form === 'find') {
+      if (near(g, it.K / m)) return { code: 'units', cue: 'Same units: change to cm' };
+      if (near(g, it.n / 10) || near(g, it.n * 10)) return { code: 'tens', cue: '1 m = 100 cm' };
+      return { code: 'other', cue: 'Real cm ÷ map cm' };
+    }
+    if (it.form === 'back') {
+      if (near(g, m * 100) || near(g, m / 10) || near(g, m * 10)) return { code: 'check', cue: 'Check cm, m and km' };
+      return { code: 'other', cue: 'Real cm ÷ ' + it.n };
+    }
+    if (near(g, it.a * it.n / 100000) || near(g, it.b * it.n / 100000)) return { code: 'legs', cue: 'Add both legs' };
+    if (near(g, (it.a + it.b) * it.n / 100)) return { code: 'm', cue: 'That’s metres: ÷ 1000' };
+    return { code: 'other', cue: 'Add the legs, then × ' + it.n };
   }
 
   return { near, ans1, genProp, checkProp, genScale, checkScale, genSide, checkSide, genSim, checkSim, genRule, checkRule, genShadow, checkShadow, genMap, checkMap };
@@ -1083,13 +1572,91 @@ function angleArc(A, P, i, lab_, col) {
 }
 const COLS = [C.blue, C.gold, C.teal];
 
+/* ---------- Level 3 pictures and working ----------
+   Labels are queued with lb and put in last, where they touch nothing (ROWS.free). Working beside a picture: W at x 490;
+   under two pictures: WR, side by side at y. eqF: a ratio as a stacked fraction and, if it reduces, its lowest terms. */
+let LATE = [];
+const lb = (p, t, col, deg, o) => LATE.push([p, String(t), col || C.text, deg, o || {}]);
+const flush = A => { const L = LATE, ink = L.length ? ROWS.inkOf(A) : null; LATE = []; L.forEach(([p, t, col, deg, o]) => ROWS.free(A, p[0], p[1], t, { 'font-size': o.fs || 20, fill: col, class: 'm' }, Object.assign({ ink, dir: -deg * Math.PI / 180, box: [14, 14, 626, 406] }, o))); };
+const dirOf = (p, q) => Math.atan2(-(q[1] - p[1]), q[0] - p[0]) * 180 / Math.PI;
+const md = (p, q, t) => [p[0] + (q[0] - p[0]) * (t == null ? .5 : t), p[1] + (q[1] - p[1]) * (t == null ? .5 : t)];
+const ln = (A, p, q, col, w, a) => A.el('line', Object.assign({ x1: p[0], y1: p[1], x2: q[0], y2: q[1], stroke: col, 'stroke-width': w || 3, 'stroke-linecap': 'round' }, a || {}), A.svg);
+function eqF(n, d, col) { const r = Q.q(n, d), a = [ROWS.FR(n, d, false, null, col)]; if (r.d !== d) a.push(ROWS.S('=', col), r.d === 1 ? ROWS.S(String(r.n), col) : ROWS.FR(r.n, r.d, false, null, col)); return a; }
+function WR(A, rows, V, y, plain) {
+  if (V.phase === 'ask') return;
+  const n = rows.length, show = V.phase === 'wrong' ? 1 : n;
+  rows.forEach((p, i) => { if (i < show) ROWS.row(A, n === 1 ? 320 : n === 2 ? 190 + 260 * i : 120 + 200 * i, y, p, 23, 'fade', !plain && i === n - 1 ? C.green : null); });
+}
+// The ratios of sorted sides; on a pair that is not similar the odd one out (or both of two) is red.
+function ratioRows(a, b, bad) {
+  const r = b.map((x, i) => x / a[i]), same = i => r.filter(z => Math.abs(z - r[i]) < 1e-9).length;
+  return a.map((x, i) => eqF(b[i], x, bad && (a.length === 2 || same(i) === 1) ? C.red : bad ? null : C.green));
+}
+const fitIn = (P, x0, y0, x1, y1) => { const xs = P.map(p => p[0]), ys = P.map(p => p[1]), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys), s = Math.min((x1 - x0) / w, (y1 - y0) / h), ox = (x0 + x1 - w * s) / 2, oy = (y0 + y1 + h * s) / 2; return P.map(p => [ox + (p[0] - Math.min(...xs)) * s, oy - (p[1] - Math.min(...ys)) * s]); };
+const spin = (P, deg, flip) => { const t = deg * Math.PI / 180; return P.map(([x, y]) => { const X = flip ? -x : x; return [X * Math.cos(t) - y * Math.sin(t), X * Math.sin(t) + y * Math.cos(t)]; }); };
+// a closed shape (screen points) with a label on the outside of each side
+function shape(A, P, col, labels, cols, names) {
+  const n = P.length, c = [P.reduce((s, p) => s + p[0], 0) / n, P.reduce((s, p) => s + p[1], 0) / n];
+  poly(A, P, { fill: col, 'fill-opacity': .1, stroke: 'none' });
+  P.forEach((p, i) => { const q = P[(i + 1) % n]; ln(A, p, q, cols ? cols[i] : col, 3.5); if (labels && labels[i] != null) lb(md(p, q), labels[i], (Array.isArray(labels[i]) ? null : cols ? cols[i] : col), dirOf(c, md(p, q)), { r0: 12 }); });
+  if (names) P.forEach((p, i) => lb(p, names[i], C.muted, dirOf(c, p), { fs: 18, r0: 10 }));
+}
+// an angle at corner i of P, with its number inside the angle
+function corner(A, P, i, t, col) {
+  const n = P.length, V = P[i], a = P[(i + 1) % n], b = P[(i + n - 1) % n], a1 = dirOf(V, a), a2 = dirOf(V, b); let d = a2 - a1; while (d > 180) d -= 360; while (d < -180) d += 360;
+  const r = Math.min(26, Math.hypot(a[0] - V[0], a[1] - V[1]) * .3, Math.hypot(b[0] - V[0], b[1] - V[1]) * .3), at = g => [V[0] + r * Math.cos(g * Math.PI / 180), V[1] - r * Math.sin(g * Math.PI / 180)];
+  A.el('path', { d: 'M' + at(a1) + 'A' + r + ' ' + r + ' 0 0 ' + (d > 0 ? 0 : 1) + ' ' + at(a1 + d), stroke: col, 'stroke-width': 3, fill: 'none' }, A.svg);
+  if (t) lb(V, t, col, a1 + d / 2, { fs: 18, r0: r + 4, clear: 4, max: 120, cone: Math.max(.05, Math.abs(d) / 2 * .8 * Math.PI / 180), turn: 12 });
+}
+function nestPic(A, AD, DB, par) {
+  const a = [190, 50], b = [65, 350], c = [325, 350], f = AD / (AD + DB), d = md(a, b, f), e = md(a, c, f);
+  poly(A, [a, b, c], { fill: C.blue, 'fill-opacity': .07, stroke: 'none' }); ln(A, a, b, C.gold); ln(A, a, c, C.teal); ln(A, b, c, C.blue); ln(A, d, e, C.blue);
+  if (par) [[d, e], [b, c]].forEach(([p, q]) => { const m = md(p, q, .62); A.el('path', { d: 'M' + (m[0] - 8) + ' ' + (m[1] - 8) + 'L' + m[0] + ' ' + m[1] + 'L' + (m[0] - 8) + ' ' + (m[1] + 8), stroke: C.blue, 'stroke-width': 2.5, fill: 'none' }, A.svg); });
+  const bx = { fs: 18, r0: 10, box: [14, 14, 366, 406] };
+  lb(a, 'A', C.muted, 90, bx); lb(b, 'B', C.muted, 225, bx); lb(c, 'C', C.muted, -45, bx); lb(d, 'D', C.muted, 180, bx); lb(e, 'E', C.muted, 0, bx);
+  return { a, b, c, d, e };
+}
+
 /* SI1 proportion */
+const isPropL3 = it => it.form === 'down' || it.form === 'reduce' || it.form === 'plus' || it.form === 'coef';
+function propRows(it) {
+  const S = ROWS.S, FR = ROWS.FR, frac = (top, bot) => ({ top, bot });
+  const eq = it.form === 'plus'
+    ? [frac([S('x'), S(it.c < 0 ? '−' : '+'), S(String(Math.abs(it.c)))], [S(String(it.b))]), S('='), frac([S(String(it.a))], [S(String(it.d))])]
+    : it.form === 'coef'
+      ? [frac([S(it.n + 'x')], [S(String(it.b))]), S('='), frac([S(String(it.a))], [S(String(it.d))])]
+      : [frac([S(String(it.a))], [S(String(it.b))]), S('='), frac([S('x')], [S(String(it.d))])];
+  if (it.form === 'down') {
+    const m = it.b / it.a;
+    return [eq, [S(String(it.b)), S('÷'), S(String(it.a)), S('='), S(String(m))], [S('x'), S('='), S(String(it.d)), S('÷'), S(String(m))], [S('x'), S('='), S(String(it.v))]];
+  }
+  if (it.form === 'reduce') return [eq, [FR(it.a, it.b), S('='), FR(it.p, it.q)], [FR(it.p, it.q), S('='), frac([S('x')], [S(String(it.d))])], [S('x'), S('='), S(String(it.v))]];
+  if (it.form === 'plus') {
+    const t = it.v + it.c;
+    return [eq, [S(String(it.a)), S('×'), S(String(it.b / it.d)), S('='), S(String(t))], [S('x'), S(it.c < 0 ? '−' : '+'), S(String(Math.abs(it.c))), S('='), S(String(t))], [S('x'), S('='), S(String(it.v))]];
+  }
+  return [eq, [S(String(it.a)), S('×'), S(String(it.b / it.d)), S('='), S(String(it.n * it.v))], [S(it.n + 'x'), S('='), S(String(it.n * it.v))], [S('x'), S('='), S(String(it.v))]];
+}
+
 const T_PROP = {
   id: 'prop', code: 'SI1', name: 'Proportion', sec: 1, q: 'Solve for x', kind: 'slots',
   gen: MODEL.genProp,
-  prompt: it => it.form === 'num' ? fracHTML(it.a, it.b) + ' = ' + fracHTML('<i>x</i>', it.d) : fracHTML(it.a, it.b) + ' = ' + fracHTML(it.c, '<i>x</i>'),
+  prompt: it => {
+    const fr = fracHTML;
+    if (it.form === 'plus') return fr('<i>x</i> ' + (it.c > 0 ? '+ ' + it.c : '− ' + (-it.c)), it.b) + ' = ' + fr(it.a, it.d);
+    if (it.form === 'coef') return fr(it.n + '<i>x</i>', it.b) + ' = ' + fr(it.a, it.d);
+    if (isPropL3(it)) return fr(it.a, it.b) + ' = ' + fr('<i>x</i>', it.d);
+    return it.form === 'num' ? fr(it.a, it.b) + ' = ' + fr('<i>x</i>', it.d) : fr(it.a, it.b) + ' = ' + fr(it.c, '<i>x</i>');
+  },
   slots: () => ['x =', { k: 'v', label: 'x', wide: true }], check: MODEL.checkProp, answer: it => ({ v: F(it.v) }),
   draw(A, it, V) {
+    if (isPropL3(it)) {
+      const rows = propRows(it), show = done(V);
+      rows.forEach((p, i) => {
+        if (i === 0 || (i === 1 && V.phase !== 'ask') || (i > 1 && show)) ROWS.row(A, 320, 60 + i * 90, p, i === 0 ? 34 : 25, i > 0 ? 'fade' : null, i === rows.length - 1 ? C.green : null);
+      });
+      return;
+    }
     const hint = V.phase !== 'ask', k = it.form === 'num' ? it.d / it.b : it.c / it.a, top2 = it.form === 'num' ? (done(V) ? F(it.v) : 'x') : String(it.c), bot2 = it.form === 'num' ? String(it.d) : (done(V) ? F(it.v) : 'x');
     const cell = (x, y, s, col) => { A.el('rect', { x: x - 50, y: y - 32, width: 100, height: 64, rx: 12, fill: C.stage, stroke: col || C.edge, 'stroke-width': 2 }, A.svg); lab(A, x, y + 2, s, col || C.text, { 'font-size': 30 }); };
     cell(200, 150, String(it.a), C.blue); cell(200, 270, String(it.b), C.gold); cell(440, 150, top2, it.form === 'num' ? C.yellow : C.blue); cell(440, 270, bot2, it.form === 'num' ? C.gold : C.yellow);
@@ -1101,63 +1668,255 @@ const T_PROP = {
 };
 
 /* SI1 scale factor */
+const qp = v => { v = Q.of(v); return v.d === 1 ? ROWS.S(String(v.n)) : ROWS.FR(v.n, v.d); };
+function W(A, rows, V, plain) {
+  if (V.phase === 'ask') return;
+  const n = rows.length, st = rows.map(p => p.some(x => x.n != null || x.top != null)), gaps = [];
+  for (let i = 1; i < n; i++) gaps.push(st[i - 1] || st[i] ? 90 : 76);
+  const span = gaps.reduce((a, b) => a + b, 0);
+  let y = 210 - span / 2;
+  const show = V.phase === 'wrong' ? 1 : n;
+  for (let i = 0; i < n; i++) { if (i < show) ROWS.row(A, 490, y, rows[i], 25, 'fade', !plain && i === n - 1 ? C.green : null); y += gaps[i] || 0; }
+}
+function scaleRows(it) {
+  const S = ROWS.S, FR = ROWS.FR;
+  if (it.form === 'frac') {
+    const hint = it.want === 'k' ? 'image ÷ original' : it.want === 'img' ? 'k × original' : 'image ÷ k';
+    const doneRow = it.want === 'k' ? [S('k'), S('='), ...eqF(it.i, it.o)]
+      : it.want === 'img' ? [S(String(it.o)), S('×'), qp(it.k), S('='), S(String(it.i))]
+        : [S(String(it.i)), S('÷'), qp(it.k), S('='), S(String(it.o))];
+    return [[S(hint)], doneRow];
+  }
+  if (it.form === 'unit') {
+    const R = Q.of(it.R), cm = 100 * Q.val(R);
+    return [[S(F(Q.val(R))), S('×'), S('100'), S('='), S(String(cm))], [S('k'), S('='), ...eqF(it.M, cm)]];
+  }
+  if (it.form === 'peri') {
+    const P0 = 2 * (it.a + it.b);
+    const first = [S('2'), S('×'), { open: true }, S(String(it.a)), S('+'), S(String(it.b)), { close: true }, S('='), S(String(P0))];
+    return [first, it.want === 'k' ? [S('k'), S('='), ...eqF(it.P, P0)] : [S(String(P0)), S('×'), qp(it.k), S('='), S(String(it.P))]];
+  }
+  const mid = Q.mul(it.o, it.k1), fin = Q.mul(mid.n, it.k2);
+  if (it.want === 'k') return [[S('one, then the other')], [qp(it.k1), S('×'), qp(it.k2), S('='), qp(it.v)]];
+  return [[S(String(it.o)), S('×'), qp(it.k1), S('='), S(String(mid.n))], [S(String(mid.n)), S('×'), qp(it.k2), S('='), S(String(fin.n))]];
+}
+function scalePic(A, it, V) {
+  const ask = V.phase === 'ask', dn = done(V), S = k => Q.str(k);
+  if (it.form === 'unit') {
+    const R = Q.of(it.R);
+    A.tx(A.svg, 30, 130, 'real: ' + F(Q.val(R)) + ' m', { fill: C.muted, 'text-anchor': 'start', 'font-size': 19 });
+    A.el('rect', { x: 30, y: 146, width: 290, height: 14, rx: 7, fill: C.muted, 'fill-opacity': .2, stroke: C.muted, 'stroke-width': 2 }, A.svg);
+    A.tx(A.svg, 30, 220, 'model: ' + it.M + ' cm', { fill: C.blue, 'text-anchor': 'start', 'font-size': 19 });
+    A.el('rect', { x: 30, y: 236, width: 150, height: 14, rx: 7, fill: C.blue, 'fill-opacity': .2, stroke: C.blue, 'stroke-width': 2 }, A.svg);
+    A.tx(A.svg, 190, 300, 'not to scale', { fill: C.muted, 'font-size': 16 });
+    return;
+  }
+  if (it.form === 'peri') {
+    const kv = Q.val(it.k), u = Math.min(120 / (it.a * Math.max(1, kv)), 150 / (it.b * Math.max(1, kv))), w = it.a * u, h = it.b * u, w2 = w * kv, h2 = h * kv, y = 320;
+    A.el('rect', { x: 70, y: y - h, width: w, height: h, fill: C.muted, 'fill-opacity': .15, stroke: C.muted, 'stroke-width': 2.5 }, A.svg);
+    A.mtx(A.svg, 70 + w / 2, y + 22, String(it.a), { fill: C.muted, 'font-size': 20 }); A.mtx(A.svg, 58, y - h / 2, String(it.b), { fill: C.muted, 'font-size': 20, 'text-anchor': 'end' });
+    A.el('rect', { x: 230, y: y - h2, width: w2, height: h2, fill: C.blue, 'fill-opacity': .15, stroke: C.blue, 'stroke-width': 2.5 }, A.svg);
+    A.mtx(A.svg, 230 + w2 / 2, y + 22, 'P = ' + (it.want === 'P' && !dn ? '?' : it.P), { fill: it.want === 'P' && dn ? C.green : C.blue, 'font-size': 20 });
+    A.tx(A.svg, 70 + w / 2, y + 50, 'original', { fill: C.muted, 'font-size': 16 }); A.tx(A.svg, 230 + w2 / 2, y + 50, 'image', { fill: C.blue, 'font-size': 16 });
+    A.el('path', { d: 'M110 100H270', stroke: C.gold, 'stroke-width': 2.5, fill: 'none', 'marker-end': 'url(#aG)' }, A.svg);
+    A.mtx(A.svg, 190, 68, '× ' + (it.want === 'k' && !dn ? '?' : S(it.k)), { fill: it.want === 'k' && dn ? C.green : C.gold, 'font-size': 22 });
+    return;
+  }
+  if (it.form === 'chain') {
+    const mid = Q.mul(it.o, it.k1), fin = Q.mul(mid.n, it.k2), vs = [it.o, mid.n, fin.n], mx = Math.max(...vs), xs = [70, 190, 310];
+    vs.forEach((v, i) => {
+      const h = 170 * v / mx, col = i === 2 ? C.blue : C.muted;
+      A.el('rect', { x: xs[i] - 22, y: 300 - h, width: 44, height: h, fill: col, 'fill-opacity': .16, stroke: col, 'stroke-width': 2.5 }, A.svg);
+      const unk = i > 0 && ask, ans = i === 2 && it.want === 'len' && dn;
+      A.tx(A.svg, xs[i], 324, unk ? '?' : String(v), { fill: ans ? C.green : col, 'font-size': 19 });
+    });
+    A.el('path', { d: 'M96 108H164', stroke: C.gold, 'stroke-width': 2.5, fill: 'none', 'marker-end': 'url(#aG)' }, A.svg);
+    A.el('path', { d: 'M216 108H284', stroke: C.gold, 'stroke-width': 2.5, fill: 'none', 'marker-end': 'url(#aG)' }, A.svg);
+    A.tx(A.svg, 130, 76, '× ' + S(it.k1), { fill: C.gold, 'font-size': 19 });
+    A.tx(A.svg, 250, 76, '× ' + S(it.k2), { fill: C.gold, 'font-size': 19 });
+    return;
+  }
+  const o = it.o, i = it.i, wk = it.want || it.form, big = it.form !== 'frac', s = (big ? 240 : 140) / Math.max(o, i), x2 = big ? 340 : 220, w1 = o * s, w2 = i * s, y = big ? 270 : 300;
+  A.el('rect', { x: 60, y: y - w1 * .6, width: w1, height: w1 * .6, fill: C.muted, 'fill-opacity': .15, stroke: C.muted, 'stroke-width': 2.5 }, A.svg);
+  A.el('rect', { x: x2, y: y - w2 * .6, width: w2, height: w2 * .6, fill: C.blue, 'fill-opacity': .18, stroke: C.blue, 'stroke-width': 2.5 }, A.svg);
+  const unkO = wk === 'orig' && !dn, unkI = wk === 'img' && !dn;
+  A.tx(A.svg, 60 + w1 / 2, y + 26, unkO ? '?' : String(o), { fill: unkO && dn ? C.green : C.muted, 'font-size': 20 });
+  A.tx(A.svg, x2 + w2 / 2, y + 26, unkI ? '?' : String(i), { fill: unkI && dn ? C.green : C.blue, 'font-size': 20 });
+  A.tx(A.svg, 60 + w1 / 2, y + 52, 'original', { fill: C.muted, 'font-size': 16 });
+  A.tx(A.svg, x2 + w2 / 2, y + 52, 'image', { fill: C.blue, 'font-size': 16 });
+  A.el('path', { d: 'M' + (60 + w1 / 2) + ' 100Q' + (big ? 320 : 190) + ' 76 ' + (x2 + w2 / 2) + ' 100', stroke: C.gold, 'stroke-width': 2.5, fill: 'none', 'marker-end': 'url(#aG)' }, A.svg);
+  A.tx(A.svg, big ? 320 : 190, 56, '× ' + (wk === 'k' && !dn ? '?' : S(it.k)), { fill: wk === 'k' && dn ? C.green : C.gold, 'font-size': 22 });
+}
+
 const T_SCALE = {
-  id: 'scale', code: 'SI1', name: 'Scale factor', sec: 1, q: it => it.form === 'k' ? 'Scale factor k' : it.form === 'img' ? 'Length on the image' : 'Length on the original', kind: 'slots',
-  gen: MODEL.genScale, slots: it => [it.form === 'k' ? 'k =' : '=', { k: 'v', label: 'answer', wide: true }], check: MODEL.checkScale, answer: it => ({ v: F(it.v) }),
+  id: 'scale', code: 'SI1', name: 'Scale factor', sec: 1,
+  q: it => {
+    const w = it.form === 'unit' ? 'k' : (it.want || it.form);
+    return w === 'k' ? 'Scale factor k' : w === 'img' ? 'Length on the image' : w === 'orig' ? 'Length on the original' : w === 'P' ? 'Perimeter of the image' : 'Final length';
+  }, kind: 'slots',
+  gen: MODEL.genScale,
+  slots: it => [it.form === 'unit' || it.form === 'k' || it.want === 'k' ? 'k =' : '=', { k: 'v', label: 'answer', wide: true }],
+  check: MODEL.checkScale, answer: it => ({ v: it.v }),
   draw(A, it, V) {
-    const s = 240 / Math.max(it.o, it.i), w1 = it.o * s, w2 = it.i * s, y = 270;
-    A.el('rect', { x: 60, y: y - w1 * .6, width: w1, height: w1 * .6, fill: C.muted, 'fill-opacity': .15, stroke: C.muted, 'stroke-width': 2.5 }, A.svg);
-    A.el('rect', { x: 340, y: y - w2 * .6, width: w2, height: w2 * .6, fill: C.blue, 'fill-opacity': .18, stroke: C.blue, 'stroke-width': 2.5 }, A.svg);
-    lab(A, 60 + w1 / 2, y + 26, it.form === 'orig' && !done(V) ? '?' : String(it.o), C.muted); lab(A, 340 + w2 / 2, y + 26, it.form === 'img' && !done(V) ? '?' : F(it.i), C.blue);
-    lab(A, 60 + w1 / 2, 340, 'original', C.muted, { 'font-size': 16 }); lab(A, 340 + w2 / 2, 340, 'image', C.blue, { 'font-size': 16 });
-    A.el('path', { d: 'M' + (60 + w1 / 2) + ' 80Q320 56 ' + (340 + w2 / 2) + ' 80', stroke: C.gold, 'stroke-width': 2.5, fill: 'none', 'marker-end': 'url(#aG)' }, A.svg);
-    lab(A, 320, 34, '× ' + (it.form === 'k' && !done(V) ? 'k' : F(it.k)), C.gold, { 'font-size': 24 });
+    scalePic(A, it, V);
+    if (['frac', 'unit', 'peri', 'chain'].includes(it.form)) { W(A, scaleRows(it), V); return; }
     if (V.phase !== 'ask') lab(A, 320, 390, 'image = k × original', C.muted, { class: 'fade' });
   }
 };
 
 /* SI2 missing side */
+function sideIdx(name, second) {
+  const a = second.indexOf(name[0]), b = second.indexOf(name[1]);
+  const lo = Math.min(a, b), hi = Math.max(a, b);
+  return lo === 0 && hi === 1 ? 0 : lo === 1 && hi === 2 ? 1 : 2;
+}
+function sideRows(it) {
+  const S = (...a) => a.flat().map(x => typeof x === 'object' ? x : ROWS.S(String(x)));
+  if (it.form === 'nest') { const AB = it.AD + it.DB; return [S(it.AD, '+', it.DB, '=', AB), S('k', '=', eqF(AB, it.AD)), S(it.DE, '×', qp(it.k), '=', it.v)]; }
+  if (it.form === 'part') { const AB = it.AD * it.BC / it.DE; return [S('k', '=', eqF(it.BC, it.DE)), S(it.AD, '×', qp(it.k), '=', AB), S(AB, '−', it.AD, '=', it.v)]; }
+  const second = it.form === 'turn' ? 'DEF' : it.names[1], ki = sideIdx(it.known, second), wi = sideIdx(it.want, second), kv = Q.val(it.k);
+  return [S('k', '=', eqF(it.s[ki] * kv, it.s[ki])), S(it.s[wi], '×', qp(it.k), '=', it.v)];
+}
+function drawNest(A, it, V) {
+  const dn = done(V), n = it.form === 'nest', g = nestPic(A, it.AD, n ? it.DB : it.v, true), unk = t => dn ? [t, C.green] : ['?', C.yellow], bx = { box: [14, 14, 366, 406] };
+  if (V.phase !== 'ask') poly(A, [g.a, g.d, g.e], { fill: C.gold, 'fill-opacity': .18, stroke: 'none' });
+  lb(md(g.a, g.d), it.AD, C.gold, 160, bx); lb(md(g.d, g.b), ...(n ? [it.DB, C.gold] : unk(it.v)), 160, bx); lb(md(g.d, g.e, .4), it.DE, C.blue, 90, bx); lb(md(g.b, g.c), ...(n ? unk(it.v) : [it.BC, C.blue]), -90, bx);
+  flush(A);
+}
+function drawOrder(A, it, V) {
+  const second = it.names[1], ki = sideIdx(it.known, second), wi = sideIdx(it.want, second), kv = Q.val(it.k);
+  const fs = i => it.names[0][i] + it.names[0][(i + 1) % 3];
+  const lines = ['△' + it.names[0] + ' ~ △' + second, fs(ki) + ' = ' + it.s[ki], fs(wi) + ' = ' + it.s[wi], it.known + ' = ' + F(it.s[ki] * kv), it.want + ' = ' + (done(V) ? F(it.v) : '?')];
+  lines.forEach((t, i) => A.tx(A.svg, 190, 88 + i * 52, t, { fill: i === 4 && done(V) ? C.green : i >= 3 ? C.yellow : C.text, 'font-size': 21, 'text-anchor': 'middle' }));
+}
+function drawTurn(A, it, V) {
+  const kv = Q.val(it.k), base = triPts(...it.s), cols = V.phase === 'ask' ? [C.muted, C.muted, C.muted] : COLS, ki = sideIdx(it.known, 'DEF'), wi = sideIdx(it.want, 'DEF'), L2 = [null, null, null];
+  L2[ki] = String(it.s[ki] * kv); L2[wi] = done(V) ? String(it.v) : '?';
+  const c2 = cols.slice(); c2[wi] = done(V) ? C.green : C.yellow;
+  shape(A, fitIn(base, 60, 50, 280, 270), C.blue, it.s.map(String), cols, ['A', 'B', 'C']); shape(A, fitIn(spin(base, it.rot, it.flip), 360, 50, 580, 270), C.blue, L2, c2, ['D', 'E', 'F']);
+  flush(A); WR(A, sideRows(it), V, 360);
+}
 const T_SIDE = {
-  id: 'side', code: 'SI2', name: 'Missing side', sec: 2, q: it => '△ABC ~ △DEF. Find ' + it.ask, kind: 'slots',
-  gen: MODEL.genSide, slots: it => [it.ask + ' =', { k: 'v', label: it.ask, wide: true }], check: MODEL.checkSide, answer: it => ({ v: F(it.v) }),
+  id: 'side', code: 'SI2', name: 'Missing side', sec: 2,
+  q: it => it.form === 'nest' ? 'Find BC' : it.form === 'part' ? 'Find DB' : it.form ? 'Find ' + it.want : '△ABC ~ △DEF. Find ' + it.ask, kind: 'slots',
+  gen: MODEL.genSide,
+  slots: it => { const a = it.form === 'nest' ? 'BC' : it.form === 'part' ? 'DB' : it.form ? it.want : it.ask; return [a + ' =', { k: 'v', label: a, wide: true }]; },
+  check: MODEL.checkSide, answer: it => ({ v: F(it.v) }),
   draw(A, it, V) {
-    const pts = triPts(it.AB, it.BC, it.CA), big = Math.max(1, it.k), maxW = Math.max(it.AB, pts[2][0]) - Math.min(0, pts[2][0]), maxH = pts[2][1];
+    if (it.form === 'nest' || it.form === 'part') { drawNest(A, it, V); W(A, sideRows(it), V); return; }
+    if (it.form === 'order') { drawOrder(A, it, V); W(A, sideRows(it), V); return; }
+    if (it.form === 'turn') { drawTurn(A, it, V); return; }
+    const kv = Q.val(it.k);
+    const pts = triPts(it.AB, it.BC, it.CA), big = Math.max(1, kv), maxW = Math.max(it.AB, pts[2][0]) - Math.min(0, pts[2][0]), maxH = pts[2][1];
     const s = Math.min(230 / (maxW * big), 260 / (maxH * big), 230 / maxW);
     drawTri(A, pts, 50 - Math.min(0, pts[2][0]) * s, 330, s, COLS, [String(it.AB), String(it.BC), String(it.CA)], ['A', 'B', 'C']);
-    const p2 = pts.map(p => [p[0] * it.k, p[1] * it.k]), ask = it.ask === 'EF' ? 1 : 2;
+    const p2 = pts.map(p => [p[0] * kv, p[1] * kv]), ask = it.ask === 'EF' ? 1 : 2;
     const L2 = [F(it.DE), ask === 1 ? (done(V) ? F(it.v) : '?') : null, ask === 2 ? (done(V) ? F(it.v) : '?') : null];
     drawTri(A, p2, 340 - Math.min(0, p2[2][0]) * s, 330, s, COLS, L2, ['D', 'E', 'F']);
-    if (V.phase !== 'ask') lab(A, 320, 386, 'k = DE ÷ AB = ' + F(it.DE) + ' ÷ ' + it.AB + ' = ' + F(it.k), C.green, { class: 'fade' });
+    if (V.phase !== 'ask') lab(A, 320, 386, 'k = DE ÷ AB = ' + F(it.DE) + ' ÷ ' + it.AB + ' = ' + F(kv), C.green, { class: 'fade' });
   }
 };
 
 /* SI2 congruent, similar, neither */
+const simFrac = (n, d, col) => { const v = Q.q(n, d); return v.d === 1 ? ROWS.S(String(v.n), col) : ROWS.FR(v.n, v.d, false, null, col); };
+function simRows(it) {
+  const S = (...a) => a.map(x => typeof x === 'object' ? x : ROWS.S(String(x))), sort = x => x.slice().sort((p, r) => p - r), no = it.kind === 'neither';
+  if (it.form === 'ang') return [it.a, it.b].map(p => S('180°', '−', p[0] + '°', '−', p[1] + '°', '=', (180 - p[0] - p[1]) + '°'));
+  const a = sort(it.a), b = sort(it.b);
+  if (it.form === 'poly') {
+    const offR = Math.abs(b[0] * a[1] - b[1] * a[0]) > 1e-9, rows = ratioRows(a, b, offR);
+    if (it.ang2 !== it.ang1) rows.push(S('180°', '−', it.ang1 + '°', '=', (180 - it.ang1) + '°'));
+    return rows;
+  }
+  return ratioRows(a, b, no);
+}
+function simPic(A, it, V) {
+  const box1 = [60, 60, 270, 265], box2 = [370, 60, 580, 265];
+  if (it.form === 'list') {
+    [[it.a, 170, C.text, 'First triangle'], [it.b, 470, C.blue, 'Second triangle']].forEach(([x, cx, col, t]) => { A.tx(A.svg, cx, 120, t, { fill: C.muted, 'font-size': 19 }); A.mtx(A.svg, cx, 175, x.join(', '), { fill: col, 'font-size': 34 }); });
+    return;
+  }
+  if (it.form === 'ang') {
+    const P1 = fitIn(triFromAngles(5, it.a[0], it.a[1]), ...box1), P2 = fitIn(triFromAngles(5, it.b[0], it.b[1]), ...box2);
+    shape(A, P1, C.muted); shape(A, P2, C.blue); corner(A, P1, 0, it.a[0] + '°', C.yellow); corner(A, P1, 1, it.a[1] + '°', C.teal); corner(A, P2, 0, it.b[0] + '°', C.teal); corner(A, P2, 1, it.b[1] + '°', C.gold);
+    return flush(A);
+  }
+  // the longer side is drawn at most 2.2 times the shorter, so a thin shape still shows its labels
+  const big = Math.max(...it.a, ...it.b), rel = x => { const m = Math.max(...x) / big; return .55 + .45 * m; };
+  const inBox = (P, b, f) => { const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, w = (b[2] - b[0]) / 2 * f, h = (b[3] - b[1]) / 2 * f; return fitIn(P, cx - w, cy - h, cx + w, cy + h); };
+  if (it.form === 'poly') {
+    const para = (x, an) => { const r = an * Math.PI / 180; return [[0, 0], [x[0], 0], [x[0] + x[1] * Math.cos(r), x[1] * Math.sin(r)], [x[1] * Math.cos(r), x[1] * Math.sin(r)]]; };
+    [[it.a, it.ang1, box1, C.muted], [it.b, it.ang2, box2, C.blue]].forEach(([x, an, b, col]) => { const P = inBox(para(x, an), b, rel(x)); shape(A, P, col, [x[0], null, null, x[1]]); corner(A, P, 0, an + '°', C.yellow); });
+    return flush(A);
+  }
+  if (it.shape === 'rect') {
+    const R = (w, h) => [[0, 0], [w, 0], [w, h], [0, h]];
+    shape(A, inBox(R(it.a[1], it.a[0]), box1, rel(it.a)), C.muted, [it.a[1], null, null, it.a[0]]); shape(A, inBox(R(it.b[0], it.b[1]), box2, rel(it.b)), C.blue, [it.b[0], null, null, it.b[1]]);
+  } else {
+    shape(A, inBox(triPts(...it.a), box1, rel(it.a)), C.muted, it.a); shape(A, inBox(spin(triPts(...it.b), it.rot), box2, rel(it.b)), C.blue, it.b);
+  }
+  flush(A);
+}
 const T_SIM = {
   id: 'sim', code: 'SI2', name: 'Similar?', sec: 2, q: 'Congruent, similar or neither?', kind: 'choice',
-  gen: MODEL.genSim, choices: () => [{ v: 'cong', label: 'Congruent' }, { v: 'sim', label: 'Similar' }, { v: 'neither', label: 'Neither' }],
+  gen: MODEL.genSim, typeOf: it => it.form || (it.kind + ':' + it.shape),
+  choices: () => [{ v: 'cong', label: 'Congruent' }, { v: 'sim', label: 'Similar' }, { v: 'neither', label: 'Neither' }],
   check: MODEL.checkSim, answer: it => ({ v: it.kind }),
   draw(A, it, V) {
+    if (it.form) { simPic(A, it, V); WR(A, simRows(it), V, it.form === 'list' ? 290 : 350, true); return; }
     const big = Math.max(...it.a, ...it.b), s = 200 / big;
     if (it.shape === 'rect') {
-      [[it.a, 60, C.muted], [it.b, 340, C.blue]].forEach(([d, x, col]) => { A.el('rect', { x, y: 300 - d[1] * s, width: d[0] * s, height: d[1] * s, fill: col, 'fill-opacity': .15, stroke: col, 'stroke-width': 2.5 }, A.svg); lab(A, x + d[0] * s / 2, 324, F(d[0]), col); lab(A, x - 18, 300 - d[1] * s / 2, F(d[1]), col); });
+      [[it.a, 60, C.muted], [it.b, 360, C.blue]].forEach(([d, x, col]) => { A.el('rect', { x, y: 285 - d[1] * s, width: d[0] * s, height: d[1] * s, fill: col, 'fill-opacity': .15, stroke: col, 'stroke-width': 2.5 }, A.svg); lab(A, x + d[0] * s / 2, 309, F(d[0]), col); lab(A, x - 18, 285 - d[1] * s / 2, F(d[1]), col); });
     } else {
       const p1 = triPts(...it.a), p2 = triPts(...it.b), s2 = Math.min(s, 240 / Math.max(it.a[0], it.b[0]));
-      drawTri(A, p1, 50, 300, s2, [C.muted, C.muted, C.muted], it.a.map(F)); drawTri(A, p2, 330, 300, s2, [C.blue, C.blue, C.blue], it.b.map(F));
+      drawTri(A, p1, 50, 285, s2, [C.muted, C.muted, C.muted], it.a.map(F)); drawTri(A, p2, 340, 285, s2, [C.blue, C.blue, C.blue], it.b.map(F));
     }
-    if (V.phase === 'ask') return;
-    const rs = it.b.map((x, i) => x / it.a[i]), same = rs.every(r => Math.abs(r - rs[0]) < 1e-9);
-    rs.forEach((r, i) => lab(A, 320, 40 + i * 30, F(it.b[i]) + ' ÷ ' + F(it.a[i]) + ' = ' + F(r), Math.abs(r - rs[0]) < 1e-9 ? (same ? C.green : C.text) : C.red, { 'font-size': 18, class: 'fade' }));
+    const up = x => x.slice().sort((p, r) => p - r);
+    WR(A, ratioRows(up(it.a), up(it.b), it.kind === 'neither'), V, 365, true);
   }
 };
 
+/* SI3 which test? (levels) */
+function ruleRows(it) {
+  const S = (...a) => a.map(x => typeof x === 'object' ? x : ROWS.S(String(x))), no = it.rule === 'none';
+  if (it.form === 'third') return [S('180°', '−', it.p + '°', '−', it.q + '°', '=', (180 - it.p - it.q) + '°')];
+  if (it.form === 'nest') return it.rule === 'AA' ? [] : ratioRows([it.DB, it.EC], [it.AD, it.AE], no);
+  const ix = it.form === 'ratio' ? [0, 1, 2] : [it.v, (it.v + 2) % 3], o = ix.slice().sort((x, y) => it.s[x] - it.s[y]), b = o.map(i => it.b[i]).sort((x, y) => x - y);
+  return ratioRows(o.map(i => it.s[i]), b, no && it.why !== 'angle');
+}
+function rulePic(A, it, V) {
+  const box1 = [60, 55, 275, 270], box2 = [370, 55, 585, 270], show = V.phase !== 'ask', note = (t, y) => { if (show) lab(A, 320, y || 385, t, it.rule === 'none' ? C.red : C.green, { class: 'fade' }); };
+  if (it.form === 'third') {
+    const P1 = fitIn(triFromAngles(5, it.p, it.q), ...box1), P2 = fitIn(triFromAngles(5, it.q, it.r), ...box2);
+    shape(A, P1, C.muted); shape(A, P2, C.blue); corner(A, P1, 0, it.p + '°', C.yellow); corner(A, P1, 1, it.q + '°', C.teal); corner(A, P2, 0, it.q + '°', C.teal); corner(A, P2, 1, it.r + '°', C.gold);
+    note('the other triangle has ' + it.r + '°'); return flush(A);
+  }
+  if (it.form === 'nest') {
+    const g = nestPic(A, it.AD, it.DB, it.rule === 'AA'), bx = { box: [14, 14, 366, 406] };
+    if (it.rule === 'AA') { if (show) { A.mtx(A.svg, 490, 180, 'angle A is shared', { 'font-size': 23, fill: C.green, class: 'fade' }); A.mtx(A.svg, 490, 235, 'angle D = angle B', { 'font-size': 23, fill: C.green, class: 'fade' }); } }
+    else { lb(md(g.a, g.d), it.AD, C.gold, 160, bx); lb(md(g.d, g.b), it.DB, C.gold, 160, bx); lb(md(g.a, g.e), it.AE, C.teal, 20, bx); lb(md(g.e, g.c), it.EC, C.teal, 20, bx); lab(A, 195, 396, 'not to scale', C.muted, { 'font-size': 15 }); }
+    return flush(A);
+  }
+  // between: the hidden side may not fit, so the picture is drawn from the first triangle; its labels carry the facts
+  const P1 = fitIn(triPts(...it.s), ...box1), P2 = fitIn(spin(triPts(...(it.form === 'ratio' ? it.b : it.s)), it.rot, it.flip), ...box2), all = it.form === 'ratio', keep = i => all || i === it.v || i === (it.v + 2) % 3;
+  shape(A, P1, C.muted, it.s.map((x, i) => keep(i) ? x : null)); shape(A, P2, C.blue, it.b.map((x, i) => keep(i) ? x : null));
+  if (!all) {
+    const u = triPts(...it.s), an = i => { const a = u[(i + 1) % 3], b = u[(i + 2) % 3], x = [a[0] - u[i][0], a[1] - u[i][1]], y = [b[0] - u[i][0], b[1] - u[i][1]]; return Math.round(Math.acos((x[0] * y[0] + x[1] * y[1]) / (Math.hypot(...x) * Math.hypot(...y))) * 180 / Math.PI) + '°'; };
+    corner(A, P1, it.v, an(it.v), C.yellow); corner(A, P2, it.v2 == null ? it.v : it.v2, an(it.v), C.yellow); lab(A, 320, 24, 'not to scale', C.muted, { 'font-size': 15 });
+    if (it.rule === 'SAS') note('angle between the two sides', 396); else if (it.why === 'angle') note('second angle: not between the sides', 396);
+  }
+  flush(A);
+}
 /* SI3 which test? */
 const T_RULE = {
   id: 'rule', code: 'SI3', name: 'Which rule?', sec: 3, q: 'Which shows they are similar?', kind: 'choice',
-  gen: MODEL.genRule, choices: () => [{ v: 'AA', label: 'AA' }, { v: 'SSS', label: 'SSS' }, { v: 'SAS', label: 'SAS' }, { v: 'none', label: 'Not enough' }],
+  gen: MODEL.genRule, typeOf: it => it.form || ('rule:' + it.rule + '|flip:' + it.flip),
+  choices: it => it && it.form ? [{ v: 'AA', label: 'AA' }, { v: 'SSS', label: 'SSS' }, { v: 'SAS', label: 'SAS' }, { v: 'none', label: 'None of these' }] : [{ v: 'AA', label: 'AA' }, { v: 'SSS', label: 'SSS' }, { v: 'SAS', label: 'SAS' }, { v: 'none', label: 'Not enough' }],
   check: MODEL.checkRule, answer: it => ({ v: it.rule }),
   draw(A, it, V) {
+    if (it.form) { rulePic(A, it, V); const r = ruleRows(it); if (it.form === 'nest') W(A, r, V, true); else WR(A, r, V, it.form === 'third' ? 335 : 345, true); return; }
     // side k joins vertex k and k + 1 (AB, BC, CA); vertex v sits between sides v + 2 and v
-    const base = it.rule === 'AA' ? triFromAngles(5, it.A1, it.B1) : triPts(...it.s), k = it.k;
+    const base = it.rule === 'AA' ? triFromAngles(5, it.A1, it.B1) : triPts(...it.s), k = Q.val(it.k);
     const len = (P, i) => Math.hypot(P[(i + 1) % 3][0] - P[i][0], P[(i + 1) % 3][1] - P[i][1]);
     const ang = (P, i) => { const a = P[(i + 1) % 3], b = P[(i + 2) % 3], u = [a[0] - P[i][0], a[1] - P[i][1]], w = [b[0] - P[i][0], b[1] - P[i][1]]; return Math.round(Math.acos((u[0] * w[0] + u[1] * w[1]) / (Math.hypot(...u) * Math.hypot(...w))) * 180 / Math.PI); };
     // the copy: scaled, turned, maybe flipped, then moved so its lowest-left corner is at the origin
@@ -1175,45 +1934,157 @@ const T_RULE = {
 };
 
 /* SI4 shadows */
+function shadowRows(it) {
+  const S = ROWS.S, FR = ROWS.FR, f = x => F(Q.val(Q.of(x)));
+  if (it.form === 'total') {
+    const m = (it.gap + it.s) / it.s, T = it.gap + it.s;
+    return [[S(String(it.gap)), S('+'), S(String(it.s)), S('='), S(String(T))],
+      [S(String(T)), S('÷'), S(String(it.s)), S('='), S(String(m))],
+      [S(f(it.h)), S('×'), S(String(m)), S('='), S(String(it.v))]];
+  }
+  if (it.form === 'units') {
+    const r = Q.q(it.hc, it.sc);
+    return [eqF(it.hc, it.sc), [S(String(it.S)), S('×'), qp(r), S('='), S(String(it.v))]];
+  }
+  if (it.form === 'back') {
+    const m = Q.div(it.H, Q.of(it.h));
+    return [[S(String(it.H)), S('÷'), S(f(it.h)), S('='), qp(m)],
+      [S(String(it.s)), S('×'), qp(m), S('='), S(String(it.v))]];
+  }
+  const m = it.S / it.s, tree = Q.mul(Q.of(it.h), m);
+  return [[S(String(it.S)), S('÷'), S(String(it.s)), S('='), S(String(m))],
+    [S(f(it.h)), S('×'), S(String(m)), S('='), S(f(tree))],
+    [S(f(tree)), S('−'), S(f(it.h)), S('='), S(f(it.v))]];
+}
+function shadowPic(A, it, V) {
+  const g = 260, dn = done(V), f = x => F(Q.val(Q.of(x)));
+  let hP, sP, hT, sT, x1, x2, kind;
+  if (it.form === 'total') { hP = Q.val(it.h); sP = it.s; hT = it.v; sT = it.gap + it.s; x1 = 90; kind = 'total'; }
+  else if (it.form === 'units') { hP = it.hc / 100; sP = it.sc / 100; hT = it.v; sT = it.S; x1 = 90; kind = 'units'; }
+  else if (it.form === 'back') { hP = Q.val(it.h); sP = it.s; hT = it.H; sT = it.v; x1 = 90; kind = 'back'; }
+  else { hP = Q.val(it.h); sP = it.s; hT = Q.val(Q.mul(Q.of(it.h), it.S / it.s)); sT = it.S; x1 = 90; kind = 'more'; }
+  const sc = Math.min((600 - 90 - 70) / Math.max(.01, sP + sT), (g - 40) / Math.max(.01, hP, hT));
+  x2 = kind === 'total' ? x1 + it.gap * sc : x1 + sP * sc + 70;
+  const treeX = kind === 'total' ? x1 : x2, personX = kind === 'total' ? x2 : x1;
+  A.el('line', { x1: 20, x2: 620, y1: g, y2: g, stroke: C.axis, 'stroke-width': 2 }, A.svg);
+  A.tx(A.svg, 600, 40, '☀', { 'font-size': 40, fill: C.yellow, stroke: 'none' });
+  const vline = (x, h, col) => A.el('line', { x1: x, x2: x, y1: g, y2: g - h * sc, stroke: col, 'stroke-width': 5 }, A.svg);
+  const sh = (x, s, col) => A.el('line', { x1: x, x2: x + s * sc, y1: g + 6, y2: g + 6, stroke: col, 'stroke-width': 5, 'stroke-linecap': 'round' }, A.svg);
+  const ray = (x, h, s, col) => A.el('line', { x1: x, x2: x + s * sc, y1: g - h * sc, y2: g, stroke: col, 'stroke-width': 1.5, 'stroke-dasharray': '6 5' }, A.svg);
+  vline(treeX, hT, C.green); sh(treeX, sT, C.muted); ray(treeX, hT, sT, C.yellow);
+  vline(personX, hP, C.gold); sh(personX, sP, kind === 'total' ? C.gold : C.muted);
+  if (kind !== 'total') ray(personX, hP, sP, C.yellow);
+  const tx = (x, y, t, col, an, sz) => A.tx(A.svg, x, y, t, { fill: col, 'text-anchor': an || 'middle', 'font-size': sz || 18 });
+  const treeH = kind === 'back' ? String(it.H) + ' m' : dn ? f(it.v) + ' m' : '?';
+  const treeHC = kind === 'back' || dn ? C.green : C.yellow;
+  if (kind === 'more') { if (dn) tx(treeX - 12, g - hT * sc / 2, f(hT) + ' m', C.muted, 'end', 18); }
+  else tx(treeX - 12, g - hT * sc / 2, treeH, treeHC, 'end', 20);
+  tx(personX - 12, g - Math.max(hP * sc / 2, 14), kind === 'units' ? it.hc + ' cm' : f(it.h) + ' m', C.gold, 'end', 18);
+  if (kind === 'total') {
+    tx((treeX + personX) / 2, g + 24, it.gap + ' m', C.muted, 'middle', 17);
+    tx(personX + sP * sc / 2, g + 24, it.s + ' m', C.gold, 'middle', 17);
+  } else if (kind === 'units') {
+    tx(personX + sP * sc / 2, g + 24, it.sc + ' cm', C.muted, 'middle', 17);
+    tx(treeX + sT * sc / 2, g + 24, it.S + ' m', C.muted, 'middle', 17);
+  } else if (kind === 'back') {
+    tx(personX + sP * sc / 2, g + 24, it.s + ' m', C.muted, 'middle', 17);
+    tx(treeX + sT * sc / 2, g + 24, dn ? f(it.v) + ' m' : '?', dn ? C.green : C.yellow, 'middle', 17);
+  } else {
+    tx(personX + sP * sc / 2, g + 24, it.s + ' m', C.muted, 'middle', 17);
+    tx(treeX + sT * sc / 2, g + 24, it.S + ' m', C.muted, 'middle', 17);
+    const bx = treeX + 16;
+    A.el('line', { x1: bx, x2: bx, y1: g - hP * sc, y2: g - hT * sc, stroke: C.teal, 'stroke-width': 2 }, A.svg);
+    tx(bx + 8, g - (hP + hT) * sc / 2, dn ? f(it.v) + ' m' : '?', dn ? C.green : C.teal, 'start', 17);
+  }
+}
 const T_SHADOW = {
-  id: 'shadow', code: 'SI4', name: 'Shadows', sec: 4, q: 'Height of the tree (m, one decimal)', kind: 'slots',
-  gen: MODEL.genShadow, slots: () => ['H =', { k: 'v', label: 'height', wide: true }], check: MODEL.checkShadow, answer: it => ({ v: F(Math.round(it.v * 10) / 10) }),
+  id: 'shadow', code: 'SI4', name: 'Shadows', sec: 4,
+  q: it => it && it.form === 'back' ? 'Length of the tree’s shadow (m)' : it && it.form === 'more' ? 'How much taller is the tree? (m)' : 'Height of the tree (m)', kind: 'slots',
+  gen: MODEL.genShadow,
+  slots: it => it && it.form === 'back' ? ['S =', { k: 'v', label: 'shadow', wide: true }] : it && it.form === 'more' ? ['H − h =', { k: 'v', label: 'taller', wide: true }] : ['H =', { k: 'v', label: 'height', wide: true }],
+  check: MODEL.checkShadow, answer: it => ({ v: F(Q.val(Q.of(it.v))) }),
   draw(A, it, V) {
-    const H = it.v, s = Math.min(280 / H, 220 / it.S, 120 / it.s), g = 350, x1 = 60, x2 = 320;
+    if (it.form) {
+      shadowPic(A, it, V);
+      const rows = shadowRows(it), xs = [120, 320, 520];
+      const show = V.phase === 'ask' ? 0 : V.phase === 'wrong' ? 1 : rows.length;
+      rows.forEach((p, i) => { if (i < show) ROWS.row(A, xs[i], 370, p, 23, 'fade', i === rows.length - 1 ? C.green : null); });
+      return;
+    }
+    const H = it.v, hv = Q.val(Q.of(it.h)), s = Math.min(280 / H, 220 / it.S, 120 / it.s), g = 350, x1 = 60, x2 = 320;
     A.el('line', { x1: 30, x2: 620, y1: g, y2: g, stroke: C.axis, 'stroke-width': 2 }, A.svg);
     const tri = (x, h, sh, col) => { poly(A, [[x, g], [x, g - h * s], [x + sh * s, g]], { fill: col, 'fill-opacity': V.phase !== 'ask' ? .2 : .05, stroke: 'none' }); A.el('line', { x1: x, x2: x, y1: g, y2: g - h * s, stroke: col, 'stroke-width': 5 }, A.svg); A.el('line', { x1: x, x2: x + sh * s, y1: g + 6, y2: g + 6, stroke: C.muted, 'stroke-width': 5 }, A.svg); A.el('line', { x1: x, x2: x + sh * s, y1: g - h * s, y2: g, stroke: C.yellow, 'stroke-width': 1.5, 'stroke-dasharray': '6 5' }, A.svg); };
-    tri(x1, it.h, it.s, C.gold); tri(x2, H, it.S, C.green);
+    tri(x1, hv, it.s, C.gold); tri(x2, H, it.S, C.green);
     A.el('circle', { cx: x2, cy: g - H * s - 10, r: 18, fill: C.green, 'fill-opacity': .4 }, A.svg);
-    A.tx(A.svg, x1 - 8, g - it.h * s / 2, it.h + ' m', { fill: C.gold, 'text-anchor': 'end', 'font-size': 18 }); A.tx(A.svg, x1 + it.s * s / 2, g + 28, it.s + ' m', { fill: C.muted, 'font-size': 18 });
-    A.tx(A.svg, x2 - 10, g - H * s / 2, done(V) ? F(Math.round(H * 10) / 10) + ' m' : 'H', { fill: done(V) ? C.green : C.yellow, 'text-anchor': 'end', 'font-size': 20 }); A.tx(A.svg, x2 + it.S * s / 2, g + 28, it.S + ' m', { fill: C.muted, 'font-size': 18 });
+    A.tx(A.svg, x1 - 8, g - hv * s / 2, hv + ' m', { fill: C.gold, 'text-anchor': 'end', 'font-size': 18 }); A.tx(A.svg, x1 + it.s * s / 2, g + 28, it.s + ' m', { fill: C.muted, 'font-size': 18 });
+    A.tx(A.svg, x2 - 10, g - H * s / 2, done(V) ? F(H) + ' m' : 'H', { fill: done(V) ? C.green : C.yellow, 'text-anchor': 'end', 'font-size': 20 }); A.tx(A.svg, x2 + it.S * s / 2, g + 28, it.S + ' m', { fill: C.muted, 'font-size': 18 });
     A.tx(A.svg, 600, 40, '☀', { 'font-size': 40, fill: C.yellow, stroke: 'none' });
-    if (V.phase !== 'ask') lab(A, 600, 90, 'H ÷ ' + it.S + ' = ' + it.h + ' ÷ ' + it.s, C.muted, { 'text-anchor': 'end', class: 'fade' });
+    if (V.phase !== 'ask') lab(A, 600, 90, 'H ÷ ' + it.S + ' = ' + hv + ' ÷ ' + it.s, C.muted, { 'text-anchor': 'end', class: 'fade' });
   }
 };
 
 /* SI4 map scale */
+function mapRows(it) {
+  const S = ROWS.S;
+  if (it.form === 'km') {
+    const p = it.m * it.n;
+    return [[S(String(it.m)), S('×'), S(String(it.n)), S('='), S(String(p))], [S(String(p)), S('÷'), S('100000'), S('='), qp(it.v)]];
+  }
+  if (it.form === 'legs') {
+    const t = it.a + it.b, p = t * it.n;
+    return [[S(String(it.a)), S('+'), S(String(it.b)), S('='), S(String(t))], [S(String(t)), S('×'), S(String(it.n)), S('='), S(String(p))], [S(String(p)), S('÷'), S('100000'), S('='), qp(it.v)]];
+  }
+  const k = it.un === 'm' ? 100 : 100000, real = it.K * k;
+  return it.form === 'find'
+    ? [[S(String(it.K)), S('×'), S(String(k)), S('='), S(String(real))], [S(String(real)), S('÷'), S(String(it.m)), S('='), S(String(it.n))]]
+    : [[S(String(it.K)), S('×'), S(String(k)), S('='), S(String(real))], [S(String(real)), S('÷'), S(String(it.n)), S('='), S(String(it.m))]];
+}
 const T_MAP = {
-  id: 'map', code: 'SI4', name: 'Map scale', sec: 4, q: 'Real length in metres', kind: 'slots',
-  gen: MODEL.genMap, prompt: it => '1 : ' + it.n.toLocaleString('en-CA'),
-  slots: () => ['=', { k: 'v', label: 'metres', wide: true }, { h: '<span style="font-family:inherit">m</span>' }], check: MODEL.checkMap, answer: it => ({ v: F(it.v) }),
+  id: 'map', code: 'SI4', name: 'Map scale', sec: 4,
+  q: it => it.form === 'km' || it.form === 'legs' ? 'Real length in km' : it.form === 'find' ? 'Scale of the map' : it.form === 'back' ? 'Length on the map in cm' : 'Real length in metres', kind: 'slots',
+  gen: MODEL.genMap,
+  prompt: it => it.form === 'find' ? '1 : ?' : '1 : ' + it.n.toLocaleString('en-CA'),
+  slots: it => it.form === 'find' ? ['1 :', { k: 'v', label: 'scale', wide: true }]
+    : it.form === 'back' ? ['=', { k: 'v', label: 'cm', wide: true }, { h: '<span style="font-family:inherit">cm</span>' }]
+      : it.form === 'km' || it.form === 'legs' ? ['=', { k: 'v', label: 'km', wide: true }, { h: '<span style="font-family:inherit">km</span>' }]
+        : ['=', { k: 'v', label: 'metres', wide: true }, { h: '<span style="font-family:inherit">m</span>' }],
+  check: MODEL.checkMap, answer: it => ({ v: F(Q.val(Q.of(it.v))) }),
   draw(A, it, V) {
-    const cm = 38;
-    A.el('rect', { x: 40, y: 40, width: 560, height: 240, rx: 14, fill: '#0f1a14', stroke: C.edge }, A.svg);
-    A.el('path', { d: 'M80 220C180 120 260 260 360 160S520 120 ' + (80 + it.m * cm > 560 ? 560 : 80 + it.m * cm) + ' 110', stroke: C.muted, 'stroke-width': 2, fill: 'none', opacity: .3 }, A.svg);
-    const len = it.m * cm, x0 = 320 - len / 2;
-    A.el('line', { x1: x0, x2: x0 + len, y1: 160, y2: 160, stroke: C.yellow, 'stroke-width': 5, 'stroke-linecap': 'round' }, A.svg);
-    lab(A, 320, 136, it.m + ' cm on the map', C.yellow);
-    for (let i = 0; i <= 4; i++) { A.el('line', { x1: 80 + i * cm, x2: 80 + i * cm, y1: 250, y2: 262, stroke: C.text, 'stroke-width': 2 }, A.svg); }
-    A.el('line', { x1: 80, x2: 80 + 4 * cm, y1: 262, y2: 262, stroke: C.text, 'stroke-width': 2 }, A.svg); lab(A, 80 + 2 * cm, 240, '0 – 4 cm', C.muted, { 'font-size': 14 });
-    if (V.phase === 'ask') return;
-    A.tx(A.svg, 320, 320, '1 cm on the map = ' + it.n.toLocaleString('en-CA') + ' cm = ' + F(it.n / 100) + ' m', { fill: C.muted, 'font-size': 20, class: 'fade' });
-    if (done(V)) A.tx(A.svg, 320, 362, it.m + ' × ' + F(it.n / 100) + ' = ' + F(it.v) + ' m', { fill: C.green, 'font-size': 24, class: 'fade' });
+    const cm = 38, mv = it.m == null ? 0 : Q.val(Q.of(it.m)), ask = V.phase === 'ask', dn = done(V);
+    if (!it.form) {
+      A.el('rect', { x: 40, y: 40, width: 560, height: 240, rx: 14, fill: '#0f1a14', stroke: C.edge }, A.svg);
+      A.el('path', { d: 'M80 220C180 120 260 260 360 160S520 120 ' + (80 + mv * cm > 560 ? 560 : 80 + mv * cm) + ' 110', stroke: C.muted, 'stroke-width': 2, fill: 'none', opacity: .3 }, A.svg);
+      const len = mv * cm, x0 = 320 - len / 2;
+      A.el('line', { x1: x0, x2: x0 + len, y1: 160, y2: 160, stroke: C.yellow, 'stroke-width': 5, 'stroke-linecap': 'round' }, A.svg);
+      lab(A, 320, 136, F(mv) + ' cm on the map', C.yellow);
+      for (let i = 0; i <= 4; i++) { A.el('line', { x1: 80 + i * cm, x2: 80 + i * cm, y1: 250, y2: 262, stroke: C.text, 'stroke-width': 2 }, A.svg); }
+      A.el('line', { x1: 80, x2: 80 + 4 * cm, y1: 262, y2: 262, stroke: C.text, 'stroke-width': 2 }, A.svg); lab(A, 80 + 2 * cm, 240, '0 – 4 cm', C.muted, { 'font-size': 14 });
+      if (ask) return;
+      A.tx(A.svg, 320, 320, '1 cm on the map = ' + it.n.toLocaleString('en-CA') + ' cm = ' + F(it.n / 100) + ' m', { fill: C.muted, 'font-size': 20, class: 'fade' });
+      if (dn) A.tx(A.svg, 320, 362, F(mv) + ' × ' + F(it.n / 100) + ' = ' + F(it.v) + ' m', { fill: C.green, 'font-size': 24, class: 'fade' });
+      return;
+    }
+    A.el('rect', { x: 40, y: 30, width: 560, height: 190, rx: 14, fill: '#0f1a14', stroke: C.edge }, A.svg);
+    if (it.form === 'legs') {
+      const u = Math.min(26, 430 / (it.a + it.b * .75)), up = Math.min(u, 150 / (it.b * .64)), p = [90, 195], q1 = [p[0] + it.a * u, 195], q2 = [q1[0] + it.b * u * .75, 195 - it.b * up * .64];
+      ln(A, p, q1, C.yellow, 5); ln(A, q1, q2, C.yellow, 5); lb(md(p, q1), it.a + ' cm', C.yellow, 90, { box: [50, 40, 590, 210] }); lb(md(q1, q2), it.b + ' cm', C.yellow, 130, { box: [50, 40, 590, 210] }); flush(A);
+    } else {
+      const len = mv * cm, x0 = 320 - len / 2;
+      A.el('line', { x1: x0, x2: x0 + len, y1: 150, y2: 150, stroke: C.yellow, 'stroke-width': 5, 'stroke-linecap': 'round' }, A.svg);
+      const unknown = it.form === 'back', shown = unknown ? (dn ? F(mv) + ' cm' : '?') : F(mv) + ' cm';
+      lab(A, 320, 120, shown + ' on the map', unknown && dn ? C.green : C.yellow);
+      if (it.form === 'find' || it.form === 'back') A.tx(A.svg, 320, 245, 'real: ' + it.K.toLocaleString('en-CA') + ' ' + it.un, { fill: C.muted, 'font-size': 19, class: 'fade' });
+    }
+    if (ask) return;
+    const rows = mapRows(it), show = V.phase === 'wrong' ? 1 : rows.length, sz = it.form === 'legs' ? 22 : 25;
+    rows.forEach((p, i) => { if (i < show) ROWS.row(A, 320, 295 + i * 46, p, sz, 'fade', i === rows.length - 1 ? C.green : null); });
   }
 };
 
 const PAGE = {
   key: 'math9-similarity-trainer-v1', course: 'Math 9 · Measurement & Geometry', title: 'Similarity & Scale',
   notes: '../notes/similarity/math9-similarity-notes-v1.html',
+  levels: 3,
   tabs: [T_PROP, T_SCALE, T_SIDE, T_SIM, T_RULE, T_SHADOW, T_MAP]
 };
 DRILL.boot(PAGE);
