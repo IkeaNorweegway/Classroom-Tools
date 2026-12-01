@@ -1,6 +1,6 @@
 # The Measure of the Realm — Chapter 5 Design v1
 ## "The Sealed Gates" · Linear equations and inequalities · Sigils: the Scales and Wards
-*Written 2026-11-30 (board T-064), not built. Story: `math9-realm-story-v1.md`, §7 (Act II, Chapter 5). Same shape as `math9-realm-ch4-design-v1.md`; anything not said here works as in Chapters 1 to 4. The teacher's decisions (2026-11-30) are marked **(Q n)** where they apply: Q1 Scales mid-chapter, Wards at the end; Q2 typed answers with a balance panel as support; Q3 the two doors are the rune's last stage and Sefa is behind the second; Q4 the ferries come back as a given one-variable equation. The script (`math9-realm-ch5-script-v1.md`) is written next.*
+*Written 2026-11-30 (board T-064), not built. Story: `math9-realm-story-v1.md`, §7 (Act II, Chapter 5). Same shape as `math9-realm-ch4-design-v1.md`; anything not said here works as in Chapters 1 to 4. The teacher's decisions (2026-11-30) are marked **(Q n)** where they apply: Q1 Scales mid-chapter, Wards at the end; Q2 typed answers with a balance panel as support; Q3 the two doors are the rune's last stage and Sefa is behind the second; Q4 the ferries come back as a given one-variable equation. The script is `math9-realm-ch5-script-v1.md`.*
 
 **It needs Chapter 4:** Riverholm, the Three Mouths, the equation box and Pathsight spots are used here.
 
@@ -75,7 +75,7 @@ gate:5 → barge → seal (rune) → sigil5b (Wards) → chapter_end5   (after S
 
 **No new models of people.** Sefa uses the existing `sefa` model; a hood-down copy is wanted for §7 (§10).
 
-**Roan has changed a little.** Chapter 4's `roan_ch4` (you made Roan explain the plate) gives one opening line: *"I explained it. Twice. The second time they listened."* Otherwise: *"You explained it well. I'd have gone red."* Roan still guesses first, now as a guess and not a boast.
+**Roan has changed a little.** Chapter 4's `roan_ch4` (the note "You explain it, Captain. You can."; both choices are remembered, and start-here classes have neither and get a third line) gives one opening line: *"I explained it. Twice. The second time they listened."* Otherwise: *"You explained it well. I'd have gone red."* Roan still guesses first, now as a guess and not a boast.
 
 **Taddeus's lines:**
 - First try right: *"Both sides, every time. Neatly done."*
@@ -181,7 +181,7 @@ Named errors marked * are the misconceptions the notes refute.
 - **Check 1** (Ward panel, key `le4_level`, **the pip**): *6.5 − 0.5t ≤ 4*: **t ≥ 5**, closed, right. Roan: "t ≤ 5. Subtract, divide, done." Errors: (≤, 5)*: "Test t = 0: the pool is 6.5 m. Is that at most 4?" · (>, 5): "At hour 5 it is exactly 4. Does 'at most 4' allow 4?" · (≥, 21) or (≤, 21): "Undo the 6.5 by subtracting it." · "= 5": "Is hour 6 all right too? Then 5 alone isn't the whole answer." Line errors: open circle: "5 is in: use a closed circle." · arrow left: "Is hour 0 in?"
 - **Check 2** (key `le4_noflip`): the old wall-stone hums while *4x + 20 > 8* (x cm on its mark): **x > −3**, open, right. Errors: (<, −3)*: "You divided by 4, a positive. Nothing changed places." · (≥, −3): "At −3 it is exactly 8. Is 8 greater than 8?" · (>, 7) : "Undo + 20 by subtracting."
 - **Check 3** (key `le4_both`): the two sluices: *5 − 3x < x − 7*: **x > 3**, open, right. Errors: (<, 3)*: "You divided by −4. What happens to the sign?" · (>, −3) or (<, −3): "−12 ÷ −4: what sign?" (Solving to 12 < 4x, so 3 < x, with no flip, is just as right. Feedback on success says so.)
-- **Check 4** (`T.ask`, key `le4_always`): Roan: "So it always flips." Right: "**No. Only when you multiply or divide both sides by a negative, because that reverses the order. Adding or subtracting anything never does.**" Wrong: "Yes, in every inequality" *; "Yes, whenever there's a minus sign in it" (feedback: "The 4x + 20 > 8 one had a −3 in it. Did it flip?").
+- **Check 4** (`T.ask`, key `le4_always`): Roan: "So it always flips." Right: "**No. Only when you multiply or divide both sides by a negative, because that reverses the order. Adding or subtracting anything never does.**" Wrong: "Yes, in every inequality" *; "Yes, whenever there's a minus sign in it" (feedback: "4x > −12 has a minus sign in it. Did it flip?").
 - **Hint:** "Solve it like an equation. Each time you multiply or divide, ask: by a negative?"
 - **Why:** "6.5 − 0.5t ≤ 4. Take 6.5: −0.5t ≤ −2.5. Divide by −0.5 and flip: t ≥ 5. Test 6: 3.5 ≤ 4, yes. Test 0: 6.5 ≤ 4, no."
 - **Payoff:** the masons start at hour 5. Roan, to a sergeant: *"At hour five **or later**. It's a whole line, not a dot."*
@@ -226,7 +226,7 @@ Roan: *"Flip it. We just learned that. On the wall."* (It is a half-remembered t
   - ✗ "You never flip anything, in equations or inequalities." (feedback: "Remember 3 > 1 and −3 < −1 on the wall.")
   - ✗ "You flip only if the answer comes out positive." (feedback: "What does the sign on x say about the order of two sides?")
 - `T.typed` (id `rune5_why`, at least 40 characters): *"Roan wants it for the watch: when does a sign flip, when doesn't it, and why?"*
-- **Fix 1** (`T.frac`, key `rune5_fix`): the second ring: *−2x − 7 = 9*: **−8**. Errors: 8*: "That's the seal's way. Put it in: −2(8) − 7." · −1: "Undo − 7 by adding." · −16: "Divide by the −2." 
+- **Fix 1** (`T.frac`, key `rune5_fix`): the second ring: *−2x − 7 = 9*: **−8**. Errors: 8*: "That's the seal's way. Put it in: −2(8) − 7." · −1: "Undo − 7 by adding." · 16 or −16: "That's the whole x-term. Divide by the −2." 
 - **Fix 2** (the transfer check; Ward panel, key `rune5_fix2`): the water-ward beside it, same hand: *−2x + 1 ≤ 9, so **x ≤ −4**.* Here the hand flipped nothing. **x ≥ −4**, closed, right. Errors: (≤, −4)*: "Test 0: is 1 ≤ 9? Then 0 must be in." · (≥, 4) or (≤, 4): "8 ÷ −2: what sign?" · (>, −4): "Test −4: 9 ≤ 9 is true." Orrin: *"It flips where it shouldn't, and doesn't where it should. That's what a rule is worth without its reason."*
 
 **Stage 4 · The two doors.** The wheel turns. Behind the seal are two doors, both stamped **UNSOLVABLE**.
@@ -242,7 +242,7 @@ Teaching line (Taddeus's note, pinned by Orrin's lamp): *"Most equations balance
 
 - For the last line, both sides have the left-hand constant taken away: Door A 6 − 6 = 0; Door B 2 − 5 = −3. Door B also accepts **3** (from 5 − 2 on the other side: 3 = 0). Error 7 for B: "Take 5 from both sides: 2 − 5." Error 12 for A: "Take 6 from both sides."
 - Wrong kind options: "One number: 0" (feedback: "x disappeared. The 0 left is not x. Is the sentence true, or false?"); the other kind ("Read what is left. Is it ever true?").
-- **The latch** (`T.frac`, key `rune5_zero`; the trap the other way): Door A's inner latch: *3(x + 1) = 2x + 3*: **0**. Errors: 2*: "The 3 multiplies the 1 as well." · 6⁄5: "Take 2x from both sides, don't add it." Then (`T.ask`, not recorded): "Is 0 'no solution'?" Right: "**No. x = 0 is one solution, and it balances: 3 = 3.**"
+- **The latch** (`T.frac`, key `rune5_zero`; the trap the other way): Door A's inner latch: *3(x + 1) = 2x + 3*: **0**. Errors: 2*: "The 3 multiplies the 1 as well." · 6⁄5: "Take 2x and 3 from both sides, don't add them." Then (`T.ask`, not recorded): "Is 0 'no solution'?" Right: "**No. x = 0 is one solution, and it balances: 3 = 3.**" (Wrong options: script §18.)
 
 **Losing:** two wrong fixes in Real (three in Gentle), counted over Fix 1, Fix 2, the two kinds and the latch: the rune **flares**, the wheel spins shut, and a hand's height of brown water comes under the door; the panel closes. Orrin's question: *"What are you dividing: an equals, or an order?"* It starts again from Stage 3 (or from Stage 4 if Stage 4 was reached). After a second loss Taddeus's worked example (2x + 3 = 11) and one line of each kind (2x < 6; −2x < 6) are shown, the result is recorded as "later", and the rune breaks.
 
@@ -296,7 +296,7 @@ All three leave Sefa alive and away, so Act III works for every save. `go` and `
 
 A Ward also holds back **a Hollow**: at the wet walkway, the first time only, a grey-cloak stands on the path and steps back behind the mark when the Ward is set. No fight.
 
-**The secret (five pips).** In a locked press in the Scale-Hall, Taddeus's old class-book. On one page: *"Orrin's apprentice, M. Right every time. No working. Says the lines are for slow minds."* Below, in the same ink, later: *"Asked M. why. M. could not say. I should have told Orrin."* (`T.remember` `m_classbook`. Journal: "Taddeus's class-book: M. was right every time, and could not say why.") Sets up Morvane's offer in Chapter 6. Taddeus, if asked: *"Yes. I should have."*
+**The secret (five pips).** In a locked press in the Scale-Hall, Taddeus's old class-book. On one page: *"Orrin's apprentice, M. Right every time. No working. Says the lines are for slow minds."* Below, in the same ink, later: *"Asked M. why. M. could not say. I should have told Orrin."* (Flag `m_classbook`. Journal: "Taddeus's class-book: M. was right every time, and could not say why.") Sets up Morvane's offer in Chapter 6. Taddeus, if asked: *"Yes. I should have."*
 
 **Pips come back** from gold rings (a spot solved on the first try) and second looks.
 
@@ -411,10 +411,11 @@ Not recorded: the verify boxes, the test keys, "is 0 no solution?", "minus three
 
 ## 14. Open points
 
-Not blocking the script; the design takes the first reading of each.
+Not blocking the script; the design takes the first reading of each. *2026-11-30: not answered yet. The script is written on these readings and says where each can be changed (top of the script).*
 1. **The secret** names M. as Orrin's apprentice in Taddeus's hand (§8). The bible has Orrin say only "was a student once". Is this the right chapter for it?
 2. **Sefa's `watch` choice** (§7): Sefa is out by morning, so Act III works for every save. Or should the choice close the path?
 3. **Sefa's face.** The hood is down for the first time. The voxel-people task needs a look, or takes the `sefa` model's tint as written.
 4. **Le4_both** accepts either route (with a flip or without). Keep, or ask for one?
+5. **The latch** (§7, `rune5_zero`; found while writing the script): 0 also comes out if 2x is added instead of taken away (5x + 3 = 3), so that slip is not caught. Any latch that opens to 0 has this; kept, because the point is x = 0 as a solution, and `le2_both` catches the slip.
 
-**Next:** the script (`math9-realm-ch5-script-v1.md`), then the build.
+**Next:** the build, from the script (`math9-realm-ch5-script-v1.md`, 2026-11-30).
