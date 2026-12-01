@@ -1,632 +1,143 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Probability — Concept Reference | Grade 9 Mathematics</title>
-<style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  :root {
-    --accent: #1d4ed8;
-    --accent-dark: #1e3a8a;
-    --accent-mid: #3b82f6;
-    --accent-light: #eff6ff;
-    --accent-soft: #dbeafe;
-    --ink: #1e293b;
-    --muted: #64748b;
-    --rule: #e2e8f0;
-    --paper: #fbfaf7;
-    --move: #047857;
-    --move-soft: #ecfdf5;
-  }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    font-family: 'Segoe UI', system-ui, sans-serif;
-    font-size: 11pt;
-    line-height: 1.55;
-    color: var(--ink);
-    background: #fff;
-    max-width: 820px;
-    margin: 0 auto;
-    padding: 30px 34px 52px;
-  }
-
-  /* ── Header ─────────────────────────────────────────────────────────── */
-  .page-head {
-    border-left: 6px solid var(--accent);
-    background: linear-gradient(110deg, var(--accent-light), #fff 82%);
-    border-radius: 0 14px 14px 0;
-    padding: 16px 22px 18px;
-    margin-bottom: 26px;
-  }
-  .eyebrow {
-    font-size: 8.5pt;
-    font-weight: 700;
-    letter-spacing: .1em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 5px;
-  }
-  h1 {
-    font-size: 30pt;
-    font-weight: 800;
-    letter-spacing: -.02em;
-    line-height: 1.05;
-    color: #0f172a;
-  }
-  .dek {
-    margin-top: 7px;
-    max-width: 58ch;
-    font-size: 10.5pt;
-    color: #475569;
-  }
-
-  /* ── Section headings ───────────────────────────────────────────────── */
-  .section { margin-top: 30px; }
-  .section-head {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-  .section-head h2 {
-    font-size: 15pt;
-    font-weight: 800;
-    letter-spacing: -.01em;
-    color: var(--accent-dark);
-  }
-  .section-head .count {
-    font-size: 9pt;
-    font-weight: 700;
-    color: var(--muted);
-    letter-spacing: .06em;
-    text-transform: uppercase;
-  }
-  .section-intro {
-    margin: -4px 0 14px;
-    font-size: 10.5pt;
-    color: #475569;
-  }
-
-  /* ── Big visual ─────────────────────────────────────────────────────── */
-  .figure {
-    background: var(--paper);
-    border: 1px solid var(--rule);
-    border-radius: 16px;
-    padding: 10px 12px 4px;
-    box-shadow: 0 1px 0 #fff inset;
-  }
-  .anatomy { display: block; width: 100%; height: auto; }
-  .pin { fill: var(--accent); stroke: #fff; stroke-width: 3; }
-  .pin-num {
-    fill: #fff;
-    font-family: 'Segoe UI', system-ui, sans-serif;
-    font-size: 20px;
-    font-weight: 800;
-  }
-  .leader { stroke: var(--accent-mid); stroke-width: 2; stroke-linecap: round; }
-  .dot { fill: var(--accent-mid); }
-  .math-big {
-    fill: #0f172a;
-    font-family: 'Cambria Math', Georgia, serif;
-    font-size: 185px;
-    font-weight: 700;
-  }
-  .math-sup {
-    fill: var(--accent);
-    font-family: 'Cambria Math', Georgia, serif;
-    font-size: 104px;
-    font-weight: 700;
-  }
-  .math-line {
-    fill: #0f172a;
-    font-family: 'Cambria Math', Georgia, serif;
-    font-size: 46px;
-    font-weight: 600;
-  }
-  .fig-caption {
-    fill: var(--muted);
-    font-family: 'Segoe UI', system-ui, sans-serif;
-    font-size: 17px;
-    font-weight: 600;
-    letter-spacing: .02em;
-  }
-  .int-strip {
-    fill: #475569;
-    font-family: 'Cambria Math', Georgia, serif;
-    font-size: 27px;
-    font-weight: 600;
-  }
-  .int-hl { fill: var(--accent); }
-  .brace { fill: none; stroke: #93c5fd; stroke-width: 4; stroke-linecap: round; }
-  .rec-card { fill: var(--accent-light); stroke: var(--accent-soft); stroke-width: 2; }
-  .rec-label {
-    fill: var(--accent);
-    font-family: 'Segoe UI', system-ui, sans-serif;
-    font-size: 14px;
-    font-weight: 800;
-    letter-spacing: .1em;
-    text-transform: uppercase;
-  }
-  .rec-math {
-    fill: var(--accent-dark);
-    font-family: 'Cambria Math', Georgia, serif;
-    font-size: 48px;
-    font-weight: 700;
-  }
-  .rec-small {
-    fill: var(--muted);
-    font-family: 'Segoe UI', system-ui, sans-serif;
-    font-size: 15px;
-    font-weight: 600;
-  }
-  .rec-flip { stroke: var(--accent-mid); stroke-width: 3; stroke-linecap: round; fill: none; }
-  .rec-bar { stroke: var(--accent-dark); stroke-width: 3; stroke-linecap: round; }
-
-  /* ── Legend ─────────────────────────────────────────────────────────── */
-  .legend {
-    list-style: none;
-    display: grid;
-    gap: 6px;
-    margin-top: 14px;
-  }
-  .legend li {
-    display: grid;
-    grid-template-columns: 2rem 8.5rem minmax(0, 1fr) 9rem;
-    gap: 10px;
-    align-items: baseline;
-    padding: 7px 11px;
-    border-radius: 9px;
-    background: #fff;
-    border: 1px solid var(--rule);
-  }
-  .legend li:nth-child(odd) { background: #fcfdff; }
-  .legend-num {
-    display: grid;
-    place-items: center;
-    width: 1.55rem;
-    height: 1.55rem;
-    align-self: center;
-    border-radius: 50%;
-    background: var(--accent);
-    color: #fff;
-    font-size: 9.5pt;
-    font-weight: 800;
-    line-height: 1;
-  }
-  .legend-term { font-weight: 800; color: #0f172a; }
-  .legend-mean { color: #475569; font-size: 10.5pt; }
-  .legend-eg {
-    justify-self: end;
-    text-align: right;
-    font-family: 'Cambria Math', Georgia, serif;
-    font-size: 11.5pt;
-    color: var(--accent-dark);
-    white-space: nowrap;
-  }
-
-  /* ── Big idea banner ────────────────────────────────────────────────── */
-  .big-idea {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-top: 22px;
-    padding: 13px 18px;
-    border-radius: 12px;
-    background: var(--accent-dark);
-    color: #eff6ff;
-  }
-  .big-idea .mark {
-    flex: 0 0 auto;
-    font-family: 'Cambria Math', Georgia, serif;
-    font-size: 22pt;
-    font-weight: 700;
-    color: #bfdbfe;
-    line-height: 1;
-  }
-  .big-idea p { font-size: 11pt; line-height: 1.45; }
-  .big-idea strong { color: #fff; }
-
-  /* ── Law grid ───────────────────────────────────────────────────────── */
-  .law-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 11px;
-  }
-  .law {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    padding: 13px 15px 14px;
-    border: 1px solid var(--rule);
-    border-radius: 12px;
-    background: #fff;
-    overflow: hidden;
-  }
-  .law::before {
-    content: '';
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 4px;
-    background: var(--accent-mid);
-  }
-  .law-top {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 9px;
-  }
-  .law-num {
-    display: grid;
-    place-items: center;
-    width: 1.35rem;
-    height: 1.35rem;
-    border-radius: 6px;
-    background: var(--accent-light);
-    color: var(--accent);
-    font-size: 8.5pt;
-    font-weight: 800;
-  }
-  .law-name {
-    font-size: 10.5pt;
-    font-weight: 800;
-    color: #0f172a;
-    line-height: 1.2;
-  }
-  .law-eq {
-    font-family: 'Cambria Math', Georgia, serif;
-    font-size: 19pt;
-    font-weight: 600;
-    line-height: 1.25;
-    color: #0f172a;
-    letter-spacing: .01em;
-  }
-  .law-eq sup { font-size: .66em; }
-  .law-eq .exp {
-    color: var(--accent);
-    font-weight: 700;
-  }
-  .law-move {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    margin-top: 8px;
-    padding: 3px 8px;
-    align-self: flex-start;
-    border-radius: 999px;
-    background: var(--move-soft);
-    color: var(--move);
-    font-size: 8.5pt;
-    font-weight: 800;
-    letter-spacing: .05em;
-    text-transform: uppercase;
-  }
-  .law-eg {
-    margin-top: 9px;
-    padding-top: 8px;
-    border-top: 1px dashed var(--rule);
-    font-family: 'Cambria Math', Georgia, serif;
-    font-size: 11pt;
-    color: #475569;
-  }
-  .law-eg sup { font-size: .68em; }
-  .law-wide { grid-column: 1 / -1; }
-  .law-wide-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 22px;
-  }
-  .law-wide-row .law-move { margin-top: 0; }
-  .law-wide-row .law-eg {
-    margin-top: 0;
-    padding-top: 0;
-    border-top: 0;
-    margin-left: auto;
-  }
-
-  /* Stacked fractions */
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Probability — Concept Summary | Grade 9 Mathematics</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 11pt; line-height: 1.6; color: #1e293b; background: #fff; max-width: 780px; margin: 0 auto; padding: 28px 32px 48px; }
+    :root { --accent: #0d9488; --accent-light: #f0fdfa; --accent-mid: #14b8a6; }
+    h1 { font-size: 22pt; font-weight: 700; color: #1e293b; margin-bottom: 4px; }
+    h2 { font-size: 14pt; font-weight: 700; color: var(--accent); margin: 0 0 10px; border-bottom: 2px solid var(--accent-light); padding-bottom: 4px; }
+    h3 { font-size: 11pt; font-weight: 700; color: #334155; margin: 18px 0 6px; text-transform: uppercase; letter-spacing: .04em; }
+    h4 { font-size: 11pt; font-weight: 700; color: #334155; margin: 14px 0 4px; }
+    p { margin-bottom: 8px; }
+    ul, ol { margin: 6px 0 10px 20px; }
+    li { margin-bottom: 4px; }
+    strong { font-weight: 700; }
+    em { font-style: italic; color: #475569; }
+    .b { display: inline-block; border-bottom: 1.5px solid #334155; vertical-align: bottom; }
+    .b-sm { width: 60px; } .b-md { width: 110px; } .b-lg { width: 170px; } .b-xl { width: 240px; }
+    .al { display: block; border-bottom: 1px solid #94a3b8; height: 1.8rem; margin: 6px 0; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 10.5pt; }
+    th { background: var(--accent-light); color: #1e293b; font-weight: 700; text-align: left; padding: 7px 10px; border: 1px solid var(--accent-mid); }
+    td { padding: 8px 10px; border: 1px solid #e2e8f0; vertical-align: top; }
+    pre { font-family: 'Courier New', monospace; font-size: 10pt; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 10px 14px; margin: 10px 0; white-space: pre-wrap; }
+    .misconception { border-left: 4px solid #dc2626; background: #fef2f2; padding: 10px 14px; margin: 14px 0; border-radius: 0 6px 6px 0; }
+    .misconception .label { font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #dc2626; margin-bottom: 4px; }
+    .worked-example { border-left: 4px solid var(--accent-mid); background: var(--accent-light); padding: 10px 14px; margin: 10px 0; border-radius: 0 6px 6px 0; font-size: 10.5pt; }
+    .self-check { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px 16px; margin: 16px 0; }
+    .self-check .label { font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #16a34a; margin-bottom: 6px; }
+    .header-strip { border-left: 5px solid var(--accent); padding: 10px 16px; margin-bottom: 24px; background: var(--accent-light); border-radius: 0 8px 8px 0; }
+    .header-strip .course-label { font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin-bottom: 4px; }
+    .concept-rule { background: var(--accent-light); border: 1px solid var(--accent-mid); border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+    .concept-rule .rule-label { font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); margin-bottom: 6px; }
+    @media print {
+      body { padding: 16px 20px; font-size: 10.5pt; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .misconception, .worked-example, .self-check, table { break-inside: avoid; }
+      h2, h3, h4 { break-after: avoid; }
+      p { orphans: 3; widows: 3; }
+    }
+  
+  /* ── Stacked fractions (scripts/stack_fractions.py) ── */
   .frac {
     display: inline-flex;
     flex-direction: column;
     text-align: center;
     vertical-align: middle;
-    font-size: 0.82em;
-    line-height: 1.1;
-    margin: 0 2px;
+    font-size: 0.85em;
+    line-height: 1.15;
+    margin: 0 1px;
   }
-  .frac .num { border-bottom: 2px solid currentColor; padding: 0 4px 1px; }
-  .frac .den { padding: 1px 4px 0; }
+  .frac .num { border-bottom: 1.5px solid currentColor; padding: 0 3px 1px; }
+  .frac .den { padding: 1px 3px 0; }
+
   .frac .frac-slash { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-  /* ── Sign rule ──────────────────────────────────────────────────────── */
-  .sign {
-    margin-top: 26px;
-    padding: 16px 18px 18px;
-    border: 1px solid #fcd34d;
-    border-radius: 14px;
-    background: #fffdf5;
-  }
-  .sign h2 {
-    font-size: 13.5pt;
-    font-weight: 800;
-    color: #92400e;
-    margin-bottom: 4px;
-  }
-  .sign-intro { font-size: 10.5pt; color: #78350f; margin-bottom: 12px; }
-  .sign-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-  .sign-card {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 14px;
-    border-radius: 10px;
-    background: #fff;
-    border: 1px solid #fde68a;
-  }
-  .sign-card .glyph {
-    display: grid;
-    place-items: center;
-    flex: 0 0 auto;
-    width: 2.1rem;
-    height: 2.1rem;
-    border-radius: 50%;
-    font-size: 16pt;
-    font-weight: 800;
-    line-height: 1;
-  }
-  .sign-card.positive .glyph { background: #dcfce7; color: #15803d; }
-  .sign-card.negative .glyph { background: #fee2e2; color: #b91c1c; }
-  .sign-body { display: flex; flex-direction: column; }
-  .sign-label { font-size: 9pt; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #92400e; }
-  .sign-eq {
-    font-family: 'Cambria Math', Georgia, serif;
-    font-size: 15pt;
-    font-weight: 700;
-    color: #0f172a;
-  }
-  .sign-eq sup { font-size: .66em; }
-  .sign-note {
-    margin-top: 12px;
-    padding: 9px 12px;
-    border-radius: 9px;
-    background: #fffbeb;
-    font-size: 10.5pt;
-    color: #78350f;
-  }
-  .sign-note strong { color: #92400e; }
-  .sign-note .m {
-    font-family: 'Cambria Math', Georgia, serif;
-    font-size: 11.5pt;
-    color: #0f172a;
-  }
-
-  @media (max-width: 640px) {
-    body { padding: 20px 16px 40px; }
-    h1 { font-size: 24pt; }
-    .legend li { grid-template-columns: 1.8rem 1fr; }
-    .legend-mean, .legend-eg { grid-column: 2; justify-self: start; text-align: left; }
-    .legend-eg { white-space: normal; }
-    .law-grid { grid-template-columns: 1fr; }
-    .sign-grid { grid-template-columns: 1fr; }
-  }
-
-  @media print {
-    body { padding: 10px 14px 14px; font-size: 10.25pt; }
-    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .figure, .legend li, .law, .sign, .sign-card, .big-idea { break-inside: avoid; }
-    .figure { padding: 8px 10px 2px; }
-    .anatomy { width: auto; height: 372px; max-width: 100%; margin: 0 auto; }
-    .section { margin-top: 14px; }
-    h1, h2, .law-name { break-after: avoid; }
-    .big-idea { margin-top: 12px; padding: 9px 14px; }
-    .law-grid { gap: 7px; }
-    .law { padding: 9px 12px 10px; }
-    .law-top { margin-bottom: 6px; }
-    .law-eq { font-size: 16.5pt; }
-    .law-move { margin-top: 6px; font-size: 8pt; }
-    .law-eg { margin-top: 6px; padding-top: 5px; font-size: 10pt; }
-    .sign { margin-top: 12px; padding: 11px 13px 12px; }
-    .sign-note { margin-top: 8px; padding: 6px 9px; }
-  }
-
-  /* ── Grid legend for units with many terms ───────────────────────────── */
-  .legend-grid {
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 7px;
-    margin-top: 14px;
-  }
-  .legend-grid li {
-    display: grid;
-    grid-template-columns: 1.5rem minmax(0, 1fr);
-    column-gap: 8px;
-    align-items: baseline;
-    padding: 7px 9px;
-    border-radius: 9px;
-    background: #fff;
-    border: 1px solid var(--rule);
-  }
-  .legend-grid li:nth-child(3n+1) { background: #fcfdff; }
-  .legend-grid .legend-num { width: 1.35rem; height: 1.35rem; font-size: 8.5pt; grid-row: span 3; align-self: start; margin-top: 1px; }
-  .legend-grid .legend-term { font-size: 10pt; }
-  .legend-grid .legend-mean { font-size: 9pt; line-height: 1.35; }
-  .legend-grid .legend-eg { font-size: 8.5pt; margin-top: 2px; }
-
-  /* ── Extra important-rule band ───────────────────────────────────────── */
-  .band {
-    margin-top: 24px;
-    padding: 15px 18px 17px;
-    border: 1px solid #fcd34d;
-    border-radius: 14px;
-    background: #fffdf5;
-  }
-  .band h2 { font-size: 13.5pt; font-weight: 800; color: #92400e; margin-bottom: 4px; }
-  .band p { font-size: 10.5pt; color: #78350f; }
-  .band .band-eq {
-    margin-top: 10px;
-    padding: 9px 12px;
-    border-radius: 9px;
-    background: #fffbeb;
-    font-family: 'Cambria Math', Georgia, serif;
-    font-size: 13pt;
-    color: #0f172a;
-  }
-  .band .band-eq sup { font-size: .68em; }
-
-  /* ── Rule-card mini visuals ──────────────────────────────────────────── */
-  .law-visual { margin: 4px 0 8px; }
-  .law-visual svg { display: block; width: 100%; height: auto; max-height: 132px; }
-  .law-steps { display: grid; gap: 4px; margin: 4px 0 8px; }
-  .law-step { display: flex; align-items: baseline; gap: 7px; font-size: 9.5pt; color: #334155; }
-  .law-step b { color: var(--accent-dark); }
-
-  /* ── Generic SVG figure text ─────────────────────────────────────────── */
-  .fig-label { fill: #0f172a; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 17px; font-weight: 700; }
-  .fig-sub { fill: #64748b; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-  .fig-math { fill: #0f172a; font-family: 'Cambria Math', Georgia, serif; font-weight: 700; }
-  .fig-accent { fill: var(--accent); }
-  .fig-muted { fill: #64748b; }
-  .fig-line { fill: none; stroke: #94a3b8; stroke-width: 2; }
-  .fig-line-strong { fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round; }
-  .fig-fill { fill: var(--accent-light); }
-  .fig-fill-strong { fill: var(--accent-soft); }
-  .fig-bar { stroke: var(--accent-dark); stroke-width: 3; stroke-linecap: round; }
-
-  @media (max-width: 760px) {
-    .legend-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (max-width: 520px) {
-    .legend-grid { grid-template-columns: 1fr; }
-    .legend-grid .legend-num { grid-row: span 3; }
-  }
-  @media print {
-    .legend-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
-    .legend-grid li { padding: 5px 7px; }
-    .band { margin-top: 14px; padding: 11px 14px 12px; }
-  }
 </style>
 </head>
 <body>
-
-<header class="page-head">
-  <div class="eyebrow">Grade 9 Mathematics · Alberta Curriculum · Statistics &amp; Probability</div>
-  <h1>Probability</h1>
-  <p class="dek">A visual reference: sample spaces, the words for events, and the rules for independent and dependent probabilities.</p>
-</header>
-
-<section class="section" aria-labelledby="picture-title">
-  <div class="section-head">
-    <h2 id="picture-title">The big picture</h2>
-    <span class="count">Numbers match the legend</span>
+  <div class="header-strip">
+    <div class="course-label">Grade 9 Mathematics · Alberta Curriculum · Statistics &amp; Probability</div>
+    <h1>Probability</h1>
+    <p style="font-size:10pt;color:#475569;margin-top:4px;">Concept Summary</p>
   </div>
 
-  <div class="figure">
-    <svg class="anatomy" viewBox="0 0 720 460" role="img" aria-label="A two-by-two sample space for two coins, with the event at least one head highlighted; theoretical and experimental probability cards; a bag of three red and five blue marbles with replace and no-replace arrows; and a probability scale from 0 to 1.">
+  <h2>Key Vocabulary</h2>
+  <table>
+    <thead><tr><th>Term</th><th>Meaning</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Sample space</strong></td><td>All possible outcomes</td><td>{H, T} for a coin flip</td></tr>
+      <tr><td><strong>Event</strong></td><td>One or more outcomes of interest</td><td>Getting an even number</td></tr>
+      <tr><td><strong>Theoretical probability</strong></td><td>Calculated from equally likely outcomes</td><td>P(even on a die) = <span class="frac"><span class="num">3</span><span class="frac-slash">/</span><span class="den">6</span></span> = <span class="frac"><span class="num">1</span><span class="frac-slash">/</span><span class="den">2</span></span></td></tr>
+      <tr><td><strong>Experimental probability</strong></td><td>From actual trials</td><td>14 heads in 20 flips = <span class="frac"><span class="num">14</span><span class="frac-slash">/</span><span class="den">20</span></span> = 0.7</td></tr>
+      <tr><td><strong>Complementary event</strong></td><td>All outcomes that are NOT event A</td><td>P(not A) = 1 − P(A)</td></tr>
+      <tr><td><strong>Independent events</strong></td><td>Outcome of one does not affect the other</td><td>Two coin flips</td></tr>
+      <tr><td><strong>Dependent events</strong></td><td>Outcome of first changes the probability of the second</td><td>Drawing without replacement</td></tr>
+    </tbody>
+  </table>
 
-      <g>
-        <text class="fig-sub" x="60" y="86" font-size="11" letter-spacing="1">SAMPLE SPACE · TWO COINS</text>
-        <rect x="60" y="100" width="200" height="200" fill="#fff" stroke="#94a3b8" stroke-width="2"/>
-        <line x1="160" y1="100" x2="160" y2="300" stroke="#cbd5e1" stroke-width="2"/>
-        <line x1="60" y1="200" x2="260" y2="200" stroke="#cbd5e1" stroke-width="2"/>
-        <rect x="60" y="100" width="100" height="100" fill="#dbeafe"/>
-        <rect x="160" y="100" width="100" height="100" fill="#dbeafe"/>
-        <rect x="60" y="200" width="100" height="100" fill="#dbeafe"/>
-        <g class="fig-math" text-anchor="middle" font-size="24">
-          <text x="110" y="158">HH</text><text x="210" y="158">HT</text>
-          <text x="110" y="258">TH</text><text x="210" y="258">TT</text>
-        </g>
-        <text class="fig-sub" x="160" y="320" text-anchor="middle" font-size="12">at least one head: 3 of 4 outcomes</text>
-        <circle class="pin" cx="44" cy="116" r="18"/><text class="pin-num" x="44" y="122.5" text-anchor="middle">1</text>
-        <circle class="pin" cx="150" cy="220" r="18"/><text class="pin-num" x="150" y="226.5" text-anchor="middle">2</text>
-        <line class="leader" x1="150" y1="232" x2="138" y2="242"/>
-        <circle class="pin" cx="270" cy="284" r="18"/><text class="pin-num" x="270" y="290.5" text-anchor="middle">5</text>
-        <line class="leader" x1="258" y1="274" x2="236" y2="262"/>
-      </g>
-
-      <g>
-        <rect x="300" y="100" width="190" height="90" rx="10" fill="#fff" stroke="#e2e8f0"/>
-        <text class="fig-sub" x="395" y="122" text-anchor="middle" font-size="11" letter-spacing="1">THEORETICAL</text>
-        <text class="fig-math" x="395" y="154" text-anchor="middle" font-size="20">P(A) = favourable / total</text>
-        <text class="fig-sub" x="395" y="176" text-anchor="middle" font-size="11">equally likely outcomes</text>
-        <circle class="pin" cx="314" cy="114" r="18"/><text class="pin-num" x="314" y="120.5" text-anchor="middle">3</text>
-        <rect x="300" y="210" width="190" height="90" rx="10" fill="#fff" stroke="#e2e8f0"/>
-        <text class="fig-sub" x="395" y="232" text-anchor="middle" font-size="11" letter-spacing="1">EXPERIMENTAL</text>
-        <text class="fig-math" x="395" y="264" text-anchor="middle" font-size="20">P(A) = successes / trials</text>
-        <text class="fig-sub" x="395" y="286" text-anchor="middle" font-size="11">what actually happened</text>
-        <circle class="pin" cx="314" cy="224" r="18"/><text class="pin-num" x="314" y="230.5" text-anchor="middle">4</text>
-      </g>
-
-      <g>
-        <text class="fig-sub" x="620" y="86" text-anchor="middle" font-size="11" letter-spacing="1">REPLACEMENT</text>
-        <path d="M540 110 H660 L650 250 H550 Z" fill="#f8fafc" stroke="#475569" stroke-width="2.5"/>
-        <g>
-          <circle cx="570" cy="150" r="11" fill="#dc2626"/><circle cx="600" cy="140" r="11" fill="#dc2626"/>
-          <circle cx="630" cy="155" r="11" fill="#dc2626"/>
-          <circle cx="560" cy="190" r="11" fill="#1d4ed8"/><circle cx="590" cy="180" r="11" fill="#1d4ed8"/>
-          <circle cx="620" cy="192" r="11" fill="#1d4ed8"/><circle cx="640" cy="178" r="11" fill="#1d4ed8"/>
-          <circle cx="580" cy="220" r="11" fill="#1d4ed8"/>
-        </g>
-        <text class="fig-sub" x="600" y="268" text-anchor="middle" font-size="12">3 red · 5 blue</text>
-        <text class="fig-sub" x="520" y="310" font-size="12" fill="#047857">replace → independent</text>
-        <circle class="pin" cx="506" cy="300" r="18"/><text class="pin-num" x="506" y="306.5" text-anchor="middle">6</text>
-        <line class="leader" x1="518" y1="304" x2="532" y2="308"/>
-        <text class="fig-sub" x="520" y="342" font-size="12" fill="#b91c1c">no replace → dependent</text>
-        <circle class="pin" cx="506" cy="332" r="18"/><text class="pin-num" x="506" y="338.5" text-anchor="middle">7</text>
-        <line class="leader" x1="518" y1="336" x2="532" y2="340"/>
-      </g>
-
-      <g>
-        <text class="fig-sub" x="60" y="382" font-size="11" letter-spacing="1">PROBABILITY SCALE</text>
-        <line class="fig-line-strong" x1="60" y1="414" x2="700" y2="414" stroke="#475569"/>
-        <g class="fig-sub" text-anchor="middle" font-size="13">
-          <text x="60" y="438">0</text><text x="380" y="438">1/2</text><text x="700" y="438">1</text>
-        </g>
-        <text class="fig-sub" x="60" y="404" text-anchor="start" font-size="11">impossible</text>
-        <text class="fig-sub" x="380" y="404" text-anchor="middle" font-size="11">even chance</text>
-        <text class="fig-sub" x="700" y="404" text-anchor="end" font-size="11">certain</text>
-        <circle cx="380" cy="414" r="7" fill="#1d4ed8"/>
-      </g>
-
-    </svg>
+  <h2>Formulas</h2>
+  <div class="concept-rule">
+    <div class="rule-label">Key Formulas</div>
+    <p><strong>Theoretical probability:</strong> P(A) = (favourable outcomes) / (total outcomes)</p>
+    <p><strong>Complement:</strong> P(not A) = 1 − P(A)</p>
+    <p><strong>Fundamental Counting Principle:</strong> n<sub>1</sub> × n<sub>2</sub> × n<sub>3</sub> × ... (for sequential events)</p>
+    <p><strong>Independent events:</strong> P(A and B) = P(A) × P(B)</p>
+    <p><strong>Dependent events:</strong> P(A then B) = P(A) × P(B | A)<br>
+    where P(B | A) = probability of B given A already happened</p>
   </div>
 
-  <ul class="legend legend-grid">
-<li><span class="legend-num">1</span><span class="legend-term">Sample space</span><span class="legend-mean">All possible outcomes.</span><span class="legend-eg">{HH, HT, TH, TT}</span></li>
-<li><span class="legend-num">2</span><span class="legend-term">Event</span><span class="legend-mean">One or more outcomes of interest.</span><span class="legend-eg">at least one head</span></li>
-<li><span class="legend-num">3</span><span class="legend-term">Theoretical probability</span><span class="legend-mean">Calculated from equally likely outcomes.</span><span class="legend-eg">P(even on a die) = 1/2</span></li>
-<li><span class="legend-num">4</span><span class="legend-term">Experimental probability</span><span class="legend-mean">From actual trials.</span><span class="legend-eg">14 heads in 20 flips = 0.7</span></li>
-<li><span class="legend-num">5</span><span class="legend-term">Complementary event</span><span class="legend-mean">All outcomes that are not event A.</span><span class="legend-eg">P(not A) = 1 − P(A)</span></li>
-<li><span class="legend-num">6</span><span class="legend-term">Independent events</span><span class="legend-mean">One outcome does not affect the other.</span><span class="legend-eg">with replacement</span></li>
-<li><span class="legend-num">7</span><span class="legend-term">Dependent events</span><span class="legend-mean">The first outcome changes the second.</span><span class="legend-eg">without replacement</span></li>
-</ul>
-</section>
-
-<div class="big-idea">
-  <span class="mark">P(A)</span>
-  <p><strong>The big idea:</strong> probability is favourable outcomes over total outcomes. With replacement, events stay independent; without replacement, the sample space changes.</p>
-</div>
-
-<section class="section" aria-labelledby="rules-title">
-  <div class="section-head">
-    <h2 id="rules-title">The probability rules</h2>
-    <span class="count">6 rules</span>
+  <h2>Worked Example 1 — Independent Events</h2>
+  <div class="worked-example">
+    <p><strong>Bag: 3 red, 5 blue (8 total). Draw one marble, replace it, draw again.</strong></p>
+    <p>P(red on draw 1) = <span class="frac"><span class="num">3</span><span class="frac-slash">/</span><span class="den">8</span></span></p>
+    <p>P(blue on draw 2) = <span class="frac"><span class="num">5</span><span class="frac-slash">/</span><span class="den">8</span></span> ← same because replacement restores the bag</p>
+    <p>P(red then blue) = (<span class="frac"><span class="num">3</span><span class="frac-slash">/</span><span class="den">8</span></span>) × (<span class="frac"><span class="num">5</span><span class="frac-slash">/</span><span class="den">8</span></span>) = <strong><span class="frac"><span class="num">15</span><span class="frac-slash">/</span><span class="den">64</span></span></strong></p>
   </div>
-  <p class="section-intro">One card for each formula and the situation it describes.</p>
-  <div class="law-grid">
-<article class="law"><div class="law-top"><span class="law-num">1</span><span class="law-name">Theoretical probability</span></div><div class="law-eq">P(A) = favourable / total</div><span class="law-move">→ count equally likely outcomes</span><div class="law-eg">P(even on a die) = 3/6 = 1/2</div></article>
-<article class="law"><div class="law-top"><span class="law-num">2</span><span class="law-name">Experimental probability</span></div><div class="law-eq">P(A) = successes / trials</div><span class="law-move">→ use the data you collected</span><div class="law-eg">14 heads in 20 flips = 0.7</div></article>
-<article class="law"><div class="law-top"><span class="law-num">3</span><span class="law-name">Complement</span></div><div class="law-eq">P(not A) = 1 − P(A)</div><span class="law-move">→ subtract from 1</span><div class="law-eg">P(not a 6) = 1 − 1/6 = 5/6</div></article>
-<article class="law"><div class="law-top"><span class="law-num">4</span><span class="law-name">Counting principle</span></div><div class="law-eq">n₁ × n₂ × n₃ × …</div><span class="law-move">→ multiply the choices at each step</span><div class="law-eg">2 coins × 6 die faces = 12 outcomes</div></article>
-<article class="law"><div class="law-top"><span class="law-num">5</span><span class="law-name">Independent events</span></div><div class="law-eq">P(A and B) = P(A) × P(B)</div><span class="law-move">→ with replacement</span><div class="law-eg">(3/8) × (5/8) = 15/64</div></article>
-<article class="law"><div class="law-top"><span class="law-num">6</span><span class="law-name">Dependent events</span></div><div class="law-eq">P(A then B) = P(A) × P(B | A)</div><span class="law-move">→ without replacement; update the total</span><div class="law-eg">(3/8) × (2/7) = 3/28</div></article>
-</div>
-</section>
 
+  <h2>Worked Example 2 — Dependent Events</h2>
+  <div class="worked-example">
+    <p><strong>Same bag (3 red, 5 blue). Draw WITHOUT replacement.</strong></p>
+    <p>P(red on draw 1) = <span class="frac"><span class="num">3</span><span class="frac-slash">/</span><span class="den">8</span></span></p>
+    <p>After removing 1 red: 2 red remain, 7 total remain</p>
+    <p>P(red on draw 2 | red on draw 1) = <strong><span class="frac"><span class="num">2</span><span class="frac-slash">/</span><span class="den">7</span></span></strong></p>
+    <p>P(red then red) = (<span class="frac"><span class="num">3</span><span class="frac-slash">/</span><span class="den">8</span></span>) × (<span class="frac"><span class="num">2</span><span class="frac-slash">/</span><span class="den">7</span></span>) = <strong><span class="frac"><span class="num">6</span><span class="frac-slash">/</span><span class="den">56</span></span> = <span class="frac"><span class="num">3</span><span class="frac-slash">/</span><span class="den">28</span></span></strong></p>
+  </div>
+
+  <h2>Worked Example 3 — Sample Space</h2>
+  <div class="worked-example">
+    <p><strong>Roll two dice. P(sum = 8).</strong></p>
+    <p>Total outcomes = 6 × 6 = <strong>36</strong></p>
+    <p>Outcomes summing to 8: (2,6), (3,5), (4,4), (5,3), (6,2) → <strong>5 outcomes</strong></p>
+    <p>P(sum = 8) = <strong><span class="frac"><span class="num">5</span><span class="frac-slash">/</span><span class="den">36</span></span></strong></p>
+  </div>
+
+  <h2>The Gambler's Fallacy — Do NOT Believe This</h2>
+  <div class="misconception">
+    <div class="label">Misconception</div>
+    <p>"Getting tails 5 times in a row means heads is 'due.'"</p>
+    <p><strong>Wrong.</strong> Independent events have no memory. P(heads) = <span class="frac"><span class="num">1</span><span class="frac-slash">/</span><span class="den">2</span></span> on every flip, regardless of past results.</p>
+  </div>
+
+  <h2>Common Mistakes</h2>
+  <div class="misconception">
+    <div class="label">Common Mistakes</div>
+    <table>
+      <thead><tr><th>Mistake</th><th>Fix</th></tr></thead>
+      <tbody>
+        <tr><td>Theoretical P = what will happen</td><td>P tells you the long-run tendency, not what must happen</td></tr>
+        <tr><td>Not updating the sample space for dependent events</td><td>After each draw without replacement, recalculate the new total and favourable count</td></tr>
+        <tr><td>Gambler's fallacy</td><td>Each independent event starts fresh</td></tr>
+        <tr><td>Forgetting to list all outcomes in sample space</td><td>Use tree diagram, table, or organized list to be complete</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="self-check">
+    <div class="label">Self-Check</div>
+    <p>A bag has 4 red and 6 green. Two drawn without replacement. Can you find P(red then green)?</p>
+  </div>
 </body>
 </html>
