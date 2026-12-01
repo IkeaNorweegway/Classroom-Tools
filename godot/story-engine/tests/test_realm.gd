@@ -1050,3 +1050,16 @@ func _ch4_fixes() -> void:
 		nav[id] = MapData.new(id, defs4[id])
 	ok(not nav.riverholm.blocked(10, 23), "ch4 the test player arrives on a walkable tile in Riverholm")
 	ok(not nav.threemouths.blocked(28, 42), "ch4 the test player arrives on a walkable tile in The Three Mouths")
+	# The Low Market flood (T-055) and its drawn tiles (T-056).
+	var dry := MapData.new("riverholm", Maps.build({"ch4": true}).riverholm)
+	ok(not dry.blocked(46, 24), "ch4 the Low Market is walkable before the flood")
+	var wet := MapData.new("riverholm", Maps.build({"ch4": true, "market_done": true}).riverholm)
+	ok(wet.blocked(46, 24), "ch4 the Low Market floods when the market quest ends")
+	ok(not wet.blocked(38, 22), "ch4 the high street stays dry when the Low Market floods")
+	var under := false
+	for d in wet.def.get("draws", []):
+		if int(d.get("x", -1)) == 46 and int(d.get("y", -1)) == 24 and str(d.get("pack", "")).ends_with("t_water"):
+			under = true
+	ok(under, "ch4 the Low Market's drawn tiles go under with the flood")
+	var fixed := MapData.new("riverholm", Maps.build({"ch4": true, "market_done": true, "rune4_broken": true}).riverholm)
+	ok(not fixed.blocked(46, 24), "ch4 the Low Market drains once the rune is fixed")

@@ -3714,8 +3714,10 @@ func market(T) -> void:
 	await T.say("roan", "Point one five. Huh.")
 	T.remember("roan", "", 1)
 	T.log_line("The river climbed 0.6 m in 4 hours: 0.15 m an hour. It will reach the market's 2.4 m at hour 8.")
+	T.go("riverholm", 38, 22, "right")   # dry ground on the high street: the quay floods now
 	T.set_flag("market_done", true)
 	T.set_flag("quest", "")
+	T.rebuild_maps()
 	T.refresh()
 
 

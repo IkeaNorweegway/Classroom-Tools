@@ -678,6 +678,10 @@ static func _riverholm(f: Dictionary) -> Dictionary:
 			for x in range(40, 54):
 				if t.ground[y * t.w + x] != "r_water":
 					t.ground[y * t.w + x] = "r_water"
+		for d in t.draws:   # the drawn tiles go under too
+			if d.x >= 40 and d.x < 54 and d.y >= 22 and d.y < 28:
+				d.pack = P + "t_water"
+				d.yaw = 0.0
 	var b := [
 		{"id": "scalehall", "pack": P + _m("scale_hall"), "x": 24, "y": 28, "w": 10, "h": 6, "door": 28, "to": "scalehall", "sign": "The Scale-Hall"},
 		{"id": "cistern_house", "pack": P + _m("cistern_house"), "x": 40, "y": 14, "w": 8, "h": 6, "door": 43, "to": "cistern", "sign": "The cistern-house"},
@@ -700,13 +704,16 @@ static func _riverholm(f: Dictionary) -> Dictionary:
 		_prop("lantern_post", 24, 22), _prop("lantern_post", 44, 22), _prop("signpost", 48, 42, 1, 1, {"id": "ferry_sign", "label": "The ferry sign"}),
 		_prop("riverholm_arch", 0, 42, 4, 2, {"solid": false}),
 		_prop("quay_wall", 53, 18, 1, 2, {"solid": false, "yaw": 90.0}), _prop("quay_wall", 53, 20, 1, 2, {"solid": false, "yaw": 90.0}),
-		_prop("quay_wall", 53, 24, 1, 2, {"solid": false, "yaw": 90.0}), _prop("quay_wall", 53, 28, 1, 2, {"solid": false, "yaw": 90.0}),
-		_prop("quay_steps", 52, 22, 2, 2, {"solid": false, "yaw": 90.0}), _prop("quay_steps", 52, 26, 2, 2, {"solid": false, "yaw": 90.0}),
+		_prop("quay_wall", 53, 28, 1, 2, {"solid": false, "yaw": 90.0}),
 		_prop("cart_ramp", 48, 30, 2, 6), _prop("switchback", 50, 31, 4, 4),
 		_prop("water_wheel", 54, 16, 2, 2, {"solid": false}),
 		_prop("ferry_boat", 54, 40, 3, 2, {"solid": false}), _prop("ferry_boat_b", 57, 43, 3, 2, {"solid": false}),
 		{"k": "none", "x": 50, "y": 40, "solid": false, "id": "path_barge", "label": "The drifting barge"},
 	]
+	# Drawn, not props, so the flood does not sink them: the steps go down into the canal (x 54) from the road and the quay.
+	for sy in [22, 26]:
+		t.draws.append({"kind": "pack", "pack": P + _m("quay_steps"), "x": 54, "y": sy, "w": 2, "h": 2, "yaw": 90.0})
+	t.draws.append({"kind": "pack", "pack": P + _m("quay_wall"), "x": 53, "y": 24, "w": 1, "h": 2, "yaw": 90.0, "y3": 0.05})
 	if f.get("rune4_broken", false):   # after the rune: sandbags along the Low Market quay
 		props.append_array([_prop("sandbags", 52, 19, 1, 2, {"solid": false, "yaw": 90.0}),
 			_prop("sandbags", 52, 24, 1, 2, {"solid": false, "yaw": 90.0}), _prop("sandbags", 52, 28, 1, 2, {"solid": false, "yaw": 90.0})])
