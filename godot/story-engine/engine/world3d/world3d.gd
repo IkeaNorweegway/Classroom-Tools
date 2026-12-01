@@ -1000,14 +1000,15 @@ func finish_step() -> void:
 		_arrived()
 
 
-func walk_to(target: Vector2i, then := Callable()) -> bool:
+## The tiles from you to target (or to the nearest open tile beside it), your own first; empty when there is no way.
+func route_to(target: Vector2i) -> Array[Vector2i]:
+	if not astar.is_in_boundsv(target):
+		return [] as Array[Vector2i]
 	for id in people:
 		astar.set_point_solid(people[id].tile, true)
 	for p in solid_extra:
 		astar.set_point_solid(p, true)
 	var end := target
-	if not astar.is_in_boundsv(end):
-		return false
 	if astar.is_point_solid(end) and not _is_link(end):
 		end = _nearest_free(target)
 	var was_solid := astar.is_point_solid(end)
@@ -1018,6 +1019,11 @@ func walk_to(target: Vector2i, then := Callable()) -> bool:
 		astar.set_point_solid(people[id].tile, map.blocked(people[id].tile.x, people[id].tile.y))
 	for p in solid_extra:
 		astar.set_point_solid(p, map.blocked(p.x, p.y))
+	return pts
+
+
+func walk_to(target: Vector2i, then := Callable()) -> bool:
+	var pts := route_to(target)
 	if pts.is_empty():
 		return false
 	path.clear()

@@ -39,6 +39,7 @@ const World = preload("res://engine/world3d/world3d.gd")
 const UIScript = preload("res://engine/ui/ui.gd")
 const Art = preload("res://engine/world/art.gd")
 const TownMap = preload("res://engine/ui/town_map.gd")
+const MiniMap = preload("res://engine/ui/mini_map.gd")
 const LiveShift = preload("res://engine/live_shift.gd")
 const Frac = preload("res://engine/core/frac.gd")
 const Cutscene = preload("res://engine/cutscene.gd")
@@ -88,6 +89,8 @@ var _mus_area := ""
 var _mus_scenes: Array = []
 var _mus_tween: Tween = null
 var _mus_btn: Button = null
+var mini = null                        # the map on the screen (engine/ui/mini_map.gd), in a game that asks for it
+var _mini_btn: Button = null
 var _hold_seen := 0
 
 var S: Dictionary:
@@ -130,7 +133,14 @@ func start(def) -> void:
 	chamber.T = self
 	add_child(chamber)
 	if _map_view() != null:
-		ui.add_hud_button("Map", open_town_map)
+		if "mini_map" in D and D.mini_map:   # a game with the map on the screen: the Map button turns it on and off
+			_mini_btn = ui.add_hud_button("", toggle_mini)
+			_mini_btn.focus_mode = Control.FOCUS_NONE   # so Space goes on talking to people after a click here
+			mini = MiniMap.new(self)
+			ui.root.add_child(mini)
+			ui.root.move_child(mini, ui.hud.get_index() + 1)   # over the world, under the boxes
+		else:
+			ui.add_hud_button("Map", open_town_map)
 	ui.add_hud_button("Bag", open_bag)
 	ui.add_hud_button("Journal", open_journal)
 	ui.add_hud_button("Menu", open_menu)
@@ -142,6 +152,7 @@ func start(def) -> void:
 	else:
 		P = {"v": 1, "name": "", "look": {"skin": 1, "hair": 0, "hair_style": 0, "shirt": 2, "pants": 0}}
 	_music_sync_button()
+	_mini_sync_button()
 	var saved = _load(_save_path())
 	if auto != "":
 		if args.has("resume") and _valid_game(saved):
@@ -407,6 +418,8 @@ func _step_goal() -> void:
 ## A banner names the district when you walk into a new one (maps with "districts").
 func _on_moved() -> void:
 	_step_goal()
+	if mini != null and mini.visible:
+		mini.update()
 	if world.map == null or not world.map.outdoor:
 		_district = ""
 		return
@@ -464,6 +477,8 @@ func open_town_map() -> void:
 				var od2 = mm.outside_door(place.map)
 				if od2 != null:
 					view.goal = od2.at
+				else:
+					view.goal = _goal_tile(mm.id)   # somewhere else: the way out towards it
 		var bits := [mm.name + "."]
 		if view.you.x >= 0:
 			bits.append("You are here (red).")
@@ -484,14 +499,48 @@ func open_town_map() -> void:
 				row.add_child(ui.button(mm.name, mm == m, func(): show.call(mm)))
 			body.add_child(row)
 		body.add_child(info)
-		body.add_child(view), [["Close", "close", true]], "CEFL Town", true)
+		body.add_child(view), [["Close", "close", true]], str(D.title), true)
+
+
+# ── The map on the screen (a game with mini_map) ──
+func mini_on() -> bool:
+	return bool(P.get("mini_map", false))
+
+
+func _mini_sync_button() -> void:
+	if _mini_btn != null:
+		_mini_btn.text = "Map: " + ("on" if mini_on() else "off")
+
+
+func toggle_mini() -> void:
+	if G.is_empty():
+		return
+	P["mini_map"] = not mini_on()
+	_mini_sync_button()
+	_store(_profile_path(), P)
+
+
+## Walk to the goal on this map (or the way out towards it), then talk or use it: what tapping it would do.
+func walk_to_goal() -> void:
+	var at = _goal_tile()
+	if at == null or not world.input_enabled:
+		return
+	var parts := goal_target.split(":", true, 1)
+	var place = _target_place(goal_target)
+	if place != null and place.map == world.map.id and parts[0] in ["person", "thing"]:
+		world.approach(parts[0], parts[1])
+	else:
+		world.walk_to(at)
 
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if ui == null:
 		return
 	if ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_M and ui.open == 0 and not G.is_empty():
-		open_town_map()
+		if mini != null:
+			toggle_mini()
+		else:
+			open_town_map()
 		get_viewport().set_input_as_handled()
 
 
@@ -533,6 +582,8 @@ func _refresh() -> void:
 	if D.has_method("follower"):   # a companion that walks behind you (Realm: the cat): its look, or {} for none
 		world.set_follower(D.follower(S))
 	world.set_goal(_goal_tile())
+	if mini != null and mini.visible:
+		mini.update()
 	ui.set_hud(D.hud(S) + (D.profile_hud(P) if D.has_method("profile_hud") else []), goal_text)
 
 
@@ -627,17 +678,19 @@ func _exits(id: String) -> Array:      # [[tile on this map, the map it leads to
 	return out
 
 
-func _goal_tile() -> Variant:
+func _goal_tile(on := "") -> Variant:   # on: another map to show the way on (the map outside the room you are in)
+	if on == "":
+		on = world.map.id
 	if goal_target == "":
 		return null
 	var place = _target_place(goal_target)
 	if place == null:
 		return null
-	if place.map == world.map.id:
+	if place.map == on:
 		return place.tile
-	var seen := {world.map.id: true}
+	var seen := {on: true}
 	var queue := []
-	for e in _exits(world.map.id):
+	for e in _exits(on):
 		queue.append([e[1], e[0]])
 	while not queue.is_empty():
 		var q: Array = queue.pop_front()
@@ -1506,6 +1559,8 @@ func _reset_for_reload() -> void:
 	stop_music()
 	_mus_players.clear()
 	_mus_btn = null
+	mini = null
+	_mini_btn = null
 	G = {}
 	finished = false
 	goal_target = ""
@@ -1520,6 +1575,8 @@ func how_to_play() -> void:
 		body.add_child(ui.rich("[b]Walk:[/b] arrow keys or W A S D. Or tap where you want to go."))
 		body.add_child(ui.rich("[b]Talk or use:[/b] walk up to someone and press Space. Or tap them."))
 		body.add_child(ui.rich("[b]Your goal[/b] is in the top bar. The gold arrow shows where to go next."))
+		if mini != null:
+			body.add_child(ui.rich("[b]Map[/b] (or the M key) puts a small map on the screen. The dots show the way. Tap the map to walk."))
 		body.add_child(ui.rich("[b]Bag, Journal, Menu[/b] are top right. The Journal shows what people remember about you."))
 		, [["Got it", true, true]], "Welcome")
 
