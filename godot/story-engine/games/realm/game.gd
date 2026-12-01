@@ -3229,6 +3229,16 @@ func _start_ch4(T, lent: bool) -> void:
 	T.G.done = false
 
 
+## The test player's arrival tile on an outdoor map (engine/town.gd _outdoor_arrive). Chapter 4's maps use the spots the
+## story and the links use; every other map keeps start_at, as before.
+func auto_arrive(map_id: String) -> Vector2i:
+	if map_id == "riverholm":
+		return Vector2i(10, 23)      # the gate arch: ch4_open's T.go("riverholm", 10, 23)
+	if map_id == "threemouths":
+		return Vector2i(28, 42)      # where the Riverholm link lands
+	return start_at
+
+
 func _hint4() -> String:
 	return "Ask Taddeus"
 
@@ -3323,8 +3333,8 @@ func _where4(pid: String, S: Dictionary) -> Variant:
 					return {"map": "scalehall", "x": 2, "y": 4, "dir": "down"}
 			return {"map": "riverholm", "x": 29, "y": 12, "dir": "down"}
 		"nell":
-			if q == "locks" or f.get("locks_done", false):
-				return {"map": "threemouths", "x": 12, "y": 20, "dir": "up"}
+			if q == "locks" or f.get("locks_done", false):   # one tile north of the drowned-lock-steps Pathsight marker (12, 20), not on it (T-057)
+				return {"map": "threemouths", "x": 12, "y": 19, "dir": "down"}
 			return {"map": "threemouths", "x": 12, "y": 18, "dir": "down"}
 		"hollis":
 			if q == "cistern" or f.get("cistern_done", false):
@@ -3704,8 +3714,10 @@ func market(T) -> void:
 	await T.say("roan", "Point one five. Huh.")
 	T.remember("roan", "", 1)
 	T.log_line("The river climbed 0.6 m in 4 hours: 0.15 m an hour. It will reach the market's 2.4 m at hour 8.")
+	T.go("riverholm", 38, 22, "right")   # dry ground on the high street: the quay floods now
 	T.set_flag("market_done", true)
 	T.set_flag("quest", "")
+	T.rebuild_maps()
 	T.refresh()
 
 
@@ -3773,8 +3785,10 @@ func ferries(T) -> void:
 	await _praise4(T, t, "ferries")
 	await T.ask("tamsin", Ch4.ASK_DIRECT, "lr4_direct", Ch4.label("lr4_direct"))
 	await T.say("", "You plot both rules for 0 to 8 crossings. The two lines cross.")
-	await _f4(T, "lr4_same", "ferries", "Read the graph or the table.\nCrossings:     0  1  2  3  4  5  6  7  8\nDace (2n):     0  2  4  6  8 10 12 14 16\nPerrin (n+5):  5  6  7  8  9 10 11 12 13\nFor how many crossings do they cost the same?", Ch4.ferry_same(),
+	await _f4(T, "lr4_same", "ferries", "Read the graph or the table.\nFor how many crossings do they cost the same?", Ch4.ferry_same(),
 		{"why": Ch4.WHY_FERRY_SAME, "show": Pn.two_lines_show(T, {"xmax": 8, "ymax": 16, "ystep": 5, "xlabel": "crossings", "ylabel": "coppers", "cross": [5, 10], "cross_label": "same cost",
+			"table": [["Crossings", "0", "1", "2", "3", "4", "5", "6", "7", "8"], ["Dace (2n)", "0", "2", "4", "6", "8", "10", "12", "14", "16"],
+				["Perrin (n+5)", "5", "6", "7", "8", "9", "10", "11", "12", "13"]],
 			"lines": [{"m": "2", "b": "0", "col": Color("#c4553f"), "label": "Dace"}, {"m": "1", "b": "5", "col": Color("#3f73b8"), "label": "Perrin"}]})})
 	await _f4(T, "lr4_week", "ferries", "I cross 8 times a week. What does the cheaper ferry cost me?", Ch4.ferry_week())
 	await T.ask("tamsin", Ch4.ASK_THREE, "lr4_three", Ch4.label("lr4_three"))

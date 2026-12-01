@@ -204,6 +204,36 @@ func new_game(nm: String, look: Dictionary, mode: String) -> void:
 	_begin()
 
 
+## Where a saved game puts you: the saved tile, or the nearest open one if it is blocked now (the story flooded it, say).
+## An open tile counts only if you can walk away from it (30 tiles), so you are never put in a closed pocket.
+func _open_tile(m: MapData, at: Vector2i) -> Vector2i:
+	if not m.blocked(at.x, at.y):
+		return at
+	var best := at
+	var bd := 1 << 30
+	for y in m.h:
+		for x in m.w:
+			var d := absi(x - at.x) + absi(y - at.y)
+			if d < bd and not m.blocked(x, y) and _walks_away(m, Vector2i(x, y)):
+				best = Vector2i(x, y)
+				bd = d
+	return best
+
+
+func _walks_away(m: MapData, from: Vector2i) -> bool:
+	var need := 30 if m.outdoor else 4
+	var seen := {from: true}
+	var q: Array[Vector2i] = [from]
+	while not q.is_empty() and seen.size() < need:
+		var p: Vector2i = q.pop_back()
+		for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var n: Vector2i = p + d
+			if n.x >= 0 and n.y >= 0 and n.x < m.w and n.y < m.h and not seen.has(n) and not m.blocked(n.x, n.y):
+				seen[n] = true
+				q.append(n)
+	return seen.size() >= need
+
+
 func _begin() -> void:
 	ui.hud.visible = true
 	if D.has_method("on_begin"):   # e.g. move old saves' data into the profile
@@ -211,7 +241,7 @@ func _begin() -> void:
 	if D.has_method("maps_for"):
 		_build_maps()
 	refresh_look()
-	_enter(G.map, Vector2i(int(G.x), int(G.y)), G.get("dir", "down"), false)
+	_enter(G.map, _open_tile(maps[G.map], Vector2i(int(G.x), int(G.y))), G.get("dir", "down"), false)
 	save()
 	if not G.tut and auto == "":
 		await how_to_play()
@@ -1793,12 +1823,19 @@ func _auto_step() -> void:
 		var kind := goal_target.split(":")[0]
 		if kind == "map":
 			var m: MapData = maps[place.map]
-			_enter(place.map, m.arrive if not m.outdoor else Vector2i(D.start_at.x, D.start_at.y), "up")
+			_enter(place.map, m.arrive if not m.outdoor else _outdoor_arrive(place.map), "up")
 			return
 		if place.map != world.map.id:
 			var m: MapData = maps[place.map]
-			_enter(place.map, m.arrive if not m.outdoor else Vector2i(D.start_at.x, D.start_at.y), "up")
+			_enter(place.map, m.arrive if not m.outdoor else _outdoor_arrive(place.map), "up")
 		_goal_hit.emit(goal_target)
+
+
+## Where the test player enters an outdoor map: the game's auto_arrive(map_id) if it has one, else start_at.
+func _outdoor_arrive(map_id: String) -> Vector2i:
+	if D.has_method("auto_arrive"):
+		return D.auto_arrive(map_id)
+	return Vector2i(D.start_at.x, D.start_at.y)
 
 
 func _auto_summary() -> void:

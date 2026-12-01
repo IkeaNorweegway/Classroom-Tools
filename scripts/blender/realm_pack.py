@@ -20,6 +20,7 @@ GRASS_Y, PATH_Y, WATER_Y, GORGE_Y = 0.05, 0.07, -0.25, -4.0
 
 MODELS = {}
 CH3 = "Chapter 3, 2026-11-15. "
+CH4 = "Chapter 4, 2026-11-27. "
 
 
 def model(name, kind, w, d, note=""):
@@ -2909,6 +2910,698 @@ def gorge_hollow():
             for j in range(k):
                 p.box(x + i * 0.05, 0.16 + j * 0.05, zc, 0.032, 0.032, 0.008, faded)
         x += (k - 1) * 0.05 + 0.032 + 0.07
+    p.done()
+
+
+# ─────────────────────────────── Chapter 4: Riverholm and the Three Mouths ───────────────────────────────
+# A stone city: pale grey-gold dressed stone, bronze-green roofs, bronze fittings and dark timber doors.
+
+PAL.update({"bronze_roof": "#5f7f6a", "bronze": "#a8793a"})
+
+
+def _ashlar(p, W, D, H, c="stone", course=0.5, seed=0, y0=0.0, ox=0.0, oz=0.0):
+    """A dressed-stone wall body: stacked courses with mortar joints and staggered vertical joints."""
+    rng = random.Random(seed)
+    p.box(ox - W / 2 + 0.02, y0, oz - D / 2 + 0.02, W - 0.04, H, D - 0.04, "mortar")
+    n = max(1, int(round(H / course)))
+    ch = H / n
+    for k in range(n):
+        y = y0 + k * ch
+        p.box(ox - W / 2, y, oz - D / 2, W, ch - 0.03, D, c if k % 2 == 0 else shade(c, -0.05))
+        x = ox - W / 2 + rng.uniform(0.35, 0.8) + (0.0 if k % 2 else 0.5)
+        while x < ox + W / 2 - 0.2:
+            p.box(x, y + 0.015, oz + D / 2 - 0.002, 0.03, ch - 0.06, 0.01, shade(c, -0.2))
+            x += rng.uniform(1.0, 1.6)
+        z = oz - D / 2 + rng.uniform(0.35, 0.8) + (0.0 if k % 2 else 0.5)
+        while z < oz + D / 2 - 0.2:
+            p.box(ox + W / 2 - 0.002, y + 0.015, z, 0.01, ch - 0.06, 0.03, shade(c, -0.2))
+            z += rng.uniform(1.0, 1.6)
+
+
+def _cornice(p, W, D, y, c="stone"):
+    p.box(-W / 2 - 0.12, y, -D / 2 - 0.12, W + 0.24, 0.16, D + 0.24, c, top=shade(c, 0.1))
+
+
+def _ring_z(p, cx, cy, cz, r, w, c="iron", n=8):
+    """A flat ring in the x/y plane, facing +z (mooring rings, hand-wheels)."""
+    for i in range(n):
+        a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+        p.quad((cx + r * math.cos(a0), cy + r * math.sin(a0), cz),
+               (cx + r * math.cos(a1), cy + r * math.sin(a1), cz),
+               (cx + (r - w) * math.cos(a1), cy + (r - w) * math.sin(a1), cz),
+               (cx + (r - w) * math.cos(a0), cy + (r - w) * math.sin(a0), cz), c, out=(0, 0, 1))
+
+
+def _banded_post(p, cx, y0, cz, h, w, band, col="#ece6da", dark="#2f2f2f", thick=0.06):
+    """A pale staff with dark bands every `band` up (gauge and depth staffs)."""
+    p.cbox(cx, y0, cz, w, h, w, col, top=shade(col, 0.05))
+    y = y0 + band
+    while y < y0 + h - 0.02:
+        p.cbox(cx, y - thick / 2, cz, w + 0.03, thick, w + 0.03, dark)
+        y += band
+
+
+def _pan(p, cx, y, cz, r, c="bronze"):
+    """A shallow bronze scale pan."""
+    p.cyl(cx, y, cz, r * 0.55, 0.1, c, seg=8, r_top=r, top_col=shade(c, -0.18), bottom=True)
+    p.cyl(cx, y + 0.1, cz, r, 0.035, shade(c, 0.1), seg=8, top=False)
+
+
+def _chains(p, top, cx, ypan, cz, r, c="bronze"):
+    for i in range(3):
+        a = 2 * math.pi * i / 3 + 0.4
+        limb(p, top, (cx + r * math.cos(a), ypan, cz - r * math.sin(a)), 0.014, 0.014, c, seg=3)
+
+
+def _plate_lines(p, z, col):
+    """Grey carved lines on a watch plate: three short rows, a ticked scale and a shallow rule line."""
+    for (x0, y0, ln) in ((-0.26, 1.56, 0.42), (-0.26, 1.49, 0.3), (-0.26, 1.42, 0.36)):
+        p.box(x0, y0, z, ln, 0.022, 0.006, col)
+    p.box(-0.28, 1.2, z, 0.02, 0.2, 0.006, col)
+    for k in range(5):
+        p.box(-0.28, 1.22 + k * 0.04, z, 0.09 if k % 2 else 0.06, 0.012, 0.006, col)
+    _stroke(p, (-0.05, 1.2), (0.24, 1.36), 0.02, z, col)
+
+
+def _plate_lines_gold(p, z):
+    """The re-cut plate: fresh gold rule lines only (no letters or numbers)."""
+    _stroke(p, (-0.2, 1.18), (0.2, 1.52), 0.03, z, "gold")
+    p.cbox(-0.2, 1.155, z, 0.055, 0.055, 0.006, "gold")      # the start mark
+    p.box(0.19, 1.52, z, 0.03, 0.09, 0.006, "gold")          # the wall mark
+    p.box(0.27, 1.2, z, 0.02, 0.34, 0.006, "gold")
+    for k in range(4):
+        p.box(0.19, 1.26 + k * 0.07, z, 0.09, 0.014, 0.006, "gold")
+
+
+@model("scale_hall", "building", 10, 6, CH4 + "The Scale-Hall front: a tall dressed-stone hall 9.2 x 5.2 on a 10 x 6 footprint, about 7 high in all: a wide dark-timber arched door at +z with a column each side, four tall windows, a bronze-green gable roof, and over the roof the bronze arms of the Great Scales (post, level beam, two pans on chains). Door +z, centred; place at the north side of the high street facing the street.")
+def scale_hall():
+    p = Part("scale_hall")
+    W, D, H = 9.2, 5.2, 3.2
+    p.box(-W / 2 - 0.15, 0, -D / 2 - 0.15, W + 0.3, 0.3, D + 0.3, "fieldstone_dk", top="stone")
+    _ashlar(p, W, D, H, "stone", course=0.5, seed=101, y0=0.3)
+    _cornice(p, W, D, H + 0.3, "stone")
+    p.gable(W, D, H + 0.46, 1.7, "bronze_roof", over=0.35, gable_col="stone")
+    p.box(-W / 2 - 0.35, H + 0.46 + 1.7 - 0.06, -0.08, W + 0.7, 0.12, 0.16, "bronze")
+    door(p, 0, D / 2 + 0.01, "timber", w=1.8, h=2.1, arch=True)
+    for sx in (-1.85, 1.85):
+        p.cbox(sx, 0, D / 2 + 0.32, 0.6, 0.18, 0.6, "stone", top=shade("stone", 0.1))
+        p.cyl(sx, 0.18, D / 2 + 0.32, 0.24, 2.25, "stone", seg=8, r_top=0.2, top_col=shade("stone", 0.08))
+        p.cbox(sx, 2.43, D / 2 + 0.32, 0.56, 0.16, 0.56, "stone", top=shade("stone", 0.12))
+        p.cbox(sx, 2.59, D / 2 + 0.32, 0.4, 0.08, 0.4, "stone")
+    for sx in (-3.5, -2.9, 2.9, 3.5):
+        window(p, sx, 0.95, D / 2 + 0.005, w=0.5, h=1.15, frame="fieldstone_dk")
+    ridge = H + 0.46 + 1.7
+    p.cbox(0, ridge - 0.15, 0, 0.26, 1.7, 0.26, "bronze", top=shade("bronze", 0.1))
+    p.box(-0.2, ridge + 1.37, -0.09, 0.4, 0.16, 0.18, "bronze")
+    p.box(-1.8, ridge + 1.5, -0.06, 3.6, 0.11, 0.12, "bronze", top=shade("bronze", 0.12))
+    p.cbox(0, ridge + 1.61, 0, 0.16, 0.12, 0.16, "bronze")
+    for sx in (-1.6, 1.6):
+        _chains(p, (sx, ridge + 1.5, 0.0), sx, ridge + 0.65, 0.0, 0.5)
+        _pan(p, sx, ridge + 0.55, 0.0, 0.55)
+    p.done()
+
+
+@model("cistern_house", "building", 8, 6, CH4 + "A squat stone pump-house 6.8 x 4.6 on an 8 x 6 footprint, about 5.5 high: dressed stone, a low bronze-green roof, a dark door at +z with its centre at x = -0.5 (0.5 tile left of the model centre, the map's door tile), two windows, and a square stone tower at the back (about 5.5 high) with a timber wheel-hatch and pulley on its +z face, above the main roof. The pump and depth staff go inside; place it on the Low Canal quay.")
+def cistern_house():
+    p = Part("cistern_house")
+    W, D, H = 6.8, 4.6, 2.1
+    p.box(-W / 2 - 0.12, 0, -D / 2 - 0.12, W + 0.24, 0.25, D + 0.24, "fieldstone_dk", top="stone")
+    _ashlar(p, W, D, H, "fieldstone", course=0.45, seed=102, y0=0.25)
+    _cornice(p, W, D, H + 0.25, "stone")
+    p.gable(W, D, H + 0.41, 1.25, "bronze_roof", over=0.3, gable_col="fieldstone")
+    door(p, -0.5, D / 2 + 0.01, "timber", w=1.0, h=1.55)
+    window(p, 0.7, 0.85, D / 2 + 0.005, w=0.55, h=0.6, frame="timber")
+    window(p, 2.1, 0.85, D / 2 + 0.005, w=0.55, h=0.6, frame="timber")
+    TW, tx, tz = 1.8, -1.4, -0.7
+    p.box(tx - TW / 2, 0, tz - TW / 2, TW, 4.6, TW, "fieldstone")
+    _ashlar(p, TW, TW, 4.35, "stone", course=0.42, seed=112, y0=0.25, ox=tx, oz=tz)
+    p.box(tx - TW / 2 - 0.12, 4.6, tz - TW / 2 - 0.12, TW + 0.24, 0.14, TW + 0.24, "stone")
+    p.cone(tx, 4.74, tz, TW / 2 + 0.15, 0.8, "bronze_roof", seg=4, rot=45)
+    hz = tz + TW / 2
+    p.box(tx - 0.45, 3.85, hz, 0.9, 0.7, 0.06, "timber")
+    p.box(tx - 0.38, 3.91, hz + 0.05, 0.76, 0.58, 0.02, "#2c3236")
+    for i in range(10):   # a timber pulley in the hatch
+        a0, a1 = 2 * math.pi * i / 10, 2 * math.pi * (i + 1) / 10
+        p.quad((tx + 0.24 * math.cos(a0), 4.2 + 0.24 * math.sin(a0), hz + 0.08),
+               (tx + 0.24 * math.cos(a1), 4.2 + 0.24 * math.sin(a1), hz + 0.08),
+               (tx + 0.17 * math.cos(a1), 4.2 + 0.17 * math.sin(a1), hz + 0.08),
+               (tx + 0.17 * math.cos(a0), 4.2 + 0.17 * math.sin(a0), hz + 0.08), "wood_dk", out=(0, 0, 1))
+    p.box(tx - 0.22, 4.18, hz + 0.07, 0.44, 0.04, 0.02, "wood_dk")
+    p.box(tx - 0.02, 3.96, hz + 0.07, 0.04, 0.44, 0.02, "wood_dk")
+    p.box(tx - 0.55, 4.57, hz - 0.1, 1.1, 0.1, 0.5, "timber", top="wood_dk")
+    p.done()
+
+
+@model("lock_house", "building", 8, 6, CH4 + "Nell's lock-house: dressed stone 6.6 x 4.6 on an 8 x 6 footprint, about 4.3 high: one storey and a loft under a bronze-green roof, a stone chimney, a dark door at +z with its centre at x = -0.5 (0.5 tile left of the model centre, the map's door tile), two windows, and a heavy timber lock-beam leaning by the door. Place at the Three-Mouth lock, door +z.")
+def lock_house():
+    p = Part("lock_house")
+    W, D, H = 6.6, 4.6, 2.0
+    p.box(-W / 2 - 0.12, 0, -D / 2 - 0.12, W + 0.24, 0.25, D + 0.24, "fieldstone_dk", top="stone")
+    _ashlar(p, W, D, H, "stone", course=0.45, seed=103, y0=0.25)
+    _cornice(p, W, D, H + 0.25, "stone")
+    p.gable(W, D, H + 0.41, 1.45, "bronze_roof", over=0.3, gable_col="stone")
+    chimney(p, W / 2 - 0.9, -0.9, H + 0.41, 1.7, col="stone")
+    door(p, -0.5, D / 2 + 0.01, "timber", w=1.0, h=1.55)
+    window(p, 0.8, 0.8, D / 2 + 0.005, w=0.5, h=0.55, frame="timber")
+    window(p, 0.8, 2.3, D / 2 - 0.02, w=0.5, h=0.5, frame="timber")
+    window(p, -2.6, 0.8, D / 2 + 0.005, w=0.45, h=0.55, frame="timber")
+    limb(p, (1.95, 0.0, D / 2 + 0.55), (1.8, 2.2, D / 2 - 0.02), 0.15, 0.13, "wood_dk", seg=4)
+    for f in (0.3, 0.65):
+        y = 2.2 * f
+        z = (D / 2 - 0.02) + (D / 2 + 0.55 - (D / 2 - 0.02)) * (1 - f)
+        p.cbox(1.95 + (1.8 - 1.95) * f, y, z, 0.34, 0.06, 0.34, "iron")
+    p.done()
+
+
+@model("city_house_a", "building", 6, 6, CH4 + "A narrow two-storey stone town house 4.6 x 4.4 on a 6 x 6 footprint, about 5.1 high: dressed stone with a string course, a bronze-green roof, a dark door at +z with its centre at x = -0.5 (0.5 tile left of the model centre, the map's door tile) and two windows a floor. Rows of these make a Riverholm street.")
+def city_house_a():
+    p = Part("city_house_a")
+    W, D = 4.6, 4.4
+    H1, H2 = 1.75, 1.55
+    p.box(-W / 2 - 0.1, 0, -D / 2 - 0.1, W + 0.2, 0.22, D + 0.2, "fieldstone_dk", top="stone")
+    _ashlar(p, W, D, H1, "stone", course=0.42, seed=104, y0=0.22)
+    p.box(-W / 2 - 0.06, H1 + 0.22, -D / 2 - 0.06, W + 0.12, 0.12, D + 0.12, "stone", top=shade("stone", 0.1))
+    _ashlar(p, W - 0.1, D - 0.1, H2, "fieldstone", course=0.4, seed=114, y0=H1 + 0.34)
+    _cornice(p, W - 0.1, D - 0.1, H1 + 0.34 + H2, "stone")
+    p.gable(W - 0.1, D - 0.1, H1 + 0.34 + H2 + 0.16, 1.35, "bronze_roof", over=0.3, gable_col="fieldstone")
+    door(p, -0.5, D / 2 + 0.01, "timber", w=0.95, h=1.5)
+    window(p, 0.9, 0.6, D / 2 + 0.005, w=0.6, h=0.65, frame="timber")
+    window(p, -0.9, H1 + 0.55, D / 2 - 0.04, w=0.55, h=0.6, frame="timber")
+    window(p, 0.9, H1 + 0.55, D / 2 - 0.04, w=0.55, h=0.6, frame="timber")
+    p.done()
+
+
+@model("city_house_b", "building", 6, 6, CH4 + "A narrow three-storey stone town house 4.6 x 4.4 on a 6 x 6 footprint, about 6.0 high: dressed stone, a bronze-green gable roof facing the street, a wide shop window with a pent awning on the ground floor's +x side, a dark door at +z with its centre at x = -0.5 (0.5 tile left of the model centre, the map's door tile), and two windows a floor above. Same street row as 'city_house_a'.")
+def city_house_b():
+    p = Part("city_house_b")
+    W, D = 4.6, 4.4
+    H1, H2, H3 = 1.5, 1.35, 1.25
+    p.box(-W / 2 - 0.1, 0, -D / 2 - 0.1, W + 0.2, 0.22, D + 0.2, "fieldstone_dk", top="stone")
+    _ashlar(p, W, D, H1, "stone", course=0.42, seed=105, y0=0.22)
+    p.box(-W / 2 - 0.06, H1 + 0.22, -D / 2 - 0.06, W + 0.12, 0.1, D + 0.12, "stone")
+    _ashlar(p, W - 0.1, D - 0.1, H2, "fieldstone", course=0.4, seed=115, y0=H1 + 0.32)
+    p.box(-W / 2 - 0.06, H1 + 0.32 + H2, -D / 2 - 0.06, W + 0.12, 0.1, D + 0.12, "stone")
+    _ashlar(p, W - 0.2, D - 0.2, H3, "stone", course=0.38, seed=125, y0=H1 + 0.42 + H2)
+    _cornice(p, W - 0.2, D - 0.2, H1 + 0.42 + H2 + H3, "stone")
+    p.gable(W - 0.2, D - 0.2, H1 + 0.42 + H2 + H3 + 0.16, 1.3, "bronze_roof", over=0.28, ridge_z=True, gable_col="fieldstone")
+    # shop front on the +x side, clear of the door: a wide timber-framed window and a pent awning
+    p.box(0.2, 0.3, D / 2 + 0.005, 1.9, 1.2, 0.06, "timber")
+    p.box(0.3, 0.4, D / 2 + 0.06, 1.7, 1.0, 0.02, "glass")
+    p.box(1.13, 0.4, D / 2 + 0.075, 0.05, 1.0, 0.02, "timber")
+    p.box(0.3, 0.88, D / 2 + 0.075, 1.7, 0.05, 0.02, "timber")
+    p.quad((0.1, 1.62, D / 2), (2.2, 1.62, D / 2), (2.3, 1.36, D / 2 + 0.6), (0.0, 1.36, D / 2 + 0.6), "bronze_roof", out=(0, 1, 0.5))
+    p.quad((0.0, 1.34, D / 2 + 0.6), (2.3, 1.34, D / 2 + 0.6), (2.2, 1.6, D / 2), (0.1, 1.6, D / 2), shade("bronze_roof", -0.3), out=(0, -1, -0.5))
+    door(p, -0.5, D / 2 + 0.01, "timber", w=0.85, h=1.45)
+    for y in (H1 + 0.55, H1 + H2 + 0.65):
+        window(p, -0.9, y, D / 2 - 0.04, w=0.5, h=0.6, frame="timber")
+        window(p, 0.9, y, D / 2 - 0.04, w=0.5, h=0.6, frame="timber")
+    p.done()
+
+
+@model("gauge_tower", "building", 8, 8, CH4 + "The flood-gauge tower: a square dressed-stone tower 5 x 5 on a low 7.6 x 7.6 stone plinth (0.25 high) within an 8 x 8 footprint, about 10 high: a dark door at +z with its centre at x = -0.5 (0.5 tile left of the model centre, the map's door tile) and a step in front, a tall white gauge staff about 5 high with black bands every 0.5 on the +z face at x = 1.4 clear of the door, an open bell stage (posts 1.8 tall) with a 0.9-wide bronze bell hanging from a beam, a small steep bronze-green pyramid roof (3 wide) on the inset posts, and a bell-rope down the front. Place on the Greyrush bank, door +z.")
+def gauge_tower():
+    p = Part("gauge_tower")
+    TW = 5.0
+    p.box(-3.8, 0, -3.8, 7.6, 0.25, 7.6, "fieldstone_dk", top="stone")
+    _ashlar(p, TW, TW, 5.75, "stone", course=0.48, seed=106, y0=0.25)
+    p.box(-TW / 2 - 0.12, 6.0, -TW / 2 - 0.12, TW + 0.24, 0.2, TW + 0.24, "stone", top=shade("stone", 0.1))
+    p.box(-1.15, 6.2, -1.15, 2.3, 0.1, 2.3, "stone", top=shade("stone", 0.1))      # bell floor
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            p.cbox(sx * 1.3, 6.2, sz * 1.3, 0.3, 1.8, 0.3, "stone", top=shade("stone", 0.1))
+    for z in (-1.3, 1.3):
+        p.box(-1.3, 6.5, z - 0.05, 2.6, 0.1, 0.1, "stone")
+        p.box(-1.3, 7.75, z - 0.07, 2.6, 0.14, 0.14, "stone")
+    for x in (-1.3, 1.3):
+        p.box(x - 0.05, 6.5, -1.3, 0.1, 0.1, 2.6, "stone")
+        p.box(x - 0.07, 7.75, -1.3, 0.14, 0.14, 2.6, "stone")
+    # the bell, hanging on the front beam
+    p.cbox(0, 7.65, 1.3, 0.5, 0.1, 0.16, "bronze")
+    p.cyl(0, 7.5, 1.3, 0.12, 0.08, "bronze", seg=8)
+    p.cyl(0, 6.85, 1.3, 0.45, 0.65, "bronze", seg=8, r_top=0.18, top=False)
+    p.cyl(0, 6.81, 1.3, 0.47, 0.06, "bronze", seg=8, top=False)
+    # a small, steep roof on the inset posts
+    p.cyl(0, 8.0, 0, 2.12, 1.75, "bronze_roof", seg=4, r_top=0.06, rot=45)
+    p.cyl(0, 9.75, 0, 0.05, 0.35, "bronze", seg=5)
+    p.blob(0, 10.12, 0, 0.1, 0.1, 0.1, "bronze", seg=6, rings=2, jit=0)
+    p.at(0, 0.25, 0)
+    door(p, -0.5, TW / 2 + 0.01, "timber", w=1.1, h=1.65)
+    p.reset()
+    p.box(-1.35, 0.0, 3.8, 1.7, 0.12, 0.2, "stone", top=shade("stone", 0.1))   # step up to the plinth
+    _banded_post(p, 1.4, 0.25, TW / 2 + 0.08, 4.75, 0.15, 0.5)
+    for y in (1.0, 2.5, 4.0):
+        p.box(1.34, y, TW / 2 + 0.005, 0.12, 0.06, 0.1, "iron")
+    # the bell-rope, down the front, clear of the door and staff
+    limb(p, (0.0, 6.85, 1.3), (0.6, 6.3, TW / 2 + 0.02), 0.02, 0.02, "rope", seg=4)
+    limb(p, (0.6, 6.3, TW / 2 + 0.02), (0.6, 1.25, TW / 2 + 0.05), 0.02, 0.02, "rope", seg=4)
+    p.cbox(0.6, 1.05, TW / 2 + 0.05, 0.12, 0.22, 0.12, "rope")
+    p.done()
+
+
+@model("riverholm_arch", "building", 4, 2, CH4 + "The Riverholm gate arch: two dressed-stone piers and a round arch on a 4 x 2 footprint, opening 2.0 wide and 3.1 high at the crown, walkable under. A stone top course and a bronze keystone each face. The road runs through along z; place at the west edge of the city where the North Road enters, face +z (yaw 90 for a road running east-west).")
+def riverholm_arch():
+    p = Part("riverholm_arch")
+    D = 1.4
+    for sx in (-1, 1):
+        p.box(sx * 1.7 - 0.25, 0, -D / 2, 0.5, 0.25, D, "fieldstone_dk", top="stone")
+        _ashlar(p, 0.5, D, 3.25, "stone", course=0.42, seed=121 + int(sx * 7), y0=0.25, ox=sx * 1.7)
+    n, R, r, Y0 = 9, 1.45, 1.0, 2.1
+    for i in range(n):
+        a0, a1 = math.pi * i / n, math.pi * (i + 1) / n
+        o0 = (R * math.cos(a0), Y0 + R * math.sin(a0)); o1 = (R * math.cos(a1), Y0 + R * math.sin(a1))
+        i0 = (r * math.cos(a0), Y0 + r * math.sin(a0)); i1 = (r * math.cos(a1), Y0 + r * math.sin(a1))
+        p.prism([o0, o1, i1, i0], -D / 2, D / 2, "stone" if i % 2 else shade("stone", -0.06))
+        p.prism([o0, o1, (o1[0], 3.5), (o0[0], 3.5)], -D / 2 + 0.04, D / 2 - 0.04, shade("fieldstone", -0.04))
+    p.box(-1.95, 3.5, -D / 2 - 0.06, 3.9, 0.2, D + 0.12, "stone", top=shade("stone", 0.12))
+    p.box(-0.16, 3.2, D / 2 - 0.01, 0.32, 0.42, 0.07, "bronze")
+    p.box(-0.16, 3.2, -D / 2 - 0.06, 0.32, 0.42, 0.07, "bronze")
+    p.done()
+
+
+@model("lock_chamber", "building", 4, 8, CH4 + "A stone lock chamber along z, 4 x 8: two dressed-stone side walls (walkable coping top 1.52), a stone bed, water 'lock_water' with its surface at 0.55 (above the ground it stands on), tall planked timber mitre gates at both ends with iron bands, hinge posts and balance beams, and a sluice paddle on the east wall. Place with its length along the canal; yaw 90 for a canal running east-west.")
+def lock_chamber():
+    p = Part("lock_chamber")
+    W, D = 4.0, 8.0
+    p.box(-1.5, -0.8, -D / 2, 3.0, 0.18, D, "stone", top=shade("stone", -0.1))
+    for sx in (-1, 1):
+        x0 = sx * 2.0 - 0.5 if sx > 0 else -2.0
+        p.box(x0, -0.8, -D / 2, 0.5, 2.2, D, "stone")
+        p.box(x0 - 0.08, 1.4, -D / 2, 0.66, 0.12, D, "stone", top=shade("stone", 0.1))
+        xin = sx * 1.5
+        for k in range(4):
+            p.box(xin, -0.6 + k * 0.45, -D / 2 + 0.05, 0.012, 0.03, D - 0.1, "mortar")
+        for k in range(8):
+            z = -D / 2 + 0.5 + k * 0.95
+            p.box(xin, -0.55, z, 0.012, 1.9, 0.03, shade("stone", -0.18))
+    w = Part("lock_water")
+    # surface at +0.55: above the grass the chamber stands on, so it shows from the game camera
+    w.box(-1.5, -0.62, -3.9, 3.0, 1.17, 7.8, "water", top="water_hi")
+    w.done()
+    for sz in (-1, 1):
+        zg = sz * 3.85
+        for sx in (-1, 1):   # two mitre leaves, planked, banded, meeting in a V pointing up the chamber
+            p.at(sx * 0.74, 0, zg, -sx * 16 * sz)
+            for k in range(5):
+                p.box(-0.75 + k * 0.3, -0.62, -0.08, 0.29, 2.0, 0.16, "wood" if k % 2 else "wood_dk", top="wood_lt")
+            for y in (-0.3, 0.3, 0.9):
+                p.box(-0.75, y, -0.1, 1.5, 0.09, 0.2, "iron")
+            p.box(-0.75, 1.3, -0.11, 1.5, 0.12, 0.22, "wood_lt", top=shade("wood_lt", 0.08))
+            p.reset()
+            p.cbox(sx * 1.46, -0.62, zg, 0.16, 2.0, 0.2, "iron")          # hinge post
+            # balance beam: long timber arm over the wall behind the hinge, tip at the wall coping
+            p.box(sx * 1.7 - 0.3, 1.34, zg - 0.06 * sz - 0.06, 0.6, 0.1, 0.12, "wood_lt")
+        p.box(-0.04, -0.62, zg - 0.12, 0.08, 2.0, 0.24, "iron")           # meeting post
+    p.box(1.42, -0.15, 0.7, 0.06, 0.9, 0.55, "wood_dk")       # sluice paddle
+    p.box(1.41, -0.15, 0.68, 0.02, 0.9, 0.02, "iron")
+    p.cbox(1.42, 0.75, 0.97, 0.06, 0.55, 0.06, "iron")
+    p.cbox(1.42, 1.25, 0.97, 0.3, 0.06, 0.06, "iron")
+    p.done()
+
+
+@model("floodwall", "prop", 2, 1, CH4 + "A 2-long piece of the Greyrush floodwall: dressed stone 2 x 0.7, 2.16 high with a coping, and dark flood-marks on its +z face at several heights. Ends flush at x = +-1 so pieces join end to end; yaw 90 to run along z.")
+def floodwall():
+    p = Part("floodwall")
+    p.box(-1, -0.4, -0.35, 2, 2.4, 0.7, "stone")
+    for k in range(4):
+        p.box(-1, -0.3 + k * 0.6, 0.351, 2, 0.03, 0.012, "mortar")
+    for (x, y0) in ((-0.5, -0.3), (0.4, -0.3), (-0.2, 0.3), (0.6, 0.3), (-0.7, 0.9), (0.2, 0.9), (-0.4, 1.5), (0.5, 1.5)):
+        p.box(x, y0, 0.351, 0.03, 0.5, 0.012, shade("stone", -0.2))
+    p.box(-1.02, 2.0, -0.42, 2.04, 0.16, 0.84, "stone", top=shade("stone", 0.12))
+    for (x0, x1, y, h) in ((-0.95, 0.5, 0.35, 0.12), (-0.4, 0.95, 0.75, 0.08), (-0.95, 0.2, 1.15, 0.14), (0.1, 0.95, 1.45, 0.07), (-0.8, 0.9, 1.75, 0.05)):
+        p.box(x0, y, 0.353, x1 - x0, h, 0.006, "#4a4a44")
+    p.done()
+
+
+@model("floodgate", "building", 4, 2, CH4 + "The Greyrush floodgate: a dressed-stone frame 4 x 1.4 on a 4 x 2 footprint, about 2.6 high: two piers and a lintel round a 2.1-wide opening, a timber gate of vertical planks with iron bands, and an iron winding wheel on top. Ends flush at x = +-2 so 'floodwall' pieces join at each side; face +z.")
+def floodgate():
+    p = Part("floodgate")
+    D = 1.4
+    for sx in (-1, 1):
+        p.box(sx * 1.525 - 0.475, 0, -D / 2, 0.95, 0.25, D, "fieldstone_dk", top="stone")
+        _ashlar(p, 0.95, D, 2.0, "stone", course=0.42, seed=131 + int(sx * 5), y0=0.25, ox=sx * 1.525)
+        p.cbox(sx * 1.525, 2.25, 0, 1.05, 0.16, D + 0.1, "stone", top=shade("stone", 0.1))
+    p.box(-2.0, 2.0, -D / 2, 4.0, 0.32, D, "stone", top=shade("stone", 0.1))
+    for k in range(7):   # the timber gate
+        x = -1.05 + k * 0.3
+        p.box(x, 0, -0.06, 0.29, 2.0, 0.12, "wood" if k % 2 else "wood_dk", top="wood_lt")
+    for y in (0.35, 1.0, 1.65):
+        p.box(-1.05, y, -0.075, 2.1, 0.08, 0.15, "iron")
+    p.box(-0.05, 0.05, -0.075, 0.1, 1.95, 0.15, "iron")
+    p.cyl(0, 2.0, 0, 0.06, 0.45, "iron", seg=6)
+    p.cyl(0, 2.44, 0, 0.08, 0.12, "iron", seg=6)
+    p.cyl(0, 2.34, 0, 0.55, 0.06, "iron", seg=10, top=False)
+    for i in range(3):
+        p.at(0, 2.37, 0, 60 * i)
+        p.box(-0.52, -0.03, -0.03, 1.04, 0.06, 0.06, "iron")
+        p.reset()
+    p.done()
+
+
+@model("pier", "prop", 2, 4, CH4 + "A timber pier 1.7 wide on a 2 x 4 footprint, running along z out over water: plank deck top 0.1, stringers beneath, posts down to -1.3 with cross-braces, and two mooring bollards at the +z end. Walkable; place at water height (deck top 0.1 above the model base).")
+def pier():
+    p = Part("pier")
+    for sx in (-0.7, 0.7):
+        p.box(sx - 0.09, -0.16, -2.0, 0.18, 0.14, 4.0, "wood_dk")
+    n = 16
+    for k in range(n):
+        z = -2.0 + k * (4.0 / n)
+        p.box(-0.85, -0.02, z + 0.01, 1.7, 0.12, 4.0 / n - 0.02, ("wood", "wood_lt", "wood")[k % 3], top=shade("wood", 0.05))
+    for sx in (-0.72, 0.72):
+        for z in (-1.8, -0.6, 0.6, 1.8):
+            p.box(sx - 0.07, -1.3, z - 0.07, 0.14, 1.28, 0.14, "wood_dk")
+        for (z0, z1) in ((-1.8, -0.6), (0.6, 1.8)):
+            limb(p, (sx, -1.15, z0), (sx, -0.05, z1), 0.05, 0.05, "wood", seg=4)
+    for z in (-2.0, 2.0):
+        p.box(-0.85, 0.1, z - 0.05, 1.7, 0.12, 0.1, "wood_dk", top="wood")
+    for sx in (-0.65, 0.65):
+        p.cyl(sx, 0.1, 1.8, 0.08, 0.34, "wood_dk", seg=6, top_col="wood")
+        p.cyl(sx, 0.38, 1.8, 0.11, 0.05, "iron", seg=6)
+    p.done()
+
+
+@model("quay_wall", "prop", 2, 1, CH4 + "A 2-long dressed-stone quay edge: top flush with path height (0.07), its +z face dropping to -0.6, with two iron mooring rings on that face. Ends flush at x = +-1 so pieces join end to end; yaw 180 when the water is on the -z side.")
+def quay_wall():
+    p = Part("quay_wall")
+    p.box(-1, -0.6, -0.5, 2, 0.67, 0.95, "stone", top=shade("stone", 0.08))
+    for k in range(3):
+        p.box(-1, -0.52 + k * 0.22, 0.451, 2, 0.02, 0.012, "mortar")
+    for (x, y) in ((-0.6, -0.52), (-0.1, -0.3), (0.4, -0.52), (0.7, -0.3)):
+        p.box(x, y, 0.451, 0.03, 0.2, 0.012, shade("stone", -0.2))
+    p.box(-1.0, 0.0, 0.44, 2.0, 0.07, 0.06, shade("stone", 0.12))
+    for sx in (-0.45, 0.45):
+        p.box(sx - 0.05, -0.16, 0.45, 0.1, 0.12, 0.05, "iron")
+        _ring_z(p, sx, -0.12, 0.5, 0.12, 0.035)
+    p.done()
+
+
+@model("quay_steps", "prop", 2, 2, CH4 + "Stone steps down a quay on a 2 x 2 footprint: walkable, top tread at 0.07 (path height) at the -z end, five more treads down to the bottom step at -0.2 at the +z end, with low stone cheeks. Meets 'quay_wall' at its top edge.")
+def quay_steps():
+    p = Part("quay_steps")
+    n = 6
+    for k in range(n):
+        z0 = -1.0 + k * (2.0 / n)
+        ytop = 0.07 - 0.27 * k / (n - 1)
+        p.box(-0.9, -0.6, z0, 1.8, ytop + 0.6, 2.0 / n + 0.005, ("stone", "fieldstone")[k % 2], top=shade("stone", 0.06))
+    for sx in (-1, 1):
+        x0 = -1.0 if sx < 0 else 0.9
+        p.box(x0, -0.6, -1.0, 0.1, 0.78, 2.0, "fieldstone", top=shade("fieldstone", 0.1))
+    p.done()
+
+
+@model("cart_ramp", "prop", 2, 6, CH4 + "A cobbled cart ramp on a 2 x 6 footprint, rising along -z from 0.07 (path height at z = +3) to about 1.5 (at z = -3), with low dressed-stone kerbs and fifteen shallow cobbled steps. Walkable; put its low end against the quay and its high end at the high street.")
+def cart_ramp():
+    p = Part("cart_ramp")
+    n = 15
+    rng = random.Random(140)
+    for k in range(n):
+        z0 = 3.0 - (k + 1) * (6.0 / n)
+        ytop = 0.07 + 1.43 * k / (n - 1)
+        p.box(-0.9, -0.6, z0, 1.8, ytop + 0.6, 6.0 / n + 0.004, "fieldstone_dk", top=("path" if k % 2 == 0 else "#cbbd9a"))
+        for sx in (-1, 1):
+            x0 = -1.0 if sx < 0 else 0.9
+            p.box(x0, -0.6, z0, 0.1, ytop + 0.72, 6.0 / n + 0.004, "stone", top=shade("stone", 0.1))
+        for j in range(2):
+            cx = rng.uniform(-0.7, 0.7)
+            p.box(cx - 0.06, ytop, z0 + 0.06 + j * 0.17, 0.12, 0.025, 0.12, ("#c2b48f", "stone")[j % 2])
+    p.done()
+
+
+@model("switchback", "prop", 4, 4, CH4 + "A cobbled switchback ramp on a 4 x 4 footprint: two runs and a landing, walkable, rising about 1.5. The south run climbs east from 0.07 to 0.75, the east landing is at 0.75, and the north run climbs back west from 0.75 to 1.5. Low stone kerbs and shallow steps; place against the quay wall.")
+def switchback():
+    p = Part("switchback")
+    n = 10
+    dx = 2.8 / n
+    rng = random.Random(141)
+    for k in range(n):   # south run, climbing east
+        x0 = -2.0 + k * dx
+        ytop = 0.07 + 0.68 * k / (n - 1)
+        p.box(x0, -0.6, 0.6, dx + 0.004, ytop + 0.6, 1.3, "fieldstone_dk", top=("path" if k % 2 == 0 else "#cbbd9a"))
+        p.box(x0, -0.6, 0.5, dx + 0.004, ytop + 0.72, 0.1, "stone", top=shade("stone", 0.1))
+        p.box(x0, -0.6, 1.9, dx + 0.004, ytop + 0.72, 0.1, "stone", top=shade("stone", 0.1))
+        p.box(-2.0 + k * dx + rng.uniform(0.03, 0.12), ytop, 0.75 + rng.uniform(0.0, 0.85), 0.12, 0.025, 0.12, "#c2b48f")
+    for k in range(n):   # north run, climbing back west
+        x0 = 0.8 - (k + 1) * dx
+        ytop = 0.75 + 0.75 * k / (n - 1)
+        p.box(x0, -0.6, -1.9, dx + 0.004, ytop + 0.6, 1.3, "fieldstone_dk", top=("path" if k % 2 == 0 else "#cbbd9a"))
+        p.box(x0, -0.6, -2.0, dx + 0.004, ytop + 0.72, 0.1, "stone", top=shade("stone", 0.1))
+        p.box(x0, -0.6, -0.6, dx + 0.004, ytop + 0.72, 0.1, "stone", top=shade("stone", 0.1))
+        p.box(x0 + rng.uniform(0.03, 0.12), ytop, -1.75 + rng.uniform(0.0, 0.85), 0.12, 0.025, 0.12, "#c2b48f")
+    p.box(0.8, -0.6, -1.9, 1.1, 1.35, 3.8, "fieldstone_dk", top="path")   # landing
+    p.box(1.9, -0.6, -2.0, 0.1, 1.47, 4.0, "stone", top=shade("stone", 0.1))
+    p.box(0.8, -0.6, -2.0, 1.1, 1.47, 0.1, "stone", top=shade("stone", 0.1))
+    p.box(0.8, -0.6, 1.9, 1.1, 1.47, 0.1, "stone", top=shade("stone", 0.1))
+    p.done()
+
+
+@model("water_wheel", "prop", 2, 2, CH4 + "A standalone undershot water-wheel on a 2 x 2 footprint: a dressed-stone back wall with an iron bearing, a stone trough, an iron axle, and a 1.6-diameter timber wheel named 'Wheel' whose pivot is on the hub (turns about z). Place in a millrace, the wheel facing +z.")
+def water_wheel():
+    import mathutils
+    p = Part("water_wheel")
+    p.box(-1.0, -0.4, -0.95, 2.0, 2.2, 0.45, "stone")
+    p.box(-1.05, 1.75, -1.0, 2.1, 0.15, 0.55, "stone", top=shade("stone", 0.1))
+    p.box(-1.0, -0.4, -0.95, 2.0, 0.3, 1.6, "fieldstone_dk", top="stone")
+    p.box(-0.9, -0.12, -0.9, 1.8, 0.22, 1.5, "water", top="water_hi")
+    p.box(-0.2, 0.72, -0.52, 0.4, 0.36, 0.2, "iron")
+    limb(p, (0, 0.9, -0.55), (0, 0.9, 0.4), 0.06, 0.06, "iron", seg=5)
+    for sx in (-0.85, 0.85):
+        limb(p, (sx, 0.0, -0.55), (sx, 0.82, -0.5), 0.06, 0.05, "wood_dk", seg=4)
+    p.done()
+    hub = (0, 0.9, 0.2)
+    R, n = 0.8, 12
+    hx, hy, hz = hub
+    wh = Part("Wheel", origin=hub)
+    RW = 0.16   # rim width: a broad dark ring that reads as a wheel from above
+    for side in (-0.2, 0.2):
+        for i in range(n):
+            a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+            o0 = (hx + R * math.cos(a0), hy + R * math.sin(a0)); o1 = (hx + R * math.cos(a1), hy + R * math.sin(a1))
+            i0 = (hx + (R - RW) * math.cos(a0), hy + (R - RW) * math.sin(a0)); i1 = (hx + (R - RW) * math.cos(a1), hy + (R - RW) * math.sin(a1))
+            z0, z1 = hz + side - 0.04, hz + side + 0.04
+            wh.quad((o0[0], o0[1], z1), (o1[0], o1[1], z1), (i1[0], i1[1], z1), (i0[0], i0[1], z1), "wood_dk", out=(0, 0, 1))
+            wh.quad((o0[0], o0[1], z0), (o1[0], o1[1], z0), (i1[0], i1[1], z0), (i0[0], i0[1], z0), "wood_dk", out=(0, 0, -1))
+            wh.quad((o0[0], o0[1], z0), (o1[0], o1[1], z0), (o1[0], o1[1], z1), (o0[0], o0[1], z1), "wood_dk", ctr=hub)
+    for i in range(n):   # paddles: pale boards bridging the two rims, standing a little proud of the rim
+        a = 2 * math.pi * (i + 0.5) / n
+        c, s_ = math.cos(a), math.sin(a)
+        wh.at(hx + (R - 0.02) * c, hy + (R - 0.02) * s_, hz, 0)
+        wh.xf = wh.xf @ mathutils.Matrix.Rotation(a, 4, "Z")
+        wh.box(-0.1, -0.04, -0.24, 0.2, 0.08, 0.48, "wood_lt", top=shade("wood_lt", 0.1))
+    wh.reset()
+    for i in range(4):   # eight spokes, pale against the dark rim and the stone behind
+        a = math.pi * i / 4
+        wh.at(hx, hy, hz, 0)
+        wh.xf = wh.xf @ mathutils.Matrix.Rotation(a, 4, "Z")
+        for side in (-0.2, 0.2):
+            wh.box(-R + RW, -0.05, side - 0.04, 2 * (R - RW), 0.1, 0.08, "wood")
+    wh.reset()
+    limb(wh, (hx, hy, hz - 0.27), (hx, hy, hz + 0.27), 0.12, 0.12, "iron", seg=6)
+    wh.done()
+
+
+@model("ferry_boat", "prop", 3, 2, CH4 + "A flat ferry boat 2.7 x 1.5 on a 3 x 2 footprint, deck top 0.12, a low gunwale, three plank seats and a pole lying across it. Deck at water height: place at y = -0.25 (as 'raft_square'), bow toward +z.")
+def ferry_boat():
+    p = Part("ferry_boat")
+    W, L = 1.5, 2.7
+    p.box(-0.6, 0.02, -1.25, 1.2, 0.1, 2.15, "wood", top=shade("wood", 0.05))
+    for sx in (-1, 1):
+        x0 = -0.75 if sx < 0 else 0.6
+        p.box(x0, -0.15, -1.3, 0.15, 0.57, 2.15, "wood", top="wood_lt")
+    p.box(-0.75, -0.15, -1.35, 1.5, 0.57, 0.15, "wood", top="wood_lt")
+    for (x0, x1) in ((-0.75, 0.0), (0.75, 0.0)):
+        p.quad((x0, -0.15, 0.85), (x1, -0.15, 1.35), (x1, 0.42, 1.35), (x0, 0.42, 0.85), "wood", out=(0, 0, 1))
+        p.quad((x1, -0.15, 1.35), (x0, -0.15, 0.85), (x0, 0.42, 0.85), (x1, 0.42, 1.35), "wood_dk", out=(0, 0, -1))
+    p.tri((-0.75, 0.42, 0.85), (0.75, 0.42, 0.85), (0, 0.42, 1.35), "wood_lt", out=(0, 1, 0))
+    p.tri((-0.75, -0.15, 0.85), (0.75, -0.15, 0.85), (0, -0.15, 1.35), "wood_dk", out=(0, -1, 0))
+    for z in (-0.8, -0.05, 0.65):
+        p.box(-0.62, 0.28, z - 0.09, 1.24, 0.06, 0.18, "wood_lt")
+        for sx in (-0.55, 0.45):
+            p.box(sx, 0.12, z - 0.05, 0.1, 0.16, 0.1, "wood_dk")
+    limb(p, (-0.6, 0.4, -1.05), (0.55, 0.4, 0.95), 0.03, 0.03, "wood_lt", seg=4)
+    p.done()
+
+
+@model("ferry_boat_b", "prop", 3, 2, CH4 + "The second ferry, bigger: 2.9 x 1.7 on a 3 x 2 footprint, deck top 0.12, high sides, three seats, a plank roof over the back half on four posts, and a lantern in 'ferry_boat_b_lantern_glow' under it. Place at water height (y = -0.25), bow toward +z.")
+def ferry_boat_b():
+    p = Part("ferry_boat_b")
+    p.box(-0.65, 0.02, -1.35, 1.3, 0.1, 2.3, "wood", top=shade("wood", 0.05))
+    for sx in (-1, 1):
+        x0 = -0.85 if sx < 0 else 0.7
+        p.box(x0, -0.15, -1.4, 0.15, 0.65, 2.3, "wood", top="wood_lt")
+    p.box(-0.85, -0.15, -1.45, 1.7, 0.65, 0.15, "wood", top="wood_lt")
+    for (x0, x1) in ((-0.85, 0.0), (0.85, 0.0)):
+        p.quad((x0, -0.15, 0.9), (x1, -0.15, 1.45), (x1, 0.5, 1.45), (x0, 0.5, 0.9), "wood", out=(0, 0, 1))
+        p.quad((x1, -0.15, 1.45), (x0, -0.15, 0.9), (x0, 0.5, 0.9), (x1, 0.5, 1.45), "wood_dk", out=(0, 0, -1))
+    p.tri((-0.85, 0.5, 0.9), (0.85, 0.5, 0.9), (0, 0.5, 1.45), "wood_lt", out=(0, 1, 0))
+    p.tri((-0.85, -0.15, 0.9), (0.85, -0.15, 0.9), (0, -0.15, 1.45), "wood_dk", out=(0, -1, 0))
+    for z in (-1.0, -0.25, 0.45):
+        p.box(-0.68, 0.3, z - 0.09, 1.36, 0.06, 0.18, "wood_lt")
+        for sx in (-0.6, 0.5):
+            p.box(sx, 0.12, z - 0.05, 0.1, 0.18, 0.1, "wood_dk")
+    for sx in (-0.68, 0.68):   # roof over the back half
+        for z in (-1.2, -0.05):
+            p.box(sx - 0.05, 0.12, z - 0.05, 0.1, 1.45, 0.1, "wood_dk")
+    p.box(-0.88, 1.55, -1.4, 1.76, 0.1, 1.5, "wood_dk", top="wood")
+    p.cbox(0, 1.22, -0.7, 0.16, 0.26, 0.16, "iron")
+    p.done()
+    g = Part("ferry_boat_b_lantern_glow")
+    g.cbox(0, 1.28, -0.7, 0.12, 0.16, 0.12, "#f3c977")
+    g.done()
+
+
+@model("ferry_sign", "prop", 1, 1, CH4 + "A painted ferry sign on a 1 x 1 footprint: a stone footing, a dark post 1.7 high, and a cream board 0.96 x 0.5 with two painted arrows pointing opposite ways (no words). Face +z; place at the ferry landing.")
+def ferry_sign():
+    p = Part("ferry_sign")
+    p.cbox(0, 0, 0, 0.3, 0.12, 0.3, "fieldstone_dk", top="stone")
+    p.cbox(0, 0.12, 0, 0.12, 1.55, 0.12, "wood_dk", top="wood")
+    p.box(-0.48, 1.05, 0.06, 0.96, 0.5, 0.08, "timber")
+    p.box(-0.44, 1.09, 0.141, 0.88, 0.42, 0.02, "#e7dcc4")
+    p.box(-0.3, 1.36, 0.162, 0.5, 0.05, 0.02, "bronze_roof")
+    p.prism([(0.2, 1.3), (0.2, 1.47), (0.34, 1.385)], 0.162, 0.182, "bronze_roof")
+    p.box(-0.2, 1.18, 0.162, 0.5, 0.05, 0.02, "bronze_roof")
+    p.prism([(-0.2, 1.12), (-0.2, 1.29), (-0.34, 1.205)], 0.162, 0.182, "bronze_roof")
+    p.done()
+
+
+@model("north_road_sign", "prop", 1, 1, CH4 + "A tall milestone-style sign post on a 1 x 1 footprint: a dressed-stone post 0.34 square, about 2.3 high with a cap, and two cream boards (upper 1.65, lower 1.25) with painted arrow marks (no words). Face +z; place at the north edge of Highstead where the North Road leaves.")
+def north_road_sign():
+    p = Part("north_road_sign")
+    p.cbox(0, 0, 0, 0.5, 0.2, 0.5, "fieldstone_dk", top="stone")
+    p.cbox(0, 0.2, 0, 0.34, 2.0, 0.34, "stone", top=shade("stone", 0.1))
+    p.cbox(0, 2.2, 0, 0.44, 0.12, 0.44, "stone", top=shade("stone", 0.12))
+    p.cone(0, 2.32, 0, 0.26, 0.3, "stone", seg=4, rot=45)
+    for (y, d) in ((1.6, 1), (1.2, -1)):
+        p.box(-0.45, y, 0.17, 0.9, 0.3, 0.08, "timber")
+        p.box(-0.42, y + 0.03, 0.251, 0.84, 0.24, 0.02, "#e7dcc4")
+        p.box(-0.26, y + 0.11, 0.272, 0.42, 0.045, 0.02, "barn_red")
+        p.prism([(d * 0.16, y + 0.06), (d * 0.16, y + 0.2), (d * 0.3, y + 0.13)], 0.272, 0.292, "barn_red")
+    p.done()
+
+
+@model("warning_plate", "prop", 1, 1, CH4 + "The watch's plate: a stone plate 0.68 wide, 0.54 tall in a bronze frame, carved with grey gauge lines and tick marks (no letters or numbers), on two short brackets, 1.1 to 1.72 up. Face +z. Place against the gauge tower at its x and z + 0.15.")
+def warning_plate():
+    p = Part("warning_plate")
+    for sx in (-0.26, 0.26):
+        p.box(sx - 0.04, 1.4, -0.18, 0.08, 0.08, 0.2, "iron")
+    p.box(-0.4, 1.1, -0.04, 0.8, 0.62, 0.08, "bronze")
+    p.box(-0.34, 1.14, 0.0, 0.68, 0.54, 0.06, "stone")
+    _plate_lines(p, 0.062, "#8e9399")
+    p.done()
+
+
+@model("warning_plate_recut", "prop", 1, 1, CH4 + "'warning_plate' after the rune: the grey lines are gone and fresh gold rule lines sit in 'warning_plate_recut_glow' (unlit; flash it). Same size, frame and placing.")
+def warning_plate_recut():
+    p = Part("warning_plate_recut")
+    for sx in (-0.26, 0.26):
+        p.box(sx - 0.04, 1.4, -0.18, 0.08, 0.08, 0.2, "iron")
+    p.box(-0.4, 1.1, -0.04, 0.8, 0.62, 0.08, "bronze")
+    p.box(-0.34, 1.14, 0.0, 0.68, 0.54, 0.06, "stone")
+    p.done()
+    g = Part("warning_plate_recut_glow")
+    _plate_lines_gold(g, 0.062)
+    g.done()
+
+
+@model("sandbags", "prop", 2, 1, CH4 + "A low wall of stacked sandbags on a 2 x 1 footprint, about 0.57 high: three staggered courses of flattened, tied sacks. Ends flush so pieces join; yaw 90 to run along z.")
+def sandbags():
+    p = Part("sandbags")
+
+    def bag(x, y, yaw, seed):
+        p.at(x, y, 0, yaw)
+        p.blob(0, 0.095, 0, 0.225, 0.1, 0.15, "#eee5cd", seg=6, rings=3, jit=0.1, seed=seed, flat_bottom=True)
+        p.box(-0.27, 0.05, -0.04, 0.07, 0.07, 0.08, "#8a6a3a")     # the tied end
+        p.reset()
+
+    for k in range(4):
+        bag(-0.66 + k * 0.44, 0.0, 0, 10 + k)
+    for k in range(3):
+        bag(-0.44 + k * 0.44, 0.19, 4 if k % 2 else -4, 20 + k)
+    for k in range(2):
+        bag(-0.22 + k * 0.44, 0.38, -3 if k % 2 else 3, 30 + k)
+    p.done()
+
+
+@model("pathsight_marker", "prop", 1, 1, CH4 + "A Pathsight marker on a 1 x 1 footprint: a short dressed-stone post 0.2 square, about 0.98 high with a cap, and a gold ring in 'pathsight_marker_glow' standing on top (unlit; pulse it). Face +z.")
+def pathsight_marker():
+    p = Part("pathsight_marker")
+    p.cbox(0, 0, 0, 0.36, 0.12, 0.36, "fieldstone_dk", top="stone")
+    p.cbox(0, 0.12, 0, 0.2, 0.78, 0.2, "stone", top=shade("stone", 0.1))
+    p.cbox(0, 0.9, 0, 0.28, 0.08, 0.28, "stone")
+    p.done()
+    g = Part("pathsight_marker_glow")
+    cy, cz = 1.15, 0.0
+    for i in range(10):
+        a0, a1 = 2 * math.pi * i / 10, 2 * math.pi * (i + 1) / 10
+        g.quad((0.16 * math.cos(a0), cy + 0.16 * math.sin(a0), cz),
+               (0.16 * math.cos(a1), cy + 0.16 * math.sin(a1), cz),
+               (0.11 * math.cos(a1), cy + 0.11 * math.sin(a1), cz),
+               (0.11 * math.cos(a0), cy + 0.11 * math.sin(a0), cz), "gold", out=(0, 0, 1))
+    g.done()
+
+
+@model("test_basin", "prop", 2, 1, CH4 + "The Scale-Hall's glass-sided test basin on a 2 x 1 footprint: a stone base 1.8 x 0.7, four glass panes in bronze corner posts, water 'test_basin_water' with its surface at 0.6, a bronze valve-wheel at the -x end and a white gauge post with black bands at the +x end. About 1.15 high; face +z.")
+def test_basin():
+    p = Part("test_basin")
+    p.box(-0.9, 0, -0.35, 1.8, 0.35, 0.7, "stone", top=shade("stone", 0.1))
+    p.box(-0.85, 0.35, -0.32, 1.7, 0.5, 0.04, "glass")
+    p.box(-0.85, 0.35, 0.28, 1.7, 0.5, 0.04, "glass")
+    p.box(-0.85, 0.35, -0.32, 0.04, 0.5, 0.64, "glass")
+    p.box(0.81, 0.35, -0.32, 0.04, 0.5, 0.64, "glass")
+    for sx in (-0.85, 0.85):
+        for sz in (-0.32, 0.32):
+            p.cbox(sx, 0.35, sz, 0.06, 0.52, 0.06, "bronze")
+    p.cbox(-0.95, 0.35, 0, 0.1, 0.55, 0.1, "bronze")
+    p.box(-0.85, 0.88, -0.03, 0.16, 0.06, 0.06, "bronze")
+    for i in range(8):
+        a0, a1 = 2 * math.pi * i / 8, 2 * math.pi * (i + 1) / 8
+        p.quad((-0.95 + 0.18 * math.cos(a0), 0.98 + 0.18 * math.sin(a0), 0.06),
+               (-0.95 + 0.18 * math.cos(a1), 0.98 + 0.18 * math.sin(a1), 0.06),
+               (-0.95 + 0.13 * math.cos(a1), 0.98 + 0.13 * math.sin(a1), 0.06),
+               (-0.95 + 0.13 * math.cos(a0), 0.98 + 0.13 * math.sin(a0), 0.06), "bronze", out=(0, 0, 1))
+    p.box(-1.1, 0.96, 0.05, 0.3, 0.04, 0.02, "bronze")
+    p.box(-0.97, 0.8, 0.05, 0.04, 0.3, 0.02, "bronze")
+    _banded_post(p, 0.9, 0.35, 0.0, 0.8, 0.08, 0.1)
+    p.done()
+    w = Part("test_basin_water")
+    w.box(-0.8, 0.35, -0.28, 1.6, 0.25, 0.56, "water", top="water_hi")
+    w.done()
+
+
+@model("great_scales", "prop", 3, 2, CH4 + "The Great Scales inside the Scale-Hall on a 3 x 2 footprint, about 2.8 high: a bronze post on a stone plinth, a level beam, and two big bronze pans on chains, still. Place behind the test basin, face +z.")
+def great_scales():
+    p = Part("great_scales")
+    p.box(-0.5, 0, -0.5, 1.0, 0.3, 1.0, "stone", top=shade("stone", 0.1))
+    p.cbox(0, 0.3, 0, 0.34, 2.2, 0.34, "bronze", top=shade("bronze", 0.1))
+    p.cbox(0, 2.5, 0, 0.5, 0.16, 0.5, "bronze")
+    p.box(-1.2, 2.56, -0.07, 2.4, 0.12, 0.14, "bronze", top=shade("bronze", 0.12))
+    p.cbox(0, 2.68, 0, 0.2, 0.14, 0.2, "bronze")
+    for sx in (-0.95, 0.95):
+        _chains(p, (sx, 2.56, 0.0), sx, 1.62, 0.0, 0.46)
+        _pan(p, sx, 1.5, 0.0, 0.5)
+    p.done()
+
+
+@model("cistern_pump", "prop", 1, 1, CH4 + "A hand pump on a 1 x 1 footprint: a stone base, an iron barrel 0.32 across and about 1.0 high, a curved spout toward +z, and a long iron handle pivoting at the top (top about 1.56). Place in the cistern-house.")
+def cistern_pump():
+    p = Part("cistern_pump")
+    p.cbox(0, 0, 0, 0.5, 0.16, 0.5, "stone", top=shade("stone", 0.1))
+    p.cyl(0, 0.16, 0, 0.16, 0.9, "iron", seg=8, r_top=0.13, top_col=shade("iron", 0.15))
+    p.cyl(0, 1.06, 0, 0.18, 0.08, "iron", seg=8)
+    limb(p, (0, 0.8, 0.12), (0, 0.82, 0.42), 0.05, 0.04, "iron", seg=5)
+    limb(p, (0, 0.82, 0.42), (0, 0.72, 0.5), 0.04, 0.04, "iron", seg=5)
+    limb(p, (0, 1.12, -0.05), (0, 1.5, -0.5), 0.03, 0.03, "iron", seg=5)
+    p.blob(0, 1.5, -0.5, 0.06, 0.06, 0.06, "iron", seg=5, rings=2, jit=0)
+    p.cbox(0, 1.05, -0.06, 0.1, 0.12, 0.1, "iron")
+    p.done()
+
+
+@model("depth_staff", "prop", 1, 1, CH4 + "A depth staff for the cistern on a 1 x 1 footprint: a white staff 0.12 square, 3.0 high, with black bands every 0.5, and two iron brackets on its -z side for hanging on a wall. Place against the cistern wall, face +z.")
+def depth_staff():
+    p = Part("depth_staff")
+    p.cbox(0, 0, 0, 0.12, 3.0, 0.12, "#ece6da", top=shade("#ece6da", 0.05))
+    for k in range(6):
+        p.cbox(0, 0.5 * (k + 1) - 0.03, 0, 0.15, 0.06, 0.15, "#2f2f2f")
+    for y in (0.4, 2.6):
+        p.box(-0.06, y, -0.2, 0.12, 0.06, 0.14, "iron")
     p.done()
 
 

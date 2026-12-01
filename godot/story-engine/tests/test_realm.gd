@@ -13,6 +13,7 @@ const Ch1 = preload("res://games/realm/ch1.gd")
 const Ch2 = preload("res://games/realm/ch2.gd")
 const Ch3 = preload("res://games/realm/ch3.gd")
 const Ch4 = preload("res://games/realm/ch4.gd")
+const MapData = preload("res://engine/world/map_data.gd")
 
 var fails := []
 var checks := 0
@@ -1042,3 +1043,23 @@ func _ch4_fixes() -> void:
 			for l in ms[id].get("links", []):
 				ok(ms.has(l.to), "links: %s links to %s, which this map set lacks" % [id, l.to])
 	ok(not Maps.build({"ch2": true, "ch3": true}).has("riverholm") and Maps.build({"ch4": true}).highstead.links.size() == 3, "links: Highstead links to Riverholm only in Chapter 4")
+	# The test player's arrival tiles (auto_arrive) are walkable.
+	var defs4: Dictionary = Maps.build({"ch4": true})
+	var nav := {}
+	for id in defs4:
+		nav[id] = MapData.new(id, defs4[id])
+	ok(not nav.riverholm.blocked(10, 23), "ch4 the test player arrives on a walkable tile in Riverholm")
+	ok(not nav.threemouths.blocked(28, 42), "ch4 the test player arrives on a walkable tile in The Three Mouths")
+	# The Low Market flood (T-055) and its drawn tiles (T-056).
+	var dry := MapData.new("riverholm", Maps.build({"ch4": true}).riverholm)
+	ok(not dry.blocked(46, 24), "ch4 the Low Market is walkable before the flood")
+	var wet := MapData.new("riverholm", Maps.build({"ch4": true, "market_done": true}).riverholm)
+	ok(wet.blocked(46, 24), "ch4 the Low Market floods when the market quest ends")
+	ok(not wet.blocked(38, 22), "ch4 the high street stays dry when the Low Market floods")
+	var under := false
+	for d in wet.def.get("draws", []):
+		if int(d.get("x", -1)) == 46 and int(d.get("y", -1)) == 24 and str(d.get("pack", "")).ends_with("t_water"):
+			under = true
+	ok(under, "ch4 the Low Market's drawn tiles go under with the flood")
+	var fixed := MapData.new("riverholm", Maps.build({"ch4": true, "market_done": true, "rune4_broken": true}).riverholm)
+	ok(not fixed.blocked(46, 24), "ch4 the Low Market drains once the rune is fixed")
