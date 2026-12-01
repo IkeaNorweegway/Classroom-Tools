@@ -1,7 +1,8 @@
-// Which student pages use the editorial look. A course is classic until it is
-// added here (one wave at a time). Parent and teacher pages are always classic.
-// Never decided from the URL: pages pass `course` and `audience`, or force a
-// look with `design` (the style-try previews do).
+// Which pages use the editorial look. Student pages: every course in the set
+// below (remove a key to send its student pages back to classic). Parent and
+// teacher pages are editorial only; they have no classic version. Never decided
+// from the URL: pages pass `course` and `audience`, or force a look with
+// `design` (the hubs, which have no course, and previews do).
 
 import type { Audience, CourseKey } from './courses';
 
@@ -13,7 +14,8 @@ export const editorialCourses = new Set<CourseKey>([
 ]);
 
 export function isEditorial(course?: CourseKey, audience: Audience = 'student'): boolean {
-  return !!course && audience === 'student' && editorialCourses.has(course);
+  if (audience !== 'student') return true;
+  return !!course && editorialCourses.has(course);
 }
 
 /** `design` wins; otherwise the course switch decides. */

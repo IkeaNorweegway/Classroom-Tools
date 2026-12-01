@@ -17,6 +17,19 @@ export interface UnitArt {
 }
 
 export const unitArt: Record<string, UnitArt> = {
+  // ── Parent and teacher hubs ──────────────────────────────────────────
+  'hub-parent': {
+    m: 'float',
+    svg: `<path class="u-s u-f" d="M14 30v24h36V30"/><path class="u-s" d="M8 34 32 12l24 22"/>
+      <g class="u-m"><path class="u-s" d="M32 48s-9-5-9-11a4.8 4.8 0 0 1 9-2.4 4.8 4.8 0 0 1 9 2.4c0 6-9 11-9 11z"/></g>`,
+  },
+  'hub-teacher': {
+    m: 'float',
+    svg: `<path class="u-s u-f" d="M32 20c-6-5-14-6-22-5v32c8-1 16 0 22 5 6-5 14-6 22-5V15c-8-1-16 0-22 5z"/>
+      <path class="u-s" d="M32 20v32M17 24c4 0 7 .6 10 2M17 32c4 0 7 .6 10 2M47 24c-4 0-7 .6-10 2"/>
+      <g class="u-m"><path class="u-s" d="m37 37 4 4 7-8"/></g>`,
+  },
+
   // ── Grade 6 Science ──────────────────────────────────────────────────
   matter: {
     m: 'float',

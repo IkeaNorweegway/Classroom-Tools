@@ -30,13 +30,13 @@ def ratio(a, b):
 
 css = open('src/styles/global.css').read()
 courses = {}
-for sel, body in re.findall(r"(:root|\[data-course='(\w+)'\])\s*\{([^}]*--ed-canvas-glow[^}]*)\}", css) and [
-    (m.group(2) or 'default', m.group(3)) for m in re.finditer(r"(:root|\[data-course='(\w+)'\])\s*\{([^}]*--ed-canvas-glow[^}]*)\}", css)
+for sel, body in re.findall(r"(:root|\[data-course='(\w+)'\]|body\[data-audience='(\w+)'\]:not\(\[data-course\]\))\s*\{([^}]*--ed-canvas-glow[^}]*)\}", css) and [
+    (m.group(2) or (m.group(3) and 'hub-' + m.group(3)) or 'default', m.group(4)) for m in re.finditer(r"(:root|\[data-course='(\w+)'\]|body\[data-audience='(\w+)'\]:not\(\[data-course\]\))\s*\{([^}]*--ed-canvas-glow[^}]*)\}", css)
 ]:
     vals = dict(re.findall(r'--ed-canvas(-glow|-deep|)\s*:\s*(#[0-9a-fA-F]{6})', body))
     courses[sel] = {'glow': vals['-glow'], 'canvas': vals[''], 'deep': vals['-deep']}
 
-expected = {'default', 'science', 'math7', 'math8', 'math9', 'science7', 'social7', 'social8', 'social9', 'steam', 'cefl', 'ela5'}
+expected = {'default', 'hub-parent', 'hub-teacher', 'science', 'math7', 'math8', 'math9', 'science7', 'social7', 'social8', 'social9', 'steam', 'cefl', 'ela5'}
 fails = []
 if not expected <= set(courses):
     fails.append(f'missing canvas tokens for: {sorted(expected - set(courses))}')

@@ -3,12 +3,12 @@
 // per-unit parent guides or home sheets: families take part through the projects
 // (the Career Café and the family feedback card), so units are listed without links.
 import ParentOverview from '../../../components/ParentOverview.astro';
-import { cefl as m, ceflGrades, unitsInGrade, ceflProject } from '../../../data/cefl';
+import { cefl as m, ceflGrades, unitsInGrade, ceflProject, splitSlug } from '../../../data/cefl';
 
 const groups = ceflGrades.map((g) => ({
   id: `grade-${g}`,
   label: `Grade ${g}`,
-  items: unitsInGrade(g).map((u) => ({ label: u.label, note: `Project: ${ceflProject(u.slug)}` })),
+  items: unitsInGrade(g).map((u) => ({ label: u.label, art: splitSlug(u.slug).unit, note: `Project: ${ceflProject(u.slug)}` })),
 }));
 
 const stages = [{"label": "K–6", "idea": "Career and money ideas are part of Physical Education and Wellness."}, {"label": "Grade 7", "idea": "Careers, school after Grade 12, experiences, pay and tax, and budgeting."}, {"label": "Grade 8", "idea": "A changing job market, planning high school courses, tax brackets, and interest."}, {"label": "Grade 9", "idea": "Résumés and interviews, the cost of post-secondary, tax returns, and credit."}, {"label": "High school", "idea": "Career and Life Management (CALM), work experience, and planning for graduation."}];

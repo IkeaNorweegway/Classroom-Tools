@@ -1,6 +1,9 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import EditorialHero from '../../components/editorial/EditorialHero.astro';
+import EditorialSection from '../../components/editorial/EditorialSection.astro';
+import EditorialMaterialCard from '../../components/editorial/EditorialMaterialCard.astro';
 import { science6 } from '../../data/science6';
 
 export async function getStaticPaths() {
@@ -33,16 +36,6 @@ const teacherItems = [
   ...m.keys.map(k => ({ label: k.label, doc: k.doc, tag: 'Answer Key' })),
 ];
 
-const unitColors: Record<string, string> = {
-  'matter':           'border-l-cyan-500',
-  'forces':           'border-l-violet-500',
-  'living-systems':   'border-l-emerald-500',
-  'climate':          'border-l-amber-500',
-  'energy-resources': 'border-l-orange-500',
-  'space':            'border-l-indigo-500',
-};
-const borderColor = unitColors[unitSlug!] ?? 'border-l-slate-400';
-
 const TeacherContent = teacherUnit ? (await teacherUnit.render()).Content : null;
 ---
 
@@ -52,95 +45,68 @@ const TeacherContent = teacherUnit ? (await teacherUnit.render()).Content : null
   audience="teacher"
   audienceLinks={{ student: `units/${unitSlug}`, parent: `science6/parents/${unitSlug}` }}
 >
-  <!-- Header -->
-  <div class={`border-l-4 ${borderColor} pl-5 mb-8`}>
-    <div class="flex items-center gap-2 mb-1">
-      <span class="text-xs font-bold uppercase tracking-widest text-slate-400">Teacher Hub · Grade 6 Science</span>
-      <span class="text-xs font-semibold bg-teacher-100 text-teacher-800 px-2 py-0.5 rounded-full">
-        Tier {tier} · {weeks} weeks
-      </span>
-    </div>
-    <h1 class="text-3xl font-bold text-slate-900 mb-2">{title}</h1>
-    <p class="text-slate-500 italic text-base">{guidingQuestion}</p>
-    <p class="mt-3 max-w-[78ch] text-sm leading-relaxed text-slate-600">{teacherSummary}</p>
-  </div>
+  <div class="ed-page">
+    <EditorialHero
+      back={{ href: `${base}teacher`, label: 'All units' }}
+      chip="Teacher"
+      eyebrow={`Teacher Hub · Grade 6 Science · Tier ${tier} · ${weeks} weeks`}
+      title={title}
+      description={guidingQuestion}
+      art={unitSlug}
+      numeral="6"
+      wide
+    >
+      <Fragment slot="zone">
+        <EditorialSection title="Scope" id="scope">
+          <div class="ed-surface ed-note-card"><p class="ed-plain">{teacherSummary}</p></div>
+        </EditorialSection>
+      </Fragment>
+    </EditorialHero>
 
-  <!-- Teacher materials -->
-  <section class="mb-8">
-    <h2 class="text-sm font-bold uppercase tracking-widest text-slate-400 mb-3">Teaching Materials</h2>
-    <div class="space-y-2">
-      {teacherItems.map(item => (
-        <div class={`flex items-center justify-between gap-4 bg-white rounded-xl border border-slate-200 border-l-4 ${item.tag === 'Teacher Notes' ? 'border-l-amber-500' : 'border-l-rose-500'} p-4`}>
-          <div class="flex items-center gap-3">
-            <span class={`text-xs font-semibold px-2 py-0.5 rounded-full ${item.tag === 'Teacher Notes' ? 'bg-amber-50' : 'bg-rose-50'} text-slate-700`}>
-              {item.tag}
-            </span>
-            <span class="text-sm font-medium text-slate-800">{item.label}</span>
-          </div>
-          <a
+    <EditorialSection title="Teaching Materials" id="teaching">
+      <div class="ed-cards ed-cards--auto">
+        {teacherItems.map((item) => (
+          <EditorialMaterialCard
+            label={item.label}
             href={viewHref(item.doc)}
-            target="_blank"
-            rel="noopener"
-            class="flex-shrink-0 text-sm font-semibold text-teacher-700 hover:text-teacher-900 border border-teacher-300 hover:border-teacher-500 px-4 py-1.5 rounded-lg transition-colors whitespace-nowrap"
-          >
-            Open ↗
-          </a>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  <!-- Student materials quick access -->
-  <section class="mb-8">
-    <h2 class="text-sm font-bold uppercase tracking-widest text-slate-400 mb-3">Student Materials</h2>
-    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-      {[guidedNotes, easyReadNotes, workbook].map(d => (
-        <a
-          href={viewHref(d.doc)}
-          target="_blank"
-          rel="noopener"
-          class="text-sm text-slate-600 hover:text-science-700 bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-center transition-colors"
-        >
-          {d.label} ↗
-        </a>
-      ))}
-    </div>
-  </section>
-
-  <!-- Unit guide content (from teacher-units collection) -->
-  {TeacherContent && (
-    <section class="mb-8">
-      <h2 class="text-sm font-bold uppercase tracking-widest text-slate-400 mb-4">Unit Overview</h2>
-      <div class="bg-white rounded-xl border border-slate-200 p-6 prose">
-        <TeacherContent />
+            typeLine={item.tag}
+            type={item.tag === 'Teacher Notes' ? 'notes' : 'key'}
+            lead={item.tag === 'Teacher Notes'}
+            tagline={false}
+            plainTitle
+            newTab
+            compact
+          />
+        ))}
       </div>
-    </section>
-  )}
+    </EditorialSection>
 
-  <!-- Lesson guides -->
-  {teacherLessons.length > 0 && (
-    <section class="mb-8">
-      <h2 class="text-sm font-bold uppercase tracking-widest text-slate-400 mb-3">Lesson Guides</h2>
-      <div class="space-y-2">
-        {teacherLessons.map(async lesson => {
-          return (
-            <div class="bg-white border border-slate-200 rounded-lg px-4 py-3 flex items-center gap-3">
-              <span class="text-xs font-bold text-slate-400 w-16 flex-shrink-0">
-                Lesson {lesson.data.lessonNumber}
-              </span>
-              <span class="text-sm font-medium text-slate-700 flex-1">{lesson.data.title}</span>
-              {lesson.data.timing && (
-                <span class="text-xs text-slate-400">{lesson.data.timing}</span>
-              )}
-            </div>
-          );
-        })}
+    <EditorialSection title="Student Materials" id="student">
+      <div class="ed-cards ed-cards--auto">
+        {[guidedNotes, easyReadNotes, workbook].map((d) => (
+          <EditorialMaterialCard label={d.label} href={viewHref(d.doc)} doc={d.doc} type={d.type} tagline={false} plainTitle newTab compact />
+        ))}
       </div>
-    </section>
-  )}
+    </EditorialSection>
 
-  <!-- Back -->
-  <div class="mt-8">
-    <a href={`${base}teacher`} class="text-sm text-teacher-700 hover:text-teacher-900 font-medium">← All units</a>
+    {TeacherContent && (
+      <EditorialSection title="Unit Overview" id="overview">
+        <div class="ed-surface ed-note-card"><div class="ed-prose ed-prose--wide"><TeacherContent /></div></div>
+      </EditorialSection>
+    )}
+
+    {teacherLessons.length > 0 && (
+      <EditorialSection title="Lesson Guides" id="lessons">
+        <ul class="ed-tips">
+          {teacherLessons.map((lesson) => (
+            <li class="ed-tip ed-surface">
+              <p class="ed-tcard-kicker">Lesson {lesson.data.lessonNumber}</p>
+              <h3>{lesson.data.title}</h3>
+              {lesson.data.timing && <p>{lesson.data.timing}</p>}
+            </li>
+          ))}
+        </ul>
+      </EditorialSection>
+    )}
   </div>
 </BaseLayout>

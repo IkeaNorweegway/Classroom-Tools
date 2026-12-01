@@ -1,0 +1,111 @@
+---
+// The teacher hub of a course: hero with jump links, then one card per unit or
+// topic with its scope note, teacher guide and other documents, and the answer
+// keys (collapsed). Documents open in a new tab. The default slot goes between
+// the hero and the cards.
+import EditorialHero from './EditorialHero.astro';
+import EditorialMaterialCard from './EditorialMaterialCard.astro';
+import { courseByKey, type CourseKey } from '../../data/courses';
+import { unitArt } from '../../data/unitArt';
+import type { MaterialType } from '../../data/materialTypes';
+
+export interface TeacherDoc {
+  /** Small line above the title, e.g. "Teacher guide". */
+  tag: string;
+  label: string;
+  href: string;
+  type?: MaterialType;
+  /** The card teachers open first (yellow). */
+  lead?: boolean;
+}
+export interface TeacherCard {
+  id: string;
+  title: string;
+  kicker?: string;
+  summary?: string;
+  misconceptions?: string[];
+  studentHref?: string;
+  art?: string;
+  docs: TeacherDoc[];
+  keys?: { label: string; href: string }[];
+}
+export interface TeacherGroup { id?: string; label?: string; cards: TeacherCard[] }
+
+interface Props {
+  course: CourseKey;
+  eyebrow: string;
+  title: string;
+  description: string;
+  /** Art key for the hero; defaults to the course numeral. */
+  art?: string;
+  groups: TeacherGroup[];
+}
+const { course, eyebrow, title, description, art, groups } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const c = courseByKey(course)!;
+// Grouped hubs jump to the groups; the rest jump to the units.
+const jumps = groups.some((g) => g.label)
+  ? groups.filter((g) => g.label).map((g) => ({ id: g.id!, label: g.label! }))
+  : groups.flatMap((g) => g.cards).map((k) => ({ id: k.id, label: k.title }));
+---
+
+<div class="ed-page">
+  <EditorialHero
+    back={{ href: `${base}${c.path}`, label: `Back to ${c.grade} ${c.name}` }}
+    chip="Teacher"
+    eyebrow={eyebrow}
+    title={title}
+    description={description}
+    numeral={c.numeral}
+    art={art}
+    wide
+  >
+    <ul class="ed-jump" aria-label="Jump to">
+      {jumps.map((j) => <li><a href={`#${j.id}`}>{j.label}</a></li>)}
+    </ul>
+  </EditorialHero>
+
+  <slot />
+
+  {groups.map((g) => {
+    const Title = g.label ? 'h3' : 'h2';
+    return (
+      <section class="ed-tgroup" id={g.id} aria-label={g.label}>
+        {g.label && <h2 class="ed-h2">{g.label}</h2>}
+        <div class="ed-tlist">
+          {g.cards.map((k) => (
+            <article class="ed-tcard ed-surface" id={k.id}>
+              <header class="ed-tcard-head">
+                {k.art && unitArt[k.art] && (
+                  <span class="ed-art-tile" aria-hidden="true">
+                    <svg class="unit-art" data-m={unitArt[k.art].m} viewBox="0 0 64 64" fill="none" set:html={unitArt[k.art].svg} />
+                  </span>
+                )}
+                <div>
+                  {k.kicker && <p class="ed-tcard-kicker">{k.kicker}</p>}
+                  <Title class="ed-tcard-title">{k.title}</Title>
+                </div>
+                {k.studentHref && <a class="ed-student" href={k.studentHref}>Student page<span class="sr-only">: {k.title}</span> <span aria-hidden="true">&nbsp;→</span></a>}
+              </header>
+              {k.summary && <p class="ed-tcard-summary">{k.summary}</p>}
+              {k.misconceptions && <p class="ed-tcard-watch">Key misconceptions: {k.misconceptions.join(' · ')}</p>}
+              <div class="ed-tcard-docs">
+                {k.docs.map((d) => (
+                  <EditorialMaterialCard label={d.label} href={d.href} typeLine={d.tag} type={d.type ?? 'notes'} lead={d.lead} tagline={false} plainTitle newTab compact />
+                ))}
+                {k.keys && k.keys.length > 0 && (
+                  <details class="ed-keys ed-keys--quiet">
+                    <summary><span class="ed-keys-chev" aria-hidden="true">▶</span> Answer keys</summary>
+                    <div class="ed-cards ed-cards--auto">
+                      {k.keys.map((d) => <EditorialMaterialCard label={d.label} href={d.href} typeLine="Answer key" type="key" tagline={false} plainTitle newTab compact />)}
+                    </div>
+                  </details>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    );
+  })}
+</div>

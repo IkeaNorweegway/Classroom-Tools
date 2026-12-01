@@ -8,18 +8,22 @@ import { materialTypes, type MaterialType } from '../../data/materialTypes';
 interface QuickLink { label: string; href: string; type: MaterialType; hint?: string }
 interface Item {
   art?: string;
-  href: string;
+  /** Anchor on the card. */
+  id?: string;
+  /** Without a link the card is plain text (no guide yet). */
+  href?: string;
   title: string;
   kicker?: string;
   description?: string;
   meta?: string;
   quickLinks?: QuickLink[];
 }
-interface Props { items: Item[]; heading?: string; id?: string; intro?: string }
-const { items, heading, id = 'list', intro } = Astro.props;
+interface Props { items: Item[]; heading?: string; id?: string; intro?: string; /** Just the list, for use inside another section. */ bare?: boolean }
+const { items, heading, id = 'list', intro, bare = false } = Astro.props;
+const Wrap = bare ? 'div' : 'section';
 ---
 
-<section class="ed-section" id={id} aria-labelledby={heading ? `${id}-title` : undefined}>
+<Wrap class={bare ? undefined : 'ed-section'} id={bare ? undefined : id} aria-labelledby={heading ? `${id}-title` : undefined}>
   {heading && (
     <div class="ed-section-head">
       <h2 class="ed-h2" id={`${id}-title`}>{heading}</h2>
@@ -27,9 +31,11 @@ const { items, heading, id = 'list', intro } = Astro.props;
     </div>
   )}
   <ul class="ed-list">
-    {items.map((item) => (
-      <li class="ed-item ed-surface">
-        <a href={item.href} class="ed-item-main">
+    {items.map((item) => {
+      const Main = item.href ? 'a' : 'div';
+      return (
+      <li class="ed-item ed-surface" id={item.id}>
+        <Main {...(item.href ? { href: item.href } : {})} class:list={['ed-item-main', { 'ed-item-main--off': !item.href }]}>
           {item.art && unitArt[item.art] && (
             <span class="ed-art-tile" aria-hidden="true">
               <svg class="unit-art" data-m={unitArt[item.art].m} viewBox="0 0 64 64" fill="none" set:html={unitArt[item.art].svg} />
@@ -41,8 +47,8 @@ const { items, heading, id = 'list', intro } = Astro.props;
             {item.description && <span class="ed-item-desc">{item.description}</span>}
             {item.meta && <span class="ed-item-meta">{item.meta}</span>}
           </span>
-          <span class="ed-item-arrow" aria-hidden="true">→</span>
-        </a>
+          {item.href && <span class="ed-item-arrow" aria-hidden="true">→</span>}
+        </Main>
         {item.quickLinks && item.quickLinks.length > 0 && (
           <div class="ed-quick" data-no-define>
             {item.quickLinks.map((q) => (
@@ -56,6 +62,7 @@ const { items, heading, id = 'list', intro } = Astro.props;
           </div>
         )}
       </li>
-    ))}
+      );
+    })}
   </ul>
-</section>
+</Wrap>

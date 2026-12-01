@@ -456,3 +456,107 @@ main:has(.ed-zone) { padding-top: 1rem; }
   :is(.ed-page, main:has(.ed-zone)) *, :is(.ed-page, main:has(.ed-zone)) *::before, :is(.ed-page, main:has(.ed-zone)) *::after { transition: none !important; animation: none !important; }
   :is(.ed-page, main:has(.ed-zone)) :is(.ed-tile, .ed-cta:hover, .ed-tool:hover) { transform: none; }
 }
+
+/* ── Parent and teacher pages ─────────────────────────────────────────── */
+
+.ed-item-main--off:hover { background: none; }
+.ed-item-main--off .ed-item-title { color: var(--ed-muted); }
+.ed-item, .ed-tcard { scroll-margin-top: 8rem; }
+
+/* Plain-words card in the hero zone. */
+.ed-plain { max-width: 68ch; margin: 0; font-size: 1.0625rem; line-height: 1.7; color: #3f3b35; }
+
+/* Two lists side by side: what should be in place, and what to watch for. */
+.ed-pair { display: grid; gap: 1rem; align-items: start; }
+@media (min-width: 900px) { .ed-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ed-panel { padding: clamp(1.15rem, 3vw, 1.75rem); border-radius: 1.4rem; height: 100%; }
+.ed-panel h2, .ed-panel h3 { margin: 0; font-family: var(--ed-serif); font-variation-settings: 'opsz' 96, 'SOFT' 60; font-size: 1.4rem; font-weight: 500; line-height: 1.15; letter-spacing: -0.015em; }
+.ed-panel-intro { margin: 0.4rem 0 1rem; font-size: 0.9375rem; color: var(--ed-muted); }
+.ed-panel--mint { background: var(--ed-mint); color: var(--ed-ink); }
+.ed-panel--yellow { background: var(--ed-yellow); color: var(--ed-ink); }
+:is(.ed-panel--mint, .ed-panel--yellow) .ed-panel-intro { color: var(--ed-ink); }
+.ed-ticks { display: grid; gap: 0.7rem; margin: 0; padding: 0; list-style: none; }
+.ed-ticks li { display: flex; gap: 0.65rem; align-items: flex-start; font-size: 0.9375rem; line-height: 1.5; }
+.ed-box { flex: none; width: 1.1rem; height: 1.1rem; margin-top: 0.18rem; border-radius: 5px; border: 1.75px solid var(--ed-muted); background: #fff; }
+.ed-bullet { flex: none; width: 0.5rem; height: 0.5rem; margin-top: 0.5rem; border-radius: 50%; background: var(--ed-ink); }
+.ed-textlink { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; margin-top: 0.75rem; font-size: 0.9375rem; font-weight: 700; color: rgb(var(--accent-ink)); text-decoration: underline; text-underline-offset: 4px; }
+
+/* Tips: numbered (unit guide) or titled (overview). */
+.ed-tips { display: grid; gap: 0.9rem; margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+.ed-tip { padding: 1.2rem 1.3rem; }
+.ed-tip p { margin: 0; font-size: 0.9375rem; line-height: 1.6; color: var(--ed-text); }
+.ed-tip h3 { margin: 0 0 0.4rem; font-size: 1.0625rem; font-weight: 700; color: var(--ed-text); }
+.ed-tip--num { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: 0.9rem; align-items: start; }
+.ed-tip--num p { padding-top: 0.45rem; }
+.ed-tip--num .ed-num { width: 2.6rem; height: 2.6rem; font-size: 1.4rem; }
+.ed-tip:nth-child(3n + 2) .ed-num { background: var(--ed-pink); }
+.ed-tip:nth-child(3n) .ed-num { background: var(--ed-mint); }
+
+/* Worked examples: each h3 starts a new one. */
+.ed-worked { padding: clamp(1.15rem, 3vw, 2rem); }
+.ed-worked .ed-prose { max-width: none; }
+.ed-worked .ed-prose > * { max-width: 68ch; }
+.ed-worked .ed-prose > :is(table, svg, figure, div) { max-width: 100%; }
+.ed-worked h3 { margin-top: 2rem; padding-top: 1.35rem; border-top: 1px solid var(--ed-hairline); max-width: none; font-family: var(--ed-serif); font-variation-settings: 'opsz' 96, 'SOFT' 60; font-size: 1.3rem; font-weight: 500; }
+.ed-worked .ed-prose > h3:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.ed-worked ol { list-style: decimal; }
+.ed-worked ul { list-style: disc; }
+.ed-worked li em { color: rgb(var(--accent-ink)); font-style: normal; font-weight: 600; }
+.ed-prose blockquote { margin: 0 0 0.9rem; padding-left: 1rem; border-left: 3px solid rgb(var(--accent)); }
+.ed-prose ul { list-style: disc; }
+.ed-prose ol { list-style: decimal; }
+.ed-prose table { display: block; overflow-x: auto; margin: 0 0 1.1rem; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.5; }
+.ed-prose :is(th, td) { padding: 0.5rem 0.9rem 0.5rem 0; border-bottom: 1px solid var(--ed-hairline); text-align: left; vertical-align: top; }
+.ed-prose th { font-weight: 700; color: var(--ed-text); }
+
+.ed-sheet { display: grid; gap: 0.6rem; align-content: start; }
+.ed-sheets { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+
+/* Numbered links (notes sections). */
+.ed-contents { display: grid; gap: 0.15rem 1.5rem; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 700px) { .ed-contents { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ed-contents a { display: flex; align-items: center; gap: 0.75rem; min-height: 44px; font-size: 0.9375rem; line-height: 1.35; color: var(--ed-text); text-decoration: none; }
+.ed-contents a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.ed-contents-num { display: grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: 50%; background: rgb(var(--accent-soft)); color: rgb(var(--accent-ink)); font-size: 0.875rem; font-weight: 700; }
+.ed-keys--quiet summary { background: transparent; box-shadow: inset 0 0 0 1.5px rgb(31 29 26 / 0.22); color: var(--ed-text); }
+.ed-keys--quiet summary:hover { background: #fff; }
+
+/* Jump links in a hero (teacher hubs). */
+.ed-jump { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.ed-hero-extra .ed-jump a { min-height: 44px; margin: 0; padding: 0 0.95rem; border-radius: 999px; background: rgb(0 0 0 / 0.22); font-size: 0.875rem; text-decoration: none; }
+.ed-hero-extra .ed-jump a:hover { background: rgb(0 0 0 / 0.34); }
+
+/* Teacher hub card */
+.ed-tlist { display: grid; gap: 1.1rem; }
+.ed-tgroup + .ed-tgroup { margin-top: 2.75rem; }
+.ed-tgroup, .ed-tgroup > h2 { scroll-margin-top: 8rem; }
+.ed-tgroup > h2 { margin-bottom: 1.1rem; }
+.ed-tcard { padding: clamp(1.1rem, 2.6vw, 1.6rem); }
+.ed-tcard-head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.9rem 1.1rem; }
+.ed-tcard-head > div { flex: 1 1 10rem; min-width: 0; }
+.ed-tcard-kicker { margin: 0 0 0.25rem; font-size: 0.8125rem; font-weight: 600; color: rgb(var(--accent-ink)); }
+.ed-tcard-title { margin: 0; font-family: var(--ed-serif); font-variation-settings: 'opsz' 96, 'SOFT' 60; font-size: 1.5rem; font-weight: 500; line-height: 1.12; letter-spacing: -0.015em; color: var(--ed-text); }
+.ed-tcard-summary { max-width: 74ch; margin: 0.8rem 0 0; font-size: 0.9375rem; line-height: 1.65; color: #3f3b35; }
+.ed-tcard-watch { max-width: 74ch; margin: 0.6rem 0 0; font-size: 0.875rem; line-height: 1.55; color: var(--ed-muted); }
+.ed-tcard-docs { display: grid; gap: 0.6rem; margin-top: 1.1rem; }
+.ed-tcard-docs .ed-keys summary { margin-top: 0.15rem; }
+.ed-student { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.875rem; font-weight: 700; color: rgb(var(--accent-ink)); text-decoration: underline; text-underline-offset: 4px; }
+.ed-mcard--lead { background: linear-gradient(100deg, #ffe17a, #fff3c4); box-shadow: inset 0 0 0 1px rgb(120 88 0 / 0.25); }
+.ed-mcard--lead :is(.ed-mtype, .ed-open) { color: #4a3b06; }
+
+/* Paper: browsers drop the canvas colour, so the hero prints in dark ink. */
+@media print {
+  .ed-zone { padding: 0; margin-bottom: 1.5rem; border-radius: 0; background: none; }
+  .ed-zone::before, .ed-art, .ed-ring, .ed-actions, .ed-jump, .ed-toolkit, .ed-open, .ed-back { display: none !important; }
+  .ed-zone :is(.ed-title, .ed-hook, .ed-kicker, .ed-meta, .ed-chip, .ed-h2, .ed-section-kicker, .ed-section-intro) { color: #000; }
+  :is(.ed-page, main:has(.ed-zone)) { --ed-gap: 1.75rem; }
+  :is(.ed-surface, .ed-tile, .ed-ican, .ed-panel, .ed-mcard, .ed-action) { break-inside: avoid; box-shadow: inset 0 0 0 1px #bbb; }
+  .ed-worked { break-inside: auto; }
+  .ed-section-head { break-after: avoid; }
+}
+.ed-prose--wide { max-width: 76ch; }
+.ed-tip > h3:last-child { margin-bottom: 0; }
+.ed-tip .ed-tcard-kicker { color: rgb(var(--accent-ink)); font-size: 0.8125rem; }
+.ed-aftercards { margin-top: 2.75rem; margin-bottom: 0; }
+@media (min-width: 760px) { .ed-tips--two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ed-item-main:not(:has(.ed-item-desc, .ed-item-meta, .ed-item-kicker)) { align-items: center; }
