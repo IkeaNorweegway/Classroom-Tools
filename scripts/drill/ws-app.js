@@ -381,54 +381,143 @@ const WS = (() => {
     const off = [...b.items, b.stretch].filter(x => x && x.off).length;
     const notes = [];
     const lvOff = [...b.items].filter(x => x && x.lvOff).length;
-    if (lvOff) notes.push(lvOff + ' word problem' + (lvOff > 1 ? 's are' : ' is') + ' at another level, so the stories are not all the same.');
-    if (off) notes.push(off + ' word problem' + (off > 1 ? 's come' : ' comes') + ' from the wider topic: the word problem bank has no story for this concept at that level.');
+    if (lvOff) notes.push(lvOff + (lvOff > 1 ? ' stories come' : ' story comes') + ' from another level, so the stories don’t repeat.');
+    if (off) notes.push(off + (off > 1 ? ' story questions use' : ' story question uses') + ' a story from across ' + TOPIC[s.t].name.toLowerCase() + ': the story bank has none for this concept.');
     if (!levelled(s.t) && s.ty.includes('S')) notes.push('Skill questions on this topic have one level for now (the trainer has no levels yet). Difficulty still applies to the other types.');
     if (s.t === 'pr') notes.push('Print probability sheets in colour: the counters are told apart by colour.');
     $('note').textContent = notes.join(' ');
     history.replaceState(null, '', location.pathname + location.search + '#' + code);
   }
 
-  /* ---------- controls ---------- */
-  function fillConcepts() {
-    const sel = $('concept'); sel.innerHTML = '';
-    sel.add(new Option('All of ' + TOPIC[S.t].name.toLowerCase() + ' (mixed)', 'all'));
-    tabsOf(S.t).forEach(tab => sel.add(new Option(tab.code + ' · ' + tab.name, tab.id)));
-    sel.value = tabOf(S.t, S.c) ? S.c : 'all'; S.c = sel.value;
+  /* ---------- the builder: five steps of pills, each shown once the one before it has a pick ---------- */
+  // P: which steps have a pick. A fresh visit has none; a sheet code fills them all.
+  const P = { t: false, c: false, ty: false, l: false, n: false };
+  const ORDER = ['t', 'c', 'ty', 'l', 'n'];
+  const RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const COUNTS = [6, 8, 10, 12];
+  const STRANDS = ['Number', 'Algebra', 'Shape and Space', 'Statistics and Probability'];
+  const STEP = {
+    t: { q: 'Pick a topic', dir: 'Which topic do you want more practice on?' },
+    c: { q: 'Pick a concept', dir: 'One skill to focus on, or a mix of the whole topic.' },
+    ty: { q: 'What kinds of questions?', dir: 'Pick one or more. Tap again to take one off.' },
+    l: { q: 'How hard?', dir: 'Start at Level 1 if this is new. A ramp starts easy and finishes at Level 3.' },
+    n: { q: 'How long?', dir: 'Pick how many questions. The pink extras go on the sheet too: tap one to leave it off.' }
+  };
+  const LV_SHORT = { '1': ['Level 1', 'warm-up'], '2': ['Level 2', 'core'], '3': ['Level 3', 'challenge'], R: ['Ramp', '1 → 3'] };
+  const TY_HINT = { S: 'like the trainers', W: 'short stories', M: 'A, B, C or D', E: 'spot the mistake' };
+
+  function pill(label, pressed, on, cls, i, sub) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pill' + (cls ? ' ' + cls : '');
+    b.setAttribute('aria-pressed', pressed ? 'true' : 'false'); b.style.setProperty('--i', i || 0);
+    b.innerHTML = label + (sub ? '<small>' + sub + '</small>' : '');
+    // After the step redraws, keep keyboard focus on the same pill.
+    b.addEventListener('click', () => {
+      const box = b.closest('.st, .teach'), idx = [...box.querySelectorAll('.pill')].indexOf(b);
+      on();
+      const nb = box.querySelectorAll('.pill')[idx]; if (nb && document.activeElement !== nb) nb.focus({ preventScroll: true });
+    });
+    return b;
   }
-  function chips(box, list, type, name, on) {
-    box.innerHTML = '';
-    list.forEach(o => { const l = h('label', '', null, box); const i = h('input', '', null, l); i.type = type; i.name = name; i.value = o.id; i.checked = on(o.id); l.appendChild(document.createTextNode(' ' + o.name)); });
+  function stepBox(k, n) {
+    const sec = h('section', 'st', null, $('steps')); sec.id = 'st-' + k; sec.hidden = true;
+    h('span', 'num', String(n), sec).setAttribute('aria-hidden', 'true');
+    h('h2', '', STEP[k].q, sec); h('p', 'dir', STEP[k].dir, sec);
+    const body = h('div', 'body', null, sec); body.setAttribute('role', 'group'); body.setAttribute('aria-label', STEP[k].q);
+    return body;
   }
-  function syncControls() {
-    $('topic').value = S.t; fillConcepts();
-    chips($('types'), TYPES, 'checkbox', 'ty', id => S.ty.includes(id));
-    chips($('levels'), LEVELS, 'radio', 'lv', id => S.l === id);
-    $('count').value = String(S.n); $('optEx').checked = S.ex; $('optRev').checked = S.rev;
-    $('optRev').disabled = TOPIC[S.t].i === 0; $('optRev').parentNode.title = TOPIC[S.t].i === 0 ? 'Rational numbers is the first topic: no review topic before it' : '';
+  // Fill one step's pills from the state.
+  function fill(k) {
+    const sec = $('st-' + k), body = sec.querySelector('.body'); body.innerHTML = ''; let i = 0;
+    sec.classList.remove('enter');                 // a redraw of a step on screen does not replay its entrance
+    if (k === 't') STRANDS.forEach(sn => {
+      const g = h('div', 'grp', null, body); h('span', 'gl', sn, g); const row = h('div', 'pills', null, g);
+      TOPICS.filter(t => t.strand === sn).forEach(t => row.appendChild(pill(t.name, P.t && S.t === t.id, () => pick('t', t.id), '', i++)));
+    });
+    if (k === 'c') {
+      const row = h('div', 'pills', null, body);
+      row.appendChild(pill('Mix of everything', P.c && S.c === 'all', () => pick('c', 'all'), '', i++, 'the whole topic'));
+      tabsOf(S.t).forEach(tab => row.appendChild(pill(tab.name, P.c && S.c === tab.id, () => pick('c', tab.id), '', i++, tab.code)));
+    }
+    if (k === 'ty') { const row = h('div', 'pills', null, body); TYPES.forEach(t => row.appendChild(pill(t.name, P.ty && S.ty.includes(t.id), () => pick('ty', t.id), 'multi', i++, TY_HINT[t.id]))); }
+    if (k === 'l') { const row = h('div', 'pills', null, body); LEVELS.forEach(l => row.appendChild(pill(LV_SHORT[l.id][0], P.l && S.l === l.id, () => pick('l', l.id), '', i++, LV_SHORT[l.id][1]))); }
+    if (k === 'n') {
+      const g = h('div', 'grp', null, body); h('span', 'gl', 'Questions', g); const row = h('div', 'pills', null, g);
+      COUNTS.forEach(c => row.appendChild(pill(String(c), P.n && S.n === c, () => pick('n', c), '', i++)));
+      const g2 = h('div', 'grp', null, body); h('span', 'gl', 'Also on the sheet', g2); const row2 = h('div', 'pills', null, g2);
+      row2.appendChild(pill('Worked example', S.ex, () => pick('ex'), 'tog', i++));
+      const first = TOPIC[S.t].i === 0, rv = pill('Review', S.rev && !first, () => pick('rev'), 'tog', i++, first ? 'none before this topic' : 'from ' + TOPICS[TOPIC[S.t].i - 1].name.toLowerCase());
+      rv.disabled = first; row2.appendChild(rv);
+    }
   }
-  function readControls() {
-    S.t = $('topic').value; S.c = $('concept').value;
-    const ty = [...document.querySelectorAll('#types input:checked')].map(i => i.value).join('');
-    S.ty = ty || 'S';
-    S.l = (document.querySelector('#levels input:checked') || { value: '2' }).value;
-    S.n = +$('count').value; S.ex = $('optEx').checked; S.rev = $('optRev').checked;
-    const km = document.querySelector('#keyMode input:checked'); S.km = km ? km.value : 'after';
+  const complete = () => ORDER.every(k => P[k]);
+  // Show each step whose earlier steps all have a pick; a step that just appeared rises in.
+  function showSteps(animate) {
+    let reveal = null;
+    ORDER.forEach((k, i) => {
+      const sec = $('st-' + k), open = ORDER.slice(0, i).every(j => P[j]);
+      if (open && sec.hidden) { sec.hidden = false; if (animate && !RM) { sec.classList.remove('enter'); void sec.offsetWidth; sec.classList.add('enter'); } if (!reveal) reveal = sec; }
+      if (!open) { sec.hidden = true; sec.classList.remove('enter'); }
+      sec.classList.toggle('done', P[k]);
+    });
+    const go = $('go'), was = go.hidden; go.hidden = !complete();
+    if (!go.hidden && was && animate && !RM) { go.classList.remove('enter'); void go.offsetWidth; go.classList.add('enter'); reveal = reveal || go; }
+    $('wait').hidden = complete();
+    if (reveal && animate) setTimeout(() => reveal.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'nearest' }), 60);
+  }
+  function pick(k, v) {
+    const wasDone = complete();
+    if (k === 't') {
+      const changed = S.t !== v || !P.t;
+      if (changed) { S.t = v; P.c = false; S.c = 'all'; }
+      P.t = true; fill('t'); fill('c'); fill('n');
+      // A new topic brings new concept pills: let them slide in.
+      const c = $('st-c'); if (changed && !c.hidden && !RM) { void c.offsetWidth; c.classList.add('enter'); }
+    }
+    else if (k === 'c') { S.c = v; P.c = true; fill('c'); }
+    else if (k === 'ty') {
+      let set = P.ty ? S.ty.split('') : [];
+      set = set.includes(v) ? set.filter(x => x !== v) : [...set, v];
+      S.ty = TYPES.map(t => t.id).filter(id => set.includes(id)).join(''); P.ty = !!S.ty; if (!S.ty) S.ty = 'S';
+      fill('ty');
+    }
+    else if (k === 'l') { S.l = v; P.l = true; fill('l'); }
+    else if (k === 'n') { S.n = v; P.n = true; fill('n'); }
+    else if (k === 'ex') { S.ex = !S.ex; fill('n'); }
+    else if (k === 'rev') { S.rev = !S.rev; fill('n'); }
+    showSteps(true);
+    S.seed = newSeed();
+    update(!wasDone);
+  }
+  // Draw the sheet once all five steps have a pick; it rises in the first time.
+  function update(first) {
+    const out = $('out');
+    if (!complete()) { out.innerHTML = ''; $('note').textContent = ''; history.replaceState(null, '', location.pathname + location.search); return; }
+    render();
+    if (first && !RM) { out.classList.remove('enter'); void out.offsetWidth; out.classList.add('enter'); }
+  }
+  function fillKey() {
+    const box = $('keyMode'); box.innerHTML = '';
+    [['none', 'No key'], ['after', 'Sheet + key'], ['only', 'Key only']].forEach(([v, l], i) =>
+      box.appendChild(pill(l, S.km === v, () => { S.km = v; fillKey(); if (complete()) render(); }, '', i)));
   }
   function boot() {
-    TOPICS.forEach(t => $('topic').add(new Option(t.name, t.id)));
+    ORDER.forEach((k, i) => stepBox(k, i + 1));
     const fromHash = parseCode(location.hash);
-    Object.assign(S, fromHash || {}); if (!fromHash) S.seed = newSeed();
-    $('teach').hidden = !TEACHER;
-    syncControls();
-    $('topic').addEventListener('change', () => { S.t = $('topic').value; S.c = 'all'; fillConcepts(); syncControls(); readControls(); S.seed = newSeed(); render(); });
-    $('bar').addEventListener('change', e => { if (e.target.id === 'topic' || e.target.id === 'code') return; readControls(); if (e.target.name === 'ty' && !document.querySelector('#types input:checked')) { e.target.checked = true; readControls(); } if (e.target.name !== 'km') S.seed = newSeed(); render(); });
-    $('bNew').addEventListener('click', () => { S.seed = newSeed(); render(); });
+    if (fromHash) { Object.assign(S, fromHash); ORDER.forEach(k => { P[k] = true; }); } else S.seed = newSeed();
+    ORDER.forEach(fill);
+    $('teach').hidden = !TEACHER; if (TEACHER) fillKey();
+    showSteps(false);
+    $('bNew').addEventListener('click', () => { S.seed = newSeed(); update(true); });
     $('bPrint').addEventListener('click', () => window.print());
-    const open = () => { const c = parseCode($('code').value); if (!c) { $('note').textContent = 'That sheet code was not recognised. It looks like rn-addf-SW-2-8-ER-12345.'; return; } Object.assign(S, c); syncControls(); render(); };
+    $('bSee').addEventListener('click', () => { const p = document.querySelector('#out .paper'); if (p) p.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); });
+    const open = () => {
+      const c = parseCode($('code').value);
+      if (!c) { $('note').textContent = 'That sheet code was not recognised. It looks like rn-addf-SW-2-8-ER-12345.'; return; }
+      Object.assign(S, c); ORDER.forEach(k => { P[k] = true; }); ORDER.forEach(fill); showSteps(false); update(true);
+    };
     $('bCode').addEventListener('click', open);
     $('code').addEventListener('keydown', e => { if (e.key === 'Enter') open(); });
-    render();
+    update(false);
   }
   return { boot, build, render, S, parseCode, codeOf, TOPICS };
 })();
