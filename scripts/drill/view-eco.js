@@ -6,13 +6,13 @@ const LEVEL_NAME = { prod: 'Producer', pri: 'Primary consumer', sec: 'Secondary 
 /* 7-1-01 biotic or abiotic */
 const T_BIO = S.classTab({
   id: 'biotic', code: '7-1-01', name: 'Biotic?', sec: 1, q: 'Biotic or abiotic?',
-  bank: MODEL.BIOTIC, cues: MODEL.BIOTIC_CUES,
+  bank: MODEL.BIOTIC, bankAt: MODEL.bioticAt, cues: MODEL.BIOTIC_CUES,
   cats: [{ v: 'bio', label: 'Biotic', means: 'a living part of the ecosystem' }, { v: 'abio', label: 'Abiotic', means: 'a non-living part of the ecosystem' }]
 });
 
 /* 7-1-02 producer, consumer, decomposer */
 const T_ROLE = S.classTab({
-  id: 'role', code: '7-1-02', name: 'Role', sec: 2, q: 'Its role in the ecosystem', bank: MODEL.ROLE, cues: MODEL.ROLE_CUES,
+  id: 'role', code: '7-1-02', name: 'Role', sec: 2, q: 'Its role in the ecosystem', bank: MODEL.ROLE, bankAt: MODEL.roleAt, cues: MODEL.ROLE_CUES,
   cats: [{ v: 'prod', label: 'Producer', means: 'makes its own food from sunlight' }, { v: 'cons', label: 'Consumer', means: 'eats other living things' },
     { v: 'decomp', label: 'Decomposer', means: 'breaks down dead things, returns nutrients' }]
 });
@@ -21,9 +21,9 @@ const T_ROLE = S.classTab({
 function chainRow(A, chain, y, opt) {
   opt = opt || {};
   const n = chain.length, w = n === 4 ? 122 : 140, gap = n === 4 ? 36 : 60, span = n * w + (n - 1) * gap, x0 = 320 - span / 2 + w / 2;
-  const xs = chain.map((_, i) => x0 + i * (w + gap));
+  const xs = chain.map((_, i) => x0 + (opt.rev ? n - 1 - i : i) * (w + gap));
   chain.forEach(([t, i], k) => S.card(A.svg, { x: xs[k], y, w, h: 128, icon: i, label: t, size: 46, fs: 15, n: 12, col: opt.col && opt.col(k) || C.edge, sw: 3 }));
-  for (let k = 0; k < n - 1; k++) S.arrow(A.svg, xs[k] + w / 2 + 4, y, xs[k + 1] - w / 2 - 6, y, C.text, 'W', { 'stroke-width': 3 });
+  for (let k = 0; k < n - 1; k++) { const d = opt.rev ? -1 : 1; S.arrow(A.svg, xs[k] + d * (w / 2 + 4), y, xs[k + 1] - d * (w / 2 + 6), y, C.text, 'W', { 'stroke-width': 3 }); }
   return { xs, w };
 }
 
@@ -35,7 +35,7 @@ const T_LEVEL = {
   check: MODEL.checkLevel, answer: it => ({ v: it.a }),
   draw(A, it, V) {
     const ch = MODEL.CHAINS[it.c], fin = done(V);
-    const { xs } = chainRow(A, ch, 160, { col: k => k === it.k ? (fin ? C.green : C.yellow) : null });
+    const { xs } = chainRow(A, ch, 160, { rev: it.rev, col: k => k === it.k ? (fin ? C.green : C.yellow) : null });
     S.lines(A.svg, 320, 52, 'arrow = “is eaten by”', 30, { 'font-size': 16, fill: C.muted });
     if (!fin) { A.tx(A.svg, xs[it.k], 252, '?', { 'font-size': 34, fill: C.yellow }); return; }
     ch.forEach((_, k) => {
@@ -43,7 +43,7 @@ const T_LEVEL = {
       A.tx(A.svg, xs[k], 250, lab, { 'font-size': 15, fill: k === it.k ? C.green : C.muted, class: 'fade' });
     });
     S.chip(A.svg, 320, 330, LEVEL_NAME[it.a], C.green, { cls: 'pop', fs: 22 });
-    if (it.k > 0) A.tx(A.svg, 320, 378, 'Count eaters from the producer', { 'font-size': 16, fill: C.muted, class: 'fade' });
+    if (it.k > 0) A.tx(A.svg, 320, 378, it.rev ? 'Start at the producer, then follow the arrows' : 'Count eaters from the producer', { 'font-size': 16, fill: C.muted, class: 'fade' });
   }
 };
 
@@ -51,13 +51,14 @@ const T_LEVEL = {
 const T_ARROW = {
   id: 'arrow', code: '7-1-02', name: 'Arrow', sec: 2, q: 'Which way does the arrow point?', kind: 'choice',
   gen: MODEL.genArrow, typeOf: it => it.foodLeft ? 'food-left' : 'food-right',
-  prompt: it => { const c = MODEL.CHAINS[it.c]; return c[it.k + 1][0] + ' eats ' + c[it.k][0].toLowerCase(); },
+  prompt: it => { const c = MODEL.CHAINS[it.c], e = c[it.k + 1][0], f = c[it.k][0]; return it.eaterFirst === false ? f + ' ' + (it.verb || 'is eaten by') + ' ' + e.toLowerCase() : e + ' ' + (it.verb || 'eats') + ' ' + f.toLowerCase(); },
   choices: () => [{ v: 'l', label: '←', math: true, aria: 'left' }, { v: 'r', label: '→', math: true, aria: 'right' }],
   check: MODEL.checkArrow, answer: it => ({ v: it.a }),
   draw(A, it, V) {
     const c = MODEL.CHAINS[it.c], food = c[it.k], eater = c[it.k + 1], L = it.foodLeft ? food : eater, R = it.foodLeft ? eater : food, fin = done(V);
     S.card(A.svg, { x: 150, y: 190, w: 180, h: 170, icon: L[1], label: L[0], size: 70, fs: 19, n: 16 });
     S.card(A.svg, { x: 490, y: 190, w: 180, h: 170, icon: R[1], label: R[0], size: 70, fs: 19, n: 16 });
+    if (it.tags && !fin) { A.tx(A.svg, 150, 310, it.foodLeft ? 'food' : 'eater', { 'font-size': 18, fill: C.muted }); A.tx(A.svg, 490, 310, it.foodLeft ? 'eater' : 'food', { 'font-size': 18, fill: C.muted }); }
     if (!fin) { A.tx(A.svg, 320, 190, '?', { 'font-size': 48, fill: C.yellow }); return; }
     const fx = it.foodLeft ? 248 : 392, ex = it.foodLeft ? 392 : 248;
     S.arrow(A.svg, fx, 190, ex, 190, C.green, 'N', { 'stroke-width': 6, class: 'draw', pathLength: 1 });
@@ -78,10 +79,11 @@ const T_WEB = {
   draw(A, it, V) {
     const W = MODEL.WEB, pos = {}, fin = done(V), cw = 104, chh = 74, ys = [62, 210, 358];
     W.rows.forEach((row, r) => row.forEach((k, i) => { pos[k] = [320 + (i - (row.length - 1) / 2) * 140, ys[r]]; }));
-    const key = (a, b) => (a === it.gone && b === it.who) || (b === it.gone && a === it.who);
+    const pair = (a, b, x, y) => (a === x && b === y) || (a === y && b === x);
+    const key = (a, b) => it.form === 'two' ? pair(a, b, it.gone, it.mid) || pair(a, b, it.mid, it.who) : pair(a, b, it.gone, it.who);
     W.edges.forEach(([f, e]) => {
-      const hot = fin && key(f, e), [x1, y1] = pos[f], [x2, y2] = pos[e];
-      S.arrow(A.svg, x1, y1 - chh / 2, x2 + (x1 - x2) * .08, y2 + chh / 2 + 4, hot ? C.green : '#4a5870', hot ? 'N' : 'M', { 'stroke-width': hot ? 5 : 2 });
+      const hot = fin && key(f, e), lit = !fin && it.lit && key(f, e), [x1, y1] = pos[f], [x2, y2] = pos[e];
+      S.arrow(A.svg, x1, y1 - chh / 2, x2 + (x1 - x2) * .08, y2 + chh / 2 + 4, hot ? C.green : lit ? C.yellow : '#4a5870', hot ? 'N' : lit ? 'Y' : 'M', { 'stroke-width': hot ? 5 : lit ? 4 : 2 });
     });
     Object.keys(W.nodes).forEach(k => {
       const [t, i] = W.nodes[k], [x, y] = pos[k], gone = k === it.gone, who = k === it.who;
@@ -91,6 +93,7 @@ const T_WEB = {
     if (!fin) return;
     const [x, y] = pos[it.who], up = it.a === 'up';
     A.tx(A.svg, x + cw / 2 + 22, y, up ? '↑' : '↓', { 'font-size': 40, fill: C.green, class: 'pop' });
+    if (it.form === 'two') { const m = MODEL.WEB.nodes[it.mid][0].toLowerCase(), lostBottom = MODEL.WEB.edges.some(([f, e]) => f === it.gone && e === it.mid); S.chip(A.svg, 320, 136, lostBottom ? 'Less food: ' + m + ' ↓, so its eaters ↓' : 'No predator: ' + m + ' ↑, so it eats more ↓', C.green, { cls: 'pop', fs: 16 }); return; }
     S.chip(A.svg, 320, 136, up ? 'Its predator is gone' : 'Its food is gone', C.green, { cls: 'pop', fs: 17 });
   }
 };
@@ -146,12 +149,12 @@ const T_BIOD = {
 
 /* 7-1-04 natural or human-caused change */
 const T_CHANGE = S.classTab({
-  id: 'change', code: '7-1-04', name: 'Change', sec: 5, q: 'What kind of change?', bank: MODEL.CHANGE, cues: MODEL.CHANGE_CUES,
+  id: 'change', code: '7-1-04', name: 'Change', sec: 5, q: 'What kind of change?', bank: MODEL.CHANGE, bankAt: MODEL.changeAt, cues: MODEL.CHANGE_CUES,
   cats: [{ v: 'nat', label: 'Natural', means: 'a natural disturbance' }, { v: 'hum', label: 'Human-caused', means: 'people caused it' }]
 });
 
 const PAGE = {
-  key: 'sci7-interactions-ecosystems-trainer-v1', course: 'Science 7 · Interactions and Ecosystems', title: 'Ecosystems Trainer',
+  key: 'sci7-interactions-ecosystems-trainer-v1', course: 'Science 7 · Interactions and Ecosystems', title: 'Ecosystems Trainer', levels: 3,
   notes: 'sci7-interactions-ecosystems-notes-v1.html', secText: t => 'Section ' + t.sec + ':', sans: true,
   tabs: [T_BIO, T_ROLE, T_LEVEL, T_ARROW, T_WEB, T_ENERGY, T_BIOD, T_CHANGE]
 };
