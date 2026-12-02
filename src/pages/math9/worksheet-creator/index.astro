@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ActionCard from '../../../components/ActionCard.astro';
+const base = import.meta.env.BASE_URL;
+// The creator prints itself and keeps its settings in the URL (#sheet code), so it opens directly, not in the viewer.
+const creator = `${base}materials/math-9/practice/math9-worksheet-creator-v1.html`;
+---
+
+<BaseLayout course="math9" title="Worksheet Creator — Math 9" audienceLinks={{ student: 'math9/worksheet-creator', teacher: 'math9/teacher#worksheet-creator' }}>
+  <div class="mb-8">
+    <p class="text-xs font-bold uppercase tracking-widest text-math9-600 mb-2">Math 9</p>
+    <h1 class="text-3xl font-bold text-slate-900 mb-2">Worksheet Creator</h1>
+    <p class="text-slate-500 max-w-2xl">
+      Make your own extra practice. Pick a topic, a concept, the kinds of questions (skill practice, word problems,
+      multiple choice, find the error) and how hard. Every sheet starts with a worked example. Print it, or save it as a PDF.
+      Press "New questions" for a fresh sheet with new numbers.
+    </p>
+  </div>
+
+  <div class="grid sm:grid-cols-2 gap-4 mb-10">
+    <ActionCard course="math9"
+      href={creator}
+      title="Worksheet Creator"
+      description="All 11 topics at three levels, or a ramp from Level 1 to Level 3. Each sheet has its own code at the top: your teacher can use it to check your answers."
+      cta="Make a sheet"
+    />
+  </div>
+</BaseLayout>
