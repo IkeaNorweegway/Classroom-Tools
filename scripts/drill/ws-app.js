@@ -389,72 +389,95 @@ const WS = (() => {
     history.replaceState(null, '', location.pathname + location.search + '#' + code);
   }
 
-  /* ---------- the builder: five steps of pills, each shown once the one before it has a pick ---------- */
-  // P: which steps have a pick. A fresh visit has none; a sheet code fills them all.
-  const P = { t: false, c: false, ty: false, l: false, n: false };
+  /* ---------- the builder: five steps of pills, each shown once the one before it has a pick ----------
+     A step is open (all its pills) or closed (only the pick, under the heading, with a Change button).
+     Picking in a one-choice step closes it: the other pills fade away and the pick glides up to its new place.
+     Question types take several picks, so that step closes with its Done button. */
+  const P = { t: false, c: false, ty: false, l: false, n: false };   // which steps have a pick
+  const OPEN = { t: true, c: true, ty: true, l: true, n: true };     // which steps show all their pills
   const ORDER = ['t', 'c', 'ty', 'l', 'n'];
   const RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const OUT_MS = RM ? 0 : 210;
   const COUNTS = [6, 8, 10, 12];
   const STRANDS = ['Number', 'Algebra', 'Shape and Space', 'Statistics and Probability'];
   const STEP = {
     t: { q: 'Pick a topic', dir: 'Which topic do you want more practice on?' },
     c: { q: 'Pick a concept', dir: 'One skill to focus on, or a mix of the whole topic.' },
-    ty: { q: 'What kinds of questions?', dir: 'Pick one or more. Tap again to take one off.' },
+    ty: { q: 'What kinds of questions?', dir: 'Pick one or more, then press Done. Tap a pick again to take it off.' },
     l: { q: 'How hard?', dir: 'Start at Level 1 if this is new. A ramp starts easy and finishes at Level 3.' },
-    n: { q: 'How long?', dir: 'Pick how many questions. The pink extras go on the sheet too: tap one to leave it off.' }
+    n: { q: 'How long?', dir: 'Turn the pink extras on or off first, then pick how many questions.' }
   };
   const LV_SHORT = { '1': ['Level 1', 'warm-up'], '2': ['Level 2', 'core'], '3': ['Level 3', 'challenge'], R: ['Ramp', '1 → 3'] };
   const TY_HINT = { S: 'like the trainers', W: 'short stories', M: 'A, B, C or D', E: 'spot the mistake' };
+  let TYSEL = [];                                                    // question types picked while the step is open
+  const secOf = k => $('step-' + k);
 
-  function pill(label, pressed, on, cls, i, sub) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'pill' + (cls ? ' ' + cls : '');
-    b.setAttribute('aria-pressed', pressed ? 'true' : 'false'); b.style.setProperty('--i', i || 0);
-    b.innerHTML = label + (sub ? '<small>' + sub + '</small>' : '');
+  function pill(label, pressed, on, o) {
+    o = o || {};
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pill' + (o.cls ? ' ' + o.cls : '');
+    b.setAttribute('aria-pressed', pressed ? 'true' : 'false'); b.style.setProperty('--i', o.i || 0);
+    if (o.v != null) b.dataset.v = o.v;
+    if (o.title) b.title = o.title;
+    b.innerHTML = label + (o.sub ? '<small>' + o.sub + '</small>' : '');
     // After the step redraws, keep keyboard focus on the same pill.
     b.addEventListener('click', () => {
-      const box = b.closest('.st, .teach'), idx = [...box.querySelectorAll('.pill')].indexOf(b);
+      const box = b.closest('.step, .teach'), idx = [...box.querySelectorAll('.pill')].indexOf(b);
       on();
-      const nb = box.querySelectorAll('.pill')[idx]; if (nb && document.activeElement !== nb) nb.focus({ preventScroll: true });
+      const nb = box.querySelectorAll('.pill')[idx]; if (nb && document.activeElement !== nb && document.body.contains(nb)) nb.focus({ preventScroll: true });
     });
     return b;
   }
   function stepBox(k, n) {
-    const sec = h('section', 'st', null, $('steps')); sec.id = 'st-' + k; sec.hidden = true;
+    const sec = h('section', 'step', null, $('steps')); sec.id = 'step-' + k; sec.hidden = true;
     h('span', 'num', String(n), sec).setAttribute('aria-hidden', 'true');
     h('h2', '', STEP[k].q, sec); h('p', 'dir', STEP[k].dir, sec);
     const body = h('div', 'body', null, sec); body.setAttribute('role', 'group'); body.setAttribute('aria-label', STEP[k].q);
-    return body;
   }
-  // Fill one step's pills from the state.
-  function fill(k) {
-    const sec = $('st-' + k), body = sec.querySelector('.body'); body.innerHTML = ''; let i = 0;
-    sec.classList.remove('enter');                 // a redraw of a step on screen does not replay its entrance
-    if (k === 't') STRANDS.forEach(sn => {
-      const g = h('div', 'grp', null, body); h('span', 'gl', sn, g); const row = h('div', 'pills', null, g);
-      TOPICS.filter(t => t.strand === sn).forEach(t => row.appendChild(pill(t.name, P.t && S.t === t.id, () => pick('t', t.id), '', i++)));
+  // The pills a step offers: [{ v, label, sub, on, cls, group, disabled, title }].
+  function options(k) {
+    if (k === 't') return TOPICS.map(t => ({ v: t.id, label: t.name, on: P.t && S.t === t.id, group: t.strand }));
+    if (k === 'c') return [{ v: 'all', label: 'Mix of everything', sub: 'the whole topic', on: P.c && S.c === 'all' }]
+      .concat(tabsOf(S.t).map(tab => ({ v: tab.id, label: tab.name, sub: tab.code, on: P.c && S.c === tab.id })));
+    if (k === 'ty') return TYPES.map(t => ({ v: t.id, label: t.name, sub: TY_HINT[t.id], on: TYSEL.includes(t.id), cls: 'multi' }));
+    if (k === 'l') return LEVELS.map(l => ({ v: l.id, label: LV_SHORT[l.id][0], sub: LV_SHORT[l.id][1], on: P.l && S.l === l.id }));
+    const first = TOPIC[S.t].i === 0;
+    return [{ v: 'ex', label: 'Worked example', on: S.ex, cls: 'tog', group: 'Also on the sheet', extra: true },
+      { v: 'rev', label: 'Review', sub: first ? 'none before this topic' : 'from ' + TOPICS[TOPIC[S.t].i - 1].name.toLowerCase(), on: S.rev && !first, cls: 'tog', group: 'Also on the sheet', disabled: first, extra: true }]
+      .concat(COUNTS.map(c => ({ v: String(c), label: String(c), sub: 'questions', on: P.n && S.n === c, group: 'Questions' })));
+  }
+  // Draw a step: open (every pill, in groups) or closed (the pick or picks, then Change).
+  function fill(k, how) {
+    const sec = secOf(k), body = sec.querySelector('.body'); body.innerHTML = '';
+    sec.classList.remove('enter', 'opening', 'leaving');
+    const opts = options(k);
+    sec.classList.toggle('closed', !OPEN[k] && P[k]);
+    if (!OPEN[k] && P[k]) {
+      const row = h('div', 'summary', null, body);
+      opts.filter(o => o.on).forEach((o, i) => row.appendChild(pill(k === 'n' && !o.extra ? o.label + ' questions' : o.label, true, () => reopen(k),
+        { v: o.v, cls: o.cls, i, sub: k === 'n' ? '' : o.sub, title: 'Change this' })));
+      const ch = h('button', 'change' + (how === 'flip' && !RM ? ' in' : ''), '← Change', row); ch.type = 'button';
+      ch.setAttribute('aria-label', 'Change: ' + STEP[k].q); ch.addEventListener('click', () => reopen(k));
+      return;
+    }
+    let i = 0; const groups = [];
+    opts.forEach(o => { let g = groups.find(x => x.name === (o.group || '')); if (!g) groups.push(g = { name: o.group || '', list: [] }); g.list.push(o); });
+    groups.forEach(g => {
+      const box = h('div', 'grp', null, body); if (g.name && groups.length > 1) h('span', 'gl', g.name, box);
+      const row = h('div', 'pills', null, box);
+      g.list.forEach(o => { const b = pill(o.label, o.on, () => pick(k, o.v), { v: o.v, cls: o.cls, sub: o.sub, i: i++ }); b.disabled = !!o.disabled; row.appendChild(b); });
     });
-    if (k === 'c') {
-      const row = h('div', 'pills', null, body);
-      row.appendChild(pill('Mix of everything', P.c && S.c === 'all', () => pick('c', 'all'), '', i++, 'the whole topic'));
-      tabsOf(S.t).forEach(tab => row.appendChild(pill(tab.name, P.c && S.c === tab.id, () => pick('c', tab.id), '', i++, tab.code)));
+    if (k === 'ty') {
+      const d = h('button', 'donebtn', 'Done →', body); d.type = 'button'; d.disabled = !TYSEL.length;
+      d.addEventListener('click', () => { if (!TYSEL.length) return; P.ty = true; close('ty'); });
     }
-    if (k === 'ty') { const row = h('div', 'pills', null, body); TYPES.forEach(t => row.appendChild(pill(t.name, P.ty && S.ty.includes(t.id), () => pick('ty', t.id), 'multi', i++, TY_HINT[t.id]))); }
-    if (k === 'l') { const row = h('div', 'pills', null, body); LEVELS.forEach(l => row.appendChild(pill(LV_SHORT[l.id][0], P.l && S.l === l.id, () => pick('l', l.id), '', i++, LV_SHORT[l.id][1]))); }
-    if (k === 'n') {
-      const g = h('div', 'grp', null, body); h('span', 'gl', 'Questions', g); const row = h('div', 'pills', null, g);
-      COUNTS.forEach(c => row.appendChild(pill(String(c), P.n && S.n === c, () => pick('n', c), '', i++)));
-      const g2 = h('div', 'grp', null, body); h('span', 'gl', 'Also on the sheet', g2); const row2 = h('div', 'pills', null, g2);
-      row2.appendChild(pill('Worked example', S.ex, () => pick('ex'), 'tog', i++));
-      const first = TOPIC[S.t].i === 0, rv = pill('Review', S.rev && !first, () => pick('rev'), 'tog', i++, first ? 'none before this topic' : 'from ' + TOPICS[TOPIC[S.t].i - 1].name.toLowerCase());
-      rv.disabled = first; row2.appendChild(rv);
-    }
+    if (how === 'opening' && !RM) { void sec.offsetWidth; sec.classList.add('opening'); }
   }
   const complete = () => ORDER.every(k => P[k]);
   // Show each step whose earlier steps all have a pick; a step that just appeared rises in.
   function showSteps(animate) {
     let reveal = null;
     ORDER.forEach((k, i) => {
-      const sec = $('st-' + k), open = ORDER.slice(0, i).every(j => P[j]);
+      const sec = secOf(k), open = ORDER.slice(0, i).every(j => P[j]);
       if (open && sec.hidden) { sec.hidden = false; if (animate && !RM) { sec.classList.remove('enter'); void sec.offsetWidth; sec.classList.add('enter'); } if (!reveal) reveal = sec; }
       if (!open) { sec.hidden = true; sec.classList.remove('enter'); }
       sec.classList.toggle('done', P[k]);
@@ -464,29 +487,59 @@ const WS = (() => {
     $('wait').hidden = complete();
     if (reveal && animate) setTimeout(() => reveal.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'nearest' }), 60);
   }
+  // Close a step: fade the other pills, then redraw it closed and glide each pick from where it was.
+  function close(k, after) {
+    const sec = secOf(k), wasDone = complete();
+    const keep = new Set(options(k).filter(o => o.on).map(o => String(o.v)));
+    const from = {};
+    sec.querySelectorAll('.pill').forEach(b => { if (keep.has(b.dataset.v)) { b.setAttribute('aria-pressed', 'true'); from[b.dataset.v] = b.getBoundingClientRect(); } else b.classList.add('leaving'); });
+    sec.querySelectorAll('.grp').forEach(g => { if (![...g.querySelectorAll('.pill')].some(b => keep.has(b.dataset.v))) g.classList.add('leaving'); });
+    const d = sec.querySelector('.donebtn'); if (d) d.classList.add('pill', 'leaving');
+    sec.classList.add('leaving');
+    setTimeout(() => {
+      OPEN[k] = false; fill(k, 'flip');
+      if (!RM) sec.querySelectorAll('.summary .pill').forEach(b => {
+        const r0 = from[b.dataset.v]; if (!r0) return; const r1 = b.getBoundingClientRect();
+        b.classList.add('flip'); b.style.transition = 'none'; b.style.transform = 'translate(' + (r0.left - r1.left) + 'px,' + (r0.top - r1.top) + 'px)';
+        void b.offsetWidth; b.style.transition = ''; b.style.transform = '';
+        setTimeout(() => b.classList.remove('flip'), 500);
+      });
+      if (after) after();
+      showSteps(true);
+      S.seed = newSeed();
+      update(!wasDone);
+    }, OUT_MS);
+  }
+  // Open a closed step again to change the pick; the steps after it stay as they are.
+  function reopen(k) {
+    OPEN[k] = true; if (k === 'ty') TYSEL = S.ty.split('');
+    fill(k, 'opening');
+    const sec = secOf(k), on = sec.querySelector('.pill[aria-pressed="true"]') || sec.querySelector('.pill');
+    if (on) on.focus({ preventScroll: true });
+    setTimeout(() => sec.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'nearest' }), 40);
+  }
   function pick(k, v) {
-    const wasDone = complete();
     if (k === 't') {
       const changed = S.t !== v || !P.t;
-      if (changed) { S.t = v; P.c = false; S.c = 'all'; }
-      P.t = true; fill('t'); fill('c'); fill('n');
-      // A new topic brings new concept pills: let them slide in.
-      const c = $('st-c'); if (changed && !c.hidden && !RM) { void c.offsetWidth; c.classList.add('enter'); }
-    }
-    else if (k === 'c') { S.c = v; P.c = true; fill('c'); }
+      if (changed) { S.t = v; P.c = false; OPEN.c = true; S.c = 'all'; }
+      P.t = true;
+      close('t', () => { fill('c', changed && !secOf('c').hidden ? 'opening' : ''); fill('n'); });
+    } else if (k === 'c') { S.c = v; P.c = true; close('c'); }
     else if (k === 'ty') {
-      let set = P.ty ? S.ty.split('') : [];
-      set = set.includes(v) ? set.filter(x => x !== v) : [...set, v];
-      S.ty = TYPES.map(t => t.id).filter(id => set.includes(id)).join(''); P.ty = !!S.ty; if (!S.ty) S.ty = 'S';
-      fill('ty');
+      TYSEL = TYSEL.includes(v) ? TYSEL.filter(x => x !== v) : [...TYSEL, v];
+      TYSEL = TYPES.map(t => t.id).filter(id => TYSEL.includes(id));
+      if (TYSEL.length) S.ty = TYSEL.join('');
+      // Taking every type off hides the steps after it; while changing an earlier pick the sheet follows along.
+      if (!TYSEL.length) P.ty = false;
+      fill('ty'); showSteps(true);
+      if (P.ty) { S.seed = newSeed(); update(false); } else update(false);
     }
-    else if (k === 'l') { S.l = v; P.l = true; fill('l'); }
-    else if (k === 'n') { S.n = v; P.n = true; fill('n'); }
-    else if (k === 'ex') { S.ex = !S.ex; fill('n'); }
-    else if (k === 'rev') { S.rev = !S.rev; fill('n'); }
-    showSteps(true);
-    S.seed = newSeed();
-    update(!wasDone);
+    else if (k === 'l') { S.l = v; P.l = true; close('l'); }
+    else if (v === 'ex' || v === 'rev') {
+      if (v === 'ex') S.ex = !S.ex; else S.rev = !S.rev;
+      fill('n'); if (complete()) { S.seed = newSeed(); update(false); }
+    }
+    else { S.n = +v; P.n = true; close('n'); }
   }
   // Draw the sheet once all five steps have a pick; it rises in the first time.
   function update(first) {
@@ -495,25 +548,34 @@ const WS = (() => {
     render();
     if (first && !RM) { out.classList.remove('enter'); void out.offsetWidth; out.classList.add('enter'); }
   }
+  function startOver() {
+    ORDER.forEach(k => { P[k] = false; OPEN[k] = true; });
+    Object.assign(S, { t: 'rn', c: 'all', ty: 'S', l: '2', n: 8, ex: true, rev: true, seed: newSeed() }); TYSEL = [];
+    ORDER.forEach(k => fill(k)); showSteps(false); update(false);
+    $('bar').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+    const f = secOf('t').querySelector('.pill'); if (f) f.focus({ preventScroll: true });
+  }
   function fillKey() {
     const box = $('keyMode'); box.innerHTML = '';
     [['none', 'No key'], ['after', 'Sheet + key'], ['only', 'Key only']].forEach(([v, l], i) =>
-      box.appendChild(pill(l, S.km === v, () => { S.km = v; fillKey(); if (complete()) render(); }, '', i)));
+      box.appendChild(pill(l, S.km === v, () => { S.km = v; fillKey(); if (complete()) render(); }, { i })));
   }
   function boot() {
     ORDER.forEach((k, i) => stepBox(k, i + 1));
     const fromHash = parseCode(location.hash);
-    if (fromHash) { Object.assign(S, fromHash); ORDER.forEach(k => { P[k] = true; }); } else S.seed = newSeed();
-    ORDER.forEach(fill);
+    const all = () => { ORDER.forEach(k => { P[k] = true; OPEN[k] = false; }); TYSEL = S.ty.split(''); };
+    if (fromHash) { Object.assign(S, fromHash); all(); } else S.seed = newSeed();
+    ORDER.forEach(k => fill(k));
     $('teach').hidden = !TEACHER; if (TEACHER) fillKey();
     showSteps(false);
     $('bNew').addEventListener('click', () => { S.seed = newSeed(); update(true); });
     $('bPrint').addEventListener('click', () => window.print());
+    $('bOver').addEventListener('click', startOver);
     $('bSee').addEventListener('click', () => { const p = document.querySelector('#out .paper'); if (p) p.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); });
     const open = () => {
       const c = parseCode($('code').value);
       if (!c) { $('note').textContent = 'That sheet code was not recognised. It looks like rn-addf-SW-2-8-ER-12345.'; return; }
-      Object.assign(S, c); ORDER.forEach(k => { P[k] = true; }); ORDER.forEach(fill); showSteps(false); update(true);
+      Object.assign(S, c); all(); ORDER.forEach(k => fill(k)); showSteps(false); update(true);
     };
     $('bCode').addEventListener('click', open);
     $('code').addEventListener('keydown', e => { if (e.key === 'Enter') open(); });
