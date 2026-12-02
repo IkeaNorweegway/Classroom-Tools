@@ -12726,7 +12726,11 @@ const WS = (() => {
     ORDER.forEach((k, i) => stepBox(k, i + 1));
     const fromHash = parseCode(location.hash);
     const all = () => { ORDER.forEach(k => { P[k] = true; OPEN[k] = false; }); TYSEL = S.ty.split(''); };
-    if (fromHash) { Object.assign(S, fromHash); all(); } else S.seed = newSeed();
+    // ?topic=<site slug> (the notes folder name, e.g. rational-numbers) or a topic id picks the topic for you.
+    const q = new URLSearchParams(location.search).get('topic') || '';
+    const fromTopic = TOPIC[q] || TOPICS.find(t => t.notes.split('/')[2] === q);
+    if (fromHash) { Object.assign(S, fromHash); all(); }
+    else { S.seed = newSeed(); if (fromTopic) { S.t = fromTopic.id; P.t = true; OPEN.t = false; } }
     ORDER.forEach(k => fill(k));
     $('teach').hidden = !TEACHER; if (TEACHER) fillKey();
     showSteps(false);
