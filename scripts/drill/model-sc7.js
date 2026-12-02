@@ -674,6 +674,326 @@ const MODEL = (() => {
     };
   }
 
+  /* ============ 7-3 · Heat and Temperature ============ */
+  const neg = v => String(v).replace('-', '−');
+  function heBridge() {
+    const w = rnd(42, 55), s = w - rnd(20, 28);
+    return {
+      p: [S('A steel bridge crosses the North Saskatchewan River in Edmonton.', '*'),
+        S('At each end, a gap called an expansion joint lets the deck change length.', 'ab'),
+        S('The bridge opened to traffic in 1962.'),
+        TB(['Expansion joint', 'Air temperature', 'Gap width'], [[['January', '−30 °C', w + ' mm'], 'aB'], [['July', '+30 °C', s + ' mm'], 'aB']]),
+        S('Steel is a solid: its particles stay in place and vibrate.', 'a'),
+        S('The deck is painted grey to slow rust.'),
+        S('One January day, a worker suggests filling the gaps with concrete for a smoother ride.', 'b'),
+        S('Concrete can barely be squeezed.', 'b')],
+      parts: [
+        { lvl: 'ap', code: '7-3-02', sec: 3, idea: 'part', ask: 'Why is the gap narrower in July than in January?', a: 'The warm steel’s particles spread apart',
+          errs: [['The steel’s particles grow bigger', 'Particles spread; they don’t grow', 1], ['Cold air fills the gap in winter', 'Cold isn’t a substance', 0]],
+          steps: [['heat in', 'in July the particles vibrate faster'], ['expansion', 'they spread apart; the gap shrinks ' + w + ' → ' + s + ' mm']],
+          pic: { k: 'chart', cats: ['January (−30 °C)', 'July (+30 °C)'], series: [{ t: 'gap (mm)', k: 'L', v: [w, s], f: v => v + ' mm' }], y: 'gap width (mm)', hl: [1] } },
+        { lvl: 'an', code: '7-3-02', sec: 3, idea: 'part', ask: 'What will happen next July if the gaps are filled in January?', a: 'The deck pushes and cracks or bends',
+          errs: [['Nothing: the concrete holds it', 'Expanding steel pushes very hard', 1], ['The steel shrinks in summer', 'Heating makes it expand', 0]],
+          assume: ['The steel still warms to +30 °C', ['Steel stops expanding when blocked', 'Particles still spread apart'], ['Concrete shrinks to make room', 'The story doesn’t say so']],
+          steps: [['January', 'the steel is short; the gap is ' + w + ' mm wide'], ['July', 'the steel expands and needs that room'], ['result', 'no room, so it pushes and cracks or bends']],
+          explain: ['It gets damaged: in July the steel’s particles speed up and spread apart, so the deck grows longer, and with no gap left it pushes until something cracks.',
+            ['It gets damaged, because filling the gap is a bad idea.', 'Say what the steel does'],
+            ['It gets damaged: in July each of the steel’s particles grows bigger in the heat, so the deck grows longer, and with no gap left it pushes until something cracks.', 'Particles spread; they don’t grow']],
+          pic: { k: 'scene', cards: [cd(0, 0, '☀️', 'July: +30 °C'), cd(1, 0, '🌉', 'steel expands', { s: 1 }), cd(2, 0, '🧱', '?', { q: true, d: 'no gap: cracks or bends' })], arrows: [{ a: 0, b: 1, t: 'heat', k: 'R', s: 1 }, { a: 1, b: 2, t: 'pushes', k: 'R', s: 2 }] } }
+      ]
+    };
+  }
+  function heChinook() {
+    const t0 = -rnd(18, 25), t1 = rnd(4, 10), hrs = rnd(3, 5), d = t1 - t0, k0 = t0 + 273, k1 = t1 + 273;
+    return {
+      p: [S('On a January morning in Calgary, a chinook wind blows warm, dry air down from the Rocky Mountains.', '*'),
+        S('Chinook is often said to mean “snow eater.”'),
+        S('A student reads an alcohol thermometer outside the classroom window.', 'a'),
+        S('As the air warms, the red liquid climbs up the narrow tube.', 'a'),
+        TB(['Outside the window', 'Air temperature'], [[['8:00 a.m.', neg(t0) + ' °C'], 'b'], [[hrs + ' hours later', t1 + ' °C'], 'b']]),
+        S('The school parking lot turns to slush by lunch.'),
+        S('The teacher asks the class to give the change in kelvins for a class graph.', 'b')],
+      parts: [
+        { lvl: 'ap', code: '7-3-01', sec: 1, idea: 'temp', ask: 'Why does the red liquid climb up the tube?', a: 'Its particles speed up and spread out',
+          errs: [['The liquid’s particles grow bigger', 'Particles spread; they don’t grow', 1], ['Warm air pushes the liquid up', 'The liquid itself expands', 0]],
+          steps: [['warmer air', 'heat flows into the thermometer’s liquid'], ['the liquid', 'its particles speed up and spread: it rises']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🌬️', 'chinook: warm air'), cd(1, 0, '🌡️', '?', { q: true, d: 'liquid expands, rises' })], arrows: [{ a: 0, b: 1, t: 'heat', k: 'R', s: 0 }] } },
+        { lvl: 'an', code: '7-3-01', sec: 1, idea: 'temp', ask: 'By how many kelvins did the air warm?', a: d + ' K',
+          errs: [[(d + 273) + ' K', 'Add 273 to readings, not changes', 1], [k1 + ' K', 'That’s the end temperature', 1]],
+          assume: ['Both readings are accurate', ['A kelvin is smaller than a °C step', 'One kelvin equals one °C step'], ['0 K is where water freezes', 'Water freezes at 273 K']],
+          steps: [['convert', neg(t0) + ' °C = ' + k0 + ' K; ' + t1 + ' °C = ' + k1 + ' K'], ['the change', k1 + ' − ' + k0 + ' = ' + d + ' K'], ['so', 'a change in K equals the change in °C']],
+          explain: ['It warmed ' + d + ' K: ' + neg(t0) + ' °C is ' + k0 + ' K and ' + t1 + ' °C is ' + k1 + ' K, so the change is ' + d + ' K. A kelvin is the same size as a degree Celsius.',
+            ['It warmed ' + d + ' K, because that is what the thermometer showed.', 'Show the conversion'],
+            ['It warmed ' + d + ' K: a kelvin reading is always the Celsius reading plus 100, so both readings go up by 100 and the change stays the same.', 'Kelvin is °C + 273']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🌡️', neg(t0) + ' °C = ' + k0 + ' K'), cd(1, 0, '🌡️', t1 + ' °C = ' + k1 + ' K', { s: 0 }), cd(.5, 1, '📈', '?', { q: true, d: '+' + d + ' K' })], arrows: [{ a: 0, b: 1, t: 'chinook', k: 'R', s: 0 }, { a: 1, b: 2, k: 'G', s: 1 }] } }
+      ]
+    };
+  }
+  function heTub() {
+    const n = pick(NAMES), tm = rnd(75, 85), th = rnd(37, 40);
+    return {
+      p: [S('After skiing near Canmore, a family sits in their cabin’s hot tub.', '*'),
+        S(n + ' brings out a mug of tea to drink.', '*'),
+        TB(['Water', 'Amount', 'Temperature'], [[['Mug of tea', '0.3 L', tm + ' °C'], 'ab'], [['Hot tub', nf(1500) + ' L', th + ' °C'], 'ab']]),
+        S('The tea is in a ceramic mug with a moose on it.'),
+        S('The tub’s cover is made of thick foam.'),
+        S('The cabin was built of logs in 1950.'),
+        S('Snow is piled beside the deck, and ' + n + ' wonders which one, poured out, could melt more of it.', 'b')],
+      parts: [
+        { lvl: 'ap', code: '7-3-01', sec: 1, idea: 'temp', ask: 'In which water do the particles move faster on average?', a: 'The tea: it has the higher temperature',
+          errs: [['The hot tub: it has more water', 'Amount doesn’t change average speed', 0], ['The same in both', 'Compare the two temperatures', 1]],
+          steps: [['temperature', 'the average speed of the particles'], ['compare', 'tea ' + tm + ' °C vs tub ' + th + ' °C: tea’s are faster']],
+          pic: { k: 'chart', cats: ['Mug of tea', 'Hot tub'], series: [{ t: '°C', k: 'R', v: [tm, th], f: v => v + ' °C' }], y: 'temperature (°C)', hl: [0] } },
+        { lvl: 'an', code: '7-3-01', sec: 2, idea: 'amount', ask: 'Which could melt more snow?', a: 'The hot tub: far more total energy',
+          errs: [['The tea: it is hotter', 'Heat depends on amount too', 1], ['Neither: snow needs boiling water', 'Snow melts at 0 °C', 0]],
+          assume: ['Both cool down to 0 °C in the snow', ['A hotter thing always holds more heat', 'Amount matters, not just warmth'], ['Snow melts only at 100 °C', 'Snow melts at 0 °C']],
+          steps: [['heat', 'total energy depends on temperature and amount'], ['tea', 'hot, but only 0.3 L'], ['hot tub', nf(1500) + ' L: far more particles, far more energy']],
+          explain: ['The hot tub: its water is cooler, but there is 5000 times as much, so it holds far more total thermal energy to give to the snow as it cools.',
+            ['The hot tub, because it is bigger.', 'Link the amount to energy'],
+            ['The hot tub: warm water melts snow better than hot water, because very hot tea freezes faster when it touches snow and stops melting it.', 'Amount, not warmth, is the key']],
+          pic: { k: 'scene', cards: [cd(0, 0, '☕', '0.3 L, ' + tm + ' °C'), cd(1, 0, '🛁', nf(1500) + ' L, ' + th + ' °C', { s: 2 }), cd(.5, 1, '❄️', '?', { q: true, d: 'the tub melts more' })], arrows: [{ a: 0, b: 2, t: 'a little', k: 'R', dash: true, s: 1 }, { a: 1, b: 2, t: 'a lot', k: 'R', s: 2 }] } }
+      ]
+    };
+  }
+  function heBench() {
+    const n = pick(NAMES), t = -rnd(10, 20);
+    return {
+      p: [S('At an outdoor rink in Edmonton, a bench has metal armrests and a wooden seat.', 'ab'),
+        S('Both have sat outside all night.', 'ab'),
+        S('The rink is flooded every night to keep the ice smooth.'),
+        S(n + ' grabs the armrest and says, “The metal is way colder than the wood!”', 'b'),
+        TB(['Surface thermometer', 'Temperature'], [[['Metal armrest', neg(t) + ' °C'], 'b'], [['Wooden seat', neg(t) + ' °C'], 'b'], [['Skin of a hand', '33 °C'], 'AB']]),
+        S('Metal is a good conductor of heat. Wood is a poor conductor.', 'aB'),
+        S('The rink’s boards are painted white.')],
+      parts: [
+        { lvl: 'ap', code: '7-3-03', sec: 4, idea: 'cond', ask: 'Why does the metal feel colder than the wood?', a: 'It pulls heat from the hand faster',
+          errs: [['Metal stores cold inside it', 'Cold isn’t a substance', 1], ['The wood makes a little heat', 'Wood makes no heat', 1]],
+          steps: [['same place', 'both sat outside all night'], ['conduction', 'metal carries heat away from the hand faster']],
+          pic: { k: 'scene', cards: [cd(0, .5, '✋', 'hand: 33 °C'), cd(1, 0, '🔩', '?', { q: true, d: 'metal: heat leaves fast' }), cd(1, 1, '🪵', 'wood: slow', { s: 1 })], arrows: [{ a: 0, b: 1, t: 'fast', k: 'R', s: 1 }, { a: 0, b: 2, t: 'slow', k: 'R', dash: true, s: 1 }] } },
+        { lvl: 'an', code: '7-3-03', sec: 4, idea: 'cond', ask: 'Is ' + n + ' right that the metal is colder?', a: 'No: both are at ' + neg(t) + ' °C',
+          errs: [['Yes: it feels colder', 'Feeling isn’t measuring', 1], ['Yes: metal is always colder', 'Same place, same temperature', 0]],
+          assume: ['The thermometer reads correctly', ['Metal makes its own cold', 'Nothing makes cold'], ['Wood warms itself up', 'Wood makes no heat']],
+          steps: [['measure', 'both read ' + neg(t) + ' °C'], ['the feeling', 'metal conducts heat from the hand faster'], ['conclusion', 'same temperature, faster heat loss']],
+          explain: ['No: the thermometer reads ' + neg(t) + ' °C for both. The metal only feels colder because it is a good conductor, so it pulls heat from the hand faster than wood.',
+            ['No, the metal only feels colder.', 'Use the thermometer reading'],
+            ['No: the metal and wood are the same temperature, but metal lets the cold flow into the hand faster, which is why the armrest feels colder to touch.', 'Heat leaves; cold doesn’t enter']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🔩', 'metal: ' + neg(t) + ' °C'), cd(1, 0, '🪵', 'wood: ' + neg(t) + ' °C'), cd(.5, 1, '🌡️', '?', { q: true, d: 'same temperature' })], arrows: [{ a: 0, b: 2, k: 'L', s: 0 }, { a: 1, b: 2, k: 'L', s: 0 }] } }
+      ]
+    };
+  }
+  function heFurnace() {
+    const b = rnd(16, 18), m = rnd(20, 21), u = rnd(23, 25);
+    return {
+      p: [S('A house in Red Deer has a natural gas furnace in the basement.', '*'),
+        S('It blows warm air out of vents in the floor, one under each window.', 'b'),
+        S('The furnace filter is changed every three months.'),
+        S('Warm air is less dense than cool air.', 'ab'),
+        TB(['Room', 'Air temperature'], [[['Basement', b + ' °C'], 'a'], [['Main floor', m + ' °C'], 'a'], [['Upstairs bedroom', u + ' °C'], 'a']]),
+        S('The house was built in 1985.'),
+        S('Cool air sinks down along the cold window glass.', 'b')],
+      parts: [
+        { lvl: 'ap', code: '7-3-03', sec: 4, idea: 'mode', ask: 'Why is the upstairs bedroom the warmest room?', a: 'Warm air rises: convection',
+          errs: [['Conduction through the floors', 'Moving air carries the heat', 0], ['Radiation from the furnace', 'The heat travels in moving air', 0]],
+          steps: [['convection', 'warm, less dense air rises'], ['the data', 'basement ' + b + ' °C → upstairs ' + u + ' °C']],
+          pic: { k: 'chart', cats: ['Basement', 'Main floor', 'Upstairs'], series: [{ t: '°C', k: 'R', v: [b, m, u], f: v => v + ' °C' }], y: 'air temperature (°C)', hl: [2] } },
+        { lvl: 'an', code: '7-3-03', sec: 4, idea: 'mode', ask: 'Why are the warm-air vents low, under the windows?', a: 'Rising warm air meets the sinking cold',
+          errs: [['Warm air sinks along the floor', 'Warm air is less dense', 1], ['To heat the glass by conduction', 'Moving air carries the heat', 2]],
+          assume: ['Air in the room is free to move', ['Cold is a substance that leaks in', 'Heat leaves; cold doesn’t enter'], ['Warm air is heavier than cool air', 'Warm air is less dense']],
+          steps: [['the window', 'cool air sinks along the cold glass'], ['the vent', 'warm air rises from the floor right there'], ['the result', 'a current circulates and warms the room']],
+          explain: ['Warm air from a low vent rises, because it is less dense, and meets the cool air sinking off the window, so a convection current mixes warm air through the room.',
+            ['The vents go under windows because that is the coldest spot.', 'Say how the air moves'],
+            ['Warm air from a low vent sinks along the floor, because warm air is heavier, and it pushes the cool air from the window up and out through the ceiling.', 'Warm air is less dense']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🪟', 'cold window', { s: 0 }), cd(0, 1, '🔥', 'floor vent'), cd(1, .5, '🔄', '?', { q: true, d: 'convection current' })], arrows: [{ a: 0, b: 2, t: 'cool sinks', k: 'L', s: 0 }, { a: 1, b: 2, t: 'warm rises', k: 'R', s: 1 }] } }
+      ]
+    };
+  }
+  function heSunroom() {
+    const dk = rnd(30, 36), lt = rnd(21, 25), o = -rnd(10, 18);
+    return {
+      p: [S('A house near Okotoks has large windows facing south.', '*'),
+        S('On a sunny winter afternoon, it is ' + neg(o) + ' °C outside.'),
+        S('The Sun’s energy crosses about 150 million km of empty space to reach Earth.', 'a'),
+        S('Sunlight shines through the glass onto the floor. Nothing touches the floor but the light.', 'a'),
+        S('Half the floor is dark slate tile; the other half is light beige tile of the same thickness.', 'b'),
+        TB(['At 2 p.m.', 'Floor temperature'], [[['Dark tile', dk + ' °C'], 'b'], [['Light tile', lt + ' °C'], 'b']]),
+        S('The windows have white wooden frames.')],
+      parts: [
+        { lvl: 'ap', code: '7-3-03', sec: 4, idea: 'mode', ask: 'How does the Sun’s energy reach the floor?', a: 'Radiation: it needs no matter',
+          errs: [['Conduction through the glass', 'Only light touches the floor', 1], ['Convection: warm air carries it', 'Empty space has no air', 0]],
+          steps: [['the path', 'the energy crosses empty space'], ['radiation', 'waves need no particles, so it reaches the floor']],
+          pic: { k: 'scene', cards: [cd(0, 0, '☀️', 'the Sun'), cd(1, 0, '🪟', 'window'), cd(2, 0, '🟫', '?', { q: true, d: 'radiation warms it' })], arrows: [{ a: 0, b: 1, t: 'empty space', k: 'Y', s: 0 }, { a: 1, b: 2, t: 'light', k: 'Y', s: 1 }] } },
+        { lvl: 'an', code: '7-3-03', sec: 4, idea: 'mode', ask: 'Why did the dark tile get warmer?', a: 'Dark surfaces absorb more radiation',
+          errs: [['Dark tile is a better conductor', 'Same tile, different colour', 1], ['More sunlight fell on the dark tile', 'The same sun fell on both', 0]],
+          assume: ['Both halves got the same sunlight', ['Dark tile makes its own heat', 'Tile makes no heat'], ['The light tile was thicker', 'Same thickness, says the story']],
+          steps: [['same light', 'both halves get the same sunlight'], ['dark tile', 'absorbs more radiation; light tile reflects more'], ['the data', dk + ' °C vs ' + lt + ' °C']],
+          explain: ['The same sunlight reached both halves, but the dark tile absorbs more of the radiation while the light tile reflects more, so the dark tile warmed to ' + dk + ' °C.',
+            ['The dark tile got warmer because dark colours are warmer.', 'Say what happens to the light'],
+            ['The dark tile attracts the sunlight toward it, so more of the Sun’s rays bend over to hit the dark half, and it warmed to ' + dk + ' °C.', 'The same light hits both halves']],
+          pic: { k: 'chart', cats: ['Dark tile', 'Light tile'], series: [{ t: '°C', k: 'R', v: [dk, lt], f: v => v + ' °C' }], y: 'floor temperature (°C)', hl: [0] } }
+      ]
+    };
+  }
+  function heBeach() {
+    const sA = rnd(42, 48), wA = rnd(21, 23), sN = rnd(8, 12), wN = rnd(18, 20), tL = rnd(14, 16), tI = rnd(6, 9);
+    return {
+      p: [S('A family spends a sunny July day at the beach at Sylvan Lake.', '*'),
+        S('The sand and the lake get the same sunshine all day.', 'a'),
+        TB(['Temperature', 'Sand', 'Lake water'], [[['3 p.m.', sA + ' °C', wA + ' °C'], 'aB'], [['6 a.m. next day', sN + ' °C', wN + ' °C'], 'Ab']]),
+        S('Lifeguards watch the beach from a tall white chair.'),
+        S('That night, the town by the lake cooled to ' + tL + ' °C, but a farm 30 km from any lake cooled to ' + tI + ' °C.', 'b'),
+        S('Ice cream at the beach shop costs $4 a cone.'),
+        S('The weather was the same at the town and the farm all night: clear and calm.', 'B')],
+      parts: [
+        { lvl: 'ap', code: '7-3-04', sec: 5, idea: 'cap', ask: 'Why does the sand heat up so much more than the water?', a: 'Water needs more energy to warm up',
+          errs: [['The sand got more sunshine', 'They got the same sun', 0], ['Sand is a better insulator', 'Heat capacity is the difference', 1]],
+          steps: [['same energy', 'both got the same sunshine'], ['heat capacity', 'water needs far more energy per degree: ' + wA + ' vs ' + sA + ' °C']],
+          pic: { k: 'chart', cats: ['3 p.m.', '6 a.m.'], series: [{ t: 'sand', k: 'G', v: [sA, sN] }, { t: 'lake water', k: 'L', v: [wA, wN] }], y: '°C', hl: [0] } },
+        { lvl: 'an', code: '7-3-04', sec: 5, idea: 'cap', ask: 'Why did the town by the lake stay warmer that night?', a: 'The lake gave off its heat slowly',
+          errs: [['The lake water makes its own heat', 'Water stores heat; makes none', 1], ['The warm sand kept the town warm', 'The sand cooled fast at night', 0]],
+          assume: ['Both places had the same weather', ['Water cools as fast as sand', 'The 6 a.m. data says no'], ['The farm had no sunshine that day', 'The story doesn’t say so']],
+          steps: [['the lake', 'high heat capacity: still ' + wN + ' °C at 6 a.m.'], ['at night', 'it gives off heat slowly, warming the air nearby'], ['the data', 'town ' + tL + ' °C vs farm ' + tI + ' °C']],
+          explain: ['Water has a high heat capacity, so the lake cools slowly at night and gives heat to the air nearby: by 6 a.m. the sand was ' + sN + ' °C, but the lake was still ' + wN + ' °C.',
+            ['The town stayed warmer because it is by a lake.', 'Say what the water does'],
+            ['The town stayed warmer because lake water keeps making its own new heat after dark, and that heat drifts over the town all night long, while the farm gets none.', 'Water stores heat; makes none']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🌊', 'lake: ' + wN + ' °C at 6 a.m.'), cd(1, 0, '🏘️', '?', { q: true, d: 'town: ' + tL + ' °C' }), cd(2, 0, '🚜', 'farm: ' + tI + ' °C', { s: 2 })], arrows: [{ a: 0, b: 1, t: 'heat, slowly', k: 'R', s: 1 }] } }
+      ]
+    };
+  }
+  function hePlant() {
+    const up = rnd(14, 17), dn = up + rnd(7, 10), oU = rnd(85, 95) / 10, oD = rnd(50, 60) / 10, fU = rnd(30, 45), fD = rnd(5, 12);
+    return {
+      p: [S('A power plant beside a river in central Alberta burns natural gas to make electricity.', '*'),
+        S('It pumps river water through pipes to soak up its waste heat, then returns the water to the river.', 'abc'),
+        S('The plant’s smokestack is 60 m tall.'),
+        TB(['July survey', 'Water', 'Oxygen (mg/L)', 'Young fish per net'], [[['Upstream', up + ' °C', oU, fU], 'b'], [['Downstream', dn + ' °C', oD, fD], 'bC']]),
+        S('Engineers suggest two plans: build a large cooling pond where the water sits for a week before it returns, or pump the water back to the river faster.', 'c'),
+        S('The plant makes power for about ' + nf(200000) + ' homes.')],
+      parts: [
+        { lvl: 'ap', code: '7-3-04', sec: 5, idea: 'cap', ask: 'Why is river water a good choice to cool the plant?', a: 'It soaks up lots of heat per degree',
+          errs: [['Water makes the heat disappear', 'Energy moves; it isn’t destroyed', 1], ['Water warms up very quickly', 'Water warms slowly', 0]],
+          steps: [['heat capacity', 'water takes in lots of heat per degree'], ['so', 'it carries heat away with a small temperature rise']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🏭', 'waste heat'), cd(1, 0, '💧', '?', { q: true, d: 'takes in lots of heat' }), cd(2, 0, '🌊', 'back to the river', { s: 1 })], arrows: [{ a: 0, b: 1, t: 'heat', k: 'R', s: 0 }, { a: 1, b: 2, k: 'L', s: 1 }] } },
+        { lvl: 'an', code: '7-3-05', sec: 6, idea: 'therm', ask: 'Why are there fewer young fish downstream?', a: 'The warm water holds less oxygen',
+          errs: [['The heat poisons the fish', 'Follow the oxygen data', 1], ['Fish swim away from cool water', 'They fell where it’s warm', 2]],
+          assume: ['Only the warm water changed', ['Warm water holds more oxygen', 'The data shows less'], ['The fish died from the pipes', 'The survey is about the water']],
+          steps: [['warmer', up + ' °C upstream → ' + dn + ' °C downstream'], ['oxygen', 'warm water holds less: ' + oU + ' → ' + oD + ' mg/L'], ['fish', 'less oxygen, fewer young fish: ' + fU + ' → ' + fD]],
+          pic: { k: 'chart', cats: ['Upstream', 'Downstream'], series: [{ t: 'oxygen (mg/L)', k: 'L', v: [oU, oD] }, { t: 'young fish', k: 'N', v: [fU, fD] }], y: 'survey', hl: [1] } },
+        { lvl: 'an', code: '7-3-05', sec: 6, idea: 'therm', ask: 'Which plan better protects the fish?', a: 'The cooling pond',
+          errs: [['Pumping the water back faster', 'Same heat still reaches the river', 1], ['Neither: fish adapt quickly', 'Fish can’t adapt in a summer', 0]],
+          steps: [['the cause', 'waste heat warms the river'], ['the pond', 'water cools for a week before it returns'], ['the result', 'a cooler river keeps more oxygen for fish']],
+          explain: ['The cooling pond: the water gives off its waste heat while it sits for a week, so it returns cool, the river keeps more oxygen, and young fish can survive.',
+            ['The cooling pond, because it is better for the river.', 'Say what happens to the heat'],
+            ['The cooling pond: while the water sits there, cold from the air soaks into it, so it returns cool and holds more oxygen for the fish downstream.', 'Heat leaves; cold doesn’t enter']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🏭', 'warm water'), cd(1, 0, '🏞️', '?', { q: true, d: 'cooling pond: a week' }), cd(2, 0, '🐟', 'more oxygen', { s: 2 })], arrows: [{ a: 0, b: 1, k: 'R', s: 1 }, { a: 1, b: 2, t: 'cool water', k: 'L', s: 2 }] } }
+      ]
+    };
+  }
+  function heMelt() {
+    const n = pick(NAMES), t0 = -rnd(8, 12), w8 = rnd(8, 14), w10 = w8 + rnd(10, 16);
+    return {
+      p: [S(n + ' heats a beaker of crushed ice on a hot plate and reads a thermometer every 2 minutes.', '*'),
+        TB(['Time (min)', '0', '2', '4', '6', '8', '10'], [[['Temperature (°C)', neg(t0), 0, 0, 0, w8, w10], 'ab']]),
+        S('By minute 6, the last of the ice has melted.', 'a'),
+        S('The hot plate gives the same heat every minute.', 'ab'),
+        S('The beaker holds 200 mL.'),
+        S('A red light on the hot plate glows while it is on.'),
+        S(n + ' plans to keep heating until the water boils at 100 °C.', 'b')],
+      parts: [
+        { lvl: 'ap', code: '7-3-02', sec: 3, idea: 'state', ask: 'Why does the temperature stay at 0 °C from minute 2 to 6?', a: 'The heat is melting the ice',
+          errs: [['The hot plate stopped heating', 'Its heat stays the same', 0], ['Particles stop moving at 0 °C', 'Particles move at every temperature', 1]],
+          steps: [['the flat part', '0 °C from minute 2 to 6, while ice melts'], ['the energy', 'it pulls particles apart instead of speeding them up']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🔥', 'same heat'), cd(1, 0, '🧊', '?', { q: true, d: 'melting at 0 °C' }), cd(2, 0, '💧', 'water', { s: 1 })], arrows: [{ a: 0, b: 1, t: 'heat', k: 'R', s: 0 }, { a: 1, b: 2, t: 'melts', k: 'L', s: 1 }] } },
+        { lvl: 'an', code: '7-3-02', sec: 3, idea: 'state', ask: 'What will the thermometer show while the water boils?', a: 'It stays near 100 °C as it boils',
+          errs: [['It keeps rising past 100 °C', 'Energy goes into boiling', 1], ['It drops as steam escapes', 'The plate keeps adding heat', 0]],
+          assume: ['The hot plate keeps the same heat', ['Particles stop moving at 100 °C', 'Particles break free, still moving'], ['Water and ice behave differently', 'The pattern repeats at 100 °C']],
+          steps: [['at 0 °C', 'energy went into melting, so it stayed flat'], ['at 100 °C', 'energy goes into freeing particles as gas'], ['prediction', 'it stays near 100 °C while it boils']],
+          explain: ['It stays near 100 °C: like the melting at 0 °C, the hot plate’s energy goes into pulling particles apart into a gas instead of making them move faster.',
+            ['It stays at 100 °C, because that is where water boils.', 'Say where the energy goes'],
+            ['It stays near 100 °C: while water boils, the bubbles block the hot plate’s heat, so no energy gets into the water until all the bubbles are gone.', 'The energy frees particles instead']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🔥', 'same heat'), cd(1, 0, '🫧', '?', { q: true, d: 'stays near 100 °C' }), cd(2, 0, '💨', 'particles break free', { s: 1 })], arrows: [{ a: 0, b: 1, t: 'heat', k: 'R', s: 0 }, { a: 1, b: 2, t: 'boils', k: 'M', s: 1 }] } }
+      ]
+    };
+  }
+  function heCooler() {
+    const [n, m] = shuffle(NAMES.slice()), fo = rnd(55, 70), pl = rnd(5, 15);
+    return {
+      p: [S(n + ' and ' + m + ' go camping in Kananaskis in August.', '*'),
+        S('Each packs 2 kg of ice in a cooler: one has thick foam walls, the other is a thin plastic bin.', 'a'),
+        S('Both coolers sit in the same shady spot.', 'a'),
+        TB(['After 24 hours', 'Ice left'], [[['Foam cooler', fo + '%'], 'a'], [['Plastic bin', pl + '%'], 'a']]),
+        S('Kananaskis Country has many hiking trails.'),
+        S('The plastic bin is bright blue.'),
+        S('On the drive home, ' + n + ' wants to put hot takeout pizza in the empty foam cooler.', 'b'),
+        S(m + ' says, “That will make the pizza go cold, because foam keeps things cold.”', 'b')],
+      parts: [
+        { lvl: 'ap', code: '7-3-05', sec: 6, idea: 'insul', ask: 'Why did more ice last in the foam cooler?', a: 'Foam slowed the heat flowing in',
+          errs: [['Foam makes cold', 'Insulation makes no cold', 1], ['The foam cooler sat in the shade', 'Both sat in the same shade', 0]],
+          steps: [['fair test', 'same ice, same shady spot'], ['foam', 'an insulator: heat leaks in slowly: ' + fo + '% vs ' + pl + '% left']],
+          pic: { k: 'chart', cats: ['Foam cooler', 'Plastic bin'], series: [{ t: '% ice left', k: 'L', v: [fo, pl], f: v => v + '%' }], y: 'ice left (%)', hl: [0] } },
+        { lvl: 'an', code: '7-3-05', sec: 6, idea: 'insul', ask: 'Is ' + m + ' right about the pizza?', a: 'No: foam keeps the pizza hot too',
+          errs: [['Yes: foam is made to keep things cold', 'Insulation slows heat both ways', 1], ['Yes: the foam is still cold inside', 'Foam stores no cold', 0]],
+          assume: ['The pizza is hotter than the air', ['Foam holds cold from the ice', 'Foam stores no cold'], ['Heat flows from cold to hot', 'Heat flows hot to cold']],
+          steps: [['the pizza', 'hotter than the air, so heat flows out'], ['the foam', 'slows heat moving either way'], ['conclusion', 'the pizza stays hot longer']],
+          explain: ['No: foam is an insulator that slows heat moving either way. The pizza is hotter than the air, so its heat flows out, and the foam slows that, keeping it hot longer.',
+            ['No, coolers can keep food hot too.', 'Say what foam does to heat'],
+            ['No: the foam soaks up heat from the pizza and stores it in its walls, then gives the heat back later, so the pizza warms up even more on the drive.', 'Foam slows heat; it stores none']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🍕', '?', { q: true, d: 'stays hot longer' }), cd(1, 0, '📦', 'foam walls', { s: 1 }), cd(2, 0, '🌬️', 'cooler air', { s: 0 })], arrows: [{ a: 0, b: 2, t: 'heat, slowed', k: 'R', dash: true, s: 1 }] } }
+      ]
+    };
+  }
+  function heHouse() {
+    const g0 = rnd(120, 140), g1 = g0 - rnd(25, 35), w = rnd(34, 38), wl = rnd(22, 26), at = rnd(14, 18), lk = 100 - w - wl - at;
+    return {
+      p: [S('A family in Grande Prairie heats their house with a natural gas furnace.', '*'),
+        S('Last summer they added thick insulation to the attic.', 'a'),
+        S('Their gas use fell from ' + g0 + ' GJ the year before to ' + g1 + ' GJ the year after.', 'a'),
+        S('Both winters were about equally cold.', 'a'),
+        S('The house has three bedrooms.'),
+        TB(['Where heat escapes now (energy advisor)', 'Share'], [[['Old windows', w + '%'], 'b'], [['Walls', wl + '%'], 'B'], [['Attic', at + '%'], 'B'], [['Air leaks', lk + '%'], 'B']]),
+        S('Their dog sleeps by the front door.')],
+      parts: [
+        { lvl: 'ap', code: '7-3-05', sec: 6, idea: 'insul', ask: 'Why did the family use less gas?', a: 'Less heat escaped through the attic',
+          errs: [['The insulation made heat', 'Insulation makes no heat', 0], ['The winter was warmer', 'Both winters were equally cold', 0]],
+          steps: [['the change', 'attic insulation slows heat flowing out'], ['the data', 'gas use fell ' + g0 + ' → ' + g1 + ' GJ']],
+          pic: { k: 'chart', cats: ['The year before', 'The year after'], series: [{ t: 'GJ', k: 'G', v: [g0, g1], f: v => v + ' GJ' }], y: 'gas (GJ per year)', hl: [1] } },
+        { lvl: 'an', code: '7-3-05', sec: 6, idea: 'insul', ask: 'Which upgrade would cut heat loss the most next?', a: 'Replace the old windows',
+          errs: [['More attic insulation', 'The attic loses little now', 1], ['A bigger furnace', 'That burns more gas', 1]],
+          assume: ['Each upgrade costs about the same', ['Heat escapes only through the roof', 'Heat escapes many ways'], ['A bigger furnace saves gas', 'It burns more gas']],
+          steps: [['the table', 'old windows lose the biggest share: ' + w + '%'], ['the fix', 'better windows slow the most heat loss'], ['bonus', 'less gas burned, so less CO₂']],
+          explain: ['Replace the old windows: they now lose the biggest share of the heat, ' + w + '%, so better windows slow the most heat loss, and the family burns less gas and makes less CO₂.',
+            ['Replace the windows, because new windows are better.', 'Use the heat-loss table'],
+            ['Replace the old windows: they let the most cold air flow into the house, so new windows would keep the cold outside and the furnace would run less.', 'Heat leaves; cold doesn’t enter']],
+          pic: { k: 'chart', cats: ['Windows', 'Walls', 'Attic', 'Air leaks'], series: [{ t: '%', k: 'R', v: [w, wl, at, lk], f: v => v + '%' }], y: 'share of heat lost (%)', hl: [0] } }
+      ]
+    };
+  }
+  function heDoor() {
+    const n = pick(NAMES), out = -rnd(22, 30), after = rnd(12, 15), mins = rnd(3, 5);
+    return {
+      p: [S('On a winter evening in Fort McMurray, it is ' + neg(out) + ' °C outside and 21 °C in the kitchen.', 'ab'),
+        S(n + ' holds the back door wide open for ' + mins + ' minutes while carrying in groceries.', '*'),
+        S('The groceries include milk, bread and a frozen pizza.'),
+        S('A thermometer by the door drops from 21 °C to ' + after + ' °C.', 'b'),
+        S('Fort McMurray sits where the Athabasca and Clearwater rivers meet.'),
+        S(n + '’s dad calls out, “Close the door! You’re letting the cold in!”', 'b'),
+        S('The kitchen floor is made of oak boards.')],
+      parts: [
+        { lvl: 'ap', code: '7-3-01', sec: 2, idea: 'flow', ask: 'Which way does heat move through the open door?', a: 'Out, from the warm kitchen to the cold',
+          errs: [['In, with the cold air', 'Heat flows from hot to cold', 1], ['Both ways equally', 'Heat flows only hot to cold', 1]],
+          steps: [['compare', 'kitchen 21 °C, outside ' + neg(out) + ' °C'], ['direction', 'heat always flows from hot to cold: out']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🏠', 'kitchen: 21 °C'), cd(1, 0, '🚪', '?', { q: true, d: 'heat flows out' }), cd(2, 0, '❄️', 'outside: ' + neg(out) + ' °C')], arrows: [{ a: 0, b: 1, t: 'heat', k: 'R', s: 1 }, { a: 1, b: 2, t: 'heat', k: 'R', s: 1 }] } },
+        { lvl: 'an', code: '7-3-01', sec: 2, idea: 'flow', ask: 'Is the dad’s reason correct?', a: 'No: heat leaves; cold isn’t a thing',
+          errs: [['Yes: cold air carries cold inside', 'Cold isn’t a substance', 1], ['Yes: the thermometer dropped', 'A drop means heat left', 0]],
+          assume: ['Only the door is open', ['Cold is a substance that moves', 'Cold isn’t a substance'], ['The thermometer is broken', 'It dropped as heat left']],
+          steps: [['the drop', '21 °C → ' + after + ' °C by the door'], ['the reason', 'heat flowed out to the colder air'], ['so', 'cold doesn’t enter; heat leaves']],
+          explain: ['Not quite: cold is not a substance that moves. Heat flows from hot to cold, so heat left the 21 °C kitchen for the ' + neg(out) + ' °C air, and the kitchen cooled to ' + after + ' °C.',
+            ['Not quite, because cold doesn’t really move.', 'Say what does move'],
+            ['Not quite: the cold air and the warm air just traded places evenly, so the same amount of cold came in as heat went out, and the kitchen cooled down.', 'Heat flows only hot to cold']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🌡️', '21 °C → ' + after + ' °C'), cd(1, 0, '🚪', '?', { q: true, d: 'heat leaves' }), cd(2, 0, '❄️', neg(out) + ' °C', { s: 1 })], arrows: [{ a: 0, b: 1, t: 'heat', k: 'R', s: 1 }, { a: 1, b: 2, t: 'heat', k: 'R', s: 1 }] } }
+      ]
+    };
+  }
+
   /* ============ the unit's ideas (from v2): label (the choice) and hint (the cue when another is picked) ============ */
   const IDEAS = {
     eco: { bio: ['Biotic and abiotic factors', 'Sort living from non-living'], role: ['Producer, consumer, decomposer', 'How does it get food?'], flow: ['Energy flow in a food chain', 'Follow the energy from food'],
@@ -683,15 +1003,21 @@ const MODEL = (() => {
     pla: { cell: ['Parts of a plant cell', 'Match the part to its look'], vessel: ['Xylem and phloem', 'What moves, and which way?'], repro: ['Sexual or asexual reproduction', 'One parent or two?'],
       photo: ['What photosynthesis needs', 'Light, water and CO₂ make glucose'], mass: ['Where a plant’s mass comes from', 'Plants build mass from air'], poll: ['Pollination and seeds', 'Pollen must reach the stigma'],
       breed: ['Selective breeding or GMO', 'How were the traits changed?'], chain: ['Producers start food chains', 'Every chain starts with light'], farm: ['Crop practices and pests', 'Starve the pest of its host'],
-      germ: ['What a seed needs to sprout', 'Water and warmth wake a seed'], root: ['What roots take in', 'Water and minerals, not food'], use: ['Food and fibre from plant parts', 'Which part gives which product?'] }
+      germ: ['What a seed needs to sprout', 'Water and warmth wake a seed'], root: ['What roots take in', 'Water and minerals, not food'], use: ['Food and fibre from plant parts', 'Which part gives which product?'] },
+    // v2's nine, plus temp (temperature as average particle speed; thermometers and kelvins)
+    hea: { mode: ['Three ways heat moves', 'Touch, fluid, or waves?'], flow: ['Heat flows from hot to cold', 'Compare the two temperatures'], part: ['Particles and expansion', 'Heat spreads particles apart'],
+      amount: ['Heat vs temperature', 'Total energy depends on amount'], cond: ['Conductors and insulators', 'How fast is heat pulled?'], cap: ['Heat capacity', 'Water warms and cools slowly'],
+      insul: ['Insulation slows heat flow', 'Insulation slows heat; makes none'], state: ['Changes of state', 'Particles speed up or slow'], therm: ['Thermal pollution', 'Warm water holds less oxygen'],
+      temp: ['Temperature and its scales', 'Temperature: average particle speed'] }
   };
   // Ideas too close to offer as wrong choices for each other.
-  const NEAR = [['flow', 'ten'], ['web', 'change'], ['div', 'recover'], ['chain', 'photo'], ['photo', 'mass'], ['poll', 'repro'], ['cond', 'mode'], ['cond', 'flow'], ['cond', 'insul'], ['flow', 'insul'], ['amount', 'cap'], ['stab', 'design'], ['design', 'mat'], ['design', 'beam'], ['beam', 'force'], ['mat', 'force'], ['cycle', 'rock'], ['cycle', 'surf'], ['crys', 'rock'], ['uplift', 'bound'], ['form', 'surf'], ['quake', 'bound'], ['web', 'flow'], ['change', 'steward'], ['recover', 'change'], ['germ', 'poll'], ['germ', 'repro'], ['root', 'vessel'], ['root', 'mass'], ['use', 'farm']];
+  const NEAR = [['flow', 'ten'], ['web', 'change'], ['div', 'recover'], ['chain', 'photo'], ['photo', 'mass'], ['poll', 'repro'], ['cond', 'mode'], ['cond', 'flow'], ['cond', 'insul'], ['flow', 'insul'], ['amount', 'cap'], ['stab', 'design'], ['design', 'mat'], ['design', 'beam'], ['beam', 'force'], ['mat', 'force'], ['cycle', 'rock'], ['cycle', 'surf'], ['crys', 'rock'], ['uplift', 'bound'], ['form', 'surf'], ['quake', 'bound'], ['web', 'flow'], ['change', 'steward'], ['recover', 'change'], ['germ', 'poll'], ['germ', 'repro'], ['root', 'vessel'], ['root', 'mass'], ['use', 'farm'], ['temp', 'amount'], ['temp', 'part'], ['temp', 'state'], ['temp', 'flow'], ['part', 'state'], ['cap', 'therm'], ['mode', 'flow'], ['flow', 'amount']];
   const near = (a, b) => NEAR.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
 
   /* ============ building a scenario's parts ============ */
   const UNITS = { eco: [ecoBeaver, ecoSlough, ecoLake, ecoFire, ecoBeetle, ecoOwl, ecoElk, ecoMussel, ecoLitter, ecoDrought, ecoCaribou, ecoQuadrat],
-    pla: [plCells, plCelery, plMass, plGreenhouse, plBerries, plPotato, plSprout, plClubroot, plCanola, plFlax, plFeedlot, plLettuce] };
+    pla: [plCells, plCelery, plMass, plGreenhouse, plBerries, plPotato, plSprout, plClubroot, plCanola, plFlax, plFeedlot, plLettuce],
+    hea: [heBridge, heChinook, heTub, heBench, heFurnace, heSunroom, heBeach, hePlant, heMelt, heCooler, heHouse, heDoor] };
   const choose = (a, ws) => { const errs = ws.map(([t, cue, s]) => ({ t, cue, s })); return { a, errs, opts: shuffle([{ v: 'a', t: a }].concat(errs.map((e, k) => ({ v: 'e' + k, t: e.t })))) }; };
   // A chunk's kind for part L: must (L in the tag), opt (setup, or a fact for another part), no (a detail to skip).
   const kindOf = (tag, L) => tag === '*' ? 'opt' : tag.includes(L) ? 'must' : tag ? 'opt' : 'no';
