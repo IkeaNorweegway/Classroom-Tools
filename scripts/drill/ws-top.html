@@ -61,13 +61,13 @@
   .title { margin: 0; font-family: var(--ed-serif); font-variation-settings: 'opsz' 96, 'SOFT' 60; font-size: clamp(2.1rem, 4.6vw, 3.4rem); font-weight: 500; line-height: 1; letter-spacing: -.03em; }
   .hook { max-width: 38rem; margin: .8rem 0 0; font-size: clamp(1rem, 1.5vw, 1.125rem); line-height: 1.55; }
   .steps { margin-top: clamp(1.4rem, 3vw, 2.2rem); display: flex; flex-direction: column; gap: 1.5rem; }
-  .st { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); gap: .2rem .8rem; }
-  .st .num { grid-row: span 2; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--ed-cream);
+  .step { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); gap: .2rem .8rem; }
+  .step .num { grid-row: span 2; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--ed-cream);
     font-weight: 800; font-size: .95rem; transition: background-color 260ms var(--ease-out), color 260ms var(--ease-out), border-color 260ms var(--ease-out), transform 260ms var(--ease-pop); }
-  .st.done .num { background: var(--ed-yellow); border-color: var(--ed-yellow); color: var(--ed-ink); transform: rotate(-6deg); }
-  .st h2 { margin: .15rem 0 0; font-family: var(--ed-serif); font-variation-settings: 'opsz' 48, 'SOFT' 60; font-size: clamp(1.25rem, 2.2vw, 1.55rem); font-weight: 500; letter-spacing: -.01em; border: 0; padding: 0; text-transform: none; }
-  .st .dir { margin: .1rem 0 .55rem; font-size: .95rem; color: var(--ed-cream); }
-  .st .body { grid-column: 2; }
+  .step.done .num { background: var(--ed-yellow); border-color: var(--ed-yellow); color: var(--ed-ink); transform: rotate(-6deg); }
+  .step h2 { margin: .15rem 0 0; font-family: var(--ed-serif); font-variation-settings: 'opsz' 48, 'SOFT' 60; font-size: clamp(1.25rem, 2.2vw, 1.55rem); font-weight: 500; letter-spacing: -.01em; border: 0; padding: 0; text-transform: none; }
+  .step .dir { margin: .1rem 0 .55rem; font-size: .95rem; color: var(--ed-cream); }
+  .step .body { grid-column: 2; }
   .grp { margin: 0 0 .55rem; } .grp:last-child { margin-bottom: 0; }
   .grp .gl { display: block; margin: 0 0 .3rem; font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ed-yellow-text); }
   .pills { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -85,10 +85,29 @@
   .pill:disabled { opacity: .4; cursor: default; }
   @keyframes pop { 0% { transform: scale(.9); } 60% { transform: scale(1.07); } 100% { transform: scale(1); } }
   /* A step coming in: it rises and fades, then its pills follow one after another. */
-  .st.enter { animation: rise 520ms var(--ease-out) both; }
-  .st.enter .pill { animation: rise 460ms var(--ease-out) both; animation-delay: calc(120ms + var(--i, 0) * 28ms); }
-  .st.enter .pill[aria-pressed="true"] { animation: rise 460ms var(--ease-out) both, pop 380ms var(--ease-pop) calc(500ms + var(--i, 0) * 28ms); }
+  .step.enter { animation: rise 520ms var(--ease-out) both; }
+  .step.enter .pill { animation: rise 460ms var(--ease-out) both; animation-delay: calc(120ms + var(--i, 0) * 28ms); }
+  .step.enter .pill[aria-pressed="true"] { animation: rise 460ms var(--ease-out) both, pop 380ms var(--ease-pop) calc(500ms + var(--i, 0) * 28ms); }
   @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  /* A finished step folds up: the other pills fade away and the pick moves up under the heading. */
+  .step .dir { transition: opacity 200ms var(--ease-out); }
+  .step.closed { row-gap: 0; }
+  .step.closed .dir { display: none; }
+  .step.closed .body { margin-top: .45rem; }
+  .step .summary { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+  .step.leaving .dir { opacity: 0; }
+  .pill.leaving { opacity: 0 !important; transform: scale(.85) !important; transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out); pointer-events: none; }
+  .grp.leaving .gl { opacity: 0; transition: opacity 200ms var(--ease-out); }
+  .pill.flip { transition: transform 460ms var(--ease-out) !important; animation: none !important; }
+  .change { min-height: 44px; padding: 0 .9rem; border-radius: 999px; border: 0; background: none; cursor: pointer; font-family: var(--ed-sans); font-size: .9rem; font-weight: 700;
+    color: var(--ed-yellow-text); text-decoration: underline; text-underline-offset: 4px; }
+  .change:hover { color: #fff; }
+  .change.in { animation: rise 420ms var(--ease-out) 180ms both; }
+  .donebtn { margin-top: .7rem; min-height: 44px; padding: 0 1.2rem; border-radius: 999px; border: 0; cursor: pointer; font-family: var(--ed-sans); font-weight: 800; font-size: .95rem;
+    background: var(--ed-cream); color: var(--ed-canvas-deep); transition: transform 220ms var(--ease-out), opacity 220ms var(--ease-out); }
+  .donebtn:hover:not(:disabled) { transform: translateY(-2px); }
+  .donebtn:disabled { opacity: .35; cursor: default; }
+  .step.opening .pill { animation: rise 420ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 24ms); }
   .go { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.1rem; margin-top: 1.6rem; padding-left: 3.2rem; }
   .go.enter { animation: rise 520ms var(--ease-out) both; }
   .cta { display: inline-flex; align-items: center; gap: .5rem; min-height: 48px; padding: 0 1.3rem; border-radius: 999px; border: 0; cursor: pointer; font-family: var(--ed-sans);
@@ -107,7 +126,7 @@
   #out.enter .paper:first-child { animation: rise 640ms var(--ease-out) both; }
   #out.enter .paper + .paper { animation: rise 640ms var(--ease-out) 120ms both; }
   .wait { max-width: 8.5in; margin: 2rem auto; text-align: center; color: #5f5a51; font-family: var(--ed-sans); }
-  @media (max-width: 640px) { .zone { border-radius: 1.5rem; margin: .5rem; } .st { grid-template-columns: 2rem minmax(0, 1fr); } .go, .note { padding-left: 0; } }
+  @media (max-width: 640px) { .zone { border-radius: 1.5rem; margin: .5rem; } .step { grid-template-columns: 2rem minmax(0, 1fr); } .go, .note { padding-left: 0; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
   /* ---------- the paper ---------- */
@@ -186,6 +205,7 @@
     <button type="button" class="cta y" id="bPrint">Print the sheet</button>
     <button type="button" class="cta" id="bNew">New questions</button>
     <button type="button" class="ghost" id="bSee">See the sheet ↓</button>
+    <button type="button" class="ghost" id="bOver">Start over</button>
   </div>
   <p class="note" id="note" aria-live="polite"></p>
   <div class="teach" id="teach" hidden>
