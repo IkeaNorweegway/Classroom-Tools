@@ -29,6 +29,7 @@ const items = await Promise.all(
       ...(trainer ? [{ label: 'Training Gym', href: view(trainer.path), type: 'interactive' as const }] : []),
       { label: 'Warm-up', href: view(t.prereq), type: 'interactive' as const },
       ...(test ? [{ label: 'Practice Test', href: view(test.path), type: 'assessment' as const }] : []),
+      { label: 'Worksheet Creator', href: `${base}materials/math-9/practice/math9-worksheet-creator-v1.html?topic=${t.slug}`, type: 'workbook' as const, hint: 'Make your own extra-practice sheet for this topic.' },
     ];
     return { art: t.slug, href: `${base}math9/${t.slug}`, title: t.label, description: entry?.data.hook, quickLinks };
   }),

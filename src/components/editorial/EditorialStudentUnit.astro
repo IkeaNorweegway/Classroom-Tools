@@ -19,7 +19,7 @@ import { materialCopy, isMath, taglines } from '../../data/materialCopy';
 import type { Doc, PathStep } from '../../data/manifest';
 import type { StudentUnitProps, ToolItem } from './types';
 
-const { manifest: m, unit: u, title, eyebrow, back, intro, Content, description, hasParentGuide = true, actions = [], prev, next, strandWorkbook, preview = false } = Astro.props as StudentUnitProps;
+const { manifest: m, unit: u, title, eyebrow, back, intro, Content, description, hasParentGuide = true, actions = [], prev, next, strandWorkbook, toolkitExtra = [], preview = false } = Astro.props as StudentUnitProps;
 const base = import.meta.env.BASE_URL;
 const course = courseByKey(m.course)!;
 const href = (d: Doc) => `${base}${d.href ?? m.viewHref(u.slug, d.doc)}`;
@@ -72,6 +72,7 @@ const toolkitAll = [
   strandWorkbook ? tool('Practice', practiceDoc, 'workbook') : undefined,
   tool('Training Gym', findRole(allExtras, 'trainer'), 'interactive'),
   tool('Practice Test', findRole(allExtras, 'practiceTest'), 'assessment'),
+  ...toolkitExtra,
 ].filter((x): x is ToolItem => Boolean(x));
 const toolkit = toolkitAll.length >= 3 ? toolkitAll : [];
 

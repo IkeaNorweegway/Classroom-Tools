@@ -20,6 +20,8 @@ export interface StudentUnitProps {
   next?: CourseUnit;
   /** The strand workbook (Math), shown as "Workbook" in the toolkit. */
   strandWorkbook?: { label: string; href: string };
+  /** Extra toolkit entries after the built-in ones (Math 9: Worksheet Creator). */
+  toolkitExtra?: ToolItem[];
   /** Force a look; otherwise the course switch in src/data/design.ts decides. */
   design?: Design;
   /** Marks a style-try preview. */
