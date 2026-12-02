@@ -349,7 +349,7 @@ const DRILL = (() => {
       (won ? '<div class="won">' + won + '</div>' : '') +
       '<button type="button" class="btn primary" id="bAgain">' + (earned && played < PAGE.levels ? 'Level ' + (played + 1) + ' →' : '↻ Again') + '</button>' +
       (nx ? '<button type="button" class="btn" id="bNextTab">' + nx.name + ' →</button>' : '') +
-      (score < 7 ? '<a class="notes" style="justify-content:center" href="' + notesHref(linkOf()) + '" target="_blank" rel="noopener">📖 Notes §' + linkOf().sec + '</a>' : '');
+      (score < 7 ? '<a class="notes" style="justify-content:center" href="' + notesHref(linkOf()) + '" target="_blank" rel="noopener">📖 Jump back to the notes <small>§' + linkOf().sec + '</small></a>' : '');
     $('bAgain').onclick = () => setTab(tab.id);
     if (nx) $('bNextTab').onclick = () => setTab(nx.id);
     $('svg').innerHTML = ''; defs($('svg'));
@@ -405,8 +405,8 @@ const DRILL = (() => {
       : PAGE.tabs.reduce((a, t) => a + (save.best[t.id] || 0), 0) + '/' + (PAGE.tabs.length * ROUND);
   }
   function setNotes(t) {
-    const n = $('notes'); n.href = notesHref(t); $('notesTxt').textContent = '§' + t.sec;
-    n.title = 'Notes, Section ' + t.sec; n.setAttribute('aria-label', 'Open the notes at Section ' + t.sec);
+    const n = $('notes'); n.href = notesHref(t); $('notesSec').textContent = '§' + t.sec;
+    n.title = 'Notes, Section ' + t.sec; n.setAttribute('aria-label', 'Jump back to the notes, Section ' + t.sec);
   }
   // A tab with link(item) points the 📖 button at the current item's own notes.
   const linkOf = () => tab.link ? Object.assign({}, tab, tab.link(item)) : tab;
@@ -421,6 +421,8 @@ const DRILL = (() => {
     PAGE = P; load();
     if (RM) document.body.classList.add('nomo');
     if (P.sans) document.body.classList.add('sans');
+    // Course colour for the top bar (the site's editorial canvas); the picture stays dark.
+    document.body.dataset.course = /^Science/.test(P.course) ? 'science7' : /^Social/.test(P.course) ? 'social9' : 'math9';
     $('course').textContent = P.course; $('title').textContent = P.title;
     $('bCheck').addEventListener('click', check);
     $('bShow').addEventListener('click', show);

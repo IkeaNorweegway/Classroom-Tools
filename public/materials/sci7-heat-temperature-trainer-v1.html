@@ -179,6 +179,90 @@
   @media (prefers-reduced-motion: reduce) {
     .draw { animation: none; stroke-dashoffset: 0; } .fade, .pop, .pulse { animation: none; }
   }
+
+  /* ===== Editorial look (2026-12-02): the top bar is the course's colour zone, the answer panel is cream with
+     ink text and white answer boxes, as on the site. The picture (.stage) keeps the dark look above. ===== */
+  @font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: normal; font-weight: 200 800; font-display: swap;
+    src: url('../../../fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2-variations'), url('../fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2-variations'); }
+  @font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url('../../../fonts/fraunces-latin-wght-normal.woff2') format('woff2-variations'), url('../fonts/fraunces-latin-wght-normal.woff2') format('woff2-variations'); }
+  :root {
+    --ed-cream: #f6f4ef; --ed-yellow: #ffd23f; --ed-yellow-text: #fff3b0; --ed-pink: #ff6b9d; --ed-mint: #6ee7b7; --ed-ink: #1a1a1a;
+    --ed-canvas-glow: #3d57ff; --ed-canvas: #2f4bff; --ed-canvas-deep: #1b2fd6;
+    --ed-serif: 'Fraunces', Georgia, serif; --ed-sans: 'Atkinson Hyperlegible Next', system-ui, 'Segoe UI', sans-serif;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  body[data-course='science7'] { --ed-canvas-glow: #157545; --ed-canvas: #115e37; --ed-canvas-deep: #0d4528; }
+  body[data-course='social9']  { --ed-canvas-glow: #c03111; --ed-canvas: #9a280e; --ed-canvas-deep: #721d0a; }
+
+  /* top bar: colour zone, pill tabs, a big cream notes button */
+  .top { position: relative; isolation: isolate; font-family: var(--ed-sans); color: var(--ed-cream); border-bottom: 0; padding: 10px 16px;
+    background: radial-gradient(140% 260% at 85% 0%, var(--ed-canvas-glow) 0%, var(--ed-canvas) 40%, var(--ed-canvas-deep) 100%); }
+  .top::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .3;
+    background-image: radial-gradient(rgb(255 255 255 / .25) 1px, transparent 1.4px); background-size: 22px 22px; }
+  .brand small { color: var(--ed-yellow-text); letter-spacing: .16em; }
+  .brand b { font-family: var(--ed-serif); font-variation-settings: 'opsz' 48, 'SOFT' 60; font-size: 21px; font-weight: 500; letter-spacing: -.01em; }
+  #total { color: var(--ed-yellow-text); }
+  .tab { border-radius: 999px; border: 1.5px solid rgb(246 244 239 / .7); background: rgb(255 255 255 / .07); color: var(--ed-cream); font-weight: 700;
+    transition: background-color 200ms var(--ease-out), border-color 200ms var(--ease-out), transform 200ms var(--ease-out); }
+  .tab small { opacity: .85; }
+  .tab .tstars { color: var(--ed-yellow); }
+  .tab:hover { border-color: var(--ed-cream); background: rgb(255 255 255 / .16); color: var(--ed-cream); transform: translateY(-1px); }
+  .tab[aria-selected="true"] { background: var(--ed-yellow); border-color: var(--ed-yellow); color: var(--ed-ink); box-shadow: 0 10px 20px -12px rgb(0 0 0 / .7); }
+  .tab[aria-selected="true"] .tstars { color: var(--ed-ink); }
+  .tab .star { background: var(--ed-mint); }
+  .tab[aria-selected="true"] .star { background: #0f7a3a; }
+  .top .notes { min-height: 52px; gap: 9px; padding: 6px 20px 6px 16px; border: 0; border-radius: 999px; background: var(--ed-cream); color: var(--ed-canvas-deep);
+    font-family: var(--ed-sans); font-size: 17px; font-weight: 800; line-height: 1.1; white-space: nowrap; box-shadow: 0 12px 24px -14px rgb(0 0 0 / .8);
+    transition: transform 200ms var(--ease-out), background-color 200ms var(--ease-out); }
+  .top .notes:hover { background: #fff; transform: translateY(-2px); }
+  .top .notes svg { width: 24px; height: 24px; }
+  .notes small { font-size: 13px; font-weight: 700; opacity: .75; }
+  .top :focus-visible { outline: 3px solid var(--ed-yellow); outline-offset: 3px; }
+
+  /* answer panel: cream, ink text, white answer boxes with a thick border */
+  .side { font-family: var(--ed-sans); background: var(--ed-cream); border-left: 0;
+    --text: #1a1a1a; --muted: #4f5866; --edge: #b9c1cc; --panel2: #fff; --stage: #fff;
+    --yellow: #8a5a00; --gold: #a14a06; --green: #1d7a36; --red: #c62828; --teal: #0f7a64; --blue: var(--ed-canvas-deep); --pink: #a3266f;
+    color: var(--text); }
+  .side .q { color: var(--ed-canvas-deep); letter-spacing: .16em; }
+  .side .slot { min-height: 62px; background: #fff; color: var(--ed-ink); border: 3px solid var(--ed-ink); border-radius: 14px;
+    box-shadow: 0 4px 0 rgb(26 26 26 / .18), inset 0 2px 4px rgb(26 26 26 / .08); }
+  .side .slot.sup { min-height: 44px; border-width: 2.5px; }
+  .side .slot.tM { border-color: #a14a06; } .side .slot.tB { border-color: #0f7a64; }
+  .side .slot:placeholder-shown:not(:focus) { background: #fffbe6; }
+  .side .slot:focus { border-color: var(--ed-canvas-deep); box-shadow: 0 0 0 4px var(--ed-yellow), 0 4px 0 rgb(26 26 26 / .18); }
+  .side .slot.ok { border-color: var(--green); color: var(--green); background: #e7f8ee; }
+  .side .slot.bad { border-color: var(--red); background: #fdecec; }
+  .side .slot.shown { border-color: var(--muted); color: var(--muted); background: #fff; }
+  .side .choice { background: #fff; border: 2.5px solid #8a93a0; color: var(--ed-ink); box-shadow: 0 3px 0 rgb(26 26 26 / .12); transition: transform 160ms var(--ease-out), border-color 160ms var(--ease-out); }
+  .side .choice:hover:not(:disabled) { border-color: var(--ed-canvas-deep); transform: translateY(-1px); }
+  .side .choice.ok { background: var(--ed-mint); border-color: #0f7a3a; color: var(--ed-ink); }
+  .side .choice.bad { background: #ffd6e2; border-color: var(--red); color: var(--ed-ink); }
+  .side .seg button { background: #fff; border: 2.5px solid #8a93a0; color: var(--ed-ink); }
+  .side .seg button[aria-pressed="true"] { background: var(--ed-yellow); border-color: var(--ed-ink); color: var(--ed-ink); }
+  .side .btn { border-radius: 999px; border: 2px solid var(--ed-ink); background: #fff; color: var(--ed-ink); font-family: var(--ed-sans); font-weight: 800; }
+  .side .btn:hover:not(:disabled) { border-color: var(--ed-canvas-deep); }
+  .side .btn.primary { background: var(--ed-canvas-deep); border-color: var(--ed-canvas-deep); color: var(--ed-cream); box-shadow: 0 10px 20px -12px rgb(0 0 0 / .6); }
+  .side .btn.primary:hover:not(:disabled) { background: var(--ed-canvas); }
+  .side .btn.go { background: var(--ed-yellow); border-color: var(--ed-yellow); color: var(--ed-ink); }
+  .side .btn.go:hover:not(:disabled) { background: #ffdc66; }
+  .side .btn.icon { color: var(--ed-ink); }
+  .side .fb.bad { color: var(--red); }
+  .side .rank .lvb { background: #fff; color: var(--gold); }
+  .side .rank .lvb[aria-pressed="true"] { background: var(--ed-yellow); border-color: var(--ed-ink); color: var(--ed-ink); }
+  .side .dots span.now { border-color: var(--ed-ink); }
+  .side .dots .g { background: #2e9e57; border-color: #2e9e57; } .side .dots .y { background: #f2b705; border-color: #f2b705; } .side .dots .r { background: #e0453a; border-color: #e0453a; }
+  .side .keypad button { background: #fff; border: 1.5px solid #8a93a0; color: var(--ed-ink); }
+  .side .done .notes { min-height: 52px; border-radius: 999px; border: 0; background: var(--ed-canvas-deep); color: var(--ed-cream); font-size: 17px; font-weight: 800; gap: 8px; }
+  .side .done .notes small { color: var(--ed-yellow-text); opacity: 1; }
+  .side .prompt .lvl.l1 { background: var(--ed-mint); color: var(--ed-ink); }
+  .side .prompt .lvl.l2 { background: var(--ed-yellow); color: var(--ed-ink); }
+  .side .prompt .lvl.l3 { background: var(--ed-pink); color: var(--ed-ink); }
+  .side :focus-visible { outline: 3px solid var(--ed-canvas-deep); outline-offset: 2px; }
+  @media (max-width: 1280px) { .top .notes .nt { font-size: 15px; } .top .notes { padding: 6px 14px 6px 12px; } }
+  @media (max-height: 700px) { .side .slot { min-height: 52px; } .top .notes { min-height: 46px; } .top { padding: 6px 12px; } }
+  @media (prefers-reduced-motion: reduce) { .tab, .top .notes, .side .choice { transition: none; } }
 /* ===== DRILL SHELL CSS END ===== */
 </style>
 </head>
@@ -187,7 +271,7 @@
 <header class="top">
   <div class="brand"><small id="course"></small><span class="bt"><b id="title"></b><small id="total"></small></span></div>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Skills"></nav>
-  <a class="notes" id="notes" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg><span id="notesTxt"></span></a>
+  <a class="notes" id="notes" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg><span class="nt">Jump back to the notes</span><small id="notesSec"></small></a>
 </header>
 
 <div class="app">
@@ -817,7 +901,7 @@ const DRILL = (() => {
       (won ? '<div class="won">' + won + '</div>' : '') +
       '<button type="button" class="btn primary" id="bAgain">' + (earned && played < PAGE.levels ? 'Level ' + (played + 1) + ' →' : '↻ Again') + '</button>' +
       (nx ? '<button type="button" class="btn" id="bNextTab">' + nx.name + ' →</button>' : '') +
-      (score < 7 ? '<a class="notes" style="justify-content:center" href="' + notesHref(linkOf()) + '" target="_blank" rel="noopener">📖 Notes §' + linkOf().sec + '</a>' : '');
+      (score < 7 ? '<a class="notes" style="justify-content:center" href="' + notesHref(linkOf()) + '" target="_blank" rel="noopener">📖 Jump back to the notes <small>§' + linkOf().sec + '</small></a>' : '');
     $('bAgain').onclick = () => setTab(tab.id);
     if (nx) $('bNextTab').onclick = () => setTab(nx.id);
     $('svg').innerHTML = ''; defs($('svg'));
@@ -873,8 +957,8 @@ const DRILL = (() => {
       : PAGE.tabs.reduce((a, t) => a + (save.best[t.id] || 0), 0) + '/' + (PAGE.tabs.length * ROUND);
   }
   function setNotes(t) {
-    const n = $('notes'); n.href = notesHref(t); $('notesTxt').textContent = '§' + t.sec;
-    n.title = 'Notes, Section ' + t.sec; n.setAttribute('aria-label', 'Open the notes at Section ' + t.sec);
+    const n = $('notes'); n.href = notesHref(t); $('notesSec').textContent = '§' + t.sec;
+    n.title = 'Notes, Section ' + t.sec; n.setAttribute('aria-label', 'Jump back to the notes, Section ' + t.sec);
   }
   // A tab with link(item) points the 📖 button at the current item's own notes.
   const linkOf = () => tab.link ? Object.assign({}, tab, tab.link(item)) : tab;
@@ -889,6 +973,8 @@ const DRILL = (() => {
     PAGE = P; load();
     if (RM) document.body.classList.add('nomo');
     if (P.sans) document.body.classList.add('sans');
+    // Course colour for the top bar (the site's editorial canvas); the picture stays dark.
+    document.body.dataset.course = /^Science/.test(P.course) ? 'science7' : /^Social/.test(P.course) ? 'social9' : 'math9';
     $('course').textContent = P.course; $('title').textContent = P.title;
     $('bCheck').addEventListener('click', check);
     $('bShow').addEventListener('click', show);
