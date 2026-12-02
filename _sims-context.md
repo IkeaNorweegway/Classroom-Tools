@@ -69,6 +69,8 @@ One page per topic, one narrow skill per tab, 10 items a round. Built from one s
 
 LE5 (word problems) has no tab on the Equations page. PAT-style word problems have their own page, the PAT Word Problems trainer (user request, 2026-10-29). The Word Problems trainer (user request, 2026-11-17) is the second page that keeps a short story on screen (rule 21): two or three short sentences, numbers in bold, and a level chip above. Every story ends with the question written out in full as a sentence (`ask`, bold, on its own line), so there is no short title above it (user request, 2026-11-17: "a definitive question in the written description, not as a title or a few key words").
 
+**Worksheet Creator (2026-12-02):** `math9-worksheet-creator-v1.html` loads every Math 9 trainer's `model-<p>.js` and `view-<p>.js` (and the word problems model and `wp.js`) inside a print stand-in for `DRILL` (`ws-drill.js`) and prints their items. Keep tab `q`, `prompt`, `slots`, `choices` and `answer` working without the shell, and keep `draw` drawing only through `A`. `build.sh` rebuilds it after any Math 9 trainer; run `sh scripts/drill/ws-build.sh` on its own after changing `wp.js`. Rules in `worksheets/_context.md`.
+
 ### Science 7 concept trainers (narrow format, 2026-10-29)
 
 One page per unit, 8 tabs each, same shell as Math 9 plus `scripts/drill/sci.js` (icon cards, arrows, the sort-into-bins picture). Almost every tab is tap choices (one try); three tabs type a number. Tabs carry the LO code (7-1-02). The 📖 link uses `PAGE.secText` for the "Section 2:" headings. Pictures are icon cards, labels and arrows (emoji icons up to Unicode 13), plus schematic cells, a flower, a lever, Earth's layers and plate maps.
