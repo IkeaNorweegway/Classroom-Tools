@@ -40,13 +40,13 @@ function animalCell(A, o) {
 
 /* 7-2-01 name the plant cell part */
 const T_CELL = {
-  id: 'cell', code: '7-2-01', name: 'Cell parts', sec: 1, q: 'The yellow part is the…', kind: 'choice', cols: 2,
+  id: 'cell', code: '7-2-01', name: 'Cell parts', sec: 1, q: it => it.job ? 'Which part: ' + it.job + '?' : 'The yellow part is the…', kind: 'choice', cols: 2,
   gen: MODEL.genCell, typeOf: it => it.a,
   choices: it => it.opts.map(k => ({ v: k, label: MODEL.CELL_NAME[k] })),
   check: MODEL.checkCell, answer: it => ({ v: it.a }),
   draw(A, it, V) {
     const fin = done(V);
-    plantCell(A, { cx: 320, cy: 190, w: 440, h: 300, hl: it.a, lay: it.lay, hcol: fin ? C.green : C.yellow });
+    plantCell(A, { cx: 320, cy: 190, w: 440, h: 300, hl: it.job && !fin ? null : it.a, lay: it.lay, hcol: fin ? C.green : C.yellow });
     if (fin) S.chip(A.svg, 320, 385, MODEL.CELL_NAME[it.a] + ': ' + MODEL.CELL_JOB[it.a], C.green, { cls: 'pop', fs: 18 });
   }
 };
@@ -115,7 +115,7 @@ const T_TUBE = {
     el('rect', { x: sx - 70, y: 102, width: 140, height: 236, rx: 12, fill: '#16241a', stroke: '#3e5c3a', 'stroke-width': 2 }, A.svg);
     A.tx(A.svg, sx - 84, 220, 'Stem', { 'font-size': 15, fill: C.muted, 'text-anchor': 'end' });
     [[it.left, sx - 32], [other, sx + 32]].forEach(([k, x]) => {
-      const T = TUBE[k], hot = k === asked, show = fin || (it.form === 'cargo' && hot);
+      const T = TUBE[k], hot = k === asked && (fin || !it.bare), show = fin || (it.form === 'cargo' && hot);
       el('rect', { x: x - 15, y: 108, width: 30, height: 224, rx: 13, fill: '#0e1620', stroke: hot ? (fin ? C.green : C.yellow) : fin ? T.col : C.edge, 'stroke-width': hot ? 4 : 2.5 }, A.svg);
       if (show) [0, 1, 2].forEach(j => S.emo(A.svg, x, 140 + j * 76, T.icon, 22, { class: fin ? 'fade' : null }));
       if (show) S.arrow(A.svg, x, T.dir < 0 ? 312 : 126, x, T.dir < 0 ? 122 : 316, fin ? T.col : C.yellow, fin ? (k === 'xylem' ? 'L' : 'G') : 'Y', { 'stroke-width': 3, opacity: .7 });
@@ -135,12 +135,14 @@ const T_TUBE = {
 const PH_BOX = { light: ['☀️', 'Light', 'from the Sun', 95, 80], water: ['💧', 'Water', 'from the soil', 95, 210], co2: ['☁️', 'Carbon dioxide', 'from the air', 95, 340],
   glucose: ['🍬', 'Glucose', 'food (sugar)', 545, 140], oxygen: ['💨', 'Oxygen', 'into the air', 545, 280] };
 const T_PHOTO = {
-  id: 'photo', code: '7-2-03', name: 'Photosynthesis', sec: 3, q: 'What goes in the yellow box?', kind: 'choice', cols: 2,
+  id: 'photo', code: '7-2-03', name: 'Photosynthesis', sec: 3, q: it => it.clue ? 'Which part of photosynthesis?' : 'What goes in the yellow box?', kind: 'choice', cols: 2,
+  prompt: it => it.clue || '',
   gen: MODEL.genPhoto, typeOf: it => it.a,
   choices: it => it.opts.map(k => ({ v: k, label: MODEL.PHOTO_NAME[k] })),
   check: MODEL.checkPhoto, answer: it => ({ v: it.a }),
   draw(A, it, V) {
     const fin = done(V);
+    if (it.clue && !fin) { S.card(A.svg, { x: 320, y: 200, w: 380, h: 170, icon: '🍃', label: it.clue, fs: 21, n: 30, size: 46, col: C.yellow, sw: 3, lb: 40 }); return; }
     S.card(A.svg, { x: 320, y: 210, w: 150, h: 130, icon: '🍃', label: 'Leaf (chloroplasts)', fs: 15, n: 12, size: 46, col: C.green });
     Object.keys(PH_BOX).forEach(k => {
       const [icon, name, from, x, y] = PH_BOX[k], blank = k === it.a, out = x > 320;
@@ -172,31 +174,31 @@ function flower(A, hl, hc) {
   return g;
 }
 const T_FLOWER = {
-  id: 'flower', code: '7-2-04', name: 'Flower', sec: 4, q: 'The yellow part is the…', kind: 'choice', cols: 2,
+  id: 'flower', code: '7-2-04', name: 'Flower', sec: 4, q: it => it.job ? 'Which part ' + it.job + '?' : 'The yellow part is the…', kind: 'choice', cols: 2,
   gen: MODEL.genFlower, typeOf: it => it.a,
   choices: it => it.opts.map(k => ({ v: k, label: MODEL.FLOWER_NAME[k] })),
   check: MODEL.checkFlower, answer: it => ({ v: it.a }),
   draw(A, it, V) {
     const fin = done(V);
-    flower(A, it.a, fin ? C.green : C.yellow);
+    flower(A, it.job && !fin ? null : it.a, fin ? C.green : C.yellow);
     if (fin) S.chip(A.svg, 320, 40, MODEL.FLOWER_NAME[it.a] + ': ' + MODEL.FLOWER_JOB[it.a], C.green, { cls: 'pop', fs: 18 });
   }
 };
 
 /* 7-2-04 sexual or asexual */
 const T_REPRO = S.classTab({
-  id: 'repro', code: '7-2-04', name: 'Sexual?', sec: 4, q: 'Sexual or asexual?', bank: MODEL.REPRO, cues: MODEL.REPRO_CUE,
+  id: 'repro', code: '7-2-04', name: 'Sexual?', sec: 4, q: 'Sexual or asexual?', bank: MODEL.REPRO, bankAt: MODEL.reproAt, cues: MODEL.REPRO_CUE,
   cats: [{ v: 'sex', label: 'Sexual', means: 'pollen + egg → seed; two parents' }, { v: 'asex', label: 'Asexual', means: 'a plant part grows; one parent' }]
 });
 
 /* 7-2-05 selective breeding or GMO */
 const T_BIOTECH = S.classTab({
-  id: 'biotech', code: '7-2-05', name: 'Biotech', sec: 6, q: 'Which kind of biotechnology?', bank: MODEL.BIOTECH, cues: MODEL.BIOTECH_CUE,
+  id: 'biotech', code: '7-2-05', name: 'Biotech', sec: 6, q: 'Which kind of biotechnology?', bank: MODEL.BIOTECH, bankAt: MODEL.biotechAt, cues: MODEL.BIOTECH_CUE,
   cats: [{ v: 'breed', label: 'Selective breeding', means: 'choose parents over many generations' }, { v: 'gmo', label: 'Genetically modified', means: 'genes changed directly in a lab' }]
 });
 
 const PAGE = {
-  key: 'sci7-plants-food-fibre-trainer-v1', course: 'Science 7 · Plants for Food and Fibre', title: 'Plants Trainer',
+  key: 'sci7-plants-food-fibre-trainer-v1', course: 'Science 7 · Plants for Food and Fibre', title: 'Plants Trainer', levels: 3,
   notes: 'sci7-plants-food-fibre-notes-v1.html', secText: t => 'Section ' + t.sec + ':', sans: true,
   tabs: [T_CELL, T_KIND, T_JOB, T_TUBE, T_PHOTO, T_FLOWER, T_REPRO, T_BIOTECH]
 };

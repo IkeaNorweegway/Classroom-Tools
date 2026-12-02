@@ -840,12 +840,12 @@ const S = (() => {
   const sortGen = bank => { const a = Q.pick([...new Set(bank.map(b => b.a))]); return Object.assign({}, Q.pick(bank.filter(b => b.a === a))); };
   const sortCheck = (it, r, cues) => r.v === it.a ? { ok: true } : { code: 'is-' + it.a, cue: it.cue || (cues && cues[it.a]) || 'Not quite' };
 
-  // A tap-to-sort tab. o: {id, code, name, sec, q, cats, bank, cues, cols, pic} — the bank and cues come from MODEL.
+  // A tap-to-sort tab. o: {id, code, name, sec, q, cats, bank, bankAt, cues, cols, pic} — the bank and cues come from MODEL.
   function classTab(o) {
     return {
       id: o.id, code: o.code, name: o.name, sec: o.sec, q: o.q, kind: 'choice', cols: o.cols,
       typeOf: it => it.t,  // a missed item comes back more often
-      gen: () => sortGen(o.bank),
+      gen: (n, lv) => sortGen(o.bankAt ? o.bankAt(lv) : o.bank),   // o.bankAt(level): a levelled page's bank for that level
       choices: () => o.cats.map(c => ({ v: c.v, label: c.label })),
       check: (it, r) => sortCheck(it, r, o.cues), answer: it => ({ v: it.a }),
       draw(A, it, V) { sorter(A, it, V, o.cats, o.pic); }

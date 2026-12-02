@@ -16,6 +16,17 @@
      7-2-04 Flower          name the yellow part (petal, sepal, stamen, anther, pistil, stigma, ovary)
      7-2-04 Sexual?         sexual (pollen, seeds) or asexual (runners, tubers, bulbs, cuttings, root shoots)
      7-2-05 Biotech         selective breeding or genetic modification
+   Three levels per tab: Level 1 clear cases, Level 2 the items as first built, Level 3 traps:
+     Cell parts      L1 three choices, the easy-to-see parts; L3 the job is given, nothing lit up, all five offered
+     Plant/animal    L1 plant cells always show chloroplasts; L3 plant cells never do (onion skin): the wall and vacuole decide
+     Jobs            L1 four clear jobs; L3 the part we eat (potato is a stem tuber, as in the notes; broccoli is flower buds)
+     Xylem/phloem    L1 tube to what it carries; L3 harder cargo (sugar up to buds or into fruit, dye to a petal), nothing
+                     lit up or moving until the answer
+     Photosynthesis  L1 no soil offered; L3 a clue names the part ("Roots take this in"), soil offered on the input side
+     Flower          L1 the four big parts; L3 the job is given, nothing lit up
+     Sexual?         L1 clear cases; L3 a "seed" potato, grafting, plantlets, hybrid seed (no self-pollination: the notes
+                     define sexual reproduction as two parents)
+     Biotech         L1 clear cases; L3 scientists and labs that only cross and choose, single-gene edits
    Model and limits: schematic cells and flower, not to scale. Phloem carries sugar from the leaves to the rest of the
    plant; the picture shows it moving down to the roots, the notes' simplification.
    Named mistakes: food from the soil, roots taking in food, wall vs membrane, onion cells called animal cells, a part
@@ -242,6 +253,8 @@ const Q = (() => {
 const MODEL = (() => {
   const { rnd, pick, chance, shuffle } = Q;
   // Four choices from a fixed list: the answer plus three others, kept in list order.
+  const lv2 = lv => lv === 1 || lv === 3 ? lv : 2;
+  const only = (bank, names) => bank.filter(b => names.indexOf(b.t) >= 0);
   const four = (all, ans, not) => { const others = shuffle(all.filter(x => x !== ans && !(not || []).includes(x))).slice(0, 3); return all.filter(x => x === ans || others.includes(x)); };
 
   /* 7-2-01 plant cell parts (the five in the notes) */
@@ -249,11 +262,18 @@ const MODEL = (() => {
   const CELL_NAME = { wall: 'Cell wall', membrane: 'Cell membrane', vacuole: 'Vacuole', chloro: 'Chloroplast', nucleus: 'Nucleus' };
   const CELL_JOB = { wall: 'support and shape', membrane: 'controls what moves in and out', vacuole: 'stores water, keeps the cell firm', chloro: 'photosynthesis happens here', nucleus: 'control centre, holds DNA' };
   const CELL_CUE = { wall: 'Stiff outer layer: cell wall', membrane: 'Thin layer inside the wall: membrane', vacuole: 'Big water store: vacuole', chloro: 'Green ovals: chloroplasts', nucleus: 'Control centre: nucleus' };
-  function genCell() { const a = pick(CELL); return { a, opts: four(CELL, a), lay: rnd(0, 2) }; }
+  // L1 three choices, the easy-to-see parts; L3 the job is given, nothing is lit up until the answer, all five offered
+  function genCell(n, lv) {
+    lv = lv2(lv);
+    if (lv === 1) { const a = pick(['wall', 'chloro', 'nucleus', 'vacuole']), o = shuffle(CELL.filter(x => x !== a)).slice(0, 2); return { a, opts: CELL.filter(x => x === a || o.includes(x)), lay: rnd(0, 2) }; }
+    if (lv === 3) { const a = pick(CELL); return { a, opts: CELL.slice(), lay: rnd(0, 2), job: CELL_JOB[a] }; }
+    const a = pick(CELL); return { a, opts: four(CELL, a), lay: rnd(0, 2) };
+  }
   const checkCell = (it, r) => r.v === it.a ? { ok: true } : { code: 'is-' + it.a, cue: CELL_CUE[it.a] };
 
   /* 7-2-01 plant or animal cell. Onion skin cells are plant cells with no chloroplasts. */
-  function genKind() { const a = chance(.5) ? 'plant' : 'animal'; return { a, onion: a === 'plant' && chance(.35), seed: rnd(1, 9999) }; }
+  // L1 plant cells always show chloroplasts; L3 plant cells never do (onion skin), so the wall and vacuole decide
+  function genKind(n, lv) { lv = lv2(lv); const a = chance(.5) ? 'plant' : 'animal'; return { a, onion: a === 'plant' && (lv === 3 || (lv === 2 && chance(.35))), seed: rnd(1, 9999) }; }
   const checkKind = (it, r) => r.v === it.a ? { ok: true } : it.a === 'plant' ? { code: 'plant', cue: it.onion ? 'Cell wall, big vacuole: still plant' : 'Cell wall and chloroplasts: plant' } : { code: 'animal', cue: 'No cell wall: animal cell' };
 
   /* 7-2-02 which part does this job (root and shoot systems) */
@@ -265,9 +285,20 @@ const MODEL = (() => {
     ['Makes seeds', 'flower'], ['Attracts pollinators', 'flower'], ['Makes pollen', 'flower']
   ].map(([t, a]) => ({ t, a }));
   const JOB_CUE = { root: 'Roots absorb, anchor, store', stem: 'Stems support and carry', leaf: 'Leaves make the food', flower: 'Flowers are for reproduction' };
-  function genJob() { return Object.assign({}, pick(JOBS)); }
+  // L3: the part we eat (a potato is a stem tuber, as in the notes; broccoli is flower buds) and other jobs, each with a cue
+  const JOBS3 = [
+    ['Carrot: the part we eat', 'root', 'A carrot stores food in its root'], ['Beet: the part we eat', 'root', 'A beet is a swollen root'],
+    ['Potato: the part we eat', 'stem', 'A potato is a stem tuber, not a root'], ['Asparagus: the part we eat', 'stem', 'Asparagus spears are young stems'],
+    ['Lettuce: the part we eat', 'leaf', 'We eat lettuce leaves'], ['Spinach: the part we eat', 'leaf', 'We eat spinach leaves'],
+    ['Broccoli: the part we eat', 'flower', 'Broccoli heads are flower buds'], ['Cauliflower: the part we eat', 'flower', 'Cauliflower is a mass of flower buds'],
+    ['Has root hairs that take in water', 'root', 'Root hairs grow on roots'], ['Becomes the fruit after pollination', 'flower', 'The ovary in the flower becomes the fruit'],
+    ['Full of chloroplasts', 'leaf', 'Leaf cells hold the most chloroplasts']
+  ].map(([t, a, cue]) => ({ t, a, cue }));
+  const EASYJOB = ['Absorbs water and minerals', 'Holds the leaves up to the light', "Makes the plant's food", 'Makes seeds'];
+  function genJob(n, lv) { lv = lv2(lv); return Object.assign({}, pick(lv === 1 ? only(JOBS, EASYJOB) : lv === 3 ? JOBS3 : JOBS)); }
   function checkJob(it, r) {
     if (r.v === it.a) return { ok: true };
+    if (it.cue) return { code: 'is-' + it.a, cue: it.cue };
     if (it.a === 'leaf' && r.v === 'root' && /food/.test(it.t)) return { code: 'root-food', cue: 'Roots take water, not food' };
     return { code: 'is-' + it.a, cue: JOB_CUE[it.a] };
   }
@@ -277,8 +308,18 @@ const MODEL = (() => {
     ['Water and minerals moving up from the roots', 'xylem'], ['Red dye climbing a celery stalk', 'xylem'], ['Water reaching the leaves', 'xylem'],
     ['Sugar moving out of the leaves', 'phloem'], ['Maple sap carrying sugar', 'phloem'], ['Food from the leaves going to the roots', 'phloem']
   ].map(([t, a]) => ({ t, a }));
-  function genTube() {
+  // L3 sugar going up or into fruit and roots (phloem goes wherever sugar is needed, as the notes say) and water to flowers
+  const CARGO3 = [
+    ['Sugar reaching a growing apple', 'phloem', 'Sugar from the leaves: phloem'], ['Sugar stored in a carrot root', 'phloem', 'Sugar from the leaves: phloem'],
+    ['Food moving up to new buds in spring', 'phloem', 'Phloem takes sugar wherever it is needed, even up'],
+    ['Minerals reaching a new leaf', 'xylem', 'Minerals travel with the water: xylem'], ['Water reaching a flower petal', 'xylem', 'Water up from the roots: xylem'],
+    ['Blue dye in the water colouring a white carnation', 'xylem', 'The dye is in the water: xylem']
+  ].map(([t, a, cue]) => ({ t, a, cue }));
+  function genTube(n, lv) {
+    lv = lv2(lv);
     const left = chance(.5) ? 'xylem' : 'phloem';
+    if (lv === 3) return Object.assign({ form: 'cargo', left, bare: true }, pick(CARGO3));   // bare: nothing lit or moving until the answer
+    if (lv === 1) { const tube = chance(.5) ? 'xylem' : 'phloem'; return { form: 'tube', tube, left, a: tube === 'xylem' ? 'water' : 'sugar', easy: true }; }
     if (chance(.6)) return Object.assign({ form: 'cargo', left }, pick(CARGO));
     const tube = chance(.5) ? 'xylem' : 'phloem';
     return { form: 'tube', tube, left, a: tube === 'xylem' ? 'water' : 'sugar' };
@@ -286,6 +327,7 @@ const MODEL = (() => {
   function checkTube(it, r) {
     if (r.v === it.a) return { ok: true };
     if (r.v === 'soil') return { code: 'soil-food', cue: 'Plants make food; soil gives water' };
+    if (it.cue) return { code: it.a, cue: it.cue };
     const isX = it.form === 'cargo' ? it.a === 'xylem' : it.tube === 'xylem';
     return { code: isX ? 'xylem' : 'phloem', cue: isX ? 'Xylem: water up from roots' : 'Phloem: sugar from the leaves' };
   }
@@ -294,7 +336,16 @@ const MODEL = (() => {
   const PHOTO = ['light', 'water', 'co2', 'glucose', 'oxygen', 'soil'];
   const PHOTO_NAME = { light: 'Light', water: 'Water', co2: 'Carbon dioxide', glucose: 'Glucose', oxygen: 'Oxygen', soil: 'Soil' };
   const PHOTO_CUE = { light: 'Light is the energy in', water: 'Water comes up from the soil', co2: 'Carbon dioxide comes from the air', glucose: 'Glucose is the food made', oxygen: 'Oxygen goes out into the air' };
-  function genPhoto() {
+  // L1 no soil offered; L3 a clue names the part, and soil is offered on the input side
+  const CLUES = {
+    light: ['The energy that drives it', 'What a plant in a dark cupboard is missing'], water: ['Roots take this in', 'It comes up the xylem'],
+    co2: ['Leaves take this gas from the air', 'Animals breathe it out; plants use it'], glucose: ['The sugar the plant makes', 'The phloem carries it'],
+    oxygen: ['Bubbles from a pond plant in sunlight', 'The gas plants give off']
+  };
+  function genPhoto(n, lv) {
+    lv = lv2(lv);
+    if (lv === 1) { const a = pick(['light', 'water', 'co2', 'glucose', 'oxygen']); return { a, opts: four(PHOTO.filter(x => x !== 'soil'), a) }; }
+    if (lv === 3) { const a = pick(['light', 'water', 'co2', 'glucose', 'oxygen']), inSide = ['light', 'water', 'co2'].includes(a), others = shuffle(PHOTO.filter(y => y !== a && y !== 'soil')).slice(0, inSide ? 2 : 3); return { a, opts: PHOTO.filter(x => x === a || others.includes(x) || (inSide && x === 'soil')), clue: pick(CLUES[a]) }; }
     const a = pick(['light', 'water', 'co2', 'glucose', 'oxygen']), inSide = ['light', 'water', 'co2'].includes(a);
     // 'Soil' is offered often on the input side: the "food from soil" idea.
     const others = shuffle(PHOTO.filter(y => y !== a && y !== 'soil')).slice(0, 2);
@@ -312,7 +363,12 @@ const MODEL = (() => {
   const FLOWER_NAME = { petal: 'Petal', sepal: 'Sepal', stamen: 'Stamen', anther: 'Anther', pistil: 'Pistil', stigma: 'Stigma', ovary: 'Ovary' };
   const FLOWER_JOB = { petal: 'attracts pollinators', sepal: 'protects the bud', stamen: 'makes pollen', anther: 'makes the pollen', pistil: 'receives pollen, holds the ovules', stigma: 'catches pollen', ovary: 'holds ovules; becomes the fruit' };
   const CLASH = { stamen: ['anther'], anther: ['stamen'], pistil: ['stigma', 'ovary'], stigma: ['pistil'], ovary: ['pistil'] };
-  function genFlower() { const a = pick(FLOWER); return { a, opts: four(FLOWER, a, CLASH[a]) }; }
+  // L1 the four big parts; L3 the job is given and nothing is lit up until the answer
+  function genFlower(n, lv) {
+    lv = lv2(lv);
+    if (lv === 1) { const BIG = ['petal', 'sepal', 'stamen', 'pistil'], a = pick(BIG); return { a, opts: BIG.slice() }; }
+    const a = pick(FLOWER); return { a, opts: four(FLOWER, a, CLASH[a]), job: lv === 3 ? FLOWER_JOB[a] : undefined };
+  }
   const checkFlower = (it, r) => r.v === it.a ? { ok: true } : { code: 'is-' + it.a, cue: FLOWER_NAME[it.a] + ': ' + FLOWER_JOB[it.a] };
 
   /* 7-2-04 sexual or asexual */
@@ -324,6 +380,16 @@ const MODEL = (() => {
     ['A willow cutting grows roots', '🌿'], ['A garlic clove grows a new plant', '🧄'], ['Aspen roots send up new trees', '🌳']
   ].map(([t, i]) => ({ t, i, a: 'asex', why: 'One parent: identical offspring' })));
   const REPRO_CUE = { sex: 'Pollen and seeds: sexual', asex: 'One parent, a clone: asexual' };
+  // L3: a "seed" potato and grafting are asexual; hybrid seed is sexual. Each with its own cue.
+  const REPRO3 = [
+    ['Hybrid canola seed from two parent lines', '🌼', 'sex', 'Two parents, a seed: sexual'], ['Pine pollen blows onto a cone', '🌲', 'sex', 'Pollen joins an egg: sexual'],
+    ['A pea pod fills with seeds after pollination', '🫛', 'sex', 'Seeds from pollination: sexual'], ['A sunflower head ripens into seeds', '🌻', 'sex', 'Seeds from pollination: sexual']
+  ].map(([t, i, a, cue]) => ({ t, i, a, cue, why: 'Two parents: offspring differ' })).concat([
+    ['A seed potato piece is planted', '🥔', 'asex', 'A “seed” potato is a piece of tuber: asexual'], ['An apple branch is grafted onto another tree', '🍏', 'asex', 'A piece of one plant grows on: asexual'],
+    ['A spider plant grows baby plantlets', '🪴', 'asex', 'Plantlets are clones: asexual'], ['A raspberry cane tip roots in the soil', '🍇', 'asex', 'A stem tip roots: asexual'],
+    ['A geranium cutting roots in water', '🌺', 'asex', 'A cutting is a clone: asexual']
+  ].map(([t, i, a, cue]) => ({ t, i, a, cue, why: 'One parent: identical offspring' })));
+  const reproAt = lv => (lv = lv2(lv)) === 1 ? only(REPRO, ['A bee carries pollen to another flower', 'Apple seeds grow into new trees', 'Canola seeds form after pollination', 'Strawberry runners root nearby', 'A potato tuber sprouts', 'A willow cutting grows roots']) : lv === 3 ? REPRO3 : REPRO;
 
   /* 7-2-05 selective breeding or genetic modification */
   const BIOTECH = [
@@ -335,8 +401,19 @@ const MODEL = (() => {
     ['A bacteria gene makes corn resist insects', '🌽'], ["A gene is switched off so apples don't brown", '🍎']
   ].map(([t, i]) => ({ t, i, a: 'gmo', why: 'A gene changed directly' })));
   const BIOTECH_CUE = { breed: 'Choosing parents: selective breeding', gmo: 'Genes changed directly: GMO' };
+  // L3: scientists and labs can do selective breeding too; the question is whether a gene was changed directly
+  const BIOTECH3 = [
+    ['Scientists hand-pollinate peas and keep the best plants', '🫛', 'breed', 'Crossing and choosing, even by scientists: breeding'],
+    ['A lab grows thousands of wheat lines and crosses the best', '🌾', 'breed', 'Crossing the best, no gene changed: breeding'],
+    ['Canola was bred from rapeseed by crossing and choosing', '🌼', 'breed', 'Crossing and choosing over generations: breeding'],
+    ['Ranchers choose the calmest cows to raise calves', '🐄', 'breed', 'Choosing parents: selective breeding']
+  ].map(([t, i, a, cue]) => ({ t, i, a, cue, why: 'Choosing parents, many generations' })).concat([
+    ['A gene from a soil bacterium is added to cotton', '🧬', 'gmo', 'A gene added directly: GMO'], ['Gene editing stops mushrooms going brown', '🍄', 'gmo', 'A gene changed directly: GMO'],
+    ['Golden rice is given genes to make vitamin A', '🍚', 'gmo', 'Genes added directly: GMO'], ['One gene is switched off in a potato in one step', '🥔', 'gmo', 'One gene changed directly: GMO']
+  ].map(([t, i, a, cue]) => ({ t, i, a, cue, why: 'A gene changed directly' })));
+  const biotechAt = lv => (lv = lv2(lv)) === 1 ? only(BIOTECH, ['Farmers save seeds from their best wheat each year', 'Wild mustard bred into broccoli', 'Scientists add a gene so canola resists a weed killer', 'A lab adds a drought gene to wheat']) : lv === 3 ? BIOTECH3 : BIOTECH;
 
-  return { CELL, CELL_NAME, CELL_JOB, genCell, checkCell, genKind, checkKind, PARTS, JOBS, genJob, checkJob, CARGO, genTube, checkTube,
+  return { JOBS3, CARGO3, CLUES, REPRO3, BIOTECH3, reproAt, biotechAt, CELL, CELL_NAME, CELL_JOB, genCell, checkCell, genKind, checkKind, PARTS, JOBS, genJob, checkJob, CARGO, genTube, checkTube,
     PHOTO, PHOTO_NAME, genPhoto, checkPhoto, FLOWER, FLOWER_NAME, FLOWER_JOB, CLASH, genFlower, checkFlower, REPRO, REPRO_CUE, BIOTECH, BIOTECH_CUE };
 })();
 /* ===================== MODEL END ===================== */
@@ -859,12 +936,12 @@ const S = (() => {
   const sortGen = bank => { const a = Q.pick([...new Set(bank.map(b => b.a))]); return Object.assign({}, Q.pick(bank.filter(b => b.a === a))); };
   const sortCheck = (it, r, cues) => r.v === it.a ? { ok: true } : { code: 'is-' + it.a, cue: it.cue || (cues && cues[it.a]) || 'Not quite' };
 
-  // A tap-to-sort tab. o: {id, code, name, sec, q, cats, bank, cues, cols, pic} — the bank and cues come from MODEL.
+  // A tap-to-sort tab. o: {id, code, name, sec, q, cats, bank, bankAt, cues, cols, pic} — the bank and cues come from MODEL.
   function classTab(o) {
     return {
       id: o.id, code: o.code, name: o.name, sec: o.sec, q: o.q, kind: 'choice', cols: o.cols,
       typeOf: it => it.t,  // a missed item comes back more often
-      gen: () => sortGen(o.bank),
+      gen: (n, lv) => sortGen(o.bankAt ? o.bankAt(lv) : o.bank),   // o.bankAt(level): a levelled page's bank for that level
       choices: () => o.cats.map(c => ({ v: c.v, label: c.label })),
       check: (it, r) => sortCheck(it, r, o.cues), answer: it => ({ v: it.a }),
       draw(A, it, V) { sorter(A, it, V, o.cats, o.pic); }
@@ -916,13 +993,13 @@ function animalCell(A, o) {
 
 /* 7-2-01 name the plant cell part */
 const T_CELL = {
-  id: 'cell', code: '7-2-01', name: 'Cell parts', sec: 1, q: 'The yellow part is the…', kind: 'choice', cols: 2,
+  id: 'cell', code: '7-2-01', name: 'Cell parts', sec: 1, q: it => it.job ? 'Which part: ' + it.job + '?' : 'The yellow part is the…', kind: 'choice', cols: 2,
   gen: MODEL.genCell, typeOf: it => it.a,
   choices: it => it.opts.map(k => ({ v: k, label: MODEL.CELL_NAME[k] })),
   check: MODEL.checkCell, answer: it => ({ v: it.a }),
   draw(A, it, V) {
     const fin = done(V);
-    plantCell(A, { cx: 320, cy: 190, w: 440, h: 300, hl: it.a, lay: it.lay, hcol: fin ? C.green : C.yellow });
+    plantCell(A, { cx: 320, cy: 190, w: 440, h: 300, hl: it.job && !fin ? null : it.a, lay: it.lay, hcol: fin ? C.green : C.yellow });
     if (fin) S.chip(A.svg, 320, 385, MODEL.CELL_NAME[it.a] + ': ' + MODEL.CELL_JOB[it.a], C.green, { cls: 'pop', fs: 18 });
   }
 };
@@ -991,7 +1068,7 @@ const T_TUBE = {
     el('rect', { x: sx - 70, y: 102, width: 140, height: 236, rx: 12, fill: '#16241a', stroke: '#3e5c3a', 'stroke-width': 2 }, A.svg);
     A.tx(A.svg, sx - 84, 220, 'Stem', { 'font-size': 15, fill: C.muted, 'text-anchor': 'end' });
     [[it.left, sx - 32], [other, sx + 32]].forEach(([k, x]) => {
-      const T = TUBE[k], hot = k === asked, show = fin || (it.form === 'cargo' && hot);
+      const T = TUBE[k], hot = k === asked && (fin || !it.bare), show = fin || (it.form === 'cargo' && hot);
       el('rect', { x: x - 15, y: 108, width: 30, height: 224, rx: 13, fill: '#0e1620', stroke: hot ? (fin ? C.green : C.yellow) : fin ? T.col : C.edge, 'stroke-width': hot ? 4 : 2.5 }, A.svg);
       if (show) [0, 1, 2].forEach(j => S.emo(A.svg, x, 140 + j * 76, T.icon, 22, { class: fin ? 'fade' : null }));
       if (show) S.arrow(A.svg, x, T.dir < 0 ? 312 : 126, x, T.dir < 0 ? 122 : 316, fin ? T.col : C.yellow, fin ? (k === 'xylem' ? 'L' : 'G') : 'Y', { 'stroke-width': 3, opacity: .7 });
@@ -1011,12 +1088,14 @@ const T_TUBE = {
 const PH_BOX = { light: ['☀️', 'Light', 'from the Sun', 95, 80], water: ['💧', 'Water', 'from the soil', 95, 210], co2: ['☁️', 'Carbon dioxide', 'from the air', 95, 340],
   glucose: ['🍬', 'Glucose', 'food (sugar)', 545, 140], oxygen: ['💨', 'Oxygen', 'into the air', 545, 280] };
 const T_PHOTO = {
-  id: 'photo', code: '7-2-03', name: 'Photosynthesis', sec: 3, q: 'What goes in the yellow box?', kind: 'choice', cols: 2,
+  id: 'photo', code: '7-2-03', name: 'Photosynthesis', sec: 3, q: it => it.clue ? 'Which part of photosynthesis?' : 'What goes in the yellow box?', kind: 'choice', cols: 2,
+  prompt: it => it.clue || '',
   gen: MODEL.genPhoto, typeOf: it => it.a,
   choices: it => it.opts.map(k => ({ v: k, label: MODEL.PHOTO_NAME[k] })),
   check: MODEL.checkPhoto, answer: it => ({ v: it.a }),
   draw(A, it, V) {
     const fin = done(V);
+    if (it.clue && !fin) { S.card(A.svg, { x: 320, y: 200, w: 380, h: 170, icon: '🍃', label: it.clue, fs: 21, n: 30, size: 46, col: C.yellow, sw: 3, lb: 40 }); return; }
     S.card(A.svg, { x: 320, y: 210, w: 150, h: 130, icon: '🍃', label: 'Leaf (chloroplasts)', fs: 15, n: 12, size: 46, col: C.green });
     Object.keys(PH_BOX).forEach(k => {
       const [icon, name, from, x, y] = PH_BOX[k], blank = k === it.a, out = x > 320;
@@ -1048,31 +1127,31 @@ function flower(A, hl, hc) {
   return g;
 }
 const T_FLOWER = {
-  id: 'flower', code: '7-2-04', name: 'Flower', sec: 4, q: 'The yellow part is the…', kind: 'choice', cols: 2,
+  id: 'flower', code: '7-2-04', name: 'Flower', sec: 4, q: it => it.job ? 'Which part ' + it.job + '?' : 'The yellow part is the…', kind: 'choice', cols: 2,
   gen: MODEL.genFlower, typeOf: it => it.a,
   choices: it => it.opts.map(k => ({ v: k, label: MODEL.FLOWER_NAME[k] })),
   check: MODEL.checkFlower, answer: it => ({ v: it.a }),
   draw(A, it, V) {
     const fin = done(V);
-    flower(A, it.a, fin ? C.green : C.yellow);
+    flower(A, it.job && !fin ? null : it.a, fin ? C.green : C.yellow);
     if (fin) S.chip(A.svg, 320, 40, MODEL.FLOWER_NAME[it.a] + ': ' + MODEL.FLOWER_JOB[it.a], C.green, { cls: 'pop', fs: 18 });
   }
 };
 
 /* 7-2-04 sexual or asexual */
 const T_REPRO = S.classTab({
-  id: 'repro', code: '7-2-04', name: 'Sexual?', sec: 4, q: 'Sexual or asexual?', bank: MODEL.REPRO, cues: MODEL.REPRO_CUE,
+  id: 'repro', code: '7-2-04', name: 'Sexual?', sec: 4, q: 'Sexual or asexual?', bank: MODEL.REPRO, bankAt: MODEL.reproAt, cues: MODEL.REPRO_CUE,
   cats: [{ v: 'sex', label: 'Sexual', means: 'pollen + egg → seed; two parents' }, { v: 'asex', label: 'Asexual', means: 'a plant part grows; one parent' }]
 });
 
 /* 7-2-05 selective breeding or GMO */
 const T_BIOTECH = S.classTab({
-  id: 'biotech', code: '7-2-05', name: 'Biotech', sec: 6, q: 'Which kind of biotechnology?', bank: MODEL.BIOTECH, cues: MODEL.BIOTECH_CUE,
+  id: 'biotech', code: '7-2-05', name: 'Biotech', sec: 6, q: 'Which kind of biotechnology?', bank: MODEL.BIOTECH, bankAt: MODEL.biotechAt, cues: MODEL.BIOTECH_CUE,
   cats: [{ v: 'breed', label: 'Selective breeding', means: 'choose parents over many generations' }, { v: 'gmo', label: 'Genetically modified', means: 'genes changed directly in a lab' }]
 });
 
 const PAGE = {
-  key: 'sci7-plants-food-fibre-trainer-v1', course: 'Science 7 · Plants for Food and Fibre', title: 'Plants Trainer',
+  key: 'sci7-plants-food-fibre-trainer-v1', course: 'Science 7 · Plants for Food and Fibre', title: 'Plants Trainer', levels: 3,
   notes: 'sci7-plants-food-fibre-notes-v1.html', secText: t => 'Section ' + t.sec + ':', sans: true,
   tabs: [T_CELL, T_KIND, T_JOB, T_TUBE, T_PHOTO, T_FLOWER, T_REPRO, T_BIOTECH]
 };
