@@ -64,8 +64,9 @@ const T_MORE = {
       tag(A, x - 108, 52, nm);
       reading(A, x, 228, c.t);
       if (!fin) return;
-      particles(A, x, 320, c.big ? 24 : 6, { gap: c.big ? 22 : 24, r: 6, wiggle: c.t >= 60, cls: 'fade', col: c.t >= 60 ? C.red : C.blue });
-      A.tx(A.svg, x, 395, (c.big ? 'many' : 'few') + ' particles · ' + (c.t >= 60 ? 'fast' : 'slower'), { 'font-size': 14, fill: C.muted, class: 'fade' });
+      const o = nm === 'A' ? it.B : it.A, amt = c.r === o.r ? 'same amount' : c.r > o.r ? 'more particles' : 'fewer particles';
+      particles(A, x, 334, [6, 14, 20, 24][c.r], { gap: c.big ? 22 : 24, r: 6, wiggle: c.t >= 60, cls: 'fade', col: c.t >= 60 ? C.red : C.blue });
+      A.tx(A.svg, x, 402, amt + ' · ' + (c.t >= 60 ? 'fast' : 'slower'), { 'font-size': 14, fill: C.muted, class: 'fade' });
     });
     if (fin) A.tx(A.svg, 320, 262, it.ask === 'temp' ? 'temperature = average particle speed' : 'thermal energy = all the particles', { 'font-size': 15, fill: C.gold, class: 'fade' });
   }
@@ -94,7 +95,8 @@ const T_PART = {
   id: 'particles', code: '7-3-02', name: 'Particles', sec: 3, q: it => it.form === 'scen' ? 'Expands or contracts?' : 'Its particles…', kind: 'choice',
   gen: MODEL.genPart, typeOf: it => it.form + ':' + it.a,
   choices: it => it.form === 'scen' ? [{ v: 'exp', label: 'Expands' }, { v: 'con', label: 'Contracts' }]
-    : [{ v: 'apart', label: 'Move faster, spread apart' }, { v: 'closer', label: 'Slow down, move closer' }, { v: it.hot ? 'bigger' : 'smaller', label: it.hot ? 'Get bigger' : 'Get smaller' }],
+    : [{ v: 'apart', label: 'Move faster, spread apart' }, { v: 'closer', label: 'Slow down, move closer' }, { v: it.hot ? 'bigger' : 'smaller', label: it.hot ? 'Get bigger' : 'Get smaller' }]
+      .concat(it.four ? [{ v: it.hot ? 'more' : 'fewer', label: it.hot ? 'More particles form' : 'Some particles disappear' }] : []),
   check: MODEL.checkPart, answer: it => ({ v: it.a }),
   draw(A, it, V) {
     const fin = done(V), hot = it.hot;
@@ -113,31 +115,33 @@ const T_PART = {
 
 /* 7-3-03 conduction, convection, radiation */
 const T_MODE = S.classTab({
-  id: 'mode', code: '7-3-03', name: 'Transfer', sec: 4, q: 'How does the heat move?', bank: MODEL.MODE, cues: MODEL.MODE_CUE,
+  id: 'mode', code: '7-3-03', name: 'Transfer', sec: 4, q: 'How does the heat move?', bank: MODEL.MODE, bankAt: MODEL.modeAt, cues: MODEL.MODE_CUE,
   cats: [{ v: 'cond', label: 'Conduction', means: 'direct contact, particle to particle' }, { v: 'conv', label: 'Convection', means: 'a moving liquid or gas' },
     { v: 'rad', label: 'Radiation', means: 'waves; no matter needed' }]
 });
 
 /* 7-3-03 conductors, insulators; metal feels colder */
-const COND_Q = { conductor: 'Better conductor?', insulator: 'Better insulator?', colder: 'Which one is colder?', faster: 'Takes heat from your hand faster?' };
+const COND_Q = { conductor: 'Better conductor?', insulator: 'Better insulator?', colder: 'Which one is colder?', faster: 'Takes heat from your hand faster?',
+  feels: 'Which one feels colder to touch?', burns: 'In the sun: which burns your hand faster?' };
 const T_COND = {
   id: 'cond', code: '7-3-03', name: 'Conductors', sec: 4, q: it => COND_Q[it.ask], kind: 'choice',
   gen: MODEL.genCond, typeOf: it => it.ask,
   choices: () => AB.concat([{ v: 'same', label: 'Same' }]),
   check: MODEL.checkCond, answer: it => ({ v: it.a }),
   draw(A, it, V) {
-    const fin = done(V), hand = it.ask === 'colder' || it.ask === 'faster';
+    const fin = done(V), hand = it.ask !== 'conductor' && it.ask !== 'insulator', T = it.T || 21, into = T > 34;
     [['A', it.A, 165, it.metalLeft], ['B', it.B, 475, !it.metalLeft]].forEach(([nm, o, x, metal]) => {
       const good = fin && (it.a === nm || it.a === 'same');
       S.card(A.svg, { x, y: 210, w: 230, h: 150, icon: o[1], label: o[0], size: 56, fs: 19, col: good ? C.green : C.edge, sw: good ? 3 : 2 });
       tag(A, x - 98, 152, nm);
-      reading(A, x, 310, 21);
+      reading(A, x, 310, T);
       if (hand) S.emo(A.svg, x, 70, '🖐️', 44);
       if (!fin) return;
-      if (hand) S.arrow(A.svg, x, 98, x, 128, C.red, 'R', { 'stroke-width': metal ? 9 : 2.5, class: 'fade' });
+      if (hand) S.arrow(A.svg, x, into ? 128 : 98, x, into ? 98 : 128, C.red, 'R', { 'stroke-width': metal ? 9 : 2.5, class: 'fade' });
       A.tx(A.svg, x, 350, metal ? 'conductor: heat moves fast' : 'insulator: heat moves slowly', { 'font-size': 15, fill: C.gold, class: 'fade' });
     });
-    if (fin && it.ask === 'colder') S.chip(A.svg, 320, 395, 'Same temperature; metal pulls heat faster', C.green, { cls: 'pop', fs: 16 });
+    if (fin && (it.ask === 'colder' || it.ask === 'feels')) S.chip(A.svg, 320, 395, 'Same temperature; metal pulls heat faster', C.green, { cls: 'pop', fs: 16 });
+    if (fin && it.ask === 'burns') S.chip(A.svg, 320, 395, 'Same temperature; metal pushes heat in faster', C.green, { cls: 'pop', fs: 16 });
   }
 };
 
@@ -151,7 +155,7 @@ const T_SPEC = {
     const s = MODEL.SPEC[it.s], fin = done(V);
     S.emo(A.svg, 320, 44, s.heat ? '☀️' : '🌙', 40);
     [[it.loLeft ? s.lo : s.hi, 165, it.loLeft], [it.loLeft ? s.hi : s.lo, 475, !it.loLeft]].forEach(([o, x, lo], k) => {
-      const good = fin && lo;
+      const good = fin && lo !== !!s.hiAns;
       S.card(A.svg, { x, y: 160, w: 240, h: 160, icon: o[1], label: o[0], size: 60, fs: 18, col: good ? C.green : C.edge, sw: good ? 3 : 2 });
       tag(A, x - 102, 98, k ? 'B' : 'A');
       el('rect', { x: x - 80, y: 280, width: 160, height: 22, rx: 11, fill: C.panel, stroke: C.edge, 'stroke-width': 2 }, A.svg);
@@ -159,7 +163,7 @@ const T_SPEC = {
       if (!fin) return;
       const W = lo ? 150 : 40;
       A.tween(700, t => bar.setAttribute('width', W * t));
-      A.tx(A.svg, x, 330, (s.heat ? 'warms ' : 'cools ') + (lo ? 'fast' : 'slowly'), { 'font-size': 16, fill: lo ? C.green : C.muted, class: 'fade' });
+      A.tx(A.svg, x, 330, (s.heat ? 'warms ' : 'cools ') + (lo ? 'fast' : 'slowly'), { 'font-size': 16, fill: good ? C.green : C.muted, class: 'fade' });
       A.tx(A.svg, x, 356, lo ? 'low specific heat' : 'high specific heat', { 'font-size': 14, fill: C.muted, class: 'fade' });
     });
     if (fin) A.tx(A.svg, 320, 400, 'Water takes a lot of energy to change temperature', { 'font-size': 15, fill: C.gold, class: 'fade' });
@@ -203,7 +207,7 @@ const T_INS = {
 };
 
 const PAGE = {
-  key: 'sci7-heat-temperature-trainer-v1', course: 'Science 7 · Heat and Temperature', title: 'Heat Trainer',
+  key: 'sci7-heat-temperature-trainer-v1', course: 'Science 7 · Heat and Temperature', title: 'Heat Trainer', levels: 3,
   notes: 'sci7-heat-temperature-notes-answers-v2.html', secText: t => 'Section ' + t.sec + ':', sans: true,
   tabs: [T_K, T_MORE, T_FLOW, T_PART, T_MODE, T_COND, T_SPEC, T_INS]
 };

@@ -198,6 +198,8 @@ Every STEAM trainer step names the page of the notes or journal it matches (its 
     - every colour has the same job in every build: blue for the main line, P and slope; yellow for the thing you move or predict; green for right, intercepts and the solution; red for wrong and negative; gold and teal for rise and run, and for the tile powers.
     
     Equations are set in a math serif (Cambria Math) with italic letters. Labels on the canvas carry a dark halo so they read over grid lines.
+
+    **Narrow trainers since 2026-12-02:** only the picture (`.stage`) keeps this dark look. The top bar is the site's editorial colour zone on the course canvas (Math 9 blue, Science 7 green, Social 9 red, set from `PAGE.course` in `shell.js`), with pill tabs (yellow when picked) and a large cream "Jump back to the notes §N" button. The answer panel (`.side`) is cream with ink text: white answer boxes with a 3 px ink border and a yellow focus ring, round buttons (Check in the course colour, Next in yellow). Inside `.side` the colour variables are redefined to darker versions that read on cream. Styles: the "Editorial look" block at the end of `scripts/drill/shell-css.html`.
 17. **Motion that explains.** Values tween to their new place (a line slides when b changes), new lines draw themselves in, and a balance swings and settles. Rules:
     - Animate transform, opacity, or a value redrawn by `requestAnimationFrame`.
     - Keep the grid in its own layer, so a frame only redraws what moves.
@@ -272,7 +274,7 @@ Then add a row to the tables above and an entry to `_status.md` (what it does, w
 - **Math 9 plan (2026-10-28, narrowed 2026-10-29):** one narrow trainer page per topic (rules 19–25), built a strand at a time.
   - Done for all 11 topics (2026-10-29): Algebra, Number, Measurement & Geometry, Statistics & Probability.
   - Correlation vs causation needs reading, so it stays on paper. Word problems now have the PAT Word Problems trainer.
-- **Science 7 trainers (2026-10-29):** all five units done. Emoji icons look different on each device (Chromebook, Windows, iPad), so a picture may not match its label exactly; the label always names it. No teacher read-through yet.
+- **Science 7 trainers (2026-10-29):** all five units done. Emoji icons look different on each device (Chromebook, Windows, iPad), so a picture may not match its label exactly; the label always names it. No teacher read-through yet. All five have three levels per tab (2026-12-02; what each level holds is in each page's top-*.html header).
 - **Social 9 trainers (2026-11-03):** all three batches done: Time and Place (units 1–4), Systems (5–6) and Evolving Citizenship (7; 7 tabs, the Charter tab uses a 2-column choice grid for five groups).  Facts beyond the notes (a few Alberta firsts, the 1980 Quebec referendum, the Veterans Charter) need a teacher check. The shared weighting test is borderline on 10-card banks and fails about one run in four.
 - **Narrow trainers:** the graph taps (LR3 Graph it, LE4 Graph it) have no keyboard route yet. The Monomial × answer row wraps onto two lines in the 330 px panel; it still fits without scrolling.
 - **Not on the new layout and look yet (rules 14–17):** the Science 7 sims and the STEAM trainers. (The Fraction and Pythagorean sims are replaced and unlinked.)

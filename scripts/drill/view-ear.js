@@ -31,7 +31,7 @@ const T_LAYER = {
 
 /* 7-5-02 rock type */
 const T_ROCK = S.classTab({
-  id: 'rock', code: '7-5-02', name: 'Rock type', sec: 2, q: 'Which kind of rock?', bank: MODEL.ROCK, cues: MODEL.ROCK_CUE,
+  id: 'rock', code: '7-5-02', name: 'Rock type', sec: 2, q: 'Which kind of rock?', bank: MODEL.ROCK, bankAt: MODEL.rockAt, cues: MODEL.ROCK_CUE,
   cats: [{ v: 'ign', label: 'Igneous', means: 'melted rock that cooled' }, { v: 'sed', label: 'Sedimentary', means: 'sediment pressed and cemented' },
     { v: 'met', label: 'Metamorphic', means: 'changed by heat and pressure, no melting' }]
 });
@@ -49,16 +49,19 @@ function texture(A, x0, y0, size, slow, seed, cls) {
   return g;
 }
 const T_CRYS = {
-  id: 'crystals', code: '7-5-02', name: 'Crystals', sec: 2, q: it => it.form === 'pic' ? 'How did this igneous rock cool?' : 'What size are the crystals?', kind: 'choice',
+  id: 'crystals', code: '7-5-02', name: 'Crystals', sec: 2, q: it => it.form === 'pic' ? 'How did this igneous rock cool?' : it.form === 'term' ? 'This igneous rock is…' : 'What size are the crystals?', kind: 'choice',
   gen: MODEL.genCrys, typeOf: it => it.form + ':' + it.a,
-  choices: it => it.form === 'pic' ? [{ v: 'slow', label: 'Slowly, underground' }, { v: 'fast', label: 'Fast, at the surface' }] : [{ v: 'slow', label: 'Large crystals' }, { v: 'fast', label: 'Small crystals' }],
+  choices: it => it.form === 'pic' ? [{ v: 'slow', label: 'Slowly, underground' }, { v: 'fast', label: 'Fast, at the surface' }]
+    : it.form === 'term' ? [{ v: 'slow', label: 'Intrusive' }, { v: 'fast', label: 'Extrusive' }] : [{ v: 'slow', label: 'Large crystals' }, { v: 'fast', label: 'Small crystals' }],
   check: MODEL.checkCrys, answer: it => ({ v: it.a }),
   draw(A, it, V) {
     const fin = done(V);
-    if (it.form === 'pic' || fin) texture(A, 40, 60, 300, it.slow, it.seed, it.form === 'cond' ? 'fade' : null);
-    if (it.form === 'cond') S.card(A.svg, { x: 490, y: 130, w: 240, h: 130, icon: it.slow ? '🐢' : '⚡', label: it.slow ? 'Magma cools slowly, deep underground' : 'Lava cools fast at the surface', fs: 18, n: 20, size: 40, col: fin ? C.green : C.yellow, sw: 3 });
+    if (it.form !== 'cond' || fin) texture(A, 40, 60, 300, it.slow, it.seed, it.form === 'cond' ? 'fade' : null);
+    // Level 3 settings (it.t) are longer: a taller card with no icon, and the answer text moves below it.
+    if (it.form === 'cond') S.card(A.svg, it.t ? { x: 490, y: 150, w: 250, h: 200, label: it.t, fs: 18, n: 20, col: fin ? C.green : C.yellow, sw: 3 }
+      : { x: 490, y: 130, w: 240, h: 130, icon: it.slow ? '🐢' : '⚡', label: it.slow ? 'Magma cools slowly, deep underground' : 'Lava cools fast at the surface', fs: 18, n: 20, size: 40, col: fin ? C.green : C.yellow, sw: 3 });
     if (!fin) return;
-    const y = it.form === 'cond' ? 260 : 150;
+    const y = it.form === 'cond' ? (it.t ? 292 : 260) : 150;
     A.tx(A.svg, 380, y, it.slow ? 'Large crystals' : 'Small crystals', { 'font-size': 22, fill: C.green, 'text-anchor': 'start', class: 'pop' });
     A.tx(A.svg, 380, y + 32, it.slow ? 'cooled slowly underground' : 'cooled fast at the surface', { 'font-size': 16, fill: C.text, 'text-anchor': 'start', class: 'fade' });
     A.tx(A.svg, 380, y + 58, it.slow ? '(intrusive: time to grow)' : '(extrusive: no time to grow)', { 'font-size': 15, fill: C.muted, 'text-anchor': 'start', class: 'fade' });
@@ -96,12 +99,14 @@ const T_BOUND = {
 
 /* 7-5-04 focus, epicenter, fault in a cross-section */
 const T_QUAKE = {
-  id: 'quake', code: '7-5-04', name: 'Earthquake', sec: 4, q: 'The yellow part is the…', kind: 'choice',
-  gen: MODEL.genQuake, typeOf: it => it.a,
-  choices: () => MODEL.QUAKE.map(k => ({ v: k, label: MODEL.QUAKE_NAME[k] })),
+  id: 'quake', code: '7-5-04', name: 'Earthquake', sec: 4, q: it => it.form === 'desc' ? 'Which part is this?' : 'The yellow part is the…', kind: 'choice',
+  gen: MODEL.genQuake, typeOf: it => it.a, prompt: it => it.form === 'desc' ? it.t : '',
+  choices: it => MODEL.QUAKE.filter(k => !it.two || k !== 'fault').map(k => ({ v: k, label: MODEL.QUAKE_NAME[k] })),
   check: MODEL.checkQuake, answer: it => ({ v: it.a }),
   draw(A, it, V) {
-    const fin = done(V), gy = 110, fx = it.x, fy = gy + it.d, L = it.lean, hc = fin ? C.green : C.yellow;
+    // Level 3 (desc): nothing is lit until the answer, so the student finds the part from the words.
+    const fin = done(V), gy = 110, fx = it.x, fy = gy + it.d, L = it.lean, hc = fin ? C.green : it.form === 'desc' ? null : C.yellow;
+    if (!hc) it = Object.assign({}, it, { a: 'none' });
     el('rect', { x: 20, y: gy, width: 600, height: 300, fill: '#3a2c20' }, A.svg);
     [0, 1, 2].forEach(k => el('line', { x1: 20, x2: 620, y1: gy + 70 + k * 80, y2: gy + 70 + k * 80, stroke: '#4a3a2b', 'stroke-width': 2 }, A.svg));
     el('line', { x1: 20, x2: 620, y1: gy, y2: gy, stroke: '#83c167', 'stroke-width': 5 }, A.svg);
@@ -146,7 +151,7 @@ const T_VOLC = {
 
 /* 7-5-05 weathering, erosion, deposition */
 const T_SURF = S.classTab({
-  id: 'surface', code: '7-5-05', name: 'Surface', sec: 5, q: 'Which process is this?', bank: MODEL.SURF, cues: MODEL.SURF_CUE,
+  id: 'surface', code: '7-5-05', name: 'Surface', sec: 5, q: 'Which process is this?', bank: MODEL.SURF, bankAt: MODEL.surfAt, cues: MODEL.SURF_CUE,
   cats: [{ v: 'weath', label: 'Weathering', means: 'breaks rock down where it is' }, { v: 'eros', label: 'Erosion', means: 'carries the pieces away' },
     { v: 'depo', label: 'Deposition', means: 'drops them in a new place' }]
 });
@@ -154,21 +159,23 @@ const T_SURF = S.classTab({
 /* 7-5-06 oldest layer (law of superposition) */
 const LAYER_COL = ['#c9a46a', '#8a6a45', '#b5835a', '#6f7d5c', '#9c8f7a'];
 const T_OLD = {
-  id: 'oldest', code: '7-5-06', name: 'Oldest?', sec: 6, q: it => ({ oldest: 'Which layer is oldest?', youngest: 'Which layer is youngest?', fossil: 'Which lived first?' })[it.form], kind: 'choice',
+  id: 'oldest', code: '7-5-06', name: 'Oldest?', sec: 6, kind: 'choice',
+  q: it => ({ oldest: 'Which layer is oldest?', youngest: 'Which layer is youngest?', fossil: 'Which lived first?', last: 'Which lived most recently?',
+    after: 'Which layer formed just after ' + it.ref + '?', before: 'Which layer formed just before ' + it.ref + '?' })[it.form],
   gen: MODEL.genOld, typeOf: it => it.form,
-  choices: it => it.form === 'fossil' ? it.fos.map(f => ({ v: f[0], label: f[0] })) : it.letters.slice().sort().map(l => ({ v: l, label: l })),
+  choices: it => it.form === 'fossil' || it.form === 'last' ? it.fos.map(f => ({ v: f[0], label: f[0] })) : it.letters.filter(l => l !== it.ref).sort().map(l => ({ v: l, label: l })),
   check: MODEL.checkOld, answer: it => ({ v: it.a }),
   draw(A, it, V) {
-    const fin = done(V), top = 50, H = 320, h = H / it.n;
+    const fin = done(V), top = 50, H = 320, h = H / it.n, fos = it.form === 'fossil' || it.form === 'last';
     for (let k = 0; k < it.n; k++) {
-      const y = top + k * h, ans = fin && it.form !== 'fossil' && it.letters[k] === it.a;
-      el('path', { d: `M130 ${y}Q320 ${y + (k % 2 ? 6 : -6)} 510 ${y}V${y + h}H130Z`, fill: LAYER_COL[k], stroke: ans ? C.green : '#1a1d22', 'stroke-width': ans ? 4 : 2 }, A.svg);
-      if (it.form !== 'fossil') A.tx(A.svg, 104, y + h / 2, it.letters[k], { 'font-size': 24, fill: ans ? C.green : C.text });
+      const y = top + k * h, ans = fin && !fos && it.letters[k] === it.a, ref = it.letters[k] === it.ref;
+      el('path', { d: `M130 ${y}Q320 ${y + (k % 2 ? 6 : -6)} 510 ${y}V${y + h}H130Z`, fill: LAYER_COL[k], stroke: ans ? C.green : ref ? C.yellow : '#1a1d22', 'stroke-width': ans || ref ? 4 : 2 }, A.svg);
+      if (!fos) A.tx(A.svg, 104, y + h / 2, it.letters[k], { 'font-size': 24, fill: ans ? C.green : ref ? C.yellow : C.text });
     }
-    if (it.form === 'fossil') it.spots.forEach((k, j) => {
-      const y = top + k * h + h / 2, good = fin && it.fos[j][0] === it.a;
-      S.emo(A.svg, 250 + j * 140, y, it.fos[j][1], 34);
-      A.tx(A.svg, 250 + j * 140, y + 26, it.fos[j][0], { 'font-size': 14, fill: good ? C.green : C.text });
+    if (fos) it.spots.forEach((k, j) => {
+      const y = top + k * h + h / 2, good = fin && it.fos[j][0] === it.a, x = 320 + (j - (it.spots.length - 1) / 2) * 140;
+      S.emo(A.svg, x, y, it.fos[j][1], 34);
+      A.tx(A.svg, x, y + 26, it.fos[j][0], { 'font-size': 14, fill: good ? C.green : C.text });
     });
     if (!fin) return;
     S.arrow(A.svg, 560, 70, 560, 360, C.gold, 'G', { 'stroke-width': 4, class: 'draw', pathLength: 1 });
@@ -179,7 +186,7 @@ const T_OLD = {
 };
 
 const PAGE = {
-  key: 'sci7-planet-earth-trainer-v1', course: 'Science 7 · Planet Earth', title: 'Planet Earth Trainer',
+  key: 'sci7-planet-earth-trainer-v1', course: 'Science 7 · Planet Earth', title: 'Planet Earth Trainer', levels: 3,
   notes: 'sci7-planet-earth-notes-answers-v2.html', secText: t => 'Section ' + t.sec + ':', sans: true,
   tabs: [T_LAYER, T_ROCK, T_CRYS, T_BOUND, T_QUAKE, T_VOLC, T_SURF, T_OLD]
 };

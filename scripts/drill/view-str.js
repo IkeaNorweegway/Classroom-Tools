@@ -6,14 +6,14 @@ const AB = [{ v: 'A', label: 'A' }, { v: 'B', label: 'B' }];
 
 /* 7-4-01 structure type */
 const T_TYPE = S.classTab({
-  id: 'type', code: '7-4-01', name: 'Type', sec: 1, q: 'What type of structure?', bank: MODEL.TYPE, cues: MODEL.TYPE_CUE,
+  id: 'type', code: '7-4-01', name: 'Type', sec: 1, q: 'What type of structure?', bank: MODEL.TYPE, bankAt: MODEL.typeAt, cues: MODEL.TYPE_CUE,
   cats: [{ v: 'solid', label: 'Solid', means: 'solid all the way through' }, { v: 'frame', label: 'Frame', means: 'connected parts with open spaces' },
     { v: 'shell', label: 'Shell', means: 'a thin curved surface' }]
 });
 
 /* 7-4-02 load type */
 const T_LOAD = S.classTab({
-  id: 'load', code: '7-4-02', name: 'Load', sec: 2, q: 'What kind of load?', bank: MODEL.LOAD, cues: MODEL.LOAD_CUE,
+  id: 'load', code: '7-4-02', name: 'Load', sec: 2, q: 'What kind of load?', bank: MODEL.LOAD, bankAt: MODEL.loadAt, cues: MODEL.LOAD_CUE,
   cats: [{ v: 'dead', label: 'Dead', means: "the structure's own weight" }, { v: 'live', label: 'Live', means: 'what it holds; comes and goes' },
     { v: 'dyn', label: 'Dynamic', means: 'sudden or changing, any direction' }]
 });
@@ -48,7 +48,8 @@ const T_FORCE = {
 };
 
 /* 7-4-02 the loaded beam */
-const BEAM_Q = { squeezed: 'Which side is squeezed?', stretched: 'Which side is stretched?', crack: 'Where does a crack start?', rebar: 'Where should steel rebar go?' };
+const BEAM_Q = { squeezed: 'Which side is squeezed?', stretched: 'Which side is stretched?', crack: 'Where does a crack start?', rebar: 'Where should steel rebar go?',
+  comp: 'Which side is in compression?', tens: 'Which side is in tension?', longer: 'Which side gets a little longer?', shorter: 'Which side gets a little shorter?' };
 const T_BEAM = {
   id: 'beam', code: '7-4-02', name: 'Beam', sec: 3, q: it => BEAM_Q[it.form], kind: 'choice',
   gen: MODEL.genBeam, typeOf: it => it.form,
@@ -128,7 +129,7 @@ const T_LEVER = {
   check: MODEL.checkLever, answer: it => ({ v: it.a }),
   draw(A, it, V) {
     const fin = done(V), p = leverPos(it.cls, it.flip, it.d), y = it.form === 'example' ? 300 : 220;
-    if (it.form === 'example') S.card(A.svg, { x: 320, y: 92, w: 260, h: 150, icon: it.i, label: it.t, size: 60, fs: 21, col: fin ? C.green : C.yellow, sw: 3 });
+    if (it.form === 'example') S.card(A.svg, { x: 320, y: 92, w: it.t.length > 18 ? 360 : 260, h: 150, icon: it.i, label: it.t, size: 60, fs: 21, col: fin ? C.green : C.yellow, sw: 3 });
     if (it.form === 'diagram' || fin) lever(A, y, p, p.up, { cls: it.form === 'example' ? 'fade' : null });
     if (!fin) return;
     const midX = it.cls === 1 ? p.F : it.cls === 2 ? p.L : p.E;
@@ -151,7 +152,8 @@ const T_MA = {
     el('line', { x1: 110, x2: F, y1: 318, y2: 318, stroke: C.gold, 'stroke-width': 3, class: 'fade' }, A.svg);
     el('line', { x1: F, x2: 530, y1: 318, y2: 318, stroke: C.blue, 'stroke-width': 3, class: 'fade' }, A.svg);
     A.tx(A.svg, (110 + F) / 2, 336, 'load arm', { 'font-size': 13, fill: C.gold, class: 'fade' }); A.tx(A.svg, (F + 530) / 2, 336, 'effort arm', { 'font-size': 13, fill: C.blue, class: 'fade' });
-    A.tx(A.svg, 320, 374, 'MA = load ÷ effort = ' + it.L + ' ÷ ' + it.E + (fin ? ' = ' + Q.str(it.v).replace('1/2', '½').replace('1/4', '¼') : ''), { 'font-size': 20, fill: fin ? C.green : C.text, class: 'fade' });
+    const shown = ma >= 1 ? String(ma) : Q.str(it.v).replace('1/2', '½').replace('1/4', '¼');   // 2.5, not 5/2
+    A.tx(A.svg, 320, 374, 'MA = load ÷ effort = ' + it.L + ' ÷ ' + it.E + (fin ? ' = ' + shown : ''), { 'font-size': 20, fill: fin ? C.green : C.text, class: 'fade' });
     if (fin) A.tx(A.svg, 320, 404, ma >= 1 ? 'less force, but the effort moves ' + ma + '× farther' : 'more force, but the load moves farther and faster', { 'font-size': 15, fill: C.muted, class: 'fade' });
   }
 };
@@ -182,7 +184,7 @@ const T_MACH = {
 };
 
 const PAGE = {
-  key: 'sci7-structures-forces-trainer-v1', course: 'Science 7 · Structures and Forces', title: 'Structures Trainer',
+  key: 'sci7-structures-forces-trainer-v1', course: 'Science 7 · Structures and Forces', title: 'Structures Trainer', levels: 3,
   notes: 'sci7-structures-forces-notes-answers-v2.html', secText: t => 'Section ' + t.sec + ':', sans: true,
   tabs: [T_TYPE, T_LOAD, T_FORCE, T_BEAM, T_STABLE, T_LEVER, T_MA, T_MACH]
 };

@@ -16,6 +16,15 @@
      7-5-04 Volcano     shield or composite, from the shape or a fact
      7-5-05 Surface     weathering, erosion or deposition
      7-5-06 Oldest?     the law of superposition in undisturbed layers: oldest, youngest, which fossil lived first
+   Three levels per tab: Level 1 clear cases, Level 2 the items as first built, Level 3 traps and two steps.
+     Layers      L1 name the yellow layer; L3 facts that fight intuition (solid but flows, hottest yet solid, the only liquid layer)
+     Rock type   L1 how it formed, said plainly; L3 the rock cycle (melted marble is igneous, basalt sand cemented is sedimentary), pumice, coal
+     Crystals    L1 the picture; L3 intrusive or extrusive with no hint, and new settings (lava into the ocean, magma in a deep crack)
+     Boundaries  L1 arrows only; L3 harder evidence (matching magnetic stripes, subduction, a fence shifted sideways)
+     Earthquake  L1 focus or epicenter, two choices; L3 nothing lit, a description names the part (the hypocenter, the place in the news)
+     Volcano     L1 the shape at its most typical; L3 facts about the lava and gas (syrup or toothpaste, gas escapes or builds up)
+     Surface     L1 two plain cases of each; L3 one agent doing different jobs (a glacier scrapes, carries, drops; wind carries, then piles)
+     Oldest?     L1 oldest or youngest in 3–4 layers; L3 the layer just after or before a named one, three fossils: which lived last
    Model and limits: layer radii are not to scale (the crust is drawn thicker). Plate arrows are a top view.
    Rock layers are always undisturbed here; the notes cover tilted and folded layers.
    Named mistakes: the top layer called oldest, melting called metamorphic, crystal size backwards, the epicenter put
@@ -252,7 +261,19 @@ const MODEL = (() => {
     inner: ['Solid iron and nickel ball', 'Solid because the pressure is extreme', "At Earth's centre"]
   };
   const LAYER_CUE = { crust: 'Thin outer rock: crust', mantle: 'Thick, slowly flowing rock: mantle', outer: 'Liquid iron and nickel: outer core', inner: 'Solid iron and nickel: inner core' };
-  function genLayer() { const a = pick(LAYERS); return chance(.5) ? { form: 'pic', a } : { form: 'fact', a, t: pick(LAYER_FACT[a]) }; }
+  // Level 1: name the yellow layer. Level 2 as first built. Level 3: facts that fight intuition (solid but flows; hottest but solid; the only liquid layer).
+  const LAYER_FACT3 = {
+    crust: ['Oceanic parts are only 5–10 km thick', 'With the upper mantle, makes the lithosphere'],
+    mantle: ['Solid rock, yet it flows very slowly', 'Where magma comes from'],
+    outer: ['The only liquid layer', 'Liquid metal between two solid layers'],
+    inner: ['Hottest layer, yet solid', 'Iron and nickel squeezed solid']
+  };
+  function genLayer(n, lv) {
+    const a = pick(LAYERS);
+    if (lv === 1) return { form: 'pic', a };
+    if (lv === 3) return { form: 'fact', a, t: pick(LAYER_FACT3[a]) };
+    return chance(.5) ? { form: 'pic', a } : { form: 'fact', a, t: pick(LAYER_FACT[a]) };
+  }
   const checkLayer = (it, r) => r.v === it.a ? { ok: true } : { code: 'is-' + it.a, cue: LAYER_CUE[it.a] };
 
   /* 7-5-02 igneous, sedimentary or metamorphic */
@@ -264,10 +285,30 @@ const MODEL = (() => {
     ['Heat and pressure change a rock without melting it', '🔥'], ['Limestone changed into marble', '🏛️'], ['Shale changed into slate', '⬛'], ['Granite changed into gneiss', '🪨'], ['Marble', '🏛️'], ['Slate', '⬛']
   ].map(([t, i]) => ({ t, i, a: 'met' })));
   const ROCK_CUE = { ign: 'Melted rock that cooled: igneous', sed: 'Sediment pressed and cemented: sedimentary', met: 'Heat and pressure, no melting: metamorphic' };
+  // Level 1: how it formed, said plainly. Level 3: the rock cycle (the last change names the rock: melted marble is igneous) and less familiar rocks.
+  const ROCK1 = ['Lava cools at the surface', 'Magma cools slowly underground', 'Sand pressed and cemented', 'Layers of shells cemented together',
+    'Heat and pressure change a rock without melting it', 'Limestone changed into marble'];
+  const ROCK3 = [
+    ['Marble melts deep underground, then cools', '🔥', 'ign', 'Melted, then cooled: igneous, whatever it was before'], ['Pumice: a light rock full of gas bubbles from a volcano', '🌋', 'ign', 'From lava: igneous'],
+    ['Basalt breaks into sand, which is cemented into new rock', '🏖️', 'sed', 'Sand cemented: sedimentary, whatever it was before'], ['Conglomerate: pebbles cemented together', '🪨', 'sed', 'Pieces cemented: sedimentary'],
+    ['Coal, from buried plants pressed for millions of years', '⬛', 'sed', 'Plant remains pressed and cemented: sedimentary'], ['Rock salt left when seawater dries up', '🧂', 'sed', 'Minerals left by water: sedimentary'],
+    ['Granite heated and squeezed but never melted', '🪨', 'met', 'Heat and pressure, no melting: metamorphic'], ['Quartzite: sandstone baked hard by heat and pressure', '⬜', 'met', 'Changed by heat and pressure: metamorphic'],
+    ['Gneiss', '🪨', 'met', 'Gneiss is granite changed by heat and pressure']
+  ].map(([t, i, a, cue]) => ({ t, i, a, cue }));
+  const rockAt = lv => lv === 1 ? ROCK.filter(x => ROCK1.includes(x.t)) : lv === 3 ? ROCK3 : ROCK;
 
   /* 7-5-02 crystal size: slow cooling underground gives large crystals */
-  function genCrys() { const slow = chance(.5); return { form: chance(.6) ? 'pic' : 'cond', slow, seed: rnd(1, 99999), a: slow ? 'slow' : 'fast' }; }
-  const checkCrys = (it, r) => r.v === it.a ? { ok: true } : it.slow ? { code: 'slow', cue: 'Slow cooling: crystals grow large' } : { code: 'fast', cue: 'Fast cooling: crystals stay small' };
+  // Level 1: the picture only. Level 3: the words intrusive and extrusive with no hint, and new settings to judge (a lava splash into the sea,
+  // magma that fills a crack deep underground).
+  const CRYS3 = [['Lava pours into the ocean and hardens at once', false], ['A lava flow in Hawaii hardens in a day', false], ['Ash and lava blast into the air and cool', false],
+    ['A huge magma chamber under a mountain cools over a million years', true], ['Magma squeezes into a crack deep underground and cools for thousands of years', true]];
+  function genCrys(n, lv) {
+    if (lv === 3) { if (chance(.4)) { const slow = chance(.5); return { form: 'term', slow, seed: rnd(1, 99999), a: slow ? 'slow' : 'fast' }; }
+      const [t, slow] = pick(CRYS3); return { form: 'cond', t, slow, seed: rnd(1, 99999), a: slow ? 'slow' : 'fast' }; }
+    const slow = chance(.5); return { form: lv === 1 || chance(.6) ? 'pic' : 'cond', slow, seed: rnd(1, 99999), a: slow ? 'slow' : 'fast' };
+  }
+  const checkCrys = (it, r) => r.v === it.a ? { ok: true } : it.form === 'term' ? { code: 'term', cue: it.slow ? 'Large crystals: cooled underground: intrusive' : 'Small crystals: cooled at the surface: extrusive' }
+    : it.slow ? { code: 'slow', cue: 'Slow cooling: crystals grow large' } : { code: 'fast', cue: 'Fast cooling: crystals stay small' };
 
   /* 7-5-03 plate boundaries */
   const BOUND = ['div', 'conv', 'trans'];
@@ -278,20 +319,47 @@ const MODEL = (() => {
     trans: ['San Andreas Fault', 'Plates grind past: earthquakes', 'No crust made or destroyed']
   };
   const BOUND_CUE = { div: 'Moving apart: divergent', conv: 'Moving together: convergent', trans: 'Sliding past: transform' };
-  function genBound() { const a = pick(BOUND); return chance(.5) ? { form: 'arrows', a, flip: chance(.5) } : { form: 'fact', a, t: pick(BOUND_FACT[a]) }; }
+  // Level 1: arrows only. Level 3: harder evidence (matching magnetic stripes, a plate sinking under another, a fence shifted sideways).
+  const BOUND_FACT3 = {
+    div: ['Magnetic stripes match on both sides of a ridge', 'Iceland is slowly splitting in two', 'Magma rises and fills the gap'],
+    conv: ['The Juan de Fuca Plate sinks under North America', 'Oceanic crust is destroyed (subduction)', "Japan's volcanoes and deep earthquakes"],
+    trans: ['A fence is shifted sideways after an earthquake', 'Two plates slide past without a gap opening']
+  };
+  function genBound(n, lv) {
+    const a = pick(BOUND);
+    if (lv === 1) return { form: 'arrows', a, flip: chance(.5) };
+    if (lv === 3) return { form: 'fact', a, t: pick(BOUND_FACT3[a]) };
+    return chance(.5) ? { form: 'arrows', a, flip: chance(.5) } : { form: 'fact', a, t: pick(BOUND_FACT[a]) };
+  }
   const checkBound = (it, r) => r.v === it.a ? { ok: true } : { code: 'is-' + it.a, cue: BOUND_CUE[it.a] };
 
   /* 7-5-04 focus, epicenter (the notes' spelling) or fault */
   const QUAKE = ['focus', 'epi', 'fault'];
   const QUAKE_NAME = { focus: 'Focus', epi: 'Epicenter', fault: 'Fault' };
   const QUAKE_CUE = { focus: 'Underground, where rock breaks: focus', epi: 'Surface point above: epicenter', fault: 'The break in the crust: fault' };
-  function genQuake() { return { a: pick(QUAKE), x: rnd(220, 420), d: rnd(110, 200), lean: chance(.5) ? 1 : -1 }; }
+  // Level 1: focus or epicenter only (two choices). Level 3: no part lit up; a description names it (the place in the news, the hypocenter).
+  const QUAKE_DESC = { focus: ['Where the rock first breaks', 'Also called the hypocenter', 'The underground point where energy is released'],
+    epi: ['The place named in news reports', 'The surface point straight above where the rock broke'], fault: ['The break the rock slides along', 'The San Andreas is one of these'] };
+  function genQuake(n, lv) {
+    const a = pick(lv === 1 ? ['focus', 'epi'] : QUAKE), base = { a, x: rnd(220, 420), d: rnd(110, 200), lean: chance(.5) ? 1 : -1 };
+    if (lv === 1) base.two = true;
+    if (lv === 3) { base.form = 'desc'; base.t = pick(QUAKE_DESC[a]); }
+    return base;
+  }
   const checkQuake = (it, r) => r.v === it.a ? { ok: true } : { code: 'is-' + it.a, cue: QUAKE_CUE[it.a] };
 
   /* 7-5-04 shield or composite volcano */
   const VOLC_FACT = { shield: ['Runny lava flows out gently', 'Low-viscosity lava', 'Mauna Loa, Hawaii', 'Kilauea, Hawaii', 'Wide, with gentle slopes'],
     comp: ['Thick lava traps gas: it explodes', 'High-viscosity lava', 'Mt. St. Helens', 'Mt. Fuji', 'A steep cone'] };
-  function genVolc() { const a = chance(.5) ? 'shield' : 'comp'; return chance(.5) ? { form: 'shape', a, w: rnd(0, 9), h: rnd(0, 9) } : { form: 'fact', a, t: pick(VOLC_FACT[a]), w: rnd(0, 9), h: rnd(0, 9) }; }
+  // Level 1: the shape, drawn at its most typical. Level 3: facts about the lava and gas you have to reason from.
+  const VOLC_FACT3 = { shield: ['Lava flows like warm syrup for kilometres', 'Gas escapes easily from its lava', 'Built from many thin, runny lava flows'],
+    comp: ['Lava as thick as toothpaste', 'Gas builds up until it blasts out', 'Layers of ash and lava', 'Mt. Rainier, near Seattle'] };
+  function genVolc(n, lv) {
+    const a = chance(.5) ? 'shield' : 'comp';
+    if (lv === 1) return { form: 'shape', a, w: a === 'shield' ? rnd(6, 9) : rnd(0, 3), h: a === 'shield' ? rnd(0, 3) : rnd(6, 9) };
+    if (lv === 3) return { form: 'fact', a, t: pick(VOLC_FACT3[a]), w: rnd(0, 9), h: rnd(0, 9) };
+    return chance(.5) ? { form: 'shape', a, w: rnd(0, 9), h: rnd(0, 9) } : { form: 'fact', a, t: pick(VOLC_FACT[a]), w: rnd(0, 9), h: rnd(0, 9) };
+  }
   const checkVolc = (it, r) => r.v === it.a ? { ok: true } : it.a === 'shield' ? { code: 'shield', cue: 'Runny lava, gentle slopes: shield' } : { code: 'comp', cue: 'Thick lava, steep, explosive: composite' };
 
   /* 7-5-05 weathering, erosion or deposition */
@@ -303,25 +371,46 @@ const MODEL = (() => {
     ['A river drops sand at its mouth (a delta)', '🏝️'], ['A sandbar forms where a river slows', '🏖️'], ['A melting glacier leaves a boulder behind', '🪨'], ['Glacial till spread across the prairies', '🌾']
   ].map(([t, i]) => ({ t, i, a: 'depo' })));
   const SURF_CUE = { weath: 'Breaks rock where it sits: weathering', eros: 'Moves the pieces: erosion', depo: 'Drops them somewhere new: deposition' };
+  // Level 1: two plain cases of each. Level 3: one agent doing different jobs (a glacier scrapes, carries, drops; wind carries, then piles).
+  const SURF1 = ['Water freezes in a crack and splits a rock', 'Acid rain dissolves limestone', 'A river carries sand downstream', 'Wind blows soil off a field',
+    'A river drops sand at its mouth (a delta)', 'A melting glacier leaves a boulder behind'];
+  const SURF3 = [
+    ['A glacier scrapes scratches into bedrock', '🏔️', 'weath', 'Scraping wears rock down where it is: weathering'], ['A sidewalk lifted and cracked by tree roots', '🌳', 'weath', 'Breaks it where it sits: weathering'],
+    ['A limestone statue wears smooth in acid rain', '🗿', 'weath', 'Dissolved where it stands: weathering'], ['Salt underground dissolves, leaving a hollow', '🕳️', 'weath', 'Dissolving rock in place: weathering'],
+    ['Wind carries sand across the Athabasca dunes', '🌬️', 'eros', 'Moving the sand: erosion'], ['Rain washes soil down a hillside', '🌧️', 'eros', 'Carrying soil away: erosion'], ['A rockfall tumbles down a slope', '⛰️', 'eros', 'Gravity moves the rock: erosion'],
+    ['Wind-blown sand piles up into a dune', '🏜️', 'depo', 'Dropped in a new place: deposition'], ['Mud settles on the bottom of a lake', '🏞️', 'depo', 'Settling out: deposition'],
+    ['A lone boulder on the prairie, dropped by an ice sheet', '🪨', 'depo', 'Left behind by the ice: deposition']
+  ].map(([t, i, a, cue]) => ({ t, i, a, cue }));
+  const surfAt = lv => lv === 1 ? SURF.filter(x => SURF1.includes(x.t)) : lv === 3 ? SURF3 : SURF;
 
   /* 7-5-06 law of superposition: lower layers are older (undisturbed rock) */
   const FOSSILS = [['Trilobite', '🦐'], ['Ammonite', '🐚'], ['Fish', '🐟'], ['Leaf imprint', '🍃'], ['Dinosaur bone', '🦴'], ['Footprint', '🐾']];
-  function genOld() {
-    const n = rnd(4, 5), letters = shuffle(['A', 'B', 'C', 'D', 'E'].slice(0, n)), form = pick(['oldest', 'youngest', 'fossil']);
-    const fos = shuffle(FOSSILS.slice()).slice(0, 2), spots = shuffle([...Array(n).keys()]).slice(0, 2);
-    // letters[k] is the layer k from the top. For 'fossil', fossils sit in two different layers.
-    const lower = spots[0] > spots[1] ? 0 : 1;
-    const a = form === 'oldest' ? letters[n - 1] : form === 'youngest' ? letters[0] : fos[lower][0];
+  // Level 1: oldest or youngest in 3 or 4 layers. Level 2 as first built. Level 3: which layer formed just after or just before a named one,
+  // and three fossils: which lived most recently.
+  function genOld(n0, lv) {
+    const n = lv === 1 ? rnd(3, 4) : rnd(4, 5), letters = shuffle(['A', 'B', 'C', 'D', 'E'].slice(0, n));
+    const form = lv === 1 ? pick(['oldest', 'youngest']) : lv === 3 ? pick(['after', 'before', 'last']) : pick(['oldest', 'youngest', 'fossil']);
+    const m = form === 'last' ? 3 : 2, fos = shuffle(FOSSILS.slice()).slice(0, m), spots = shuffle([...Array(n).keys()]).slice(0, m);
+    // letters[k] is the layer k from the top. Fossils sit in different layers; spots[j] is fossil j's layer.
+    const lower = spots[0] > spots[1] ? 0 : 1, top = spots.indexOf(Math.min(...spots));
+    if (form === 'after' || form === 'before') {
+      const k = form === 'after' ? rnd(1, n - 1) : rnd(0, n - 2), ref = letters[k];
+      return { n, letters, form, fos, spots, ref, a: letters[form === 'after' ? k - 1 : k + 1] };
+    }
+    const a = form === 'oldest' ? letters[n - 1] : form === 'youngest' ? letters[0] : form === 'last' ? fos[top][0] : fos[lower][0];
     return { n, letters, form, fos, spots, a };
   }
   function checkOld(it, r) {
     if (r.v === it.a) return { ok: true };
+    if (it.form === 'after') return { code: 'after', cue: 'The layer just above formed next' };
+    if (it.form === 'before') return { code: 'before', cue: 'The layer just below formed first' };
+    if (it.form === 'last') return { code: 'last', cue: 'The highest fossil is the youngest' };
     if (it.form === 'youngest') return { code: 'young', cue: 'The top layer formed last' };
     return { code: 'old', cue: 'Lower layers are older' };
   }
 
-  return { LAYERS, LAYER_NAME, LAYER_FACT, genLayer, checkLayer, ROCK, ROCK_CUE, genCrys, checkCrys, BOUND, BOUND_NAME, BOUND_FACT, genBound, checkBound,
-    QUAKE, QUAKE_NAME, genQuake, checkQuake, VOLC_FACT, genVolc, checkVolc, SURF, SURF_CUE, FOSSILS, genOld, checkOld };
+  return { LAYERS, LAYER_NAME, LAYER_FACT, LAYER_FACT3, genLayer, checkLayer, ROCK, ROCK_CUE, ROCK3, rockAt, genCrys, checkCrys, BOUND, BOUND_NAME, BOUND_FACT, BOUND_FACT3, genBound, checkBound,
+    QUAKE, QUAKE_NAME, QUAKE_DESC, genQuake, checkQuake, VOLC_FACT, VOLC_FACT3, genVolc, checkVolc, SURF, SURF_CUE, SURF3, surfAt, FOSSILS, genOld, checkOld };
 })();
 /* ===================== MODEL END ===================== */
 
@@ -891,7 +980,7 @@ const T_LAYER = {
 
 /* 7-5-02 rock type */
 const T_ROCK = S.classTab({
-  id: 'rock', code: '7-5-02', name: 'Rock type', sec: 2, q: 'Which kind of rock?', bank: MODEL.ROCK, cues: MODEL.ROCK_CUE,
+  id: 'rock', code: '7-5-02', name: 'Rock type', sec: 2, q: 'Which kind of rock?', bank: MODEL.ROCK, bankAt: MODEL.rockAt, cues: MODEL.ROCK_CUE,
   cats: [{ v: 'ign', label: 'Igneous', means: 'melted rock that cooled' }, { v: 'sed', label: 'Sedimentary', means: 'sediment pressed and cemented' },
     { v: 'met', label: 'Metamorphic', means: 'changed by heat and pressure, no melting' }]
 });
@@ -909,16 +998,19 @@ function texture(A, x0, y0, size, slow, seed, cls) {
   return g;
 }
 const T_CRYS = {
-  id: 'crystals', code: '7-5-02', name: 'Crystals', sec: 2, q: it => it.form === 'pic' ? 'How did this igneous rock cool?' : 'What size are the crystals?', kind: 'choice',
+  id: 'crystals', code: '7-5-02', name: 'Crystals', sec: 2, q: it => it.form === 'pic' ? 'How did this igneous rock cool?' : it.form === 'term' ? 'This igneous rock is…' : 'What size are the crystals?', kind: 'choice',
   gen: MODEL.genCrys, typeOf: it => it.form + ':' + it.a,
-  choices: it => it.form === 'pic' ? [{ v: 'slow', label: 'Slowly, underground' }, { v: 'fast', label: 'Fast, at the surface' }] : [{ v: 'slow', label: 'Large crystals' }, { v: 'fast', label: 'Small crystals' }],
+  choices: it => it.form === 'pic' ? [{ v: 'slow', label: 'Slowly, underground' }, { v: 'fast', label: 'Fast, at the surface' }]
+    : it.form === 'term' ? [{ v: 'slow', label: 'Intrusive' }, { v: 'fast', label: 'Extrusive' }] : [{ v: 'slow', label: 'Large crystals' }, { v: 'fast', label: 'Small crystals' }],
   check: MODEL.checkCrys, answer: it => ({ v: it.a }),
   draw(A, it, V) {
     const fin = done(V);
-    if (it.form === 'pic' || fin) texture(A, 40, 60, 300, it.slow, it.seed, it.form === 'cond' ? 'fade' : null);
-    if (it.form === 'cond') S.card(A.svg, { x: 490, y: 130, w: 240, h: 130, icon: it.slow ? '🐢' : '⚡', label: it.slow ? 'Magma cools slowly, deep underground' : 'Lava cools fast at the surface', fs: 18, n: 20, size: 40, col: fin ? C.green : C.yellow, sw: 3 });
+    if (it.form !== 'cond' || fin) texture(A, 40, 60, 300, it.slow, it.seed, it.form === 'cond' ? 'fade' : null);
+    // Level 3 settings (it.t) are longer: a taller card with no icon, and the answer text moves below it.
+    if (it.form === 'cond') S.card(A.svg, it.t ? { x: 490, y: 150, w: 250, h: 200, label: it.t, fs: 18, n: 20, col: fin ? C.green : C.yellow, sw: 3 }
+      : { x: 490, y: 130, w: 240, h: 130, icon: it.slow ? '🐢' : '⚡', label: it.slow ? 'Magma cools slowly, deep underground' : 'Lava cools fast at the surface', fs: 18, n: 20, size: 40, col: fin ? C.green : C.yellow, sw: 3 });
     if (!fin) return;
-    const y = it.form === 'cond' ? 260 : 150;
+    const y = it.form === 'cond' ? (it.t ? 292 : 260) : 150;
     A.tx(A.svg, 380, y, it.slow ? 'Large crystals' : 'Small crystals', { 'font-size': 22, fill: C.green, 'text-anchor': 'start', class: 'pop' });
     A.tx(A.svg, 380, y + 32, it.slow ? 'cooled slowly underground' : 'cooled fast at the surface', { 'font-size': 16, fill: C.text, 'text-anchor': 'start', class: 'fade' });
     A.tx(A.svg, 380, y + 58, it.slow ? '(intrusive: time to grow)' : '(extrusive: no time to grow)', { 'font-size': 15, fill: C.muted, 'text-anchor': 'start', class: 'fade' });
@@ -956,12 +1048,14 @@ const T_BOUND = {
 
 /* 7-5-04 focus, epicenter, fault in a cross-section */
 const T_QUAKE = {
-  id: 'quake', code: '7-5-04', name: 'Earthquake', sec: 4, q: 'The yellow part is the…', kind: 'choice',
-  gen: MODEL.genQuake, typeOf: it => it.a,
-  choices: () => MODEL.QUAKE.map(k => ({ v: k, label: MODEL.QUAKE_NAME[k] })),
+  id: 'quake', code: '7-5-04', name: 'Earthquake', sec: 4, q: it => it.form === 'desc' ? 'Which part is this?' : 'The yellow part is the…', kind: 'choice',
+  gen: MODEL.genQuake, typeOf: it => it.a, prompt: it => it.form === 'desc' ? it.t : '',
+  choices: it => MODEL.QUAKE.filter(k => !it.two || k !== 'fault').map(k => ({ v: k, label: MODEL.QUAKE_NAME[k] })),
   check: MODEL.checkQuake, answer: it => ({ v: it.a }),
   draw(A, it, V) {
-    const fin = done(V), gy = 110, fx = it.x, fy = gy + it.d, L = it.lean, hc = fin ? C.green : C.yellow;
+    // Level 3 (desc): nothing is lit until the answer, so the student finds the part from the words.
+    const fin = done(V), gy = 110, fx = it.x, fy = gy + it.d, L = it.lean, hc = fin ? C.green : it.form === 'desc' ? null : C.yellow;
+    if (!hc) it = Object.assign({}, it, { a: 'none' });
     el('rect', { x: 20, y: gy, width: 600, height: 300, fill: '#3a2c20' }, A.svg);
     [0, 1, 2].forEach(k => el('line', { x1: 20, x2: 620, y1: gy + 70 + k * 80, y2: gy + 70 + k * 80, stroke: '#4a3a2b', 'stroke-width': 2 }, A.svg));
     el('line', { x1: 20, x2: 620, y1: gy, y2: gy, stroke: '#83c167', 'stroke-width': 5 }, A.svg);
@@ -1006,7 +1100,7 @@ const T_VOLC = {
 
 /* 7-5-05 weathering, erosion, deposition */
 const T_SURF = S.classTab({
-  id: 'surface', code: '7-5-05', name: 'Surface', sec: 5, q: 'Which process is this?', bank: MODEL.SURF, cues: MODEL.SURF_CUE,
+  id: 'surface', code: '7-5-05', name: 'Surface', sec: 5, q: 'Which process is this?', bank: MODEL.SURF, bankAt: MODEL.surfAt, cues: MODEL.SURF_CUE,
   cats: [{ v: 'weath', label: 'Weathering', means: 'breaks rock down where it is' }, { v: 'eros', label: 'Erosion', means: 'carries the pieces away' },
     { v: 'depo', label: 'Deposition', means: 'drops them in a new place' }]
 });
@@ -1014,21 +1108,23 @@ const T_SURF = S.classTab({
 /* 7-5-06 oldest layer (law of superposition) */
 const LAYER_COL = ['#c9a46a', '#8a6a45', '#b5835a', '#6f7d5c', '#9c8f7a'];
 const T_OLD = {
-  id: 'oldest', code: '7-5-06', name: 'Oldest?', sec: 6, q: it => ({ oldest: 'Which layer is oldest?', youngest: 'Which layer is youngest?', fossil: 'Which lived first?' })[it.form], kind: 'choice',
+  id: 'oldest', code: '7-5-06', name: 'Oldest?', sec: 6, kind: 'choice',
+  q: it => ({ oldest: 'Which layer is oldest?', youngest: 'Which layer is youngest?', fossil: 'Which lived first?', last: 'Which lived most recently?',
+    after: 'Which layer formed just after ' + it.ref + '?', before: 'Which layer formed just before ' + it.ref + '?' })[it.form],
   gen: MODEL.genOld, typeOf: it => it.form,
-  choices: it => it.form === 'fossil' ? it.fos.map(f => ({ v: f[0], label: f[0] })) : it.letters.slice().sort().map(l => ({ v: l, label: l })),
+  choices: it => it.form === 'fossil' || it.form === 'last' ? it.fos.map(f => ({ v: f[0], label: f[0] })) : it.letters.filter(l => l !== it.ref).sort().map(l => ({ v: l, label: l })),
   check: MODEL.checkOld, answer: it => ({ v: it.a }),
   draw(A, it, V) {
-    const fin = done(V), top = 50, H = 320, h = H / it.n;
+    const fin = done(V), top = 50, H = 320, h = H / it.n, fos = it.form === 'fossil' || it.form === 'last';
     for (let k = 0; k < it.n; k++) {
-      const y = top + k * h, ans = fin && it.form !== 'fossil' && it.letters[k] === it.a;
-      el('path', { d: `M130 ${y}Q320 ${y + (k % 2 ? 6 : -6)} 510 ${y}V${y + h}H130Z`, fill: LAYER_COL[k], stroke: ans ? C.green : '#1a1d22', 'stroke-width': ans ? 4 : 2 }, A.svg);
-      if (it.form !== 'fossil') A.tx(A.svg, 104, y + h / 2, it.letters[k], { 'font-size': 24, fill: ans ? C.green : C.text });
+      const y = top + k * h, ans = fin && !fos && it.letters[k] === it.a, ref = it.letters[k] === it.ref;
+      el('path', { d: `M130 ${y}Q320 ${y + (k % 2 ? 6 : -6)} 510 ${y}V${y + h}H130Z`, fill: LAYER_COL[k], stroke: ans ? C.green : ref ? C.yellow : '#1a1d22', 'stroke-width': ans || ref ? 4 : 2 }, A.svg);
+      if (!fos) A.tx(A.svg, 104, y + h / 2, it.letters[k], { 'font-size': 24, fill: ans ? C.green : ref ? C.yellow : C.text });
     }
-    if (it.form === 'fossil') it.spots.forEach((k, j) => {
-      const y = top + k * h + h / 2, good = fin && it.fos[j][0] === it.a;
-      S.emo(A.svg, 250 + j * 140, y, it.fos[j][1], 34);
-      A.tx(A.svg, 250 + j * 140, y + 26, it.fos[j][0], { 'font-size': 14, fill: good ? C.green : C.text });
+    if (fos) it.spots.forEach((k, j) => {
+      const y = top + k * h + h / 2, good = fin && it.fos[j][0] === it.a, x = 320 + (j - (it.spots.length - 1) / 2) * 140;
+      S.emo(A.svg, x, y, it.fos[j][1], 34);
+      A.tx(A.svg, x, y + 26, it.fos[j][0], { 'font-size': 14, fill: good ? C.green : C.text });
     });
     if (!fin) return;
     S.arrow(A.svg, 560, 70, 560, 360, C.gold, 'G', { 'stroke-width': 4, class: 'draw', pathLength: 1 });
@@ -1039,7 +1135,7 @@ const T_OLD = {
 };
 
 const PAGE = {
-  key: 'sci7-planet-earth-trainer-v1', course: 'Science 7 · Planet Earth', title: 'Planet Earth Trainer',
+  key: 'sci7-planet-earth-trainer-v1', course: 'Science 7 · Planet Earth', title: 'Planet Earth Trainer', levels: 3,
   notes: 'sci7-planet-earth-notes-answers-v2.html', secText: t => 'Section ' + t.sec + ':', sans: true,
   tabs: [T_LAYER, T_ROCK, T_CRYS, T_BOUND, T_QUAKE, T_VOLC, T_SURF, T_OLD]
 };
