@@ -67,7 +67,8 @@ const WS = (() => {
   const tabOf = (t, id) => tabsOf(t).find(x => x.id === id);
   const levelled = t => !!(DRILL.reg[t] && DRILL.reg[t].levels);
   const kindOf = (tab, it) => typeof tab.kind === 'function' ? tab.kind(it) : tab.kind;
-  const qOf = (tab, it) => { const q = PAPER_Q[tab.id] || (typeof tab.q === 'function' ? tab.q(it) : tab.q); return q || INS[tab.id] || 'Find the missing value'; };
+  const qOf = (tab, it) => { const q = (it && it.form === 'lab' ? null : PAPER_Q[tab.id]) ||   // a lettered Circle Geometry part has no highlight to point at
+    (typeof tab.q === 'function' ? tab.q(it) : tab.q); return q || INS[tab.id] || 'Find the missing value'; };
   // Trainer instructions that only make sense on screen or in colour, reworded for paper (a copier may print in grey).
   // Topics whose prompt is a short icon label that leans on the picture: print the picture too.
   const PIC_TOO = new Set(['pr']);
