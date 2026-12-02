@@ -11,3 +11,5 @@ for p in ${@:-$PAGES}; do
   cat top-$p.html shell-css.html kit.js model-$p.js shell.js $(libs $p) view-$p.js tail.html > "$f"
   echo "built $f"
 done
+# The Math 9 Worksheet Creator reuses the Math 9 trainers' models and views: rebuild it with them.
+case " ${*:-$PAGES} " in *" lr "*|*" le "*|*" po "*|*" pe "*|*" rn "*|*" sr "*|*" cg "*|*" me "*|*" si "*|*" st "*|*" pr "*|*" wp9 "*) sh ./ws-build.sh;; esac
