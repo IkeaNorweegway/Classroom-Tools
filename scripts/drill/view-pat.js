@@ -24,7 +24,7 @@ const kmS = x => num(x) + ' km/h';
 
 /* RN3 Trip */
 const T_TRIP = {
-  id: 'trip', code: 'RN3', name: 'Trip', sec: 3, notes: '../notes/rational-numbers/math9-rational-numbers-notes-v1.html',
+  id: 'trip', code: 'RN3', name: 'Trip', sec: 3, notes: '../notes/rational-numbers/math9-rational-numbers-notes-answers-v1.html',
   q: 'How far in all?', kind: 'slots', gen: M.genTrip, typeOf: it => it.form + ':' + it.ctx,
   prompt: it => story(it.who + ' ' + it.ctx + ' at ' + B(kmS(it.s[0])) + ' for ' + B(tHTML(it.t[0])) + ', then at ' + B(kmS(it.s[1])) + ' for ' + B(tHTML(it.t[1])) + '.'),
   slots: () => [{ k: 'v', label: 'distance', wide: true }, { h: '<span style="font-family:inherit">km</span>' }],
@@ -49,7 +49,7 @@ const T_TRIP = {
 
 /* SR1 Rug */
 const T_RUG = {
-  id: 'rug', code: 'SR1', name: 'Rug', sec: 1, notes: '../notes/square-roots/math9-square-roots-notes-v1.html',
+  id: 'rug', code: 'SR1', name: 'Rug', sec: 1, notes: '../notes/square-roots/math9-square-roots-notes-answers-v1.html',
   q: 'Side length of the square', kind: 'slots', gen: M.genRug, typeOf: it => it.w,
   prompt: it => story('A square ' + it.w + ' covers ' + B(it.p + '%') + ' of ' + it.place + ' ' + B(it.L + ' m') + ' by ' + B(it.W + ' m') + ' ' + it.what + '.'),
   slots: () => ['side =', { k: 'v', label: 'side', wide: true }, { h: '<span style="font-family:inherit">m</span>' }],
@@ -85,7 +85,7 @@ function tape(A, x, y, h, segs, px, a) {
 
 /* LR4 Bill */
 const T_BILL = {
-  id: 'bill', code: 'LR4', name: 'Bill', sec: 4, notes: '../notes/linear-relations/math9-linear-relations-notes-v1.html',
+  id: 'bill', code: 'LR4', name: 'Bill', sec: 4, notes: '../notes/linear-relations/math9-linear-relations-notes-answers-v1.html',
   q: it => it.form === 'total' ? 'What is the total?' : 'How many ' + M.billCtx(it).units + '?', kind: 'slots', gen: M.genBill, typeOf: it => it.form + ':' + it.ctx,
   prompt: it => { const c = M.billCtx(it); return story(c.plan(B($c(it.fee)), B($c(it.rate))) + ' ' + (it.form === 'total' ? c.use(it.who, B(it.n)) : c.paid(it.who, B($c(it.T))))); },
   slots: it => it.form === 'total' ? ['$', { k: 'v', label: 'total in dollars', wide: true }] : [{ k: 'v', label: 'how many', wide: true }, { h: '<span style="font-family:inherit">' + M.billCtx(it).units + '</span>' }],
@@ -115,7 +115,7 @@ function chunks(A, x, y, h, n, w, col, last) {
   for (let i = 0; i < n; i++) A.el('rect', { x: x + i * w + 1, y, width: Math.max(1, w - 2), height: h, rx: 4, fill: i === n - 1 && last ? last : col, 'fill-opacity': i % 2 ? .4 : .28, stroke: i === n - 1 && last ? last : col, 'stroke-width': 1.5, class: 'fade', style: 'animation-delay:' + i * 40 + 'ms' }, A.svg);
 }
 const T_SAVE = {
-  id: 'save', code: 'LE5', name: 'Save up', sec: 5, notes: '../notes/linear-equations/math9-linear-equations-notes-v1.html',
+  id: 'save', code: 'LE5', name: 'Save up', sec: 5, notes: '../notes/linear-equations/math9-linear-equations-notes-answers-v1.html',
   q: it => 'Fewest whole ' + M.saveCtx(it).unit, kind: 'slots', gen: M.genSave, typeOf: it => it.form,
   prompt: it => { const c = M.saveCtx(it); return story(it.who + ' has ' + B('$' + it.H) + ' and wants a ' + B('$' + it.G) + ' ' + it.thing + '. ' + it.who + ' ' + c.earn(B($c(it.rate))) + '.'); },
   slots: it => [{ k: 'v', label: 'how many', wide: true }, { h: '<span style="font-family:inherit">' + M.saveCtx(it).unit + '</span>' }],
@@ -146,7 +146,7 @@ const T_SAVE = {
 };
 
 const T_BUDGET = {
-  id: 'budget', code: 'LE4', name: 'Budget', sec: 4, notes: '../notes/linear-equations/math9-linear-equations-notes-v1.html',
+  id: 'budget', code: 'LE4', name: 'Budget', sec: 4, notes: '../notes/linear-equations/math9-linear-equations-notes-answers-v1.html',
   q: it => 'Greatest number of ' + M.budCtx(it).unit, kind: 'slots', gen: M.genBudget, typeOf: it => it.form,
   prompt: it => { const c = M.budCtx(it); return story(it.who + ' has ' + B('$' + it.B) + ' for ' + c.place + '. ' + c.fee + ' is ' + B($c(it.fee)) + ' and ' + c.each + ' costs ' + B($c(it.rate)) + '.'); },
   slots: it => [{ k: 'v', label: 'how many', wide: true }, { h: '<span style="font-family:inherit">' + M.budCtx(it).unit + '</span>' }],
@@ -172,7 +172,7 @@ const T_BUDGET = {
 
 /* LE5 Shares: a bar model */
 const T_SHARES = {
-  id: 'shares', code: 'LE5', name: 'Shares', sec: 5, notes: '../notes/linear-equations/math9-linear-equations-notes-v1.html',
+  id: 'shares', code: 'LE5', name: 'Shares', sec: 5, notes: '../notes/linear-equations/math9-linear-equations-notes-answers-v1.html',
   q: it => 'How much for ' + it.names[0] + '?', kind: 'slots', gen: M.genShares, typeOf: it => it.form + ':' + it.k,
   prompt: it => {
     const n = it.names, u = it.ctx.unit, amt = x => u === '$' ? '$' + x : x + ' ' + u, times = it.k === 2 ? 'twice as many' : 'three times as many', much = u === '$' ? (it.k === 2 ? 'twice as much' : 'three times as much') : times;
@@ -208,7 +208,7 @@ const T_SHARES = {
 
 /* LE5 Catch up: two plans as tapes; the cheaper-fee plan catches up rate-gap per unit */
 const T_CATCH = {
-  id: 'catch', code: 'LE5', name: 'Catch up', sec: 5, notes: '../notes/linear-equations/math9-linear-equations-notes-v1.html',
+  id: 'catch', code: 'LE5', name: 'Catch up', sec: 5, notes: '../notes/linear-equations/math9-linear-equations-notes-answers-v1.html',
   q: it => 'Same cost after how many ' + M.catchCtx(it).unit + '?', kind: 'slots', gen: M.genCatch, typeOf: it => it.form,
   prompt: it => { const c = M.catchCtx(it); return story(c.who + ' A: ' + B('$' + it.fA) + ' ' + c.fee + ', then ' + B('$' + it.rA) + ' ' + c.each + '. ' + c.who + ' B: ' + B('$' + it.fB) + ' ' + c.fee + ', then ' + B('$' + it.rB) + ' ' + c.each + '.'); },
   slots: it => ['n =', { k: 'v', label: 'how many', wide: true }],
@@ -239,7 +239,7 @@ const T_CATCH = {
 
 /* SR3 Ladder: right triangles in scenes */
 const T_LADDER = {
-  id: 'ladder', code: 'SR3', name: 'Ladder', sec: 3, notes: '../notes/square-roots/math9-square-roots-notes-v1.html',
+  id: 'ladder', code: 'SR3', name: 'Ladder', sec: 3, notes: '../notes/square-roots/math9-square-roots-notes-answers-v1.html',
   q: it => ({ ladder: 'How high up the wall?', kite: 'How high is the kite?', screen: 'Length of the diagonal', park: 'How much shorter?' })[it.form] + (it.form === 'kite' ? '' : ' (one decimal)'),
   kind: 'slots', gen: M.genLadder, typeOf: it => it.form,
   prompt: it => story(({
@@ -289,7 +289,7 @@ const T_LADDER = {
 
 /* ME2 Paint: an oblique box, then its faces listed */
 const T_PAINT = {
-  id: 'paint', code: 'ME2', name: 'Paint', sec: 2, notes: '../notes/measurement/math9-measurement-notes-v1.html',
+  id: 'paint', code: 'ME2', name: 'Paint', sec: 2, notes: '../notes/measurement/math9-measurement-notes-answers-v1.html',
   q: it => 'Area to cover (cm²)', kind: 'slots', gen: M.genPaint, typeOf: it => it.form,
   prompt: it => story('A ' + it.what + (it.form === 'open' ? ' with ' + B('no top') : '') + ' is ' + B(it.l + ' cm') + ' long, ' + B(it.w + ' cm') + ' wide and ' + B(it.h + ' cm') + ' tall. ' + it.job),
   slots: () => [{ k: 'v', label: 'area', wide: true }, { h: '<span style="font-family:inherit">cm²</span>' }],
@@ -323,7 +323,7 @@ const T_PAINT = {
 
 /* PR1 Predict: a sample grid, then the whole as copies of the sample */
 const T_PREDICT = {
-  id: 'predict', code: 'PR1', name: 'Predict', sec: 1, notes: '../notes/probability/math9-probability-notes-v1.html',
+  id: 'predict', code: 'PR1', name: 'Predict', sec: 1, notes: '../notes/probability/math9-probability-notes-answers-v1.html',
   q: it => M.predCtx(it).q, kind: 'slots', gen: M.genPredict, typeOf: it => it.form,
   prompt: it => { const c = M.predCtx(it); return story(c.s(B(it.n), B(it.h)) + ' ' + c.w(B(it.N.toLocaleString('en-CA')))); },
   slots: () => [{ k: 'v', label: 'how many', wide: true }],
@@ -357,7 +357,7 @@ const SUB = [T_TRIP, T_RUG, T_BILL, T_SAVE, T_BUDGET, T_SHARES, T_CATCH, T_LADDE
 const sub = it => SUB.find(t => t.id === it.t);
 /* Mixed: one of the ten at random, as on the PAT */
 const T_MIX = {
-  id: 'mix', code: 'PAT', name: 'Mixed', sec: 5, notes: '../notes/linear-equations/math9-linear-equations-notes-v1.html',
+  id: 'mix', code: 'PAT', name: 'Mixed', sec: 5, notes: '../notes/linear-equations/math9-linear-equations-notes-answers-v1.html',
   q: it => { const t = sub(it); return typeof t.q === 'function' ? t.q(it.it) : t.q; }, kind: 'slots',
   gen: () => { const t = Q.pick(SUB); return { t: t.id, it: t.gen() }; }, typeOf: it => it.t,
   prompt: it => sub(it).prompt(it.it), slots: it => sub(it).slots(it.it),
@@ -366,7 +366,7 @@ const T_MIX = {
 
 const PAGE = {
   key: 'math9-pat-trainer-v1', course: 'Math 9 · PAT prep', title: 'PAT Word Problems',
-  notes: '../notes/linear-equations/math9-linear-equations-notes-v1.html',
+  notes: '../notes/linear-equations/math9-linear-equations-notes-answers-v1.html',
   tabs: SUB.concat([T_MIX])
 };
 DRILL.boot(PAGE);

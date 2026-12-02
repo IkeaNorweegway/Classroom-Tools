@@ -52,7 +52,7 @@ const T_ORDER = S.orderTab({ id: 'order', code: '§1–4', name: 'First?', sec: 
 
 const PAGE = {
   key: 'soc9-modern-economy-trainer-v1', course: 'Social Studies 9 · Building a Modern Economy', title: 'Modern Economy Trainer',
-  notes: 'soc9-modern-economy-notes-v1.html', secText: t => 'Section ' + t.sec + ':', sans: true,
+  notes: 'soc9-modern-economy-notes-answers-v1.html', secText: t => 'Section ' + t.sec + ':', sans: true,
   tabs: [T_SPIRAL, T_CAUSE, T_TOOL, T_DEF, T_SECT, T_FT, T_ORDER]
 };
 DRILL.boot(PAGE);

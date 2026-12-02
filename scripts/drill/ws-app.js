@@ -7,17 +7,17 @@ const WS = (() => {
 
   // Learning sequence order (Math 9 course context): each topic's review comes from the one before it.
   const TOPICS = [
-    { id: 'rn', name: 'Rational numbers', strand: 'Number', notes: '../notes/rational-numbers/math9-rational-numbers-notes-v1.html' },
-    { id: 'pe', name: 'Powers and exponents', strand: 'Number', notes: '../notes/powers-exponents/math9-powers-notes-v1.html' },
-    { id: 'sr', name: 'Square roots', strand: 'Number', notes: '../notes/square-roots/math9-square-roots-notes-v1.html' },
-    { id: 'lr', name: 'Linear relations', strand: 'Algebra', notes: '../notes/linear-relations/math9-linear-relations-notes-v1.html' },
-    { id: 'le', name: 'Linear equations and inequalities', strand: 'Algebra', notes: '../notes/linear-equations/math9-linear-equations-notes-v1.html' },
-    { id: 'po', name: 'Polynomials', strand: 'Algebra', notes: '../notes/polynomials/math9-polynomials-notes-v1.html' },
-    { id: 'cg', name: 'Circle geometry', strand: 'Shape and Space', notes: '../notes/circle-geometry/math9-circle-geometry-notes-v1.html' },
-    { id: 'me', name: 'Surface area and volume', strand: 'Shape and Space', notes: '../notes/measurement/math9-measurement-notes-v1.html' },
-    { id: 'si', name: 'Similarity and scale', strand: 'Shape and Space', notes: '../notes/similarity/math9-similarity-notes-v1.html' },
-    { id: 'st', name: 'Scatter plots', strand: 'Statistics and Probability', notes: '../notes/statistics/math9-statistics-notes-v1.html' },
-    { id: 'pr', name: 'Probability', strand: 'Statistics and Probability', notes: '../notes/probability/math9-probability-notes-v1.html' }
+    { id: 'rn', name: 'Rational numbers', strand: 'Number', notes: '../notes/rational-numbers/math9-rational-numbers-notes-answers-v1.html' },
+    { id: 'pe', name: 'Powers and exponents', strand: 'Number', notes: '../notes/powers-exponents/math9-powers-notes-answers-v1.html' },
+    { id: 'sr', name: 'Square roots', strand: 'Number', notes: '../notes/square-roots/math9-square-roots-notes-answers-v1.html' },
+    { id: 'lr', name: 'Linear relations', strand: 'Algebra', notes: '../notes/linear-relations/math9-linear-relations-notes-answers-v1.html' },
+    { id: 'le', name: 'Linear equations and inequalities', strand: 'Algebra', notes: '../notes/linear-equations/math9-linear-equations-notes-answers-v1.html' },
+    { id: 'po', name: 'Polynomials', strand: 'Algebra', notes: '../notes/polynomials/math9-polynomials-notes-answers-v1.html' },
+    { id: 'cg', name: 'Circle geometry', strand: 'Shape and Space', notes: '../notes/circle-geometry/math9-circle-geometry-notes-answers-v1.html' },
+    { id: 'me', name: 'Surface area and volume', strand: 'Shape and Space', notes: '../notes/measurement/math9-measurement-notes-answers-v1.html' },
+    { id: 'si', name: 'Similarity and scale', strand: 'Shape and Space', notes: '../notes/similarity/math9-similarity-notes-answers-v1.html' },
+    { id: 'st', name: 'Scatter plots', strand: 'Statistics and Probability', notes: '../notes/statistics/math9-statistics-notes-answers-v1.html' },
+    { id: 'pr', name: 'Probability', strand: 'Statistics and Probability', notes: '../notes/probability/math9-probability-notes-answers-v1.html' }
   ];
   const TOPIC = {}; TOPICS.forEach((t, i) => { t.i = i; TOPIC[t.id] = t; });
 

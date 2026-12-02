@@ -155,7 +155,7 @@ const T_CHANGE = S.classTab({
 
 const PAGE = {
   key: 'sci7-interactions-ecosystems-trainer-v1', course: 'Science 7 · Interactions and Ecosystems', title: 'Ecosystems Trainer', levels: 3,
-  notes: 'sci7-interactions-ecosystems-notes-v1.html', secText: t => 'Section ' + t.sec + ':', sans: true,
+  notes: 'sci7-interactions-ecosystems-notes-answers-v2.html', secText: t => 'Section ' + t.sec + ':', sans: true,
   tabs: [T_BIO, T_ROLE, T_LEVEL, T_ARROW, T_WEB, T_ENERGY, T_BIOD, T_CHANGE]
 };
 DRILL.boot(PAGE);

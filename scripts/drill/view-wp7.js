@@ -1,7 +1,7 @@
 /* ===================== PAGE: tabs (pictures and the reasoning chain are in sw.js) ===================== */
 const NOTES7 = {
-  eco: 'sci7-interactions-ecosystems-notes-v1.html', pla: 'sci7-plants-food-fibre-notes-v1.html', hea: 'sci7-heat-temperature-notes-v1.html',
-  str: 'sci7-structures-forces-notes-v1.html', ear: 'sci7-planet-earth-notes-v1.html'
+  eco: 'sci7-interactions-ecosystems-notes-answers-v2.html', pla: 'sci7-plants-food-fibre-notes-answers-v2.html', hea: 'sci7-heat-temperature-notes-answers-v2.html',
+  str: 'sci7-structures-forces-notes-answers-v2.html', ear: 'sci7-planet-earth-notes-answers-v2.html'
 };
 // Each item opens its own unit's notes at its own section.
 const link7 = it => ({ notes: NOTES7[it.unit], sec: it.sec });

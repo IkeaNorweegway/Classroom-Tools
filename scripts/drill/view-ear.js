@@ -180,7 +180,7 @@ const T_OLD = {
 
 const PAGE = {
   key: 'sci7-planet-earth-trainer-v1', course: 'Science 7 · Planet Earth', title: 'Planet Earth Trainer',
-  notes: 'sci7-planet-earth-notes-v1.html', secText: t => 'Section ' + t.sec + ':', sans: true,
+  notes: 'sci7-planet-earth-notes-answers-v2.html', secText: t => 'Section ' + t.sec + ':', sans: true,
   tabs: [T_LAYER, T_ROCK, T_CRYS, T_BOUND, T_QUAKE, T_VOLC, T_SURF, T_OLD]
 };
 DRILL.boot(PAGE);

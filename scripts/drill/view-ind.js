@@ -27,7 +27,7 @@ const T_WORDS = S.pickTab({ id: 'words', code: '§1–2', name: 'Words', sec: 1,
 
 const PAGE = {
   key: 'soc9-independence-democratic-rights-trainer-v1', course: 'Social Studies 9 · Canada’s Independence and Democratic Rights', title: 'Independence Trainer',
-  notes: 'soc9-independence-democratic-rights-notes-v1.html', secText: t => 'Section ' + t.sec + ':', sans: true,
+  notes: 'soc9-independence-democratic-rights-notes-answers-v1.html', secText: t => 'Section ' + t.sec + ':', sans: true,
   tabs: [T_BW, T_WHY, T_SOV, T_WON, T_PC, T_ORDER, T_WORDS]
 };
 DRILL.boot(PAGE);

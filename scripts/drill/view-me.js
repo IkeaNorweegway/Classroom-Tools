@@ -426,7 +426,7 @@ const T_JOB = {
 
 const PAGE = {
   key: 'math9-measurement-trainer-v1', course: 'Math 9 · Measurement & Geometry', title: 'Surface Area & Volume', levels: 3,
-  notes: '../notes/measurement/math9-measurement-notes-v1.html',
+  notes: '../notes/measurement/math9-measurement-notes-answers-v1.html',
   tabs: [T_AREA, T_SA, T_VOL, T_THIRD, T_SPHERE, T_COMP, T_JOB]
 };
 DRILL.boot(PAGE);

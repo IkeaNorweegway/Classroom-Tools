@@ -118,7 +118,7 @@ const T_RANGE = {
 
 const PAGE = {
   key: 'math9-statistics-trainer-v1', course: 'Math 9 · Statistics & Probability', title: 'Statistics',
-  notes: '../notes/statistics/math9-statistics-notes-v1.html',
+  notes: '../notes/statistics/math9-statistics-notes-answers-v1.html',
   tabs: [T_VARS, T_DIR, T_STR, T_FIT, T_PRED, T_RANGE]
 };
 DRILL.boot(PAGE);

@@ -317,7 +317,7 @@ const T_TAN = {
 
 const PAGE = {
   key: 'math9-circle-geometry-trainer-v1', course: 'Math 9 · Measurement & Geometry', title: 'Circle Geometry', levels: 3,
-  notes: '../notes/circle-geometry/math9-circle-geometry-notes-v1.html',
+  notes: '../notes/circle-geometry/math9-circle-geometry-notes-answers-v1.html',
   tabs: [T_NAME, T_CHORD, T_ANGLE, T_TAN]
 };
 DRILL.boot(PAGE);

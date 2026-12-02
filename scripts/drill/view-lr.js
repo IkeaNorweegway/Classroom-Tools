@@ -515,7 +515,7 @@ const T_VARY = {
 
 const PAGE = {
   key: 'math9-linear-relations-trainer-v1', course: 'Math 9 · Algebra', title: 'Linear Relations', levels: 3,
-  notes: '../notes/linear-relations/math9-linear-relations-notes-v1.html',
+  notes: '../notes/linear-relations/math9-linear-relations-notes-answers-v1.html',
   tabs: [T_TABLE, T_SLOPE, T_GRAPH, T_READ, T_VARY]
 };
 DRILL.boot(PAGE);

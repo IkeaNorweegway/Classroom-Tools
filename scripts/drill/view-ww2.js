@@ -20,7 +20,7 @@ const T_WORDS = S.pickTab({ id: 'words', code: '§1–3', name: 'Words', sec: 3,
 
 const PAGE = {
   key: 'soc9-canada-in-wwii-trainer-v1', course: 'Social Studies 9 · Canada in the Second World War', title: 'Second World War Trainer',
-  notes: 'soc9-canada-in-wwii-notes-v1.html', secText: t => 'Section ' + t.sec + ':', sans: true,
+  notes: 'soc9-canada-in-wwii-notes-answers-v1.html', secText: t => 'Section ' + t.sec + ':', sans: true,
   tabs: [T_WAR, T_ORDER, T_WHO, T_EVID, T_WORDS]
 };
 DRILL.boot(PAGE);

@@ -168,7 +168,7 @@ const T_NEXT = {
 
 const PAGE = {
   key: 'math9-probability-trainer-v1', course: 'Math 9 · Statistics & Probability', title: 'Probability',
-  notes: '../notes/probability/math9-probability-notes-v1.html',
+  notes: '../notes/probability/math9-probability-notes-answers-v1.html',
   tabs: [T_PROB, T_NOT, T_EXP, T_OUT, T_AND, T_NOREP, T_NEXT]
 };
 DRILL.boot(PAGE);

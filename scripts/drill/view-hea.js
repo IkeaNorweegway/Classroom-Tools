@@ -204,7 +204,7 @@ const T_INS = {
 
 const PAGE = {
   key: 'sci7-heat-temperature-trainer-v1', course: 'Science 7 · Heat and Temperature', title: 'Heat Trainer',
-  notes: 'sci7-heat-temperature-notes-v1.html', secText: t => 'Section ' + t.sec + ':', sans: true,
+  notes: 'sci7-heat-temperature-notes-answers-v2.html', secText: t => 'Section ' + t.sec + ':', sans: true,
   tabs: [T_K, T_MORE, T_FLOW, T_PART, T_MODE, T_COND, T_SPEC, T_INS]
 };
 DRILL.boot(PAGE);

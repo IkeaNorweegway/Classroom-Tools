@@ -511,7 +511,7 @@ const T_ORDER = {
 const PAGE = {
   key: 'math9-rational-numbers-trainer-v1', course: 'Math 9 · Number', title: 'Rational Numbers',
   levels: 3,
-  notes: '../notes/rational-numbers/math9-rational-numbers-notes-v1.html',
+  notes: '../notes/rational-numbers/math9-rational-numbers-notes-answers-v1.html',
   tabs: [T_CMP, T_ADDF, T_SIGNS, T_MUL, T_DIV, T_BIG, T_ORDER]
 };
 DRILL.boot(PAGE);
