@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import TeacherHub from '../../../components/TeacherHub.astro';
+import EditorialMaterialCard from '../../../components/editorial/EditorialMaterialCard.astro';
+import EditorialSection from '../../../components/editorial/EditorialSection.astro';
 import { getCollection } from 'astro:content';
 import { science7 } from '../../../data/science7';
 
@@ -13,6 +15,7 @@ const meta = [
   { slug: 'planet-earth', tier: 2, weeks: '4–5', misconceptions: ['Continents are fixed', 'Volcanoes and earthquakes happen everywhere', 'Sedimentary rocks form quickly'] },
 ];
 
+const base = import.meta.env.BASE_URL;
 // One-line scope notes per unit, from the unit files.
 const summaries = Object.fromEntries((await getCollection('science7-units')).map((e) => [e.slug, e.data.teacherSummary]));
 const units = meta.map((u) => ({
@@ -31,4 +34,16 @@ const units = meta.map((u) => ({
     units={units}
     guideNote="SHOW / SAY / CUE · Lesson Sequence · Lab Notes"
   />
+
+  <EditorialSection title="Unit Review" id="unit-review" class="ed-aftercards">
+    <EditorialMaterialCard
+      typeLine="Training Gym"
+      label="Unit Review: students pick the units they've learned and practise every concept from them together, in rounds of 20 at Level 1, 2, 3 or Mixed. 18/20 first try earns that level's star, saved per set of units."
+      href={`${base}science7/view/unit-review/sci7-unit-review-trainer-v1`}
+      type="interactive"
+      tagline={false}
+      plainTitle
+      newTab
+    />
+  </EditorialSection>
 </BaseLayout>
