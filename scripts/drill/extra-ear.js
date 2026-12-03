@@ -11,7 +11,7 @@ window.EXTRA = ok => {
   ok(M.checkQuake({ a: 'epi' }, { v: 'focus' }).cue.indexOf('Surface') >= 0, 'earthquake: epicenter cue');
   let fact = true; M.BOUND.forEach(b => M.BOUND_FACT[b].forEach(f => M.BOUND.forEach(o => { if (o !== b && M.BOUND_FACT[o].includes(f)) fact = false; })));
   ok(fact, 'boundaries: no fact listed under two types');
-  ok(document.querySelectorAll('.tab').length === 8, 'eight tabs');
+  ok(document.querySelectorAll('.tab:not(.mixtab)').length === 8, 'eight tabs');
   /* levels */
   const N = 600, set = (gen, lv, f) => { const o = {}; for (let i = 0; i < N; i++) o[f(gen(0, lv))] = 1; return Object.keys(o); };
   const uniq = F => { const all = []; Object.keys(F).forEach(k => F[k].forEach(f => all.push(f))); return new Set(all).size === all.length; };

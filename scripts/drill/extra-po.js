@@ -373,7 +373,7 @@ window.EXTRA = ok => {
   // tile counts stay small enough to fit
   let maxT = 0; for (let i = 0; i < 300; i++) { [M.genLike(), M.genAdd(), M.genSub()].forEach(x => { maxT = Math.max(maxT, x.groups.flat().reduce((s, t) => s + Math.abs(t.c), 0)); }); }
   ok(maxT <= 24, 'tile scenes use at most 24 tiles (max ' + maxT + ')');
-  ok(document.querySelectorAll('.tab').length === 6, 'six tabs');
+  ok(document.querySelectorAll('.tab:not(.mixtab)').length === 6, 'six tabs');
   ok(!M.checkBin({ form: 'mult', k: 2, a: 1, b: 3, r: [6, 8, 2, 0] }, {}).ok, 'bin L3 mult: blank boxes are wrong, no error');
   ok(ROWS.rowHTML([{ open: true }, ROWS.S('−'), ROWS.S('5x'), { close: true }]).replace(/<[^>]+>/g, '') === '(−5x)', 'rows: no gap after a minus that opens a bracket');
 };

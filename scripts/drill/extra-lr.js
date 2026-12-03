@@ -44,7 +44,7 @@ window.EXTRA = ok => {
   [['swap'], ['sign']].forEach(()=>{});
   ['Right m. Check the sign of b.', 'Rise over run, not run over rise'].forEach(c => { if (c.split(' ').length > 7) long.push(c); });
   ok(long.length === 0, 'cues are short');
-  ok(document.querySelectorAll('.tab').length === 5, 'five tabs');
+  ok(document.querySelectorAll('.tab:not(.mixtab)').length === 5, 'five tabs');
   ok(/#:~:text=Section%201/.test(document.getElementById('notes').href) || /#:~:text=Section%20/.test(document.getElementById('notes').href), 'notes link jumps to a section: ' + document.getElementById('notes').href.split('#')[1]);
 
   // Table, Levels 1 and 3

@@ -317,6 +317,6 @@ window.EXTRA = ok => {
     ok(dup === 0, 'order L' + lv + ': choice labels are all different (' + dup + ' items with a repeat)');
   });
   ok(!M.genOrder().form && distinct(M.genOrder, 1) >= 25 && distinct(M.genOrder, 2) >= 25 && distinct(M.genOrder, 3) >= 25, 'order: genOrder() is level 2, 25+ different items at every level');
-  ok(document.querySelectorAll('.tab').length === 7, 'seven tabs');
+  ok(document.querySelectorAll('.tab:not(.mixtab)').length === 7, 'seven tabs');
 };
 </script>

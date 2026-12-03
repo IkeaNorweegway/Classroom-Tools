@@ -25,6 +25,6 @@ window.EXTRA = ok => {
   ok(M.reproAt(3).find(r => /seed potato/.test(r.t)).a === 'asex' && M.reproAt(3).every(r => r.cue) && !M.reproAt(3).some(r => /dandelion|self/i.test(r.t)), 'sexual? L3: a seed potato is asexual; no dandelions or self-pollination (the notes define sexual as two parents)');
   ok(M.biotechAt(3).filter(b => /Scientists|lab/i.test(b.t) && b.a === 'breed').length >= 2 && M.biotechAt(3).every(b => b.cue), 'biotech L3: scientists and labs that only breed; every card has a cue');
   ok(M.checkJob({ t: 'Potato: the part we eat', a: 'stem', cue: 'A potato is a stem tuber, not a root' }, { v: 'root' }).cue.indexOf('stem tuber') >= 0, 'jobs L3: potato as a root named');
-  ok(document.querySelectorAll('.tab').length === 8, 'eight tabs');
+  ok(document.querySelectorAll('.tab:not(.mixtab)').length === 8, 'eight tabs');
 };
 </script>

@@ -23,7 +23,7 @@ window.EXTRA = ok => {
   ok(pairs > 30, 'insulation: removed-insulation items answer faster (' + pairs + '/300)');
   let ins = true; for (let i = 0; i < 300; i++) { const it = M.genIns(); if (it.form === 'pick') { const x = M.INS[it.k], L = it.swap ? x.B : x.A; if ((L[2] === 1) !== (it.a === 'A')) ins = false; } }
   ok(ins, 'insulation: the more insulated choice is always the answer');
-  ok(document.querySelectorAll('.tab').length === 8, 'eight tabs');
+  ok(document.querySelectorAll('.tab:not(.mixtab)').length === 8, 'eight tabs');
   /* levels */
   const N = 600, set = (gen, lv, f) => { const o = {}; for (let i = 0; i < N; i++) o[f(gen(0, lv))] = 1; return Object.keys(o); };
   { let bad = 0; for (let i = 0; i < N; i++) { const a = M.genK(0, 1), c = M.genK(0, 3); if (a.form !== 'toK' || a.c < 0 || c.c >= 0 || c.v !== (c.form === 'toK' ? c.c + 273 : c.c)) bad++; }

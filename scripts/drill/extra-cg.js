@@ -11,7 +11,7 @@ window.EXTRA = ok => {
   ok(M.checkTan({ form: 'len', r: 5, t: 12, o: 13, v: 12 }, { v: P('13.9') }).code === 'hyp', 'tangent: OP used as a leg named');
   ok(M.checkTan({ form: 'ang', x: 40, v: 50 }, { v: q(140) }).code === 'no90', 'tangent: 90° at T missed named');
   ok(M.checkTan({ form: 'len', r: 3, t: 4, o: 5, v: 4 }, { v: P('4.0') }).ok, 'tangent: 4.0 accepted for 4');
-  ok(document.querySelectorAll('.tab').length === 4, 'four tabs');
+  ok(document.querySelectorAll('.tab:not(.mixtab)').length === 4, 'four tabs');
 
   /* ---- levels: forms, ranges, whole numbers (no calculator), every triangle a real right triangle ---- */
   const N = 600, whole = x => Number.isInteger(x) && x > 0;

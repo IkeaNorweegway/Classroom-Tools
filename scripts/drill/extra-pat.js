@@ -87,6 +87,6 @@ window.EXTRA = ok => {
   // the answer differs from every named-error value it could be confused with (no right answer flagged wrong)
   const tabsEl = document.getElementById('tabs');
   ok(tabsEl.scrollWidth <= tabsEl.clientWidth + 1, 'all 11 tabs visible at ' + innerWidth + ' px (' + tabsEl.scrollWidth + '/' + tabsEl.clientWidth + ')');
-  ok(document.querySelectorAll('.tab').length === 11, 'eleven tabs');
+  ok(document.querySelectorAll('.tab:not(.mixtab)').length === 11, 'eleven tabs');
 };
 </script>

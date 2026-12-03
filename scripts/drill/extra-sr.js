@@ -251,7 +251,7 @@ window.EXTRA = ok => {
     });
   } catch (e) { struct.push(['crash', e.message]); }
   ok(struct.every(p => !p[1]), 'no hyphen before a digit in svg text at Level 3 ' + struct.filter(p => p[1]).map(p => p[0] + ':' + p[1].slice(0, 40)).join(' '));
-  ok(document.querySelectorAll('.tab').length === 7, 'seven tabs');
+  ok(document.querySelectorAll('.tab:not(.mixtab)').length === 7, 'seven tabs');
   // the two-triangle pictures show no working before an answer; prompts keep their spaces
   { const D = window.DRILL; let early = 0;
     ['hyp', 'leg'].forEach(id => { D.setTab(id); D.setLevel(3); for (let i = 0; i < 60; i++) { D.newItem(); if (/²/.test(document.getElementById('svg').textContent)) early++; } });

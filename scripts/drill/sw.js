@@ -195,7 +195,7 @@ const SW = (() => {
 
   function renderPanel(fin) {
     const { box, it, A } = CUR, r = A.resp, S = stepsOf(it), i = fin ? S.length - 1 : r.step || 0, st = S[i];
-    $('q').textContent = 'Step ' + (i + 1) + ' of ' + S.length + ' · ' + STEPN[st];
+    DRILL.label('Step ' + (i + 1) + ' of ' + S.length + ' · ' + STEPN[st]);
     const pr = $('prompt'); pr.style.fontSize = '';
     pr.innerHTML = chipH(it) + '<div class="story">' + (st === 'facts' ? 'Read the story. Tap the sentences with the <b>key facts</b>, then press Check.'
       : st === 'idea' ? 'Which <b>science idea</b> do you need for this problem?' : st === 'assume' ? 'What can we safely <b>assume</b>?' : '<b>' + it.read.ask + '</b>') + '</div>';

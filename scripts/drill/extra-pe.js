@@ -300,7 +300,7 @@ window.EXTRA = ok => {
   ok(!['negfrac', 'coef', 'prod', 'recip'].includes(M.genNeg().form), 'negative: genNeg() is level 2');
   const distinctN = lv => { const s = new Set(); for (let i = 0; i < 400; i++) s.add(JSON.stringify(M.genNeg(0, lv))); return s.size; };
   ok(distinctN(1) >= 25 && distinctN(2) >= 25 && distinctN(3) >= 25, 'negative: 25+ different items at every level');
-  ok(document.querySelectorAll('.tab').length === 8, 'eight tabs');
+  ok(document.querySelectorAll('.tab:not(.mixtab)').length === 8, 'eight tabs');
   ok(M.checkWhich({ kind: 'none', form: 'times', L: 'x', other: 'y', m: 3, n: 2 }, { v: 'add' }).cue === 'Different bases: no law', 'which L2: times form cue unchanged');
   ok(M.checkWhich({ kind: 'none', form: 'plus', L: 'x', other: 'y', m: 3, n: 2 }, { v: 'add' }).cue === 'Adding powers: no law', 'which L2: plus form cue unchanged');
   ok(M.checkWhich({ form: 'prodpow', kind: 'add-mul', L: 'x', other: 'y', m: 3, n: 2, p: 2, opts: ['add-mul', 'mul-add', 'none', 'mul-sub'] }, { v: 'mul-add' }).cue === 'Inside the brackets first', 'which L3: reverse order inside brackets named');

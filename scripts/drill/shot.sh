@@ -1,6 +1,7 @@
 #!/bin/sh
 # Screenshot one tab in one state:  sh scripts/drill/shot.sh pe "tab=base&do=show&seed=3" [WxH]
 # do = ask | wrong | wrong2 | right | show. Writes scripts/drill/t/shots/<page>-<tab>-<do>.png (ignored by git).
+# mix=pick (the mixed review picker) or mix=go (a mixed round of every tab, at level=) or mix=end (its score screen).
 cd "$(dirname "$0")"; . ./pages.sh
 k=$1; hash=$2; size=${3:-1366,734}; n=$(name $k)
 mkdir -p t/shots

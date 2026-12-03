@@ -20,7 +20,7 @@ window.EXTRA = ok => {
   const c = M.genComp(0, 2);
   ok(M.checkComp(c, R({ a: c.s1 + c.s2 })).code === 'nohide', 'composite: glued faces counted named');
   ok(M.checkComp(c, R({ a: c.s1 + c.s2 - c.l * c.w })).code === 'once', 'composite: subtracted once named');
-  ok(document.querySelectorAll('.tab').length === 7, 'seven tabs');
+  ok(document.querySelectorAll('.tab:not(.mixtab)').length === 7, 'seven tabs');
 
   /* levels: forms, no calculator (a and the π coefficient whole or simple fractions), worked out a second way */
   const N = 600, simple = x => [1, 2, 3, 4].some(d => Math.abs(x * d - Math.round(x * d)) < 1e-9) && x >= 0;

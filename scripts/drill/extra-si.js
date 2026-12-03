@@ -13,7 +13,7 @@ window.EXTRA = ok => {
   ok(M.checkShadow({ h: 1.5, s: 1, S: 10, v: 15 }, { v: P('0.15') }).code === 'flip', 'shadows: flipped named');
   ok(M.checkMap({ n: 25000, m: 3.2, v: 800 }, { v: q(80000) }).code === 'cm', 'map: left in cm named');
   ok(M.checkMap({ n: 25000, m: 3.2, v: 800 }, { v: q(800) }).ok, 'map: 3.2 cm at 1:25 000 = 800 m');
-  ok(document.querySelectorAll('.tab').length === 7, 'seven tabs');
+  ok(document.querySelectorAll('.tab:not(.mixtab)').length === 7, 'seven tabs');
   /* levels: forms, calculator-free answers, and each answer worked out a second way */
   const N = 600, quarter = x => Math.abs(x * 4 - Math.round(x * 4)) < 1e-9 && x > 0;
   const forms = (gen, lv, f) => { const o = {}; for (let i = 0; i < N; i++) o[f(gen(0, lv))] = 1; return Object.keys(o).sort().join(','); };

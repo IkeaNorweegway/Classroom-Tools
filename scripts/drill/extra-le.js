@@ -409,6 +409,6 @@ window.EXTRA = ok => {
       return { yes, no };
     });
   }
-  ok(document.querySelectorAll('.tab').length === 6, 'six tabs');
+  ok(document.querySelectorAll('.tab:not(.mixtab)').length === 6, 'six tabs');
 };
 </script>

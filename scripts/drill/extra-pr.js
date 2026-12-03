@@ -15,6 +15,6 @@ window.EXTRA = ok => {
   ok(M.checkNoRep(nr, { v: q(6, 49) }).code === 'total', 'no replacement: total not reduced named');
   ok(M.checkNext({ kind: 'coin', k: 5, ans: 'same' }, { v: 'lower' }).cue.indexOf('memory') >= 0, 'next one: gambler’s fallacy named');
   ok(M.checkNext({ kind: 'bagout', red: 5, blue: 4, k: 2, ans: 'lower' }, { v: 'same' }).code === 'pick', 'next one: kept out changes the bag');
-  ok(document.querySelectorAll('.tab').length === 7, 'seven tabs');
+  ok(document.querySelectorAll('.tab:not(.mixtab)').length === 7, 'seven tabs');
 };
 </script>

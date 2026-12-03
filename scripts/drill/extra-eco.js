@@ -16,7 +16,7 @@ window.EXTRA = ok => {
   ok(Q.eq(Q.parse('10,000'), q(10000)), 'energy: 10,000 with a comma is read as a number');
   let bioOK = true; for (let i = 0; i < 400; i++) { const it = M.genBio(0, 2); const nA = new Set(it.A).size, nB = new Set(it.B).size, rich = it.a === 'A' ? it.A : it.B, poor = it.a === 'A' ? it.B : it.A; if (nA !== it.nA || nB !== it.nB || (it.a === 'A') !== (nA > nB) || Math.abs(nA - nB) < 2 || poor.length <= rich.length || poor.length > 16 || rich.length > 16) bioOK = false; }
   ok(bioOK, 'biodiversity: richer plot has fewer living things, kinds differ by 2+, at most 16 icons');
-  ok(document.querySelectorAll('.tab').length === 8, 'eight tabs');
+  ok(document.querySelectorAll('.tab:not(.mixtab)').length === 8, 'eight tabs');
   /* levels */
   const N = 600, set = (gen, lv, f) => { const o = {}; for (let i = 0; i < N; i++) o[f(gen(0, lv))] = 1; return Object.keys(o); };
   ok(M.bioticAt(1).length === 10 && M.bioticAt(3).every(b => b.cue && M.BIOTIC.every(x => x.t !== b.t || x.a === b.a)), 'biotic: L1 ten clear cards; L3 lookalikes each with a cue, none contradicting Level 2');

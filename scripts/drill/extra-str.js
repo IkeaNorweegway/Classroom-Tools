@@ -13,7 +13,7 @@ window.EXTRA = ok => {
   let lv = true; for (let i = 0; i < 300; i++) { const it = M.genLever(); if (String(it.cls) !== it.a) lv = false; } ok(lv, 'lever: answer is the class');
   let mc = true; for (let i = 0; i < 300; i++) { const it = M.genMach(); if (it.opts.length !== 4 || !it.opts.includes(it.a)) mc = false; } ok(mc, 'machines: 4 choices with the answer');
   ok(M.MACH_EX.wheel.some(e => e[0] === 'Screwdriver'), 'machines: screwdriver is a wheel and axle, as in the notes');
-  ok(document.querySelectorAll('.tab').length === 8, 'eight tabs');
+  ok(document.querySelectorAll('.tab:not(.mixtab)').length === 8, 'eight tabs');
   /* levels */
   const N = 600, set = (gen, lv, f) => { const o = {}; for (let i = 0; i < N; i++) o[f(gen(0, lv))] = 1; return Object.keys(o); };
   ok(M.typeAt(1).length === 9 && M.typeAt(3).every(x => x.cue) && M.TYPE3.some(x => x.t === 'An igloo' && x.a === 'shell'), 'type: L1 nine clear; L3 each with a cue; igloo a shell as in the notes');

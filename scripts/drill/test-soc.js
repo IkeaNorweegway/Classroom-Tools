@@ -14,7 +14,7 @@ window.SOC_CHECKS = (ok, banks, cueSets, tabs) => {
   }
   const cues = cueSets.flatMap(c => Object.values(c));
   ok(cues.every(c => c.split(' ').length <= 6), 'every cue is six words or fewer ' + (cues.find(c => c.split(' ').length > 6) || ''));
-  ok(document.querySelectorAll('.tab').length === tabs, tabs + ' tabs');
+  ok(document.querySelectorAll('.tab:not(.mixtab)').length === tabs, tabs + ' tabs');
   // Order tabs: the right answer is always the earlier event.
   window.DRILL.PAGE.tabs.filter(t => t.order).forEach(t => {
     let good = true; for (let i = 0; i < 300; i++) { const it = t.gen(), B = t.order; if (B[it.first].y >= B[it.first === it.L ? it.R : it.L].y || (it.a === 'L') !== (it.first === it.L)) good = false; }

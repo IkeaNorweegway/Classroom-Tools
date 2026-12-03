@@ -12,6 +12,6 @@ window.EXTRA = ok => {
   bad = 0; for (let i = 0; i < 200; i++) { const it = M.genRange(); if ((it.x >= it.lo && it.x <= it.hi) !== (it.ans === 'inter')) bad++; }
   ok(bad === 0, 'inside or outside: every x classified right (200)');
   const v = M.genVars(); ok(M.checkVars(v, { v: v.ans === 'uni' ? 'bi' : 'uni' }).cue.length > 0, 'variables: wrong pick gets a cue');
-  ok(document.querySelectorAll('.tab').length === 6, 'six tabs');
+  ok(document.querySelectorAll('.tab:not(.mixtab)').length === 6, 'six tabs');
 };
 </script>
