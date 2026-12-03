@@ -479,6 +479,12 @@ const DRILL = (() => {
       bar.after(m);
     }
     if (m) m.setAttribute('aria-pressed', mix || picking ? 'true' : 'false');
+    // A trainer whose course has a unit review page links to it, beside Mix (build.sh sets REVIEW_LINK).
+    if (typeof REVIEW_LINK === 'string' && !$('revBtn')) {
+      const a = document.createElement('a'); a.className = 'tab mixtab'; a.id = 'revBtn'; a.href = REVIEW_LINK;
+      a.innerHTML = '<small>UNITS</small>Review'; a.title = 'Unit review: every concept from the units you have learned'; a.setAttribute('aria-label', 'Unit review');
+      (m || bar).after(a);
+    }
     const tot = $('total');
     if (tot) tot.textContent = PAGE.levels
       ? PAGE.tabs.reduce((a, t) => a + (save.stars[t.id] || 0), 0) + '/' + (PAGE.tabs.length * PAGE.levels) + ' ★'

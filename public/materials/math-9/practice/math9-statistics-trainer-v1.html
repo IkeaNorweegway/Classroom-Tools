@@ -64,6 +64,7 @@
   .tab[aria-selected="true"] .tstars { color: inherit; }
   .tab:hover { border-color: var(--blue); color: var(--text); }
   .tab[aria-selected="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+  a.tab.mixtab { text-decoration: none; }
   .tab.mixtab { flex-shrink: 0; border-style: dashed; white-space: nowrap; padding: 2px 10px; }
   .tab.mixtab small { letter-spacing: .04em; }
   .tab .star { position: absolute; top: 4px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
@@ -355,6 +356,7 @@ const Q = (() => {
 })();
 /* ===== DRILL KIT END ===== */
 
+const REVIEW_LINK = 'math9-unit-review-trainer-v1.html';   // the course's unit review page (Units button)
 /* ===================== MODEL START (no DOM) ===================== */
 const MODEL = (() => {
   const { val, rnd, pick, chance } = Q;
@@ -1042,6 +1044,12 @@ const DRILL = (() => {
       bar.after(m);
     }
     if (m) m.setAttribute('aria-pressed', mix || picking ? 'true' : 'false');
+    // A trainer whose course has a unit review page links to it, beside Mix (build.sh sets REVIEW_LINK).
+    if (typeof REVIEW_LINK === 'string' && !$('revBtn')) {
+      const a = document.createElement('a'); a.className = 'tab mixtab'; a.id = 'revBtn'; a.href = REVIEW_LINK;
+      a.innerHTML = '<small>UNITS</small>Review'; a.title = 'Unit review: every concept from the units you have learned'; a.setAttribute('aria-label', 'Unit review');
+      (m || bar).after(a);
+    }
     const tot = $('total');
     if (tot) tot.textContent = PAGE.levels
       ? PAGE.tabs.reduce((a, t) => a + (save.stars[t.id] || 0), 0) + '/' + (PAGE.tabs.length * PAGE.levels) + ' ★'
