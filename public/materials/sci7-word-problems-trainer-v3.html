@@ -41,6 +41,13 @@
          power-plant cooling water, oxygen and a cooling pond (7-3-04, 7-3-05), the melting plateau and boiling
          (7-3-02), foam cooler vs plastic bin and hot pizza (7-3-05), attic insulation and the next upgrade (7-3-05),
          the open back door and "letting the cold in" (7-3-01). New idea beside v2's nine: temp (temperature scales).
+     7-4 Structures (12 scenarios): an igloo vs a flat-roofed snow fort (7-4-01), loads on a Bow River footbridge
+         (7-4-02), a band marching in step and resonance (7-4-02), concrete beams with a steel rod at the top or bottom
+         (7-4-02), chairlift towers in compression and "why not cables?" (7-4-02, 7-4-05), a tower crane's counterweight
+         and load chart (7-4-03), a bookshelf tilt test, "a heavy bottom can't tip" and the safest set-up (7-4-03,
+         7-4-05), craft-stick bridges: square panels vs a truss, load per gram (7-4-03, 7-4-05), wheelbarrow MA and
+         "free energy" (7-4-04), a wheelchair ramp's MA and push (7-4-04), a fixed pulley vs a block and tackle (7-4-04),
+         concrete, steel or wood for creek piers (7-4-05). New idea beside v2's eight: tri (triangles keep a frame rigid).
    Teacher check: all numbers are made up and change from play to play (inside ranges where every answer holds).
    Real-world claims to confirm: beaver weight (~20 kg), jack pine cones opened by fire, pine beetle larvae killed
    below about −35 °C, burrowing owls nesting in ground-squirrel burrows and wintering in Texas and Mexico, Banff
@@ -53,6 +60,10 @@
    Heat: chinook said to mean "snow eater"; about 150 million km from the Sun to Earth; skin about 33 °C; the
    ice-melting plateau is shorter than real data would give (melting takes about as much energy as warming the
    water 80 °C); the misconception choices follow the unit context ("cold coming in", metal colder than wood).
+   Structures: the footbridge, chairlift and crane loads are made up, not the real Peace Bridge or Marmot Basin
+   figures; the bridge said to be red, Fish Creek Park bike trails, Hinton on the Yellowhead Highway; the marching
+   bridge's rhythm (about twice a second) is set to match the band so the resonance shows; snow-block and stick-bridge
+   results are invented but follow the notes (shape over material, triangles, load per gram).
    Model: model-sc7.js (scenarios, tags for key facts per part, checks); the shell's round of 10 is kept.
    ?debug=1 puts DRILL (and MODEL) on window, no saving or motion.
    ===================================================================== -->
@@ -1373,6 +1384,326 @@ const MODEL = (() => {
     };
   }
 
+  /* ============ 7-4 · Structures and Forces ============ */
+  function stCamp() {
+    const big = rnd(12, 18) * 10, small = rnd(15, 30);
+    return {
+      p: [S('At a winter camp at Elk Island, two teams build shelters from the same snow blocks.', '*'),
+        S('Team 1 builds an igloo: a thin, curved dome that is hollow inside.', 'ab'),
+        S('Team 2 builds a fort with straight walls and a flat roof of snow blocks.', 'b'),
+        S('Both teams use blocks 20 cm thick, cut from the same snowbank.', 'b'),
+        S('Elk Island is home to herds of plains bison.'),
+        S('Then they pile fresh snow on each roof until it caves in.', 'b'),
+        TB(['Fresh snow held before caving in', 'Mass'], [[['Igloo dome', big + ' kg'], 'b'], [['Flat-roofed fort', small + ' kg'], 'b']]),
+        S('Team 1 wears matching red toques.')],
+      parts: [
+        { lvl: 'ap', code: '7-4-01', sec: 1, idea: 'type', ask: 'What type of structure is the igloo?', a: 'A shell: a thin, curved surface',
+          errs: [['A solid: it is made of snow', 'It is hollow inside', 0], ['A frame: it has a skeleton', 'There are no members inside', 1]],
+          steps: [['how it’s built', 'a thin, curved dome, hollow inside'], ['the type', 'a thin curved surface carries the load: a shell']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🧱', '20 cm snow blocks'), cd(1, 0, '❄️', '?', { q: true, d: 'shell: thin curved dome' })], arrows: [{ a: 0, b: 1, t: 'curved', k: 'L', s: 1 }] } },
+        { lvl: 'an', code: '7-4-01', sec: 1, idea: 'type', ask: 'Why did the igloo hold so much more snow than the fort?', a: 'Its curve spreads the load around it',
+          errs: [['Its snow was stronger', 'Same blocks, same thickness', 0], ['Fresh snow slid off the dome', 'It held until it caved in', 2]],
+          assume: ['Both teams packed their blocks the same way', ['The igloo used thicker blocks', 'Both used 20 cm blocks'], ['A heavier structure is always stronger', 'Shape matters, not just mass']],
+          steps: [['same material', 'both used the same 20 cm snow blocks'], ['the shape', 'the curved dome spreads the load along its surface'], ['the data', 'dome ' + big + ' kg vs flat roof ' + small + ' kg']],
+          explain: ['Both used the same 20 cm blocks, but the dome’s curve spreads the load around its whole surface, so it held ' + big + ' kg while the flat roof held ' + small + ' kg.',
+            ['The igloo held more, because igloos are strong.', 'Say what the shape does'],
+            ['The igloo held more because Team 1 packed harder, stronger snow, so the material, not the shape, carried the extra weight of the ' + big + ' kg.', 'Same blocks; shape made the difference']],
+          pic: { k: 'chart', cats: ['Igloo dome', 'Flat-roofed fort'], series: [{ t: 'kg', k: 'L', v: [big, small], f: v => v + ' kg' }], y: 'fresh snow held (kg)', hl: [0] } }
+      ]
+    };
+  }
+  function stLoads() {
+    const dead = rnd(8, 11) * 100, crowd = rnd(10, 18) * 10, gust = rnd(7, 9) * 10 + 5;
+    return {
+      p: [S('A footbridge for walkers and cyclists crosses the Bow River in Calgary.', '*'),
+        TB(['Load on the bridge', 'Size', 'How it acts'], [[['Steel and glass', dead + ' t', 'always, straight down'], 'B'], [['Canada Day crowd', crowd + ' t', 'a few hours, down'], 'aB'], [['Chinook gusts', 'up to ' + gust + ' km/h', 'sideways, changing'], 'b']]),
+        S('People come and go, so the crowd’s weight changes through the day.', 'a'),
+        S('The bridge is painted bright red.'),
+        S('Each chinook gust pushes on the side of the bridge, and the gusts change direction every few seconds.', 'b'),
+        S('Its deck has a lane for bikes and a lane for walkers.'),
+        S('The engineers must plan for every load the bridge will ever face.', '*')],
+      parts: [
+        { lvl: 'ap', code: '7-4-02', sec: 2, idea: 'load', ask: 'What kind of load is the Canada Day crowd?', a: 'A live load: it comes and goes',
+          errs: [['A dead load: it is very heavy', 'Dead load is the bridge itself', 1], ['A dynamic load: it is large', 'Size doesn’t make it dynamic', 1]],
+          steps: [['the crowd', 'people come and go through the day'], ['the load', 'the weight the bridge carries: a live load']],
+          pic: { k: 'scene', cards: [cd(0, 0, '👥', 'crowd: ' + crowd + ' t'), cd(1, 0, '🌉', '?', { q: true, d: 'live load' })], arrows: [{ a: 0, b: 1, t: 'comes and goes', k: 'G', s: 0 }] } },
+        { lvl: 'an', code: '7-4-02', sec: 2, idea: 'load', ask: 'Which load is hardest for the engineers to design for?', a: 'The gusts: they change direction',
+          errs: [['The crowd: it can be ' + crowd + ' t', 'Size isn’t the danger here', 1], ['The steel: it weighs the most', 'It never changes; easy to plan', 0]],
+          assume: ['The bridge must stand for many years', ['The heaviest load is always the worst', 'Changing loads are harder'], ['Wind only pushes straight down', 'Gusts push sideways']],
+          steps: [['dead load', 'the same ' + dead + ' t, always down: easy to plan'], ['live load', 'the crowd changes in size but pushes down'], ['dynamic load', 'gusts push sideways and keep changing']],
+          explain: ['The chinook gusts: the steel and the crowd only push down in ways engineers can plan for, but gusts push sideways and change direction every few seconds.',
+            ['The chinook gusts, because wind is dangerous.', 'Say how the gusts act'],
+            ['The chinook gusts: a dynamic load is just a heavier live load, so the gusts add more weight pressing down than the crowd, and the bridge needs more steel.', 'Dynamic loads change direction']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🔩', 'steel: ' + dead + ' t', { s: 0 }), cd(1, 0, '👥', 'crowd: ' + crowd + ' t', { s: 1 }), cd(2, 0, '💨', '?', { q: true, d: 'gusts: sideways, changing' }), cd(1, 1, '🌉', 'the bridge')],
+            arrows: [{ a: 0, b: 3, t: 'down', k: 'M', s: 0 }, { a: 1, b: 3, t: 'down', k: 'G', s: 1 }, { a: 2, b: 3, t: 'sideways', k: 'R', s: 2 }] } }
+      ]
+    };
+  }
+  function stMarch() {
+    const w1 = rnd(1, 2), w2 = rnd(9, 15);
+    return {
+      p: [S('A school band crosses a long wooden footbridge in Fish Creek Park in Calgary.', '*'),
+        S('Pushed once, the bridge sways back and forth about twice a second: its natural rhythm.', 'b'),
+        S('The band members wear green jackets.'),
+        S('Marching in step, every player pushes the deck sideways a little at the same moment, again and again.', 'ab'),
+        TB(['Sway at the middle', 'Side to side'], [[['People walking out of step', w1 + ' cm'], 'B'], [['Band marching in step, 2 steps a second', w2 + ' cm'], 'b']]),
+        S('The park has many bike trails.'),
+        S('The band leader decides that next time everyone will walk out of step.', '*')],
+      parts: [
+        { lvl: 'ap', code: '7-4-02', sec: 2, idea: 'load', ask: 'What kind of load do the marching steps make?', a: 'Dynamic: a repeated, changing push',
+          errs: [['Dead: the band’s own weight', 'Dead load is the bridge itself', 1], ['Live: it is just people standing', 'The pushes keep changing', 0]],
+          steps: [['the steps', 'each step pushes the deck sideways'], ['the load', 'a push that changes, again and again: dynamic']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🥁', 'band in step'), cd(1, 0, '🌉', '?', { q: true, d: 'dynamic load' })], arrows: [{ a: 0, b: 1, t: 'push, push, push', k: 'R', s: 0 }] } },
+        { lvl: 'an', code: '7-4-02', sec: 2, ask: 'Why did the bridge sway so much more when the band marched?', a: 'The pushes matched its natural rhythm',
+          errs: [['The band is heavier than walkers', 'Timing, not weight, built it up', 1], ['The bridge was weak that day', 'Same bridge, different timing', 2]],
+          assume: ['It was the same bridge both times', ['Each step pushes harder in a band', 'Steps push about the same'], ['Sway comes only from the wind', 'The steps caused it']],
+          steps: [['natural rhythm', 'the bridge sways about twice a second'], ['in step', '2 pushes a second, timed with that rhythm'], ['resonance', 'small pushes add up: ' + w1 + ' → ' + w2 + ' cm']],
+          explain: ['The steps came twice a second, the bridge’s own rhythm, so each small push added to the last sway, like pushing a swing, and the sway grew to ' + w2 + ' cm.',
+            ['It swayed more, because marching is bad for bridges.', 'Say how the timing matters'],
+            ['It swayed more because a marching band is much heavier than people out for a walk, so its weight bent the wooden deck farther to each side.', 'Timing, not weight, built the sway']],
+          pic: { k: 'chart', cats: ['Walking out of step', 'Marching in step'], series: [{ t: 'cm', k: 'R', v: [w1, w2], f: v => v + ' cm' }], y: 'sway (cm)', hl: [1] } }
+      ]
+    };
+  }
+  function stBeam() {
+    const plain = rnd(40, 60), top = plain + rnd(5, 15), bot = rnd(25, 35) * 10;
+    return {
+      p: [S('A Grade 7 class in Medicine Hat tests small concrete beams resting on two bricks.', '*'),
+        S('They hang a bucket from the middle of each beam and add sand until it cracks.', 'a'),
+        S('When a beam bends, its top is squeezed and its bottom is stretched.', 'ab'),
+        S('Concrete is strong when squeezed but weak when stretched.', 'ab'),
+        S('The beams are painted different colours to tell them apart.'),
+        TB(['Beam (all the same size)', 'Load before cracking'], [[['Plain concrete', plain + ' kg'], 'B'], [['Steel rod near the top', top + ' kg'], 'b'], [['Steel rod near the bottom', bot + ' kg'], 'b']]),
+        S('Steel is strong when stretched.', 'b'),
+        S('The concrete took a week to harden.')],
+      parts: [
+        { lvl: 'ap', code: '7-4-02', sec: 3, idea: 'beam', ask: 'Where will the plain beam crack first?', a: 'On the bottom, where it is stretched',
+          errs: [['On the top, where it is squeezed', 'Concrete is strong when squeezed', 1], ['At the bricks, where it rests', 'It bends most in the middle', 0]],
+          steps: [['bending', 'the top is squeezed; the bottom is stretched'], ['weak spot', 'concrete fails when stretched: the bottom']],
+          pic: { k: 'scene', cards: [cd(0, .5, '🪣', 'sand in the middle'), cd(1, 0, '🔽', 'top: squeezed', { s: 0 }), cd(1, 1, '💥', '?', { q: true, d: 'bottom: stretched, cracks' })], arrows: [{ a: 0, b: 1, t: 'compression', k: 'L', s: 0 }, { a: 0, b: 2, t: 'tension', k: 'R', s: 1 }] } },
+        { lvl: 'an', code: '7-4-02', sec: 3, ask: 'Why did the rod near the bottom help so much more?', a: 'Steel carries the stretch on the bottom',
+          errs: [['Any steel rod makes concrete strong', 'The top rod barely helped', 2], ['The rod squeezes the top together', 'It sits on the stretched side', 0]],
+          assume: ['The beams are the same size and concrete', ['Top and bottom feel the same force', 'Top squeezes; bottom stretches'], ['Steel is weak when stretched', 'Steel is strong in tension']],
+          steps: [['the weak side', 'the bottom is stretched, where concrete is weak'], ['steel', 'strong when stretched, so it carries the tension'], ['the data', 'rod at top ' + top + ' kg; rod at bottom ' + bot + ' kg']],
+          explain: ['The bottom of a bent beam is stretched, and concrete is weak there. Steel is strong in tension, so a rod at the bottom carries the stretch: ' + bot + ' kg vs ' + top + ' kg.',
+            ['The bottom rod helped more, because steel makes concrete stronger.', 'Say why the bottom matters'],
+            ['The bottom rod helped more because the bottom of a bent beam is squeezed the hardest, and steel is the best material for being squeezed.', 'The bottom is stretched, not squeezed']],
+          pic: { k: 'chart', cats: ['Plain', 'Rod at the top', 'Rod at the bottom'], series: [{ t: 'kg', k: 'G', v: [plain, top, bot], f: v => v + ' kg' }], y: 'load before cracking (kg)', hl: [2] } }
+      ]
+    };
+  }
+  function stLift() {
+    const r = rnd(20, 30) * 10, t = rnd(4, 8) * 10;
+    return {
+      p: [S('A chairlift at Marmot Basin near Jasper carries skiers up the mountain.', '*'),
+        S('A steel haul rope loops from the bottom to the top, pulled tight by a heavy weight.', 'B'),
+        S('Tall steel towers hold the rope up, and the rope presses straight down on top of each one.', 'ab'),
+        S('The lift runs from December to May.'),
+        TB(['Part', 'Load on it', 'Made of'], [[['Haul rope', 'pulled at both ends: ' + r + ' kN', 'steel cable'], 'B'], [['Each tower', 'pressed down from above: ' + t + ' kN', 'steel posts'], 'ab']]),
+        S('A visitor asks, “Cable is so strong. Why not hold the rope up with steel cables instead of towers?”', 'b'),
+        S('Cable resists being pulled, but it goes slack when it is pushed.', 'b'),
+        S('Each chair seats four riders.')],
+      parts: [
+        { lvl: 'ap', code: '7-4-02', sec: 3, idea: 'force', ask: 'What internal force acts in each tower?', a: 'Compression: it is squeezed',
+          errs: [['Tension: it is pulled apart', 'The rope presses down on it', 0], ['Torsion: it is twisted', 'Nothing twists the tower', 1]],
+          steps: [['the load', 'the rope presses down on top of the tower'], ['the force', 'the ground pushes back up: it is squeezed']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🚡', 'haul rope'), cd(1, .5, '🗼', '?', { q: true, d: 'compression: squeezed' }), cd(0, 1, '⛰️', 'ground', { s: 1 })], arrows: [{ a: 0, b: 1, t: 'presses down', k: 'R', s: 0 }, { a: 2, b: 1, t: 'pushes up', k: 'R', s: 1 }] } },
+        { lvl: 'an', code: '7-4-05', sec: 6, ask: 'Could steel cables do the towers’ job?', a: 'No: cable can’t resist being squeezed',
+          errs: [['Yes: cable is very strong', 'Strong when pulled only', 1], ['Yes: cables weigh less', 'Weight isn’t the problem', 2]],
+          assume: ['The towers must hold the rope up from below', ['Strong when pulled means strong when pushed', 'Each material has its strengths'], ['The towers are being stretched', 'The rope presses down']],
+          steps: [['the tower', 'each tower is squeezed: compression'], ['cable', 'strong when pulled, but goes slack when pushed'], ['conclusion', 'a tower needs a material that resists squeezing']],
+          explain: ['No: each tower is squeezed by the rope pressing down, so it is in compression. Cable is strong in tension but goes slack when pushed, so it can’t hold the rope up.',
+            ['No, towers are better than cables for this.', 'Name the force in the tower'],
+            ['No: each tower is being stretched by the rope pulling on it, and steel cable stretches too easily, so the cables would sag under the rope.', 'The towers are squeezed, not stretched']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🗼', 'tower: squeezed', { s: 0 }), cd(1, 0, '➰', 'cable: pulled only', { s: 1 }), cd(2, 0, '❌', '?', { q: true, d: 'cable goes slack' })], arrows: [{ a: 1, b: 2, t: 'pushed', k: 'R', s: 1 }] } }
+      ]
+    };
+  }
+  function stCrane() {
+    const cw = rnd(14, 20), L10 = rnd(10, 12), L30 = rnd(30, 40) / 10, L50 = rnd(15, 22) / 10;
+    return {
+      p: [S('A tower crane lifts steel beams for a new apartment building in downtown Edmonton.', '*'),
+        S('Its long arm reaches out on one side. A short arm on the other side holds ' + cw + ' t of concrete blocks.', 'a'),
+        S('The crane operator climbs a ladder to the cab each morning.'),
+        S('If the centre of gravity of the crane and its load moves past the edge of its base, the crane tips.', 'ab'),
+        TB(['Load chart', 'Heaviest safe load'], [[['10 m out on the arm', L10 + ' t'], 'b'], [['30 m out', L30 + ' t'], 'B'], [['50 m out (the end)', L50 + ' t'], 'b']]),
+        S('The crane is painted bright yellow.'),
+        S('Its base is bolted to a concrete pad.', '*')],
+      parts: [
+        { lvl: 'ap', code: '7-4-03', sec: 4, idea: 'stab', ask: 'Why does the short arm hold heavy concrete blocks?', a: 'To keep the CoG over the base',
+          errs: [['To lift loads on that side too', 'Loads hang from the long arm', 0], ['To make the crane heavier overall', 'Where the weight sits matters', 1]],
+          steps: [['the load', 'a beam on the long arm pulls the CoG out'], ['counterweight', 'blocks on the short arm pull it back over the base']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🧱', 'blocks: ' + cw + ' t', { s: 1 }), cd(1, 0, '🏗️', '?', { q: true, d: 'CoG stays over the base' }), cd(2, 0, '🔩', 'steel beam')], arrows: [{ a: 2, b: 1, t: 'pulls out', k: 'R', s: 0 }, { a: 0, b: 1, t: 'pulls back', k: 'L', s: 1 }] } },
+        { lvl: 'an', code: '7-4-03', sec: 4, ask: 'Why can the crane lift less at the end of its arm?', a: 'A far load moves the CoG farther out',
+          errs: [['The arm is weaker at the end', 'Follow the centre of gravity', 1], ['The cable is too short there', 'Same cable all along the arm', 0]],
+          assume: ['The counterweight stays the same', ['A crane this heavy can’t tip over', 'The CoG can leave the base'], ['A load weighs more far out', 'Same load, a longer reach']],
+          steps: [['far out', 'the same load pulls the CoG farther out'], ['the limit', 'past the base edge, the crane tips'], ['the chart', '10 m: ' + L10 + ' t; 50 m: only ' + L50 + ' t']],
+          explain: ['A load far out on the arm pulls the centre of gravity farther toward the edge of the base, so only ' + L50 + ' t is safe at 50 m, but ' + L10 + ' t is safe at 10 m.',
+            ['It lifts less at the end because the end is far away.', 'Use the centre of gravity'],
+            ['It lifts less at the end because the arm bends there, but the ' + cw + ' t of blocks make the crane bottom-heavy, and a bottom-heavy crane can never tip.', 'Where the CoG sits decides it']],
+          pic: { k: 'chart', cats: ['10 m out', '30 m out', '50 m out'], series: [{ t: 't', k: 'G', v: [L10, L30, L50], f: v => v + ' t' }], y: 'heaviest safe load (t)', hl: [2] } }
+      ]
+    };
+  }
+  function stShelf() {
+    const n = pick(NAMES), e = rnd(10, 13), lo = e + rnd(5, 8), hi = rnd(4, 6), hp = hi + rnd(2, 3);
+    return {
+      p: [S('A class in Grande Prairie tests how far a tall bookshelf can tilt before it tips over.', '*'),
+        S('They tilt the same shelf slowly forward each time, with heavy books in different places.', 'ab'),
+        TB(['Same bookshelf', 'Tilt before tipping'], [[['Empty', e + '°'], 'bC'], [['Heavy books on the bottom shelf', lo + '°'], 'aC'], [['Heavy books on the top shelf', hi + '°'], 'bC'], [['Books on top + a 10 kg plate on the bottom', hp + '°'], 'bc']]),
+        S('The shelf is made of pine boards.'),
+        S(n + ' says, “A heavy plate on the bottom means it can’t tip, whatever is on top.”', 'b'),
+        S('The class has 28 students.'),
+        S('Next, the class must pick the safest way to set up the loaded shelf.', 'c')],
+      parts: [
+        { lvl: 'ap', code: '7-4-03', sec: 4, idea: 'stab', ask: 'Why is the shelf steadiest with heavy books on the bottom?', a: 'Its centre of gravity is lowest',
+          errs: [['The books grip the floor', 'Follow the centre of gravity', 1], ['Its base is wider then', 'Same shelf, same base', 0]],
+          steps: [['books low', 'the heavy mass sits near the floor'], ['low CoG', 'it must tilt farther to leave the base: ' + lo + '°']],
+          pic: { k: 'chart', cats: ['Empty', 'Books low', 'Books high', 'High + plate'], series: [{ t: '°', k: 'L', v: [e, lo, hi, hp], f: v => v + '°' }], y: 'tilt before tipping (°)', hl: [1] } },
+        { lvl: 'an', code: '7-4-03', sec: 4, ask: 'Is ' + n + ' right about the heavy plate?', a: 'No: it still tipped at ' + hp + '°',
+          errs: [['Yes: a heavy bottom is always stable', 'The data says it tipped', 2], ['Yes: the plate widens the base', 'It sits inside the base', 0]],
+          assume: ['The shelf was tilted the same way each time', ['Weight at the bottom beats weight on top', 'Where the CoG sits decides'], ['The plate made the base wider', 'It sits inside the base']],
+          steps: [['the plate', 'it lowers the CoG a little: tilt ' + hi + '° → ' + hp + '°'], ['still high', 'the books on top keep the CoG high'], ['so', 'it still tips sooner than the empty shelf (' + e + '°)']],
+          pic: { k: 'chart', cats: ['Empty', 'Books low', 'Books high', 'High + plate'], series: [{ t: '°', k: 'L', v: [e, lo, hi, hp], f: v => v + '°' }], y: 'tilt before tipping (°)', hl: [3] } },
+        { lvl: 'an', code: '7-4-05', sec: 4, ask: 'Which change makes the loaded shelf safest?', a: 'Heavy books low, and wider feet',
+          errs: [['A taller shelf with more room', 'Taller raises the CoG', 0], ['The plate, with books kept on top', 'That one tipped at ' + hp + '°', 2]],
+          steps: [['lower', 'move the heavy books to the bottom'], ['wider', 'wider feet make a bigger base'], ['result', 'the CoG stays over the base much longer']],
+          explain: ['Heavy books low and wider feet: a lower centre of gravity and a wider base mean the shelf must tilt much farther before its CoG moves outside the base.',
+            ['Heavy books low and wider feet, because that is safer.', 'Use the centre of gravity'],
+            ['Heavy books low and wider feet: the heavier the bottom of a shelf is, the more stable it always gets, no matter where its centre of gravity ends up.', 'Where the CoG sits decides']],
+          pic: { k: 'scene', cards: [cd(0, 0, '📚', 'books low', { s: 0 }), cd(2, 0, '🦶', 'wider feet', { s: 1 }), cd(1, 1, '🗄️', '?', { q: true, d: 'CoG stays over the base' })], arrows: [{ a: 0, b: 2, t: 'lower CoG', k: 'L', s: 0 }, { a: 1, b: 2, t: 'bigger base', k: 'N', s: 1 }] } }
+      ]
+    };
+  }
+  function stTruss() {
+    const sq = rnd(2, 3), tr = rnd(9, 12), so = rnd(13, 16), pg = v => Math.round(v * 1000 / 40), pb = Math.round(so * 1000 / 120);
+    return {
+      p: [S('A Grade 7 class in Lethbridge builds model bridges from craft sticks and glue.', '*'),
+        S('Each bridge spans the same 30 cm gap, and sand is added until it fails.', 'b'),
+        TB(['Bridge', 'Mass of sticks', 'Load held'], [[['Square panels', '40 g', sq + ' kg'], 'aB'], [['Triangle truss', '40 g', tr + ' kg'], 'b'], [['Solid block of glued sticks', '120 g', so + ' kg'], 'b']]),
+        S('Under the load, the squares in the first bridge leaned into diamond shapes and it folded.', 'a'),
+        S('The glue dries clear overnight.'),
+        S('A box of 1000 sticks costs $4.'),
+        S('The class wants the design that holds the most for the least material.', 'b')],
+      parts: [
+        { lvl: 'ap', code: '7-4-03', sec: 4, idea: 'tri', ask: 'Why did the bridge with square panels fold?', a: 'A square can be pushed out of shape',
+          errs: [['Its sticks were too weak', 'The truss used the same sticks', 1], ['It was too heavy', 'Same mass as the truss', 0]],
+          steps: [['the failure', 'the squares leaned into diamonds'], ['triangles', 'a triangle can’t change shape; a square can']],
+          pic: { k: 'scene', cards: [cd(0, 0, '⬜', 'square: folds', { s: 0 }), cd(1, 0, '🔺', '?', { q: true, d: 'triangle: keeps its shape' })], arrows: [{ a: 0, b: 1, t: 'compare', k: 'M', dash: true, s: 1 }] } },
+        { lvl: 'an', code: '7-4-05', sec: 6, ask: 'Which bridge is the best design for the class’s goal?', a: 'The truss: the most load per gram',
+          errs: [['The solid block: it held the most', 'Compare the load per gram', 2], ['The square panels: they’re simple', 'It held the least', 1]],
+          assume: ['Each bridge was tested the same way', ['More material always means stronger', 'Shape matters as much'], ['Only the biggest load counts', 'The goal is less material']],
+          steps: [['the goal', 'the most load for the least material'], ['per gram', 'truss ' + pg(tr) + ' g per g; block ' + pb + ' g per g'], ['result', 'the truss does far more with its sticks']],
+          explain: ['The truss: it held ' + tr + ' kg with only 40 g of sticks, about ' + pg(tr) + ' g per gram, while the solid block used three times the sticks to hold ' + so + ' kg.',
+            ['The truss, because triangles are the best shape.', 'Use the load per gram'],
+            ['The truss: the triangles make each stick itself stronger, so a stick in the truss can hold much more than the same stick glued into the solid block.', 'Shape helps; sticks stay the same']],
+          pic: { k: 'chart', cats: ['Square panels', 'Triangle truss', 'Solid block'], series: [{ t: 'g per g', k: 'N', v: [pg(sq), pg(tr), pb] }], y: 'g held per g of sticks', hl: [1] } }
+      ]
+    };
+  }
+  function stBarrow() {
+    const MA = pick([3, 4]), E = pick([150, 160, 180, 200]), L = E * MA, lr = rnd(15, 20), hr = lr * MA;
+    return {
+      p: [S('At a community garden in Lethbridge, a student moves soil in a wheelbarrow.', '*'),
+        S('The wheel is the fulcrum, the soil sits in the middle, and the student lifts the handles.', 'a'),
+        TB(['Wheelbarrow test', 'Force', 'How far it moves'], [[['Soil (load)', L + ' N', 'up ' + lr + ' cm'], 'ab'], [['Lift at the handles (effort)', E + ' N', 'up ' + hr + ' cm'], 'ab']]),
+        S('The wheelbarrow’s tray is green plastic.'),
+        S('Tomatoes and beans grow in the garden beds.'),
+        S('A friend says, “The wheelbarrow gives you free energy: you lift ' + L + ' N with only ' + E + ' N!”', 'b')],
+      parts: [
+        { lvl: 'ap', code: '7-4-04', sec: 5, idea: 'mach', ask: 'What is the wheelbarrow’s mechanical advantage?', a: 'MA = ' + MA,
+          errs: [['MA = 1/' + MA, 'Divide load by effort', 1], ['MA = ' + (L - E), 'Divide; don’t subtract', 1]],
+          steps: [['the rule', 'MA = load force ÷ effort force'], ['calculate', L + ' N ÷ ' + E + ' N = ' + MA]],
+          pic: { k: 'scene', cards: [cd(0, 0, '💪', 'effort: ' + E + ' N'), cd(1, 0, '🪨', 'load: ' + L + ' N'), cd(.5, 1, '✖️', '?', { q: true, d: 'MA = ' + MA })], arrows: [{ a: 0, b: 2, k: 'R', s: 1 }, { a: 1, b: 2, k: 'G', s: 1 }] } },
+        { lvl: 'an', code: '7-4-04', sec: 5, ask: 'Is the friend right about free energy?', a: 'No: the hands move ' + MA + '× as far',
+          errs: [['Yes: more force comes out', 'Force, not energy, is multiplied', 2], ['Yes: the wheel adds energy', 'The wheel is just the fulcrum', 0]],
+          assume: ['Friction is small enough to ignore', ['Machines can create energy', 'Energy is conserved'], ['Effort and load move the same distance', 'Check the distances']],
+          steps: [['force', 'the effort is ' + MA + '× smaller: ' + E + ' N'], ['distance', 'the hands move ' + MA + '× as far: ' + hr + ' cm vs ' + lr + ' cm'], ['energy', 'force × distance is the same: no free energy']],
+          explain: ['No: the effort is ' + MA + ' times smaller, but the hands move ' + MA + ' times as far (' + hr + ' cm vs ' + lr + ' cm), so force × distance, the energy, is the same.',
+            ['No, because nothing can give you free energy.', 'Use the distances in the table'],
+            ['No: the wheelbarrow does make extra energy, but friction in the wheel uses all of it up, so in the end you get out what you put in.', 'Machines never create energy']],
+          pic: { k: 'chart', cats: ['Hands (effort)', 'Soil (load)'], series: [{ t: 'cm', k: 'L', v: [hr, lr], f: v => v + ' cm' }], y: 'distance moved (cm)', hl: [0] } }
+      ]
+    };
+  }
+  function stRamp() {
+    const W = pick([840, 960, 1080]);
+    return {
+      p: [S('A community hall in Red Deer needs a ramp up to its front door, 0.5 m above the sidewalk.', 'ab'),
+        S('A wheelchair and its rider weigh ' + W + ' N together.', 'b'),
+        TB(['Plan', 'Ramp length', 'Rise'], [[['Ramp A', '3 m', '0.5 m'], 'B'], [['Ramp B', '6 m', '0.5 m'], 'ab']]),
+        S('Ramp B needs a turn halfway up to fit beside the steps.'),
+        S('The hall hosts a pancake breakfast every Sunday.'),
+        S('The town wants to know how hard a helper must push a wheelchair up each ramp.', '*')],
+      parts: [
+        { lvl: 'ap', code: '7-4-04', sec: 5, idea: 'mach', ask: 'What is the mechanical advantage of ramp B?', a: 'MA = 12',
+          errs: [['MA = 6', 'That is ramp A’s MA', 1], ['MA = 3', 'Divide length by height', 0]],
+          steps: [['the rule', 'MA = ramp length ÷ height'], ['ramp B', '6 m ÷ 0.5 m = 12']],
+          pic: { k: 'scene', cards: [cd(0, 0, '📏', 'length: 6 m'), cd(1, 0, '📐', 'rise: 0.5 m'), cd(.5, 1, '✖️', '?', { q: true, d: 'MA = 12' })], arrows: [{ a: 0, b: 2, t: '÷', k: 'G', s: 1 }, { a: 1, b: 2, k: 'G', s: 1 }] } },
+        { lvl: 'an', code: '7-4-04', sec: 5, ask: 'About how hard must a helper push up ramp B?', a: 'About ' + W / 12 + ' N, but for 6 m',
+          errs: [['About ' + W / 6 + ' N', 'That is ramp A’s push', 1], ['About ' + W + ' N', 'The ramp cuts the force', 1]],
+          assume: ['Friction is small enough to ignore', ['A longer ramp needs a bigger push', 'Longer means a smaller push'], ['The push is the same on both ramps', 'Their MAs are different']],
+          steps: [['MA', 'ramp B has an MA of 12'], ['the push', W + ' N ÷ 12 = ' + W / 12 + ' N'], ['trade-off', 'a smaller push, but for 6 m to rise 0.5 m']],
+          explain: ['About ' + W / 12 + ' N: ramp B has an MA of 12, so the push is ' + W + ' N ÷ 12. The trade-off is distance: the helper pushes for 6 m to rise only 0.5 m.',
+            ['About ' + W / 12 + ' N, because a longer ramp is easier.', 'Use the mechanical advantage'],
+            ['About ' + W / 12 + ' N: the long ramp makes the job take less energy overall, because the gentle slope does part of the work for the helper.', 'Same energy, spread over more distance']],
+          pic: { k: 'chart', cats: ['Lift straight up', 'Ramp A', 'Ramp B'], series: [{ t: 'N', k: 'R', v: [W, W / 6, W / 12], f: v => v + ' N' }], y: 'push needed (N)', hl: [2] } }
+      ]
+    };
+  }
+  function stPulley() {
+    const W = pick([400, 480, 560, 640]), H = pick([3, 4]);
+    return {
+      p: [S('On a farm near Camrose, hay bales are lifted into a barn loft ' + H + ' m above the floor.', 'b'),
+        S('Each bale weighs ' + W + ' N.', 'ab'),
+        TB(['Pulley', 'Rope segments holding the bale'], [[['A: one fixed pulley at the top of the door', '1'], 'a'], [['B: a block and tackle', '4'], 'b']]),
+        S('With pulley A, the farmer pulls the rope down to lift the bale up.', 'a'),
+        S('The barn is painted red with white trim.'),
+        S('The farm grows barley and canola.'),
+        S('The farmer’s grandson wants to try pulley B.', '*')],
+      parts: [
+        { lvl: 'ap', code: '7-4-04', sec: 5, idea: 'mach', ask: 'Pulley A has an MA of 1. Why use it at all?', a: 'It changes the direction of the pull',
+          errs: [['It halves the force needed', 'A fixed pulley’s MA is 1', 0], ['It adds energy to the lift', 'Machines never create energy', 1]],
+          steps: [['MA = 1', 'the farmer still pulls with ' + W + ' N'], ['direction', 'pulling down, with body weight, beats lifting up']],
+          pic: { k: 'scene', cards: [cd(0, 0, '💪', 'pull down: ' + W + ' N'), cd(1, 0, '⚙️', 'fixed pulley'), cd(2, 0, '🌾', '?', { q: true, d: 'the bale goes up' })], arrows: [{ a: 0, b: 1, t: 'down', k: 'L', s: 0 }, { a: 1, b: 2, t: 'up', k: 'N', s: 1 }] } },
+        { lvl: 'an', code: '7-4-04', sec: 5, ask: 'With pulley B, what pull lifts a bale, and how much rope?', a: W / 4 + ' N, pulling ' + 4 * H + ' m of rope',
+          errs: [[W / 4 + ' N, pulling ' + H + ' m of rope', '4 segments: pull 4× as far', 2], [W / 2 + ' N, pulling ' + 2 * H + ' m of rope', 'Count all 4 segments', 0]],
+          assume: ['The pulleys and rope weigh very little', ['A bigger MA saves energy', 'Same energy, more rope'], ['Every pulley has an MA of 2', 'Count the rope segments']],
+          steps: [['count', '4 rope segments hold the bale: MA = 4'], ['force', W + ' N ÷ 4 = ' + W / 4 + ' N'], ['distance', 'pull 4 × ' + H + ' m = ' + 4 * H + ' m of rope']],
+          explain: [W / 4 + ' N and ' + 4 * H + ' m of rope: 4 segments share the bale, so the MA is 4 and the pull is ' + W + ' ÷ 4, but each segment shortens, so you pull 4 times as far.',
+            [W / 4 + ' N and ' + 4 * H + ' m of rope, because a block and tackle is easier.', 'Count the rope segments'],
+            [W / 4 + ' N and ' + 4 * H + ' m of rope: the pulleys store energy as the rope runs through them and add it back, so the bale needs a quarter of the pull.', 'Pulleys store no energy']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🌾', 'bale: ' + W + ' N'), cd(1, 0, '⚙️', 'MA = 4', { s: 0 }), cd(2, 0, '💪', '?', { q: true, d: W / 4 + ' N, ' + 4 * H + ' m of rope' })], arrows: [{ a: 0, b: 1, k: 'G', s: 0 }, { a: 1, b: 2, t: '÷ 4', k: 'R', s: 1 }] } }
+      ]
+    };
+  }
+  function stPier() {
+    const cc = rnd(7, 10) * 1000, cs = rnd(28, 35) * 1000, cw = rnd(4, 6) * 1000;
+    return {
+      p: [S('The town of Hinton is building a footbridge over a creek.', '*'),
+        S('Two piers will stand in the creek bed, and the deck will press straight down on each one.', 'ab'),
+        TB(['Material', 'Strong when…', 'Cost per pier'], [[['Concrete', 'squeezed (weak when stretched)', '$' + nf(cc)], 'b'], [['Steel', 'squeezed or stretched', '$' + nf(cs)], 'b'], [['Wood', 'both, along the grain; rots when wet', '$' + nf(cw)], 'b']]),
+        S('The creek floods every spring, so the piers are often wet.', 'b'),
+        S('Hinton is on the Yellowhead Highway.'),
+        S('The deck will be painted green.'),
+        S('The town has a small budget.', 'b')],
+      parts: [
+        { lvl: 'ap', code: '7-4-05', sec: 6, idea: 'mat', ask: 'Which property matters most for a pier?', a: 'Strength when squeezed',
+          errs: [['Hardness: resisting scratches', 'Scratches won’t bring it down', 1], ['Flexibility: bending easily', 'A pier must not bend', 1]],
+          steps: [['the load', 'the deck presses straight down on each pier'], ['the property', 'it must resist squeezing: compressive strength']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🌉', 'the deck'), cd(1, 0, '🏛️', '?', { q: true, d: 'resists squeezing' })], arrows: [{ a: 0, b: 1, t: 'presses down', k: 'R', s: 0 }] } },
+        { lvl: 'an', code: '7-4-05', sec: 6, ask: 'Which material is the best choice for the piers?', a: 'Concrete',
+          errs: [['Steel: it is the strongest', 'Concrete is strong enough, cheaper', 2], ['Wood: it is the cheapest', 'It rots in the wet creek', 1]],
+          assume: ['The piers are only ever squeezed', ['The strongest material is always best', 'Cost and water matter too'], ['The piers will stay dry', 'The creek floods every spring']],
+          steps: [['the force', 'piers are squeezed: concrete is strong there'], ['the site', 'wet every spring: wood would rot'], ['the cost', 'concrete $' + nf(cc) + ' vs steel $' + nf(cs)]],
+          explain: ['Concrete: a pier is squeezed, and concrete is strong in compression. It costs far less than steel, and unlike wood it won’t rot in the wet creek bed.',
+            ['Concrete, because bridges are usually made of concrete.', 'Match the material to the force'],
+            ['Concrete: it is strong under every kind of force, squeezing and stretching alike, so it is the best material for any part of a bridge.', 'Concrete is weak when stretched']],
+          pic: { k: 'chart', cats: ['Concrete', 'Steel', 'Wood'], series: [{ t: '$', k: 'G', v: [cc, cs, cw], f: v => '$' + nf(v) }], y: 'cost per pier ($)', hl: [0] } }
+      ]
+    };
+  }
+
   /* ============ the unit's ideas (from v2): label (the choice) and hint (the cue when another is picked) ============ */
   const IDEAS = {
     eco: { bio: ['Biotic and abiotic factors', 'Sort living from non-living'], role: ['Producer, consumer, decomposer', 'How does it get food?'], flow: ['Energy flow in a food chain', 'Follow the energy from food'],
@@ -1387,16 +1718,21 @@ const MODEL = (() => {
     hea: { mode: ['Three ways heat moves', 'Touch, fluid, or waves?'], flow: ['Heat flows from hot to cold', 'Compare the two temperatures'], part: ['Particles and expansion', 'Heat spreads particles apart'],
       amount: ['Heat vs temperature', 'Total energy depends on amount'], cond: ['Conductors and insulators', 'How fast is heat pulled?'], cap: ['Heat capacity', 'Water warms and cools slowly'],
       insul: ['Insulation slows heat flow', 'Insulation slows heat; makes none'], state: ['Changes of state', 'Particles speed up or slow'], therm: ['Thermal pollution', 'Warm water holds less oxygen'],
-      temp: ['Temperature and its scales', 'Temperature: average particle speed'] }
+      temp: ['Temperature and its scales', 'Temperature: average particle speed'] },
+    // v2's eight, plus tri (triangles keep a frame rigid)
+    str: { type: ['Solid, frame or shell', 'How is it built?'], load: ['Dead, live and dynamic loads', 'What kind of load acts?'], force: ['Internal forces', 'Push, pull, slide or twist?'],
+      beam: ['Bending: tension and compression', 'One side squeezes, one stretches'], stab: ['Centre of gravity and stability', 'High CoG or narrow base tips'], mach: ['Levers and mechanical advantage', 'Force is traded for distance'],
+      design: ['Improving a design', 'Match the fix to the failure'], mat: ['Choosing materials', 'Match the material to the force'], tri: ['Triangles make frames rigid', 'A triangle can’t change shape'] }
   };
   // Ideas too close to offer as wrong choices for each other.
-  const NEAR = [['flow', 'ten'], ['web', 'change'], ['div', 'recover'], ['chain', 'photo'], ['photo', 'mass'], ['poll', 'repro'], ['cond', 'mode'], ['cond', 'flow'], ['cond', 'insul'], ['flow', 'insul'], ['amount', 'cap'], ['stab', 'design'], ['design', 'mat'], ['design', 'beam'], ['beam', 'force'], ['mat', 'force'], ['cycle', 'rock'], ['cycle', 'surf'], ['crys', 'rock'], ['uplift', 'bound'], ['form', 'surf'], ['quake', 'bound'], ['web', 'flow'], ['change', 'steward'], ['recover', 'change'], ['germ', 'poll'], ['germ', 'repro'], ['root', 'vessel'], ['root', 'mass'], ['use', 'farm'], ['temp', 'amount'], ['temp', 'part'], ['temp', 'state'], ['temp', 'flow'], ['part', 'state'], ['cap', 'therm'], ['mode', 'flow'], ['flow', 'amount']];
+  const NEAR = [['flow', 'ten'], ['web', 'change'], ['div', 'recover'], ['chain', 'photo'], ['photo', 'mass'], ['poll', 'repro'], ['cond', 'mode'], ['cond', 'flow'], ['cond', 'insul'], ['flow', 'insul'], ['amount', 'cap'], ['stab', 'design'], ['design', 'mat'], ['design', 'beam'], ['beam', 'force'], ['mat', 'force'], ['cycle', 'rock'], ['cycle', 'surf'], ['crys', 'rock'], ['uplift', 'bound'], ['form', 'surf'], ['quake', 'bound'], ['web', 'flow'], ['change', 'steward'], ['recover', 'change'], ['germ', 'poll'], ['germ', 'repro'], ['root', 'vessel'], ['root', 'mass'], ['use', 'farm'], ['temp', 'amount'], ['temp', 'part'], ['temp', 'state'], ['temp', 'flow'], ['part', 'state'], ['cap', 'therm'], ['mode', 'flow'], ['flow', 'amount'], ['tri', 'stab'], ['tri', 'design'], ['tri', 'type'], ['load', 'force'], ['type', 'mat']];
   const near = (a, b) => NEAR.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
 
   /* ============ building a scenario's parts ============ */
   const UNITS = { eco: [ecoBeaver, ecoSlough, ecoLake, ecoFire, ecoBeetle, ecoOwl, ecoElk, ecoMussel, ecoLitter, ecoDrought, ecoCaribou, ecoQuadrat],
     pla: [plCells, plCelery, plMass, plGreenhouse, plBerries, plPotato, plSprout, plClubroot, plCanola, plFlax, plFeedlot, plLettuce],
-    hea: [heBridge, heChinook, heTub, heBench, heFurnace, heSunroom, heBeach, hePlant, heMelt, heCooler, heHouse, heDoor] };
+    hea: [heBridge, heChinook, heTub, heBench, heFurnace, heSunroom, heBeach, hePlant, heMelt, heCooler, heHouse, heDoor],
+    str: [stCamp, stLoads, stMarch, stBeam, stLift, stCrane, stShelf, stTruss, stBarrow, stRamp, stPulley, stPier] };
   const choose = (a, ws) => { const errs = ws.map(([t, cue, s]) => ({ t, cue, s })); return { a, errs, opts: shuffle([{ v: 'a', t: a }].concat(errs.map((e, k) => ({ v: 'e' + k, t: e.t })))) }; };
   // A chunk's kind for part L: must (L in the tag), opt (setup, or a fact for another part), no (a detail to skip).
   const kindOf = (tag, L) => tag === '*' ? 'opt' : tag.includes(L) ? 'must' : tag ? 'opt' : 'no';
