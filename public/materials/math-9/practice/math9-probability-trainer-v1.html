@@ -15,6 +15,16 @@
      PR3 And             independent events: P(A) · P(B); the grid shades the matches
      PR4 No replacement  two draws: the bag shrinks after the first
      Next one?           higher, same or lower after a streak or after drawing: no memory vs a changed bag
+   Three levels per tab (2026-12-03). Level 1 warm-up, Level 2 the original items, Level 3:
+     PR1 Probability     P(red or green) from a three-colour bag, or experimental P from a run (never equal to theory)
+     PR1 Not             three outcomes: P(C) = 1 − (P(A) + P(B)), in fractions or hundredths
+     PR1 Expected        how many trials (expected ÷ P), or a decimal P over 200–1000 trials
+     PR2 Outcomes        three experiments; the grid is stacked once for each outcome of the third
+     PR3 And             decimals on an area model, or two draws with the marble put back
+     PR4 No replacement  three draws from two or three colours: three bags, each one lighter
+     Next one?           type the chance for the next one (no deck of cards: 52ths are too long by hand)
+   Level 1: two-colour bags and plain die events, tenths and small denominators, whole expected counts, small
+   experiments, one favourable outcome each, small bags with two of one colour, the plain no-memory and bag cases.
    Named mistakes: part to part, the complement for the event, adding instead of multiplying, counting the rest,
    replacing when you shouldn't, the gambler's fallacy.
    ?debug=1 puts DRILL (and MODEL) on window, turns off saving and motion.
@@ -351,10 +361,29 @@ const Q = (() => {
 const MODEL = (() => {
   const { q, eq, val, add, sub, mul, div, rnd, pick, chance } = Q;
   const COLS = ['red', 'blue', 'green'];
+  // Levels: 1 warm-up, 2 the original items (also what gen(n) with no level gives), 3 harder forms from the notes.
+  const lv2 = lv => lv === 1 || lv === 3 ? lv : 2;
 
   /* PR1 probability of one event */
   const DIE = { even: [2, 4, 6], 'greater than 4': [5, 6], 'a 6': [6], 'less than 3': [1, 2], odd: [1, 3, 5], 'a multiple of 3': [3, 6] };
-  function genProb() {
+  const RUNS = [{ exp: 'coin', ev: 'heads', p: [1, 2] }, { exp: 'die', ev: 'a 6', p: [1, 6] }, { exp: 'spin4', ev: 'red', p: [1, 4] }];
+  function genProb(_n, lv) {
+    lv = lv2(lv);
+    if (lv === 1) {
+      if (chance(.6)) { const counts = { red: rnd(1, 5), blue: rnd(1, 5), green: 0 }, ask = pick(['red', 'blue']), n = counts.red + counts.blue; return { type: 'bag', counts, ask, n, v: q(counts[ask], n) }; }
+      const ev = pick(['a 6', 'even', 'odd']); return { type: 'die', ev, fav: DIE[ev], n: 6, v: q(DIE[ev].length, 6) };
+    }
+    if (lv === 3) {
+      if (chance(.5)) {   // or: two colours of three count together
+        const counts = { red: rnd(1, 5), blue: rnd(1, 5), green: rnd(1, 5) }, pair = pick([['red', 'blue'], ['red', 'green'], ['blue', 'green']]);
+        const n = counts.red + counts.blue + counts.green, f = counts[pair[0]] + counts[pair[1]];
+        return { type: 'or', counts, pair, n, f, v: q(f, n) };
+      }
+      // experimental: the results of a run, not the theoretical chance
+      const R = pick(RUNS), trials = pick([20, 25, 40, 50, 60, 80, 100]), th = R.p[0] / R.p[1];
+      let hits; do { hits = Math.round(trials * th + rnd(-6, 6)); } while (hits <= 0 || hits >= trials || hits === Math.round(trials * th) || hits * R.p[1] === trials * R.p[0]);
+      return { type: 'run', exp: R.exp, ev: R.ev, trials, hits, th: q(R.p[0], R.p[1]), n: trials, v: q(hits, trials) };
+    }
     if (chance(.6)) {
       const counts = { red: rnd(1, 6), blue: rnd(1, 6), green: chance(.5) ? rnd(1, 5) : 0 }, ask = pick(COLS.filter(c => counts[c] > 0));
       const n = counts.red + counts.blue + counts.green; return { type: 'bag', counts, ask, n, v: q(counts[ask], n) };
@@ -363,6 +392,17 @@ const MODEL = (() => {
   }
   function checkProb(it, r) {
     const g = r.v; if (eq(g, it.v)) return { ok: true };
+    if (it.type === 'run') {
+      if (eq(g, it.th)) return { code: 'theory', cue: 'Use the results, not ' + Q.str(it.th) };
+      if (eq(g, q(it.trials - it.hits, it.trials))) return { code: 'not', cue: 'Count the ' + it.ev + ', not the rest' };
+      return { code: 'other', cue: 'Times it happened ÷ trials' };
+    }
+    if (it.type === 'or') {
+      if (it.pair.some(c => eq(g, q(it.counts[c], it.n)))) return { code: 'one', cue: 'Count both colours' };
+      if (eq(g, q(it.n - it.f, it.n))) return { code: 'not', cue: 'That’s the chance it doesn’t happen' };
+      if (it.f < it.n && eq(g, q(it.f, it.n - it.f))) return { code: 'part', cue: 'Out of all of them, not the rest' };
+      return { code: 'other', cue: 'Both colours ÷ total' };
+    }
     const f = it.type === 'bag' ? it.counts[it.ask] : it.fav.length;
     if (f < it.n && eq(g, q(f, it.n - f))) return { code: 'part', cue: 'Out of all of them, not the rest' };
     if (eq(g, q(it.n - f, it.n))) return { code: 'not', cue: 'That’s the chance it doesn’t happen' };
@@ -370,26 +410,59 @@ const MODEL = (() => {
   }
 
   /* PR1 complement */
-  function genNot() {
+  function genNot(_n, lv) {
+    lv = lv2(lv);
+    if (lv === 1) {
+      if (chance(.5)) { const t = rnd(1, 9); return { form: 'dec', p: q(t, 10), v: q(10 - t, 10) }; }
+      const d = pick([2, 3, 4, 5, 6]), k = rnd(1, d - 1); return { form: 'frac', p: q(k, d), v: q(d - k, d) };
+    }
+    if (lv === 3) {   // three outcomes: the third is 1 minus the other two
+      if (chance(.5)) { const a = rnd(1, 6) * 5, b = rnd(1, 7) * 5; if (a + b >= 95) return genNot(_n, 3); return { form: 'three', dec: true, p: q(a, 100), p2: q(b, 100), v: q(100 - a - b, 100) }; }
+      const [d1, d2] = pick([[4, 3], [2, 3], [5, 2], [4, 6], [3, 6], [8, 4], [5, 10], [2, 6]]), a = q(rnd(1, d1 - 1), d1), b = q(rnd(1, d2 - 1), d2), v = sub(1, add(a, b));
+      if (val(v) <= 0) return genNot(_n, 3);
+      return { form: 'three', dec: false, p: a, p2: b, v };
+    }
     if (chance(.5)) { const p = rnd(5, 95) / 100; return { form: 'dec', p: q(Math.round(p * 100), 100), v: q(100 - Math.round(p * 100), 100) }; }
     const d = pick([3, 4, 5, 6, 8, 10, 12]), n = rnd(1, d - 1); return { form: 'frac', p: q(n, d), v: q(d - n, d) };
   }
   function checkNot(it, r) {
     const g = r.v; if (eq(g, it.v)) return { ok: true };
+    if (it.form === 'three') {
+      if (eq(g, sub(1, it.p)) || eq(g, sub(1, it.p2))) return { code: 'one', cue: 'Take both others off 1' };
+      if (eq(g, add(it.p, it.p2))) return { code: 'sum', cue: 'All three add to 1: subtract' };
+      return { code: 'other', cue: '1 − (first + second)' };
+    }
     if (eq(g, it.p)) return { code: 'same', cue: 'Not A: 1 − P(A)' };
     if (val(it.p) !== 0 && eq(g, div(1, it.p))) return { code: 'recip', cue: 'They add to 1: subtract' };
     return { code: 'other', cue: 'P(A) + P(not A) = 1' };
   }
 
   /* PR1 expected count in the long run */
-  function genExp() {
+  function genExp(_n, lv) {
+    lv = lv2(lv);
+    const run = (p, n) => { let hits = 0; for (let i = 0; i < n; i++) if (rnd(0, p.d - 1) < p.n) hits++; return hits; };
+    if (lv === 1) { const p = pick([q(1, 2), q(1, 4), q(1, 5), q(1, 10)]), n = pick([20, 40, 100]); return { p, n, v: n * val(p), hits: run(p, n) }; }
+    if (lv === 3) {
+      if (chance(.5)) {   // how many trials? expected ÷ P
+        const p = pick([q(1, 2), q(1, 3), q(1, 4), q(1, 5), q(1, 6), q(2, 5), q(3, 4), q(1, 8)]), k = p.n * rnd(2, 12), n = k * p.d / p.n;
+        return { form: 'trials', p, k, n, v: n, hits: run(p, n) };
+      }
+      const p = pick([q(3, 10), q(15, 100), q(45, 100), q(7, 10), q(35, 100), q(6, 100)]), n = pick([200, 300, 400, 500, 600, 1000]);
+      return { form: 'dec', p, n, v: n * val(p), hits: run(p, n) };
+    }
     const p = pick([q(1, 2), q(1, 3), q(1, 4), q(1, 5), q(1, 6), q(2, 5), q(3, 8), q(3, 4)]), n = pick([20, 30, 40, 60, 80, 100, 120, 200]);
     // one simulated run, seeded by the kit's random, to set against the expectation
     let hits = 0; for (let i = 0; i < n; i++) if (rnd(0, p.d - 1) < p.n) hits++;
     return { p, n, v: n * val(p), hits };
   }
   function checkExp(it, r) {
-    const g = val(r.v); if (Math.abs(g - it.v) <= .5) return { ok: true };
+    const g = val(r.v);
+    if (it.form === 'trials') {
+      if (Math.abs(g - it.v) < 1e-9) return { ok: true };
+      if (Math.abs(g - it.k * val(it.p)) < 1e-9) return { code: 'mul', cue: 'Trials = expected ÷ P' };
+      return { code: 'other', cue: 'Trials · P = expected' };
+    }
+    if (Math.abs(g - it.v) <= .5) return { ok: true };
     if (Math.abs(g - it.n * (1 - val(it.p))) <= .5) return { code: 'rest', cue: 'Count the event, not the rest' };
     if (Math.abs(g - it.n / val(it.p)) <= .5) return { code: 'div', cue: 'Expected = trials · P' };
     if (g === it.hits) return { code: 'run', cue: 'One run wobbles: use n · P' };
@@ -398,17 +471,34 @@ const MODEL = (() => {
 
   /* PR2 count the outcomes of two experiments */
   const EXPS = [{ id: 'coin', n: 2, labs: ['H', 'T'] }, { id: 'die', n: 6, labs: ['1', '2', '3', '4', '5', '6'] }, { id: 'spin3', n: 3, labs: ['R', 'G', 'B'] }, { id: 'spin4', n: 4, labs: ['1', '2', '3', '4'] }, { id: 'spin5', n: 5, labs: ['A', 'B', 'C', 'D', 'E'] }];
-  function genOut() { const a = pick(EXPS), b = pick(EXPS); return { a, b, v: a.n * b.n }; }
+  function genOut(_n, lv) {
+    lv = lv2(lv);
+    if (lv === 1) { const small = EXPS.filter(e => e.n <= 4), a = pick(small), b = pick(small); return { a, b, v: a.n * b.n }; }
+    if (lv === 3) { const a = pick(EXPS), b = pick(EXPS), c = pick(EXPS); return { a, b, c, v: a.n * b.n * c.n, form: 'three' }; }
+    const a = pick(EXPS), b = pick(EXPS); return { a, b, v: a.n * b.n };
+  }
   function checkOut(it, r) {
     const g = val(r.v); if (g === it.v) return { ok: true };
+    if (it.c) {
+      if (g === it.a.n + it.b.n + it.c.n) return { code: 'add', cue: 'Every combination: multiply' };
+      if ([it.a.n * it.b.n, it.a.n * it.c.n, it.b.n * it.c.n].includes(g)) return { code: 'two', cue: 'Multiply all three' };
+      return { code: 'other', cue: it.a.n + ' · ' + it.b.n + ' · ' + it.c.n };
+    }
     if (g === it.a.n + it.b.n) return { code: 'add', cue: 'Every pair counts: multiply' };
     return { code: 'other', cue: it.a.n + ' rows · ' + it.b.n + ' columns' };
   }
 
   /* PR3 independent: P(A and B) = P(A) · P(B) */
   const EVENTS = [{ exp: 'coin', name: 'H', fav: ['H'] }, { exp: 'die', name: 'even', fav: ['2', '4', '6'] }, { exp: 'die', name: '6', fav: ['6'] }, { exp: 'die', name: 'more than 4', fav: ['5', '6'] }, { exp: 'spin4', name: '1', fav: ['1'] }, { exp: 'spin3', name: 'B', fav: ['B'] }, { exp: 'spin5', name: 'a vowel', fav: ['A', 'E'] }];
-  function genAnd() {
-    const e1 = pick(EVENTS); let e2; do { e2 = pick(EVENTS); } while (e2.exp === e1.exp && e2.name === e1.name);
+  function genAnd(_n, lv) {
+    lv = lv2(lv);
+    if (lv === 3) {
+      if (chance(.5)) { const a = rnd(1, 9), b = rnd(1, 9); return { form: 'dec', p1: q(a, 10), p2: q(b, 10), v: q(a * b, 100) }; }
+      const red = rnd(2, 6), blue = rnd(2, 6), n = red + blue, ask = pick(['RR', 'BB', 'RB']), f1 = ask[0] === 'R' ? red : blue, f2 = ask[1] === 'R' ? red : blue;
+      return { form: 'bagrep', red, blue, n, ask, f1, f2, p1: q(f1, n), p2: q(f2, n), v: q(f1 * f2, n * n) };
+    }
+    const pool = lv === 1 ? EVENTS.filter(e => e.fav.length === 1) : EVENTS;
+    const e1 = pick(pool); let e2; do { e2 = pick(pool); } while (e2.exp === e1.exp && e2.name === e1.name);
     const A1 = EXPS.find(x => x.id === e1.exp), B1 = EXPS.find(x => x.id === e2.exp);
     const p1 = q(e1.fav.length, A1.n), p2 = q(e2.fav.length, B1.n);
     return { e1, e2, a: A1, b: B1, p1, p2, v: mul(p1, p2) };
@@ -416,18 +506,38 @@ const MODEL = (() => {
   function checkAnd(it, r) {
     const g = r.v; if (eq(g, it.v)) return { ok: true };
     if (eq(g, add(it.p1, it.p2))) return { code: 'add', cue: 'And: multiply' };
+    if (it.form === 'bagrep') {
+      const f2s = it.ask[0] === it.ask[1] ? it.f2 - 1 : it.f2;
+      if (eq(g, q(it.f1 * f2s, it.n * (it.n - 1)))) return { code: 'shrink', cue: 'Put back: the bag is the same' };
+      return { code: 'other', cue: 'First draw · second draw' };
+    }
+    if (it.form === 'dec') return { code: 'other', cue: 'P(A) · P(B)' };
     if (eq(g, q(it.e1.fav.length * it.e2.fav.length, it.a.n + it.b.n))) return { code: 'addtot', cue: 'Total outcomes: ' + it.a.n + ' · ' + it.b.n };
     return { code: 'other', cue: 'P(A) · P(B)' };
   }
 
   /* PR4 two draws without replacement */
-  function genNoRep() {
-    const red = rnd(2, 6), blue = rnd(2, 6), n = red + blue, ask = pick(['RR', 'RR', 'BB', 'RB']);
+  function genNoRep(n0, lv) {
+    lv = lv2(lv);
+    if (lv === 3) {   // three draws, none put back
+      const three = chance(.5), counts = { R: rnd(3, 5), B: rnd(3, 5), G: three ? rnd(2, 4) : 0 };
+      const ask = three ? Q.shuffle(['R', 'B', 'G']).join('') : pick(['RRB', 'RBB', 'BRR', 'RRR', 'BBR']);
+      const left = Object.assign({}, counts), fs = [], n = counts.R + counts.B + counts.G;
+      for (const c of ask) { fs.push(left[c]); left[c]--; }
+      return { form: 'three', counts, ask, n, fs, red: counts.R, blue: counts.B, v: q(fs[0] * fs[1] * fs[2], n * (n - 1) * (n - 2)) };
+    }
+    const red = lv === 1 ? rnd(2, 4) : rnd(2, 6), blue = lv === 1 ? rnd(2, 4) : rnd(2, 6), n = red + blue, ask = lv === 1 ? pick(['RR', 'BB']) : pick(['RR', 'RR', 'BB', 'RB']);
     const f1 = ask[0] === 'R' ? red : blue, f2 = ask === 'RR' ? red - 1 : ask === 'BB' ? blue - 1 : blue;
     return { red, blue, n, ask, f1, f2, v: q(f1 * f2, n * (n - 1)) };
   }
   function checkNoRep(it, r) {
     const g = r.v; if (eq(g, it.v)) return { ok: true };
+    if (it.form === 'three') {
+      const n = it.n, put = [...it.ask].reduce((a, c) => a * it.counts[c], 1);
+      if (eq(g, q(put, n * n * n))) return { code: 'rep', cue: 'Each one gone: the bag shrinks' };
+      if (eq(g, q(it.fs[0] * it.fs[1] * it.fs[2], n * n * n))) return { code: 'total', cue: 'One fewer in total each time' };
+      return { code: 'other', cue: 'First · second · third draw' };
+    }
     const f2w = it.ask === 'RB' ? it.f2 : it.f2 + 1;
     if (eq(g, q(it.f1 * f2w, it.n * it.n))) return { code: 'rep', cue: 'One is gone: the bag shrinks' };
     if (eq(g, q(it.f1 * it.f2, it.n * it.n))) return { code: 'total', cue: 'One fewer in total too' };
@@ -438,8 +548,14 @@ const MODEL = (() => {
   /* PR3/PR4 does the chance change? */
   // No memory (coin, die, spinner, anything put back) vs a changed bag or deck (kept out).
   const SUITS = [['♥', 'hearts'], ['♠', 'spades'], ['♦', 'diamonds'], ['♣', 'clubs']];
-  function genNext() {
-    const kind = pick(['coin', 'die', 'spin', 'bagout', 'bagback', 'bagother', 'cardout', 'cardback', 'cardother']);
+  function genNext(_n, lv) {
+    lv = lv2(lv);
+    if (lv === 3) {   // type the chance for the next one
+      const it = genNext(_n, 2), [, p1] = nextOdds(it);
+      if (it.kind.startsWith('card')) return genNext(_n, 3);   // a deck of 52 makes the fraction work too long by hand
+      return Object.assign(it, { form: 'val', v: p1 });
+    }
+    const kind = lv === 1 ? pick(['coin', 'die', 'bagout', 'bagback']) : pick(['coin', 'die', 'spin', 'bagout', 'bagback', 'bagother', 'cardout', 'cardback', 'cardother']);
     if (kind === 'coin') { const face = pick(['H', 'T']); return { kind, face, k: rnd(4, 7), ans: 'same' }; }
     if (kind === 'die') { const face = rnd(1, 6); return { kind, face, k: rnd(6, 12), ans: 'same', miss: chance(.5) }; }
     if (kind === 'spin') { const sec = pick([3, 4, 5]), col = pick(['red', 'blue', 'green']); return { kind, sec, col, k: rnd(3, 6), ans: 'same' }; }
@@ -453,6 +569,18 @@ const MODEL = (() => {
     return { kind, red, blue, k, ans: 'higher' };   // blues drawn and kept out: red goes up
   }
   function checkNext(it, r) {
+    if (it.form === 'val') {
+      if (eq(r.v, it.v)) return { ok: true };
+      const [p0] = nextOdds(it);
+      if (it.kind.startsWith('bag') && it.kind !== 'bagback') {
+        if (it.kind === 'bagout' && eq(r.v, q(it.red, it.red + it.blue - it.k))) return { code: 'keepred', cue: 'The reds drawn are gone too' };
+        if (eq(r.v, q(it.kind === 'bagout' ? it.red - it.k : it.red, it.red + it.blue))) return { code: 'keeptot', cue: 'Fewer marbles in the bag now' };
+        if (eq(r.v, p0)) return { code: 'same', cue: 'Kept out: the bag changed' };
+        return { code: 'other', cue: 'Reds left ÷ marbles left' };
+      }
+      if (!eq(r.v, p0)) return { code: 'memory', cue: it.kind === 'bagback' ? 'Put back: the bag is the same' : 'No memory: same as always' };
+      return { code: 'other', cue: 'No memory: same as always' };
+    }
     if (r.v === it.ans) return { ok: true };
     const cue = { coin: 'The coin has no memory', die: 'The die has no memory', spin: 'The spinner has no memory', bagback: 'Put back: the bag is the same', bagout: 'Fewer reds left: lower', bagother: 'Fewer blues, same reds: higher', cardback: 'Put back: the deck is the same', cardout: 'Fewer of that suit left: lower', cardother: 'Same suit count, smaller deck: higher' }[it.kind];
     return { code: 'pick', cue };
@@ -1137,7 +1265,7 @@ const CC = { red: C.red, blue: C.blue, green: C.green };
 const word = (c, s) => '<span style="color:' + (CC[c] || 'inherit') + ';font-family:inherit;font-weight:700">' + (s || c) + '</span>';
 // A bag of marbles centred at cx. list = colour names. ring(i) marks a marble.
 function bag(A, cx, cy, list, o) {
-  o = o || {}; const per = 4, rows = Math.ceil(list.length / per), w = 4 * 40 + 40, h = rows * 40 + 50;
+  o = o || {}; const per = o.per || 4, rows = Math.ceil(list.length / per), w = per * 40 + 40, h = rows * 40 + 50;
   A.el('path', { d: 'M' + (cx - w / 2) + ' ' + (cy - h / 2 + 20) + 'Q' + (cx - w / 2 - 14) + ' ' + (cy + h / 2) + ' ' + cx + ' ' + (cy + h / 2) + 'Q' + (cx + w / 2 + 14) + ' ' + (cy + h / 2) + ' ' + (cx + w / 2) + ' ' + (cy - h / 2 + 20), fill: C.panel, stroke: C.muted, 'stroke-width': 2 }, A.svg);
   A.el('path', { d: 'M' + (cx - w / 2 + 6) + ' ' + (cy - h / 2 + 18) + 'Q' + cx + ' ' + (cy - h / 2) + ' ' + (cx + w / 2 - 6) + ' ' + (cy - h / 2 + 18), stroke: C.muted, 'stroke-width': 2, fill: 'none' }, A.svg);
   list.forEach((c, i) => {
@@ -1148,15 +1276,32 @@ function bag(A, cx, cy, list, o) {
   });
 }
 const bagList = counts => ['red', 'blue', 'green'].flatMap(c => Array(counts[c] || 0).fill(c));
+const CN = { R: 'red', B: 'blue', G: 'green' };
 const valSlot = () => ['=', { k: 'v', label: 'probability', wide: true }];
 
 /* PR1 probability */
 const T_PROB = {
-  id: 'prob', code: 'PR1', name: 'Probability', sec: 1, q: 'Find the probability', kind: 'slots',
-  gen: MODEL.genProb, prompt: it => 'P(' + (it.type === 'bag' ? word(it.ask) : '<span style="font-family:inherit;font-weight:700">' + it.ev + '</span>') + ')',
+  id: 'prob', code: 'PR1', name: 'Probability', sec: 1, q: it => it.type === 'run' ? 'Experimental probability' : 'Find the probability', kind: 'slots',
+  gen: MODEL.genProb,
+  prompt: it => it.type === 'run' ? ICON[it.exp] + ' ' + it.hits + ' ' + it.ev + ' in ' + it.trials + ' tries'
+    : 'P(' + (it.type === 'bag' ? word(it.ask) : it.type === 'or' ? word(it.pair[0]) + ' or ' + word(it.pair[1]) : '<span style="font-family:inherit;font-weight:700">' + it.ev + '</span>') + ')',
   slots: valSlot, check: MODEL.checkProb, answer: it => ({ v: it.v }),
   draw(A, it, V) {
     const hint = V.phase !== 'ask';
+    if (it.type === 'run') {   // the results: one cell per try, the hits shaded
+      const per = 25, rows = Math.ceil(it.trials / per), cw = 20, x0 = 320 - per * cw / 2, y0 = 200 - rows * 13;
+      for (let i = 0; i < it.trials; i++) A.el('rect', { x: x0 + (i % per) * cw + 1, y: y0 + Math.floor(i / per) * 26, width: cw - 2, height: 22, rx: 3, fill: i < it.hits ? C.blue : C.stage, 'fill-opacity': i < it.hits ? .55 : 1, stroke: C.edge }, A.svg);
+      lab(A, 320, y0 - 24, it.hits + ' ' + it.ev + ' out of ' + it.trials + ' tries', C.blue, { 'font-size': 19 });
+      if (hint) lab(A, 320, 330, 'in theory ' + Q.str(it.th) + ', but these are the results', C.muted, { class: 'fade', 'font-size': 18 });
+      if (done(V)) lab(A, 320, 372, 'P = ' + it.hits + '/' + it.trials + (Q.str(it.v) !== it.hits + '/' + it.trials ? ' = ' + Q.str(it.v) : ''), C.green, { 'font-size': 26, class: 'fade' });
+      return;
+    }
+    if (it.type === 'or') {
+      bag(A, 320, 190, bagList(it.counts), { ring: hint ? c => it.pair.includes(c) : null });
+      if (hint) lab(A, 320, 330, it.counts[it.pair[0]] + ' + ' + it.counts[it.pair[1]] + ' favourable out of ' + it.n, C.muted, { class: 'fade' });
+      if (done(V)) lab(A, 320, 372, 'P = ' + Q.str(it.v), C.green, { 'font-size': 26, class: 'fade' });
+      return;
+    }
     if (it.type === 'bag') bag(A, 320, 190, bagList(it.counts), { ring: hint ? c => c === it.ask : null });
     else for (let k = 1; k <= 6; k++) { const x = 320 + (k - 3.5) * 80, fav = it.fav.includes(k); A.el('rect', { x: x - 30, y: 150, width: 60, height: 60, rx: 10, fill: C.panel, stroke: hint && fav ? C.yellow : C.muted, 'stroke-width': hint && fav ? 4 : 2 }, A.svg); lab(A, x, 181, String(k), C.text, { 'font-size': 28 }); }
     if (hint) lab(A, 320, 330, (it.type === 'bag' ? it.counts[it.ask] : it.fav.length) + ' favourable out of ' + it.n, C.muted, { class: 'fade' });
@@ -1166,10 +1311,21 @@ const T_PROB = {
 
 /* PR1 complement */
 const T_NOT = {
-  id: 'not', code: 'PR1', name: 'Not', sec: 1, q: 'P(not A)', kind: 'slots',
-  gen: MODEL.genNot, prompt: it => 'P(A) = ' + (it.form === 'dec' ? String(Q.val(it.p)) : qHTML(it.p)),
-  slots: valSlot, check: MODEL.checkNot, answer: it => ({ v: it.form === 'dec' ? String(Q.val(it.v)) : it.v }),
+  id: 'not', code: 'PR1', name: 'Not', sec: 1, q: it => it.form === 'three' ? 'Three outcomes: P(C)' : 'P(not A)', kind: 'slots',
+  gen: MODEL.genNot,
+  prompt: it => { const f = x => it.form === 'dec' || it.dec ? String(Q.val(x)) : qHTML(x); return it.form === 'three' ? 'P(A) = ' + f(it.p) + ', P(B) = ' + f(it.p2) : 'P(A) = ' + f(it.p); },
+  slots: valSlot, check: MODEL.checkNot, answer: it => ({ v: it.form === 'dec' || it.dec ? String(Q.val(it.v)) : it.v }),
   draw(A, it, V) {
+    if (it.form === 'three') {   // one bar: A, B and the missing C fill 1 whole
+      const x0 = 60, W = 520, y = 180, a = Q.val(it.p), b = Q.val(it.p2), f = x => it.dec ? String(Q.val(x)) : Q.str(x);
+      [[0, a, C.blue, 'A', f(it.p)], [a, b, C.teal, 'B', f(it.p2)], [a + b, 1 - a - b, C.gold, 'C', done(V) ? f(it.v) : '?']].forEach(([s0, w, col, nm, t], k) => {
+        A.el('rect', { x: x0 + W * s0, y, width: W * w, height: 60, fill: k === 2 && V.phase === 'ask' ? C.stage : col, 'fill-opacity': .3, stroke: col, 'stroke-width': 2 }, A.svg);
+        lab(A, x0 + W * (s0 + w / 2), y + 31, nm, col); lab(A, x0 + W * (s0 + w / 2), y - 26 - (k === 1 && w < .12 ? 24 : 0), t, k === 2 && done(V) ? C.green : col);
+      });
+      lab(A, x0, y + 90, '0', C.muted); lab(A, x0 + W, y + 90, '1', C.muted);
+      if (V.phase !== 'ask') lab(A, 320, 360, 'C = 1 − (A + B)', C.muted, { class: 'fade' });
+      return;
+    }
     const x0 = 60, W = 520, p = Q.val(it.p), y = 180;
     A.el('rect', { x: x0, y, width: W * p, height: 60, fill: C.blue, 'fill-opacity': .35, stroke: C.blue, 'stroke-width': 2 }, A.svg);
     A.el('rect', { x: x0 + W * p, y, width: W * (1 - p), height: 60, fill: V.phase !== 'ask' ? C.gold : C.stage, 'fill-opacity': .3, stroke: C.gold, 'stroke-width': 2 }, A.svg);
@@ -1183,18 +1339,27 @@ const T_NOT = {
 
 /* PR1 expected count */
 const T_EXP = {
-  id: 'exp', code: 'PR1', name: 'Expected', sec: 1, q: 'Expected count in the long run', kind: 'slots',
-  gen: MODEL.genExp, prompt: it => 'P = ' + qHTML(it.p) + ', ' + it.n + ' trials',
-  slots: () => ['≈', { k: 'v', label: 'expected count', wide: true }], check: MODEL.checkExp, answer: it => ({ v: MODEL.EXPS && Number.isInteger(it.v) ? String(it.v) : (Math.round(it.v * 10) / 10).toString() }),
+  id: 'exp', code: 'PR1', name: 'Expected', sec: 1, q: it => it.form === 'trials' ? 'How many trials?' : 'Expected count in the long run', kind: 'slots',
+  gen: MODEL.genExp,
+  prompt: it => it.form === 'trials' ? 'P = ' + qHTML(it.p) + ', expected ' + it.k + ' times' : 'P = ' + (it.form === 'dec' ? String(Q.val(it.p)) : qHTML(it.p)) + ', ' + it.n + ' trials',
+  slots: it => it.form === 'trials' ? ['=', { k: 'v', label: 'trials', wide: true }, 'trials'] : ['≈', { k: 'v', label: 'expected count', wide: true }], check: MODEL.checkExp, answer: it => ({ v: MODEL.EXPS && Number.isInteger(it.v) ? String(it.v) : (Math.round(it.v * 10) / 10).toString() }),
   draw(A, it, V) {
     const x0 = 80, W = 480, s = W / it.n, y = 200;
     A.el('rect', { x: x0, y: y - 20, width: W, height: 40, rx: 6, fill: 'none', stroke: C.muted, 'stroke-width': 2 }, A.svg);
+    if (it.form === 'trials') {   // the length of the run is what is asked; the expected count is a share of it
+      lab(A, x0, y + 46, '0', C.muted); lab(A, x0 + W, y + 46, done(V) ? String(it.n) : '?', done(V) ? C.green : C.gold); lab(A, x0 + W / 2, y + 74, 'trials', C.muted, { 'font-size': 16 });
+      A.el('rect', { x: x0, y: y - 20, width: W * Q.val(it.p), height: 40, rx: 6, fill: C.blue, 'fill-opacity': .35 }, A.svg);
+      lab(A, x0 + W * Q.val(it.p) / 2, y - 40, 'expected ' + it.k, C.blue, { 'font-size': 17 });
+      lab(A, x0 + W * Q.val(it.p) + 30, y, Q.str(it.p) + ' of the bar', C.muted, { 'font-size': 16, 'text-anchor': 'start' });
+      if (V.phase !== 'ask') lab(A, 320, y + 120, done(V) ? it.k + ' ÷ ' + Q.str(it.p) + ' = ' + it.n : 'trials · ' + Q.str(it.p) + ' = ' + it.k, done(V) ? C.green : C.muted, { class: 'fade' });
+      return;
+    }
     lab(A, x0, y + 46, '0', C.muted); lab(A, x0 + W, y + 46, String(it.n), C.muted); lab(A, x0 + W / 2, y + 74, 'trials', C.muted, { 'font-size': 16 });
     if (V.phase === 'ask') return;
     A.el('rect', { x: x0, y: y - 20, width: it.hits * s, height: 40, rx: 6, fill: C.blue, 'fill-opacity': .35, class: 'fade' }, A.svg);
     lab(A, x0 + it.hits * s, y - 40, 'one run: ' + it.hits, C.blue, { 'font-size': 17, class: 'fade' });
     A.el('line', { x1: x0 + it.v * s, x2: x0 + it.v * s, y1: y - 30, y2: y + 30, stroke: C.green, 'stroke-width': 3, class: 'fade' }, A.svg);
-    lab(A, x0 + it.v * s, y + 110, done(V) ? 'expected ' + it.n + ' · ' + Q.str(it.p) + ' = ' + (Math.round(it.v * 10) / 10) : 'expected = ?', done(V) ? C.green : C.muted, { class: 'fade' });
+    lab(A, x0 + it.v * s, y + 110, done(V) ? 'expected ' + it.n + ' · ' + (it.form === 'dec' ? String(Q.val(it.p)) : Q.str(it.p)) + ' = ' + (Math.round(it.v * 10) / 10) : 'expected = ?', done(V) ? C.green : C.muted, { class: 'fade' });
   }
 };
 
@@ -1213,17 +1378,48 @@ function grid(A, a, b, V, mark) {
 }
 const T_OUT = {
   id: 'out', code: 'PR2', name: 'Outcomes', sec: 2, q: 'How many outcomes?', kind: 'slots',
-  gen: MODEL.genOut, prompt: it => ICON[it.a.id] + ' ' + it.a.n + ' and ' + ICON[it.b.id] + ' ' + it.b.n,
+  gen: MODEL.genOut, prompt: it => ICON[it.a.id] + ' ' + it.a.n + ' and ' + ICON[it.b.id] + ' ' + it.b.n + (it.c ? ' and ' + ICON[it.c.id] + ' ' + it.c.n : ''),
   slots: () => ['=', { k: 'v', label: 'outcomes' }], check: MODEL.checkOut, answer: it => ({ v: Q.q(it.v) }),
-  draw(A, it, V) { grid(A, it.a, it.b, V); if (done(V)) lab(A, 320, 390, it.a.n + ' · ' + it.b.n + ' = ' + it.v, C.green, { 'font-size': 24, class: 'fade' }); }
+  draw(A, it, V) {
+    if (it.c) {   // the grid of the first two, once for each outcome of the third: copies stacked behind it
+      if (V.phase !== 'ask') for (let k = Math.min(it.c.n, 4) - 1; k > 0; k--) { const cw = Math.min(70, 440 / it.b.n), ch = Math.min(46, 260 / it.a.n), x0 = 320 - it.b.n * cw / 2 + 20; A.el('rect', { x: x0 + k * 10, y: 80 - k * 10, width: it.b.n * cw, height: it.a.n * ch, rx: 6, fill: C.panel, stroke: C.teal, 'stroke-opacity': .5, class: 'fade' }, A.svg); }
+      grid(A, it.a, it.b, V);
+      if (V.phase !== 'ask') lab(A, 320, 360, 'one grid for each of the ' + it.c.n + ' ' + ICON[it.c.id] + ' outcomes', C.muted, { 'font-size': 18, class: 'fade' });
+      if (done(V)) lab(A, 320, 394, it.a.n + ' · ' + it.b.n + ' · ' + it.c.n + ' = ' + it.v, C.green, { 'font-size': 24, class: 'fade' });
+      return;
+    }
+    grid(A, it.a, it.b, V); if (done(V)) lab(A, 320, 390, it.a.n + ' · ' + it.b.n + ' = ' + it.v, C.green, { 'font-size': 24, class: 'fade' });
+  }
 };
 
 /* PR3 independent events */
 const T_AND = {
   id: 'and', code: 'PR3', name: 'And', sec: 3, q: 'Probability of both', kind: 'slots',
-  gen: MODEL.genAnd, prompt: it => 'P(' + ICON[it.a.id] + ' ' + it.e1.name + ' and ' + ICON[it.b.id] + ' ' + it.e2.name + ')',
-  slots: valSlot, check: MODEL.checkAnd, answer: it => ({ v: it.v }),
+  gen: MODEL.genAnd,
+  prompt: it => it.form === 'dec' ? 'P(A) = ' + Q.val(it.p1) + ', P(B) = ' + Q.val(it.p2) + ' → P(A and B)'
+    : it.form === 'bagrep' ? 'P(' + word(it.ask[0] === 'R' ? 'red' : 'blue') + ', then ' + word(it.ask[1] === 'R' ? 'red' : 'blue') + '), put back'
+    : 'P(' + ICON[it.a.id] + ' ' + it.e1.name + ' and ' + ICON[it.b.id] + ' ' + it.e2.name + ')',
+  slots: valSlot, check: MODEL.checkAnd, answer: it => ({ v: it.form === 'dec' ? String(Q.val(it.v)) : it.v }),
   draw(A, it, V) {
+    if (it.form === 'dec') {   // an area model: A across, B down, the overlap is both
+      const s = 240, x0 = 200, y0 = 70, a = Q.val(it.p1), b = Q.val(it.p2);
+      A.el('rect', { x: x0, y: y0, width: s, height: s, fill: C.stage, stroke: C.muted, 'stroke-width': 2 }, A.svg);
+      A.el('rect', { x: x0, y: y0, width: s * a, height: s, fill: C.blue, 'fill-opacity': .22 }, A.svg);
+      A.el('rect', { x: x0, y: y0, width: s, height: s * b, fill: C.gold, 'fill-opacity': .22 }, A.svg);
+      if (V.phase !== 'ask') A.el('rect', { x: x0, y: y0, width: s * a, height: s * b, fill: C.green, 'fill-opacity': .5, stroke: C.green, 'stroke-width': 2, class: 'fade' }, A.svg);
+      lab(A, x0 + s * a / 2, y0 - 18, 'A ' + a, C.blue, { 'font-size': 18 }); lab(A, x0 - 36, y0 + s * b / 2, 'B ' + b, C.gold, { 'font-size': 18 });
+      if (V.phase !== 'ask') lab(A, 320, 360, a + ' · ' + b + (done(V) ? ' = ' + Q.val(it.v) : ''), done(V) ? C.green : C.muted, { 'font-size': 24, class: 'fade' });
+      return;
+    }
+    if (it.form === 'bagrep') {   // put back: the second bag is the same as the first
+      const list = bagList({ red: it.red, blue: it.blue }), c1 = it.ask[0] === 'R' ? 'red' : 'blue', c2 = it.ask[1] === 'R' ? 'red' : 'blue';
+      bag(A, 170, 180, list); lab(A, 170, 330, 'first: ' + it.f1 + '/' + it.n, CC[c1], { 'font-size': 22 });
+      if (V.phase === 'ask') return;
+      A.el('path', { d: 'M300 180H360', stroke: C.muted, 'stroke-width': 2.5, 'marker-end': 'url(#aM)' }, A.svg); lab(A, 330, 160, 'put back', C.muted, { 'font-size': 15 });
+      bag(A, 470, 180, list); lab(A, 470, 330, 'second: ' + it.f2 + '/' + it.n, CC[c2], { 'font-size': 22, class: 'fade' });
+      if (done(V)) lab(A, 320, 385, it.f1 + '/' + it.n + ' · ' + it.f2 + '/' + it.n + ' = ' + Q.str(it.v), C.green, { 'font-size': 24, class: 'fade' });
+      return;
+    }
     grid(A, it.a, it.b, V, V.phase === 'ask' ? () => false : (la, lb) => it.e1.fav.includes(la) && it.e2.fav.includes(lb));
     if (V.phase !== 'ask') lab(A, 320, 390, Q.str(it.p1) + ' · ' + Q.str(it.p2) + (done(V) ? ' = ' + Q.str(it.v) : ''), done(V) ? C.green : C.muted, { 'font-size': 24, class: 'fade' });
   }
@@ -1231,10 +1427,22 @@ const T_AND = {
 
 /* PR4 without replacement */
 const T_NOREP = {
-  id: 'norep', code: 'PR4', name: 'No replacement', sec: 4, q: 'Draw two, don’t put back', kind: 'slots',
-  gen: MODEL.genNoRep, prompt: it => 'P(' + word(it.ask[0] === 'R' ? 'red' : 'blue') + ', then ' + word(it.ask[1] === 'R' ? 'red' : 'blue') + ')',
+  id: 'norep', code: 'PR4', name: 'No replacement', sec: 4, q: it => it.form === 'three' ? 'Draw three, don’t put back' : 'Draw two, don’t put back', kind: 'slots',
+  gen: MODEL.genNoRep, prompt: it => 'P(' + [...it.ask].map(c => word(CN[c])).join(', then ') + ')',
   slots: valSlot, check: MODEL.checkNoRep, answer: it => ({ v: it.v }),
   draw(A, it, V) {
+    if (it.form === 'three') {   // three bags, each one marble lighter than the one before
+      const list = bagList({ red: it.counts.R, blue: it.counts.B, green: it.counts.G }), gone = [];
+      [...it.ask].forEach((c, k) => {
+        const show = k === 0 || V.phase !== 'ask', cx = 110 + k * 210;
+        if (!show) return;
+        bag(A, cx, 170, list, { per: 3, gone: gone.slice() });
+        lab(A, cx, 330, it.fs[k] + '/' + (it.n - k), CC[CN[c]], { 'font-size': 22, class: k ? 'fade' : null });
+        gone.push(list.findIndex((x, i) => x === CN[c] && !gone.includes(i)));
+      });
+      if (done(V)) lab(A, 320, 385, it.fs.map((f, k) => f + '/' + (it.n - k)).join(' · ') + ' = ' + Q.str(it.v), C.green, { 'font-size': 22, class: 'fade' });
+      return;
+    }
     const list = bagList({ red: it.red, blue: it.blue }), first = it.ask[0] === 'R' ? 'red' : 'blue', second = it.ask[1] === 'R' ? 'red' : 'blue';
     bag(A, 170, 180, list);
     lab(A, 170, 330, 'first: ' + it.f1 + '/' + it.n, CC[first], { 'font-size': 22 });
@@ -1249,24 +1457,24 @@ const T_NOREP = {
 
 /* PR3/PR4 does the chance change? */
 const T_NEXT = {
-  id: 'next', code: 'PR3–4', name: 'Next one?', sec: 3, q: 'The chance next time is…', kind: 'choice',
+  id: 'next', code: 'PR3–4', name: 'Next one?', sec: 3, q: it => it.form === 'val' ? 'P(next one) =' : 'The chance next time is…', kind: it => it.form === 'val' ? 'slots' : 'choice', slots: valSlot,
   gen: MODEL.genNext,
   prompt: it => {
     const sb = s => '<span style="font-family:inherit;font-weight:700;color:' + (s[0] === '♥' || s[0] === '♦' ? 'var(--red)' : 'inherit') + '">' + s[0] + '</span>';
     return ({
       coin: '🪙 ' + (it.face + ' ').repeat(it.k) + '→ ' + it.face + '?',
-      die: it.miss ? '🎲 no ' + it.face + ' in ' + it.k + ' rolls → ' + it.face + '?' : '🎲 ' + it.face + ' · ' + Math.min(it.k, 5) + ' in a row → ' + it.face + '?',
+      die: it.miss ? '🎲 no ' + it.face + ' in ' + it.k + ' rolls → ' + it.face + '?' : '🎲 ' + it.face + ' · ' + it.k + ' in a row → ' + it.face + '?',
       spin: '◔ ' + word(it.col) + ' · ' + it.k + ' in a row → ' + word(it.col) + '?',
       bagout: word('red') + ' · ' + it.k + ' drawn, kept out → ' + word('red') + '?', bagback: word('red') + ' · ' + it.k + ' drawn, put back → ' + word('red') + '?', bagother: word('blue') + ' · ' + it.k + ' drawn, kept out → ' + word('red') + '?',
       cardout: '🂠 ' + sb(it.drawn || ['']) + ' · ' + it.k + ' drawn, kept out → ' + sb(it.ask || ['']) + '?', cardback: '🂠 ' + sb(it.drawn || ['']) + ' · ' + it.k + ' drawn, put back → ' + sb(it.ask || ['']) + '?', cardother: '🂠 ' + sb(it.drawn || ['']) + ' · ' + it.k + ' drawn, kept out → ' + sb(it.ask || ['']) + '?'
     })[it.kind];
   },
   choices: () => [{ v: 'higher', label: 'Higher' }, { v: 'same', label: 'Same' }, { v: 'lower', label: 'Lower' }],
-  check: MODEL.checkNext, answer: it => ({ v: it.ans }),
+  check: MODEL.checkNext, answer: it => ({ v: it.form === 'val' ? it.v : it.ans }),
   draw(A, it, V) {
     if (it.kind === 'coin' || it.kind === 'die' || it.kind === 'spin') {
-      const k = Math.min(it.k, 8), face = it.kind === 'coin' ? it.face : it.kind === 'die' ? (it.miss ? '✗' : String(it.face)) : '', col = it.kind === 'spin' ? CC[it.col] : C.gold;
-      for (let i = 0; i < k; i++) { A.el('circle', { cx: 320 + (i - (k - 1) / 2) * 56, cy: 150, r: 24, fill: col, 'fill-opacity': .25, stroke: col, 'stroke-width': 2 }, A.svg); lab(A, 320 + (i - (k - 1) / 2) * 56, 151, face, col); }
+      const k = it.k, sp = Math.min(56, 600 / k), face = it.kind === 'coin' ? it.face : it.kind === 'die' ? (it.miss ? '✗' : String(it.face)) : '', col = it.kind === 'spin' ? CC[it.col] : C.gold;
+      for (let i = 0; i < k; i++) { A.el('circle', { cx: 320 + (i - (k - 1) / 2) * sp, cy: 150, r: Math.min(24, sp / 2 - 3), fill: col, 'fill-opacity': .25, stroke: col, 'stroke-width': 2 }, A.svg); lab(A, 320 + (i - (k - 1) / 2) * sp, 151, face, col); }   // every roll is drawn, as many as the prompt says
       if (V.phase !== 'ask') { const p = MODEL.nextOdds(it)[0]; lab(A, 320, 280, 'P = ' + Q.str(p) + ' every time', C.green, { 'font-size': 26, class: 'fade' }); lab(A, 320, 330, 'no memory', C.muted, { class: 'fade' }); }
       return;
     }
@@ -1298,7 +1506,7 @@ const T_NEXT = {
 
 const PAGE = {
   key: 'math9-probability-trainer-v1', course: 'Math 9 · Statistics & Probability', title: 'Probability',
-  notes: '../notes/probability/math9-probability-notes-answers-v1.html',
+  notes: '../notes/probability/math9-probability-notes-answers-v1.html', levels: 3,
   tabs: [T_PROB, T_NOT, T_EXP, T_OUT, T_AND, T_NOREP, T_NEXT]
 };
 DRILL.boot(PAGE);
