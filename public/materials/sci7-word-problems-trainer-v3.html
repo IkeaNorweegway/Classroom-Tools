@@ -48,6 +48,15 @@
          7-4-05), craft-stick bridges: square panels vs a truss, load per gram (7-4-03, 7-4-05), wheelbarrow MA and
          "free energy" (7-4-04), a wheelchair ramp's MA and push (7-4-04), a fixed pulley vs a block and tackle (7-4-04),
          concrete, steel or wood for creek piers (7-4-05). New idea beside v2's eight: tri (triangles keep a frame rigid).
+     7-5 Earth (12 scenarios): a deep Grande Prairie well, S-waves and the solid inner core (7-5-01), a Drumheller
+         rock collection, crystal size and granite to sandstone (7-5-02), a shield vs a composite volcano and the
+         danger to a town (7-5-04), two foothills quakes on the Richter and Mercalli scales (7-5-04), three boundary
+         sites and "plates are just continents" (7-5-03), Mesosaurus and cm a year adding up to an ocean (7-5-03),
+         sea shells high near Banff and tilted, folded layers (7-5-03), Drumheller hoodoos and the cap rock (7-5-05),
+         freeze-thaw at two rock cuts (7-5-05), Big Rock and a glacier's unsorted till (7-5-05), a badlands cliff:
+         oldest layer, the ancient sea, before or after (7-5-06), an oil sands core (7-5-02, 7-5-06).
+         New ideas beside v2's ten: volc (shield or composite), scale (Richter and Mercalli), drift (evidence that
+         continents moved).
    Teacher check: all numbers are made up and change from play to play (inside ranges where every answer holds).
    Real-world claims to confirm: beaver weight (~20 kg), jack pine cones opened by fire, pine beetle larvae killed
    below about −35 °C, burrowing owls nesting in ground-squirrel burrows and wintering in Texas and Mexico, Banff
@@ -64,6 +73,13 @@
    figures; the bridge said to be red, Fish Creek Park bike trails, Hinton on the Yellowhead Highway; the marching
    bridge's rhythm (about twice a second) is set to match the band so the resonance shows; snow-block and stick-bridge
    results are invented but follow the notes (shape over material, triangles, load per gram).
+   Earth: Richter steps taught as about 10 times the energy, as in the unit notes (real energy is about 32 times;
+   10 times is the shaking); the Edson/Hinton quakes, the Grande Prairie well, the rock cuts, pits and hoodoo heights
+   are made up; S-waves stopping at the outer core (about 2900 km) and the inner core at about 5100 km; water
+   expanding about 9% as it freezes; Mesosaurus a freshwater reptile about 1 m long, found only in southern Africa
+   and South America; Big Rock quartzite matching rock near Jasper; Edmontosaurus above an ammonite-bearing shale
+   near Drumheller (the Horseshoe Canyon and Bearpaw formations); oil sands bitumen from tiny Cretaceous sea
+   organisms, as the unit context puts it; volcano A on Hawai'i (shield), B in Washington State (composite).
    Model: model-sc7.js (scenarios, tags for key facts per part, checks); the shell's round of 10 is kept.
    ?debug=1 puts DRILL (and MODEL) on window, no saving or motion.
    ===================================================================== -->
@@ -1730,6 +1746,349 @@ const MODEL = (() => {
     };
   }
 
+  /* ============ 7-5 · Planet Earth ============ */
+  function earDrill() {
+    const well = rnd(4, 6), cr = rnd(38, 45);
+    return {
+      p: [S('An oil company near Grande Prairie drills a well ' + well + ' km straight down.', 'a'),
+        S('No one can see deeper, so scientists study earthquake waves that pass through Earth.', '*'),
+        TB(['Layer', 'Starts at', 'Made of'], [[['Crust', '0 km', 'rock'], 'A'], [['Mantle', cr + ' km', 'rock that flows very slowly'], 'a'], [['Outer core', '2900 km', 'iron and nickel'], 'bc'], [['Inner core', '5100 km', 'iron and nickel'], 'c']]),
+        S('S-waves can travel through solids but not through liquids.', 'b'),
+        S('S-waves from big earthquakes stop when they reach 2900 km down.', 'b'),
+        S('The drill bit is about 20 cm across.'),
+        S('The inner core is hotter than the outer core, but the weight of all the layers above presses on it.', 'c'),
+        S('The well took two months to drill.')],
+      parts: [
+        { lvl: 'ap', code: '7-5-01', sec: 1, idea: 'layer', ask: 'Which layer did the ' + well + ' km well reach?', a: 'Only the crust',
+          errs: [['The mantle: it went very deep', 'The mantle starts at ' + cr + ' km', 1], ['The outer core', 'That starts at 2900 km', 1]],
+          steps: [['the well', well + ' km straight down'], ['the layers', 'the crust goes down to ' + cr + ' km, so it stays there']],
+          pic: { k: 'layers', bands: [{ i: '🛢️', t: 'crust', q: true, d: 'crust: well ends at ' + well + ' km', k: 'Y' }, { t: 'mantle: from ' + cr + ' km', k: 'R' }, { t: 'outer core: from 2900 km', k: 'G' }, { t: 'inner core: from 5100 km', k: 'Y' }] } },
+        { lvl: 'an', code: '7-5-01', sec: 1, ask: 'How do scientists know the outer core is liquid?', a: 'S-waves can’t pass through it',
+          errs: [['Drills have reached it', 'No well gets past the crust', 1], ['It is the hottest layer', 'The inner core is hotter', 2]],
+          assume: ['Nothing else blocks S-waves at 2900 km', ['Scientists have seen the core', 'No one has been there'], ['Liquids carry S-waves well', 'S-waves can’t cross liquids']],
+          steps: [['the wave', 'S-waves cross solids, not liquids'], ['the data', 'they stop at 2900 km, the top of the outer core'], ['conclusion', 'so the outer core must be liquid']],
+          pic: { k: 'layers', bands: [{ t: 'crust and mantle: S-waves pass', k: 'N' }, { t: 'outer core', q: true, d: 'outer core: S-waves stop, liquid', k: 'Y' }, { t: 'inner core', k: 'M' }] } },
+        { lvl: 'an', code: '7-5-01', sec: 1, ask: 'Why is the inner core solid if it is hotter than the outer core?', a: 'Huge pressure packs it solid',
+          errs: [['It is made of rock, not metal', 'Both cores are iron and nickel', 0], ['It is cooler than the outer core', 'The passage says it is hotter', 0]],
+          steps: [['temperature', 'the inner core is hotter than the outer core'], ['pressure', 'the weight of every layer above squeezes it'], ['result', 'the pressure keeps its iron and nickel solid']],
+          explain: ['It is hotter, but the weight of every layer above presses on it so hard that its iron and nickel are packed into a solid.',
+            ['It is solid, because the inner core is the centre of Earth.', 'Say what makes it solid'],
+            ['It is solid because the inner core is made of rock, and rock stays solid at any temperature, while the outer core is metal that melts.', 'Both cores are iron and nickel']],
+          pic: { k: 'scene', cards: [cd(1, 0, '⬇️', 'weight of layers above', { s: 1 }), cd(0, 1, '🔥', 'hotter than outer core', { s: 0 }), cd(1, 1, '⚪', '?', { q: true, d: 'pressure: solid' })], arrows: [{ a: 0, b: 2, t: 'squeezes', k: 'R', s: 1 }] } }
+      ]
+    };
+  }
+  function earRocks() {
+    const g = rnd(4, 9);
+    return {
+      p: [S('On a field trip near Drumheller, a class collects three rocks.', '*'),
+        TB(['Rock', 'What it looks like'], [[['A', 'sand grains cemented in layers, with a clam shell'], 'a'], [['B (granite)', 'pink and grey crystals, about ' + g + ' mm'], 'bC'], [['C (basalt)', 'dark, crystals too small to see'], 'b']]),
+        S('Granite and basalt both form when melted rock cools.', 'b'),
+        S('The trip took about two hours by bus.'),
+        S('Rain and frost slowly break granite into sand grains.', 'c'),
+        S('Rivers carry sand to lakes and seas, where it settles in layers and gets buried.', 'c'),
+        S('Rock C weighs about 300 g.')],
+      parts: [
+        { lvl: 'ap', code: '7-5-02', sec: 2, idea: 'rock', ask: 'What type of rock is Rock A?', a: 'Sedimentary',
+          errs: [['Igneous', 'It isn’t cooled melted rock', 1], ['Metamorphic', 'No heat or pressure changed it', 1]],
+          steps: [['the clues', 'sand grains cemented in layers, with a shell'], ['the type', 'layers of rock bits: sedimentary']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🐚', 'sand in layers, a shell'), cd(1, 0, '🪨', '?', { q: true, d: 'sedimentary' })], arrows: [{ a: 0, b: 1, t: 'cemented', k: 'G', s: 1 }] } },
+        { lvl: 'an', code: '7-5-02', sec: 2, idea: 'crys', ask: 'Which rock cooled faster, B or C?', a: 'C: its crystals are too small to see',
+          errs: [['B: its crystals are bigger', 'Big crystals need slow cooling', 0], ['They cooled at the same speed', 'Their crystal sizes differ', 1]],
+          assume: ['Nothing broke the crystals after cooling', ['Big crystals mean fast cooling', 'Slow cooling grows big crystals'], ['Basalt has no crystals at all', 'They are just very small']],
+          steps: [['Rock B', g + ' mm crystals: it cooled slowly'], ['Rock C', 'tiny crystals: it cooled fast'], ['compare', 'C cooled faster']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🐢', 'B: ' + g + ' mm crystals, slow', { s: 0 }), cd(1, 0, '⚡', '?', { q: true, d: 'C: tiny crystals, fast' })] } },
+        { lvl: 'an', code: '7-5-02', sec: 2, idea: 'cycle', ask: 'Could Rock B ever become a rock like Rock A?', a: 'Yes: broken down, moved, buried',
+          errs: [['No: igneous rock stays igneous', 'Any rock can change type', 0], ['Yes, but only by melting', 'Melting makes igneous rock', 1]],
+          steps: [['weathering', 'rain and frost break granite into sand'], ['erosion', 'rivers carry the sand to a lake or sea'], ['new rock', 'buried layers are cemented into sandstone']],
+          explain: ['Yes: rain and frost break the granite into sand, rivers carry the sand to a sea, and the buried layers get cemented into sedimentary rock like A.',
+            ['Yes, because rocks can change in the rock cycle.', 'Name each step of the change'],
+            ['Yes: the granite has to melt first, and when the melted rock cools in flat layers on the sea floor, it turns into sedimentary rock like A.', 'Melting makes igneous, not sedimentary']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🪨', 'granite (B)'), cd(1, 0, '⏳', 'sand grains', { s: 0 }), cd(2, 0, '🌊', 'layers in a sea', { s: 1 }), cd(3, 0, '🧱', '?', { q: true, d: 'sandstone, like A' })],
+            arrows: [{ a: 0, b: 1, t: 'weathered', k: 'L', s: 0 }, { a: 1, b: 2, t: 'carried', k: 'L', s: 1 }, { a: 2, b: 3, t: 'cemented', k: 'G', s: 2 }] } }
+      ]
+    };
+  }
+  function earVolc() {
+    const sa = rnd(4, 8), sb = rnd(25, 35), d = rnd(12, 20);
+    return {
+      p: [S('A geology club compares two volcanoes.', '*'),
+        TB(['Volcano', 'Slope', 'Lava', 'Eruptions'], [[['A, on Hawaiʻi', 'gentle, ' + sa + '°', 'runny, flows far', 'lava pours out quietly'], 'a'], [['B, in Washington State', 'steep, ' + sb + '°', 'thick and sticky', 'blasts of ash and rock'], 'bA']]),
+        S('Thick lava traps gas inside until the pressure bursts out.', 'b'),
+        S('Both volcanoes are popular with hikers.'),
+        S('Each volcano has a town ' + d + ' km away.', 'b'),
+        S('People can usually walk away from a slow, runny lava flow.', 'b'),
+        S('The club meets every Thursday after school.')],
+      parts: [
+        { lvl: 'ap', code: '7-5-04', sec: 4, idea: 'volc', ask: 'What type of volcano is A?', a: 'A shield volcano',
+          errs: [['A composite volcano', 'Its lava is runny, not thick', 0], ['Not a volcano: it erupts quietly', 'Lava still pours out of it', 0]],
+          steps: [['the clues', 'gentle ' + sa + '° slopes, runny lava that flows far'], ['the type', 'wide and gentle: a shield volcano']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🫗', 'runny lava, ' + sa + '° slopes'), cd(1, 0, '🌋', '?', { q: true, d: 'shield volcano' })], arrows: [{ a: 0, b: 1, t: 'builds', k: 'G', s: 1 }] } },
+        { lvl: 'an', code: '7-5-04', sec: 4, ask: 'Which volcano is the bigger danger to its town?', a: 'B: its thick lava blasts out',
+          errs: [['A: its lava flows farther', 'Its eruptions are quiet, not blasts', 1], ['Neither: volcanoes are all alike', 'Their eruptions differ a lot', 0]],
+          assume: ['Both are as likely to erupt', ['All lava is equally runny', 'Thickness changes the eruption'], ['Ash stays at the volcano', 'Blasts throw ash and rock far']],
+          steps: [['volcano A', 'runny lava pours out quietly'], ['volcano B', 'thick lava traps gas until it blasts'], ['danger', 'blasts throw ash and rock ' + d + ' km']],
+          explain: ['B: its thick, sticky lava traps gas until it blasts out ash and rock, while A’s runny lava pours out quietly and people can walk away.',
+            ['B, because it is the more dangerous kind of volcano.', 'Say what makes it dangerous'],
+            ['B: its lava is hotter and runnier than A’s, so it races down the steep slopes and burns everything in its path all the way to the town.', 'Thick lava traps gas; it blasts']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🌋', 'A: pours out quietly', { s: 0 }), cd(2, 0, '💥', 'B: blasts ash and rock', { s: 1 }), cd(1, 1, '🏘️', '?', { q: true, d: 'B’s town is in danger' })],
+            arrows: [{ a: 0, b: 2, k: 'M', dash: true, x: true, s: 0 }, { a: 1, b: 2, t: d + ' km', k: 'R', s: 2 }] } }
+      ]
+    };
+  }
+  function earQuake() {
+    const m = pick([3, 4]), d1 = rnd(25, 40) * 10, d2 = rnd(5, 15);
+    return {
+      p: [S('A seismograph near Hinton records two earthquakes in the Rocky Mountain foothills.', '*'),
+        S('On the Richter scale, each step up means about 10 times more energy.', 'a'),
+        S('The Mercalli scale rates what people feel and see in one place.', 'b'),
+        TB(['Quake', 'Richter', 'Distance from Hinton', 'What people in Hinton noticed'], [[['Quake 1', m + 1, d1 + ' km', 'a few people felt it'], 'ab'], [['Quake 2', m, d2 + ' km', 'dishes fell, walls cracked'], 'ab']]),
+        S('The seismograph sits in a quiet basement.'),
+        S('Both quakes happened at night.')],
+      parts: [
+        { lvl: 'ap', code: '7-5-04', sec: 4, idea: 'scale', ask: 'How much more energy did Quake 1 release than Quake 2?', a: 'About 10 times more',
+          errs: [['About twice as much', 'Each step is about ×10', 1], ['Less: it did less damage', 'Damage isn’t the energy scale', 0]],
+          steps: [['Richter', 'Quake 1: ' + (m + 1) + '; Quake 2: ' + m], ['energy', 'one step up is about 10 times more energy']],
+          pic: { k: 'chart', cats: ['Quake 1 (' + (m + 1) + ')', 'Quake 2 (' + m + ')'], series: [{ t: 'energy', k: 'G', v: [10, 1], f: v => v + '×' }], y: 'energy released', hl: [0] } },
+        { lvl: 'an', code: '7-5-04', sec: 4, ask: 'Why did the weaker quake do more damage in Hinton?', a: 'It was much closer to Hinton',
+          errs: [['Its Richter number was higher', 'Quake 2 had the lower number', 0], ['Hinton’s walls got weaker', 'Same town, same walls', 1]],
+          assume: ['Both quakes shook the same kind of ground', ['Higher Richter always means more damage', 'Distance changes the damage'], ['The quakes were in the same spot', 'The distances differ a lot']],
+          steps: [['energy', 'Quake 2 released less: ' + m + ' vs ' + (m + 1)], ['distance', d2 + ' km away vs ' + d1 + ' km'], ['effects', 'shaking fades with distance: more damage close by']],
+          explain: ['Quake 2 had less energy, but it was only ' + d2 + ' km away instead of ' + d1 + ' km, and shaking fades with distance, so Hinton felt it more.',
+            ['It did more damage, because it was a worse earthquake.', 'Use the distances in the table'],
+            ['It did more damage because the Mercalli scale measures the energy a quake gives off, and Quake 2 had the higher Mercalli rating in Hinton.', 'Mercalli rates effects, not energy']],
+          pic: { k: 'scene', cards: [cd(0, 0, '📍', 'Quake 1: ' + (m + 1) + ', ' + d1 + ' km', { s: 1 }), cd(2, 0, '📍', 'Quake 2: ' + m + ', ' + d2 + ' km', { s: 1 }), cd(1, 0, '🏘️', '?', { q: true, d: 'Hinton: Quake 2 shook harder' })],
+            arrows: [{ a: 0, b: 2, t: 'far: faint', k: 'M', dash: true, s: 2 }, { a: 1, b: 2, t: 'close: strong', k: 'R', s: 2 }] } }
+      ]
+    };
+  }
+  function earBound() {
+    const off = rnd(2, 6), r = rnd(2, 5);
+    return {
+      p: [S('A student maps three sites where plates meet.', '*'),
+        TB(['Site', 'How the plates move', 'What is found there'], [[['P', 'apart, about ' + r + ' cm a year', 'a ridge of new ocean floor'], 'a'], [['Q', 'an ocean plate sinks under a continent', 'a deep trench, volcanoes, mountains'], 'c'], [['R', '?', 'many earthquakes; no volcanoes, no new crust'], 'b']]),
+        S('After one quake at Site R, straight fences were split and shifted ' + off + ' m sideways.', 'b'),
+        S('Site P is about 3 km under the ocean.', 'C'),
+        S('The student’s map is 1 m wide.'),
+        S('A friend says plates are just the continents bumping into each other.', 'c'),
+        S('Site R was mapped in the summer.')],
+      parts: [
+        { lvl: 'ap', code: '7-5-03', sec: 3, idea: 'bound', ask: 'What type of boundary is Site P?', a: 'Divergent: plates move apart',
+          errs: [['Convergent: plates collide', 'At P the plates separate', 0], ['Transform: plates slide past', 'New ocean floor forms at P', 1]],
+          steps: [['the motion', 'the plates move apart, ' + r + ' cm a year'], ['the type', 'new crust fills the gap: divergent']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🧱', 'plate'), cd(1, 0, '🌋', '?', { q: true, d: 'divergent: new ocean floor' }), cd(2, 0, '🧱', 'plate')],
+            arrows: [{ a: 1, b: 0, t: 'apart', k: 'L', s: 0 }, { a: 1, b: 2, t: 'apart', k: 'L', s: 0 }] } },
+        { lvl: 'an', code: '7-5-03', sec: 3, idea: 'bound', ask: 'What type of boundary is Site R?', a: 'Transform: plates slide past',
+          errs: [['Divergent: plates move apart', 'No new crust forms at R', 0], ['Convergent: plates collide', 'No volcanoes or mountains at R', 1]],
+          assume: ['The fences were built in straight lines', ['Every boundary has volcanoes', 'Transform boundaries have none'], ['Plates only meet on land', 'Most boundaries are underwater']],
+          steps: [['rule out', 'no new crust: not divergent'], ['rule out', 'no volcanoes or mountains: not convergent'], ['the clue', 'fences shifted ' + off + ' m sideways: sliding past']],
+          pic: { k: 'scene', cards: [cd(0, 0, '⬆️', 'plate'), cd(1, 0, '〰️', '?', { q: true, d: 'transform: sliding past' }), cd(2, 0, '⬇️', 'plate')] } },
+        { lvl: 'an', code: '7-5-03', sec: 3, ask: 'Is the friend right that plates are just continents?', a: 'No: an ocean plate sinks at Q',
+          errs: [['Yes: plates are the land we see', 'Q’s sinking plate is ocean floor', 0], ['Yes: oceans have no plates', 'Plates carry ocean floor too', 1]],
+          steps: [['Site Q', 'an ocean plate sinks under a continent'], ['plates', 'plates carry ocean floor as well as land'], ['conclusion', 'the friend is wrong']],
+          explain: ['No: at Site Q an ocean plate sinks under a continent, so plates carry ocean floor too, and boundaries like P lie deep under the sea.',
+            ['No, because the friend has not studied plates.', 'Use Site Q as evidence'],
+            ['No: plates are the continents, but they float on top of the ocean water, so at Q one continent is just sliding over the edge of another.', 'Plates include ocean floor']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🌊', 'ocean plate'), cd(1, 0, '🏔️', 'continent plate'), cd(.5, 1, '❓', '?', { q: true, d: 'plates carry ocean floor too' })],
+            arrows: [{ a: 0, b: 1, t: 'sinks under', k: 'R', s: 0 }] } }
+      ]
+    };
+  }
+  function earDrift() {
+    const r = rnd(2, 4), T = pick([100, 120, 150]), km = r * T * 10;
+    return {
+      p: [S('Mesosaurus was a small reptile, about 1 m long, that lived only in fresh water.', 'a'),
+        S('Its fossils are found in southern Africa and in South America, and nowhere else.', 'a'),
+        S('The coastlines of the two continents fit together like puzzle pieces.', 'A'),
+        S('Mesosaurus had long, thin teeth.'),
+        S('The two continents began to split about ' + T + ' million years ago.', 'b'),
+        S('Since then the gap between them has widened about ' + r + ' cm a year.', 'b'),
+        S('1 km is 100 000 cm.', 'b'),
+        S('Its fossils are kept in museums in many countries.')],
+      parts: [
+        { lvl: 'ap', code: '7-5-03', sec: 3, idea: 'drift', ask: 'Why are Mesosaurus fossils found on both continents?', a: 'The continents were once joined',
+          errs: [['It swam across the ocean', 'It lived in fresh water only', 0], ['It evolved twice, once on each', 'One species, one home range', 1]],
+          steps: [['the fossil', 'a freshwater reptile on two continents'], ['the clue', 'it couldn’t cross salt water: the land was joined']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🌎', 'South America: fossils'), cd(1, 0, '🦎', '?', { q: true, d: 'once one landmass' }), cd(2, 0, '🌍', 'Africa: fossils')],
+            arrows: [{ a: 1, b: 0, t: 'split', k: 'G', s: 1 }, { a: 1, b: 2, t: 'split', k: 'G', s: 1 }] } },
+        { lvl: 'an', code: '7-5-03', sec: 3, ask: 'About how wide has the gap grown in ' + T + ' million years?', a: 'About ' + nf(km) + ' km',
+          errs: [['About ' + nf(r * T) + ' km', 'Convert cm to km', 2], ['About ' + nf(km * 100) + ' km', 'That’s wider than all of Earth', 1]],
+          assume: ['The plates moved at about the same rate', ['The continents split in one big quake', 'Plates creep a few cm yearly'], ['Plates move as fast as cars', 'About as fast as fingernails grow']],
+          steps: [['the rate', r + ' cm a year, for ' + T + ' million years'], ['multiply', r + ' × ' + T + ' million = ' + r * T + ' million cm'], ['convert', '÷ 100 000 cm per km: about ' + nf(km) + ' km']],
+          explain: ['About ' + nf(km) + ' km: ' + r + ' cm a year is tiny, but over ' + T + ' million years it adds up to ' + r * T + ' million cm, which is about ' + nf(km) + ' km.',
+            ['About ' + nf(km) + ' km, because the continents have moved a long way.', 'Show how the numbers multiply'],
+            ['About ' + nf(km) + ' km, but most of it must have opened in a few huge earthquakes, since a few cm a year could never make an ocean.', 'Slow motion adds up over time']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🐌', r + ' cm a year'), cd(1, 0, '⏳', T + ' million years', { s: 0 }), cd(2, 0, '🌊', '?', { q: true, d: 'about ' + nf(km) + ' km' })],
+            arrows: [{ a: 0, b: 1, t: '×', k: 'G', s: 1 }, { a: 1, b: 2, t: '÷ 100 000', k: 'G', s: 2 }] } }
+      ]
+    };
+  }
+  function earRockies() {
+    const H = rnd(24, 30) * 100, t = rnd(30, 60);
+    return {
+      p: [S('Near Banff, hikers find fossil sea shells in grey limestone ' + nf(H) + ' m above sea level.', 'a'),
+        S('Limestone forms from shells and mud that pile up in flat layers on a sea floor.', 'ab'),
+        S('The trail to the fossils takes about three hours.'),
+        S('The Rockies rose when plates collided, pushing slabs of rock up and east over millions of years.', 'ab'),
+        S('In the cliffs, the limestone layers tilt at about ' + t + '°, and some are folded like a rug.', 'b'),
+        S('Mountain goats graze on the slopes.')],
+      parts: [
+        { lvl: 'ap', code: '7-5-03', sec: 3, idea: 'uplift', ask: 'How did sea shells end up ' + nf(H) + ' m up a mountain?', a: 'Plates pushed the sea floor up',
+          errs: [['A huge flood left them there', 'They are inside sea-floor rock', 0], ['Birds dropped them there', 'They’re inside the limestone layers', 0]],
+          steps: [['the rock', 'limestone forms on a flat sea floor'], ['the uplift', 'a plate collision pushed it up to ' + nf(H) + ' m']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🐚', 'shells on a sea floor'), cd(1, 0, '🧱', 'plates collide', { s: 1 }), cd(2, 0, '🏔️', '?', { q: true, d: 'shells at ' + nf(H) + ' m' })],
+            arrows: [{ a: 0, b: 1, t: 'buried', k: 'L', s: 0 }, { a: 1, b: 2, t: 'pushed up', k: 'R', s: 1 }] } },
+        { lvl: 'an', code: '7-5-03', sec: 3, ask: 'Why are the limestone layers tilted and folded?', a: 'They were squeezed after they formed',
+          errs: [['They formed tilted, on a slope', 'Sea-floor layers settle flat', 0], ['Erosion tilted them', 'Erosion wears rock; it can’t fold', 1]],
+          assume: ['The layers were flat when they formed', ['Mountains rise in a few days', 'Uplift takes millions of years'], ['Layers can be laid down sideways', 'Sediment settles in flat layers']],
+          steps: [['laid flat', 'sea-floor layers settle flat'], ['squeezed', 'the collision pushed and folded them'], ['result', 'layers tilted ' + t + '° and folded']],
+          explain: ['They were laid down flat on a sea floor, then the plate collision squeezed them sideways, tilting them ' + t + '° and folding some as the mountains rose.',
+            ['They are tilted, because mountains are steep.', 'Say what tilted the layers'],
+            ['They were laid down tilted, because mud and shells settle on the steep slopes of mountains, so the layers already slanted when they formed.', 'Sea-floor layers start out flat']],
+          pic: { k: 'scene', cards: [cd(0, 0, '➖', 'flat layers', { s: 0 }), cd(1, 0, '🧱', 'squeezed', { s: 1 }), cd(2, 0, '📐', '?', { q: true, d: 'tilted ' + t + '°, folded' })],
+            arrows: [{ a: 0, b: 1, t: 'collision', k: 'R', s: 1 }, { a: 1, b: 2, t: 'pushed up', k: 'R', s: 2 }] } }
+      ]
+    };
+  }
+  function earHoodoo() {
+    const h0 = rnd(45, 60) * 10, hb = rnd(40, 50) * 10, da = rnd(1, 3), db = rnd(20, 40);
+    return {
+      p: [S('Near Drumheller, hoodoos are pillars of soft sandstone with a hard, flat cap rock on top.', 'b'),
+        S('Rain and spring meltwater wash loose grains off the soft sandstone and carry them down the slope.', 'ab'),
+        S('The grains pile up at the bottom of the hill.', 'A'),
+        S('Tourists walk on a boardwalk around the hoodoos.'),
+        S('Two hoodoos stand 10 m apart. Hoodoo B’s cap fell off in 2005.', 'b'),
+        TB(['Height (cm)', '2005', '2025'], [[['Hoodoo A', h0, h0 - da], 'b'], [['Hoodoo B', hb, hb - db], 'b']]),
+        S('A fence keeps visitors off the hoodoos.')],
+      parts: [
+        { lvl: 'ap', code: '7-5-05', sec: 5, idea: 'surf', ask: 'Which process is the water doing as it carries grains away?', a: 'Erosion',
+          errs: [['Deposition', 'Deposition is dropping, not carrying', 1], ['Weathering', 'Weathering breaks; it doesn’t carry', 1]],
+          steps: [['the action', 'water carries grains down the slope'], ['the process', 'moving broken rock away: erosion']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🌧️', 'rain, meltwater'), cd(1, 0, '🏜️', 'soft sandstone'), cd(2, 0, '⬇️', '?', { q: true, d: 'erosion: grains carried off' })],
+            arrows: [{ a: 0, b: 1, t: 'washes', k: 'L', s: 0 }, { a: 1, b: 2, t: 'carried', k: 'L', s: 1 }] } },
+        { lvl: 'an', code: '7-5-05', sec: 5, ask: 'Why did Hoodoo B shrink faster than Hoodoo A?', a: 'No cap: rain hits its soft rock',
+          errs: [['B gets more rain', 'They stand side by side', 1], ['B is made of harder rock', 'Harder rock would wear slower', 0]],
+          assume: ['Both hoodoos get about the same rain', ['Hard rock wears faster than soft', 'Soft rock wears away faster'], ['The cap makes a hoodoo grow', 'Nothing adds rock to a hoodoo']],
+          steps: [['the cap', 'hard cap rock shields the soft sandstone'], ['no cap', 'rain hits B’s soft top directly'], ['the data', 'A lost ' + da + ' cm; B lost ' + db + ' cm']],
+          explain: ['Its hard cap fell off, so rain and meltwater now hit the soft sandstone and wash it away: B lost ' + db + ' cm while capped A lost only ' + da + ' cm.',
+            ['B shrank faster, because hoodoos wear away over time.', 'Use the cap and the data'],
+            ['B shrank faster because once its cap fell off, the heavy cap rock rolled down and knocked big pieces off the pillar every year after.', 'The cap shields the soft rock']],
+          pic: { k: 'chart', cats: ['Hoodoo A (cap)', 'Hoodoo B (no cap)'], series: [{ t: 'cm', k: 'R', v: [da, db], f: v => v + ' cm' }], y: 'height lost, 2005–2025 (cm)', hl: [1] } }
+      ]
+    };
+  }
+  function earFrost() {
+    const fc = rnd(80, 110), fb = rnd(30, 50), rc = rnd(12, 20), rb = rnd(3, 6);
+    return {
+      p: [S('Road crews clear fallen rock from two highway rock cuts each spring.', '*'),
+        S('Water seeps into cracks in the rock, and when it freezes it expands by about 9%.', 'ab'),
+        S('Both cuts are the same kind of sandstone.', 'b'),
+        TB(['Rock cut', 'Freeze-thaw days a year', 'Truckloads of fallen rock a year'], [[['Near Canmore', fc, rc], 'b'], [['Near Brooks', fb, rb], 'b']]),
+        S('A crew of four does the clean-up.'),
+        S('The Brooks cut is beside a canola field.')],
+      parts: [
+        { lvl: 'ap', code: '7-5-05', sec: 5, idea: 'surf', ask: 'What breaks the rock at the cuts?', a: 'Ice expanding in cracks',
+          errs: [['Wind blowing on the rock', 'The water in cracks matters', 0], ['Acid dissolving the rock', 'Ice pries it; nothing dissolves', 1]],
+          steps: [['water', 'water seeps into cracks'], ['ice', 'it freezes, expands and pries the rock apart']],
+          pic: { k: 'scene', cards: [cd(0, 0, '💧', 'water in cracks'), cd(1, 0, '🧊', 'freezes: +9%', { s: 1 }), cd(2, 0, '🪨', '?', { q: true, d: 'rock pried apart' })],
+            arrows: [{ a: 0, b: 1, t: 'freezes', k: 'L', s: 1 }, { a: 1, b: 2, t: 'expands', k: 'R', s: 1 }] } },
+        { lvl: 'an', code: '7-5-05', sec: 5, ask: 'Why does the Canmore cut lose more rock than the Brooks cut?', a: 'More freeze-thaw days there',
+          errs: [['Its rock is softer', 'Both are the same sandstone', 0], ['Bigger trucks shake it loose', 'The data is about freezing', 1]],
+          assume: ['Both cuts get water in their cracks', ['Water shrinks when it freezes', 'Water expands as it freezes'], ['One freeze breaks a whole cliff', 'Each freeze widens cracks a little']],
+          steps: [['same rock', 'both cuts are the same sandstone'], ['the difference', fc + ' vs ' + fb + ' freeze-thaw days'], ['result', 'more freezing in cracks: ' + rc + ' vs ' + rb + ' loads']],
+          explain: ['Each freeze widens the cracks a little, and Canmore has ' + fc + ' freeze-thaw days to Brooks’ ' + fb + ', so more rock breaks loose from the same sandstone.',
+            ['Canmore loses more, because it is in the mountains.', 'Use the freeze-thaw data'],
+            ['Canmore loses more because ice is colder than water, and the cold makes the sandstone itself shrink and crumble on more days of the year.', 'Ice expands and pries cracks']],
+          pic: { k: 'chart', cats: ['Canmore (' + fc + ' days)', 'Brooks (' + fb + ' days)'], series: [{ t: 'loads', k: 'L', v: [rc, rb], f: v => v + ' loads' }], y: 'truckloads of fallen rock a year', hl: [0] } }
+      ]
+    };
+  }
+  function earErratic() {
+    const n = rnd(2, 4);
+    return {
+      p: [S('Big Rock, near Okotoks, is a boulder the size of a house, alone on the flat prairie.', 'a'),
+        S('It is quartzite, unlike the soft sandstone under the prairie around it.', 'a'),
+        S('Matching quartzite is found in the mountains near Jasper, hundreds of km away.', 'a'),
+        S('About 20 000 years ago, thick sheets of ice covered most of Alberta.', 'ab'),
+        S('Visitors often stop there for photos.'),
+        S('A farmer near Red Deer digs ' + n + ' m down in two spots.', '*'),
+        TB(['Pit', 'What is in it'], [[['Pit 1', 'clay, sand, pebbles and boulders all mixed'], 'b'], [['Pit 2', 'layers sorted by size: gravel, sand, silt'], 'b']]),
+        S('Rivers drop big stones first as they slow down, and fine grains last.', 'b'),
+        S('The farmer grows barley.')],
+      parts: [
+        { lvl: 'ap', code: '7-5-05', sec: 5, idea: 'form', ask: 'How did Big Rock get to the prairie?', a: 'A glacier carried it there',
+          errs: [['A river rolled it there', 'Too big for a river', 2], ['It formed right where it is', 'It doesn’t match the rock below', 0]],
+          steps: [['the clue', 'quartzite, not the local sandstone'], ['the source', 'matching rock in the mountains near Jasper'], ['the carrier', 'ice carried it and left it as it melted']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🏔️', 'quartzite near Jasper', { s: 1 }), cd(1, 0, '🧊', '?', { q: true, d: 'a glacier carried it' }), cd(2, 0, '🪨', 'Big Rock, Okotoks')],
+            arrows: [{ a: 0, b: 1, t: 'picked up', k: 'L', s: 2 }, { a: 1, b: 2, t: 'dropped', k: 'L', s: 2 }] } },
+        { lvl: 'an', code: '7-5-05', sec: 5, ask: 'Which pit shows what a glacier left behind?', a: 'Pit 1: every size mixed together',
+          errs: [['Pit 2: sorted into layers', 'Rivers sort; ice dumps all sizes', 1], ['Neither: glaciers leave nothing', 'Melting ice drops its load', 0]],
+          assume: ['Nothing mixed the pits after they formed', ['Ice sorts stones by size', 'Ice drops every size at once'], ['Glaciers never reached Red Deer', 'Ice covered most of Alberta']],
+          steps: [['glacier', 'ice carries every size and drops it all at once'], ['river', 'water slows and sorts grains by size'], ['match', 'mixed Pit 1: glacier; sorted Pit 2: river']],
+          explain: ['Pit 1: ice carries clay, sand and boulders together and drops them all at once as it melts, while rivers slow down and sort grains by size, like Pit 2.',
+            ['Pit 1, because glaciers are messy.', 'Say how ice drops its load'],
+            ['Pit 1, because glaciers grind every rock into fine clay, so the pebbles and boulders in it must have rolled in later from the hills nearby.', 'Ice carries boulders and clay alike']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🧊', '?', { q: true, d: 'Pit 1: all sizes mixed' }), cd(1, 0, '🏞️', 'Pit 2: sorted layers', { s: 1 })] } }
+      ]
+    };
+  }
+  function earLayers() {
+    const t = [rnd(2, 4), rnd(8, 14), rnd(1, 3), rnd(10, 20)];
+    return {
+      p: [S('A cliff in the badlands near Drumheller shows four rock layers, numbered from the top.', '*'),
+        S('The layers lie flat; nothing has flipped or folded them.', 'a'),
+        TB(['Layer', 'Thickness', 'Rock', 'Fossils'], [[['1 (top)', t[0] + ' m', 'glacial till', 'none'], '*'], [['2', t[1] + ' m', 'sandstone', 'Edmontosaurus bones, ferns'], 'cA'], [['3', t[2] + ' m', 'coal', 'tree stumps'], 'A'], [['4 (bottom)', t[3] + ' m', 'shale', 'ammonites'], 'abc']]),
+        S('Ammonites were animals with coiled shells that lived only in the sea.', 'b'),
+        S('Edmontosaurus was a duck-billed dinosaur.'),
+        S('The Red Deer River flows past the foot of the cliff.')],
+      parts: [
+        { lvl: 'ap', code: '7-5-06', sec: 6, idea: 'foss', ask: 'Which layer is the oldest?', a: 'Layer 4, at the bottom',
+          errs: [['Layer 1, at the top', 'Top layers formed last', 0], ['Layer 2: it has dinosaurs', 'Lower layers are older', 1]],
+          steps: [['superposition', 'each layer settles on top of older ones'], ['oldest', 'Layer 4, at the bottom']],
+          pic: { k: 'layers', side: { t: 'older', s: 0 }, bands: [{ t: '1: glacial till', k: 'M' }, { i: '🦕', t: '2: sandstone', k: 'G' }, { i: '🌳', t: '3: coal', k: 'M' }, { i: '🐚', t: '4', q: true, d: '4: shale, the oldest', k: 'Y' }] } },
+        { lvl: 'an', code: '7-5-06', sec: 6, ask: 'What was this place like when Layer 4 formed?', a: 'It was under a sea',
+          errs: [['A dry desert', 'Ammonites lived in the sea', 1], ['A swampy forest', 'That fits the coal layer', 0]],
+          assume: ['The ammonites were buried where they lived', ['Rock layers form in any order', 'Lower layers formed first'], ['Sea animals could live on land', 'Ammonites lived only in water']],
+          steps: [['the fossils', 'Layer 4 holds ammonites'], ['the clue', 'ammonites lived only in the sea'], ['the setting', 'a sea covered this place then']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🐚', 'ammonites in Layer 4'), cd(1, 0, '🌊', '?', { q: true, d: 'under a sea' })], arrows: [{ a: 0, b: 1, t: 'sea animals', k: 'L', s: 1 }] } },
+        { lvl: 'an', code: '7-5-06', sec: 6, ask: 'Did Edmontosaurus live here before or after the sea?', a: 'After: its layer is above the sea layer',
+          errs: [['Before: dinosaurs are older', 'Lower layers are older', 1], ['At the same time', 'They are in different layers', 0]],
+          steps: [['the order', 'Layer 2 lies above Layer 4'], ['superposition', 'upper layers are younger'], ['conclusion', 'Edmontosaurus came after the sea']],
+          explain: ['After: Edmontosaurus bones are in Layer 2, which lies above the ammonites in Layer 4, and upper layers formed later, so the sea came first.',
+            ['After, because the dinosaur layer is a different layer.', 'Use the order of the layers'],
+            ['After, because dinosaurs could only appear once the sea dried up into land, so every dinosaur in Alberta lived after every sea animal.', 'The layer order is the evidence']],
+          pic: { k: 'layers', side: { t: 'older', s: 1 }, bands: [{ t: '1: glacial till', k: 'M' }, { i: '🦕', t: '2', q: true, d: '2: Edmontosaurus, later', k: 'Y' }, { i: '🌳', t: '3: coal', k: 'M' }, { i: '🐚', t: '4: ammonites, the sea', hl: true }] } }
+      ]
+    };
+  }
+  function earOil() {
+    const d1 = rnd(20, 50), d2 = d1 + rnd(30, 60);
+    return {
+      p: [S('A core sample is drilled near Fort McMurray, in northeastern Alberta.', '*'),
+        TB(['Depth', 'Rock', 'What is in it'], [[['0–' + d1 + ' m', 'glacial till', 'clay and stones'], ''], [[d1 + '–' + d2 + ' m', 'sandstone', 'sand grains coated in black bitumen'], 'ab'], [['below ' + d2 + ' m', 'limestone', 'fossil sea shells'], 'B']]),
+        S('Sandstone is made of sand grains pressed and cemented together.', 'a'),
+        S('Bitumen is a thick oil made over millions of years from tiny sea organisms buried in sediment.', 'b'),
+        S('About 100 million years ago, a shallow inland sea covered much of Alberta.', 'b'),
+        S('The core is 10 cm across.'),
+        S('Fort McMurray is on the Athabasca River.')],
+      parts: [
+        { lvl: 'ap', code: '7-5-02', sec: 2, idea: 'rock', ask: 'What type of rock holds the bitumen?', a: 'Sedimentary: sandstone',
+          errs: [['Igneous: it was once melted', 'Sand grains, not cooled melt', 0], ['Metamorphic: oil changed it', 'Cemented grains: sedimentary', 1]],
+          steps: [['the rock', 'sand grains pressed and cemented'], ['the type', 'bits of rock in layers: sedimentary']],
+          pic: { k: 'layers', bands: [{ t: 'glacial till', k: 'M' }, { i: '🛢️', t: 'sandstone + bitumen', q: true, d: 'sandstone: sedimentary', k: 'Y' }, { i: '🐚', t: 'limestone', k: 'L' }] } },
+        { lvl: 'an', code: '7-5-06', sec: 6, ask: 'Why is there oil in Alberta, so far from any sea?', a: 'A sea covered it long ago',
+          errs: [['It came from dinosaur bodies', 'It came from tiny sea organisms', 1], ['Oil forms in sand anywhere', 'It needs buried sea life', 1]],
+          assume: ['The oil formed near where it is found', ['Oil forms in a few years', 'It takes millions of years'], ['Alberta always looked as it does now', 'Alberta was once under a sea']],
+          steps: [['the past', 'a shallow sea covered Alberta'], ['the source', 'tiny sea organisms were buried in sediment'], ['over time', 'millions of years turned them into bitumen']],
+          explain: ['A shallow sea covered Alberta about 100 million years ago, and tiny sea organisms buried in its sediment slowly turned into the bitumen in the sand.',
+            ['A sea covered it long ago, so Alberta has lots of oil now.', 'Say how the oil formed'],
+            ['A sea covered it, and the dinosaurs that lived along its shores died and were buried, and over time their bodies turned into the bitumen.', 'From tiny sea organisms, not dinosaurs']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🌊', 'inland sea', { s: 0 }), cd(1, 0, '🦠', 'tiny sea life buried', { s: 1 }), cd(2, 0, '🛢️', '?', { q: true, d: 'bitumen in sandstone' })],
+            arrows: [{ a: 0, b: 1, t: 'settles', k: 'L', s: 1 }, { a: 1, b: 2, t: 'millions of years', k: 'G', s: 2 }] } }
+      ]
+    };
+  }
+
   /* ============ the unit's ideas (from v2): label (the choice) and hint (the cue when another is picked) ============ */
   const IDEAS = {
     eco: { bio: ['Biotic and abiotic factors', 'Sort living from non-living'], role: ['Producer, consumer, decomposer', 'How does it get food?'], flow: ['Energy flow in a food chain', 'Follow the energy from food'],
@@ -1748,17 +2107,23 @@ const MODEL = (() => {
     // v2's eight, plus tri (triangles keep a frame rigid)
     str: { type: ['Solid, frame or shell', 'How is it built?'], load: ['Dead, live and dynamic loads', 'What kind of load acts?'], force: ['Internal forces', 'Push, pull, slide or twist?'],
       beam: ['Bending: tension and compression', 'One side squeezes, one stretches'], stab: ['Centre of gravity and stability', 'High CoG or narrow base tips'], mach: ['Levers and mechanical advantage', 'Force is traded for distance'],
-      design: ['Improving a design', 'Match the fix to the failure'], mat: ['Choosing materials', 'Match the material to the force'], tri: ['Triangles make frames rigid', 'A triangle can’t change shape'] }
+      design: ['Improving a design', 'Match the fix to the failure'], mat: ['Choosing materials', 'Match the material to the force'], tri: ['Triangles make frames rigid', 'A triangle can’t change shape'] },
+    // v2's ten, plus volc (shield or composite), scale (Richter and Mercalli) and drift (evidence that continents moved)
+    ear: { rock: ['Rock types and how they form', 'Melted, layered, or changed?'], bound: ['Plate boundaries', 'Which way do plates move?'], surf: ['Weathering, erosion, deposition', 'Break, carry, or drop?'],
+      layer: ['Earth’s layers', 'Match the layer to its property'], foss: ['Rock layers and fossil age', 'Lower layers are older'], quake: ['Earthquakes at plate boundaries', 'Quakes happen where plates meet'],
+      crys: ['Cooling and crystal size', 'Slow cooling grows big crystals'], uplift: ['Mountain building', 'Plates push rock up slowly'], cycle: ['The rock cycle', 'Follow each change in order'], form: ['Ice and water shape Alberta', 'Glaciers and meltwater shaped it'],
+      volc: ['Shield and composite volcanoes', 'Runny lava or thick lava?'], scale: ['Richter and Mercalli scales', 'Energy, or what people felt?'], drift: ['Evidence that continents moved', 'Matching fossils, coasts and rock'] }
   };
   // Ideas too close to offer as wrong choices for each other.
-  const NEAR = [['flow', 'ten'], ['web', 'change'], ['div', 'recover'], ['chain', 'photo'], ['photo', 'mass'], ['poll', 'repro'], ['cond', 'mode'], ['cond', 'flow'], ['cond', 'insul'], ['flow', 'insul'], ['amount', 'cap'], ['stab', 'design'], ['design', 'mat'], ['design', 'beam'], ['beam', 'force'], ['mat', 'force'], ['cycle', 'rock'], ['cycle', 'surf'], ['crys', 'rock'], ['uplift', 'bound'], ['form', 'surf'], ['quake', 'bound'], ['web', 'flow'], ['change', 'steward'], ['recover', 'change'], ['germ', 'poll'], ['germ', 'repro'], ['root', 'vessel'], ['root', 'mass'], ['use', 'farm'], ['temp', 'amount'], ['temp', 'part'], ['temp', 'state'], ['temp', 'flow'], ['part', 'state'], ['cap', 'therm'], ['mode', 'flow'], ['flow', 'amount'], ['tri', 'stab'], ['tri', 'design'], ['tri', 'type'], ['load', 'force'], ['type', 'mat']];
+  const NEAR = [['flow', 'ten'], ['web', 'change'], ['div', 'recover'], ['chain', 'photo'], ['photo', 'mass'], ['poll', 'repro'], ['cond', 'mode'], ['cond', 'flow'], ['cond', 'insul'], ['flow', 'insul'], ['amount', 'cap'], ['stab', 'design'], ['design', 'mat'], ['design', 'beam'], ['beam', 'force'], ['mat', 'force'], ['cycle', 'rock'], ['cycle', 'surf'], ['crys', 'rock'], ['uplift', 'bound'], ['form', 'surf'], ['quake', 'bound'], ['web', 'flow'], ['change', 'steward'], ['recover', 'change'], ['germ', 'poll'], ['germ', 'repro'], ['root', 'vessel'], ['root', 'mass'], ['use', 'farm'], ['temp', 'amount'], ['temp', 'part'], ['temp', 'state'], ['temp', 'flow'], ['part', 'state'], ['cap', 'therm'], ['mode', 'flow'], ['flow', 'amount'], ['tri', 'stab'], ['tri', 'design'], ['tri', 'type'], ['load', 'force'], ['type', 'mat'], ['volc', 'quake'], ['volc', 'bound'], ['volc', 'crys'], ['scale', 'quake'], ['drift', 'bound'], ['drift', 'foss'], ['drift', 'uplift'], ['layer', 'quake']];
   const near = (a, b) => NEAR.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
 
   /* ============ building a scenario's parts ============ */
   const UNITS = { eco: [ecoBeaver, ecoSlough, ecoLake, ecoFire, ecoBeetle, ecoOwl, ecoElk, ecoMussel, ecoLitter, ecoDrought, ecoCaribou, ecoQuadrat],
     pla: [plCells, plCelery, plMass, plGreenhouse, plBerries, plPotato, plSprout, plClubroot, plCanola, plFlax, plFeedlot, plLettuce],
     hea: [heBridge, heChinook, heTub, heBench, heFurnace, heSunroom, heBeach, hePlant, heMelt, heCooler, heHouse, heDoor],
-    str: [stCamp, stLoads, stMarch, stBeam, stLift, stCrane, stShelf, stTruss, stBarrow, stRamp, stPulley, stPier] };
+    str: [stCamp, stLoads, stMarch, stBeam, stLift, stCrane, stShelf, stTruss, stBarrow, stRamp, stPulley, stPier],
+    ear: [earDrill, earRocks, earVolc, earQuake, earBound, earDrift, earRockies, earHoodoo, earFrost, earErratic, earLayers, earOil] };
   const choose = (a, ws) => { const errs = ws.map(([t, cue, s]) => ({ t, cue, s })); return { a, errs, opts: shuffle([{ v: 'a', t: a }].concat(errs.map((e, k) => ({ v: 'e' + k, t: e.t })))) }; };
   // A chunk's kind for part L: must (L in the tag), opt (setup, or a fact for another part), no (a detail to skip).
   const kindOf = (tag, L) => tag === '*' ? 'opt' : tag.includes(L) ? 'must' : tag ? 'opt' : 'no';
