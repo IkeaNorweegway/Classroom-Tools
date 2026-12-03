@@ -592,7 +592,7 @@ const DRILL = (() => {
 
   /* ---------- the answer area ---------- */
   function buildAnswer() {
-    const box = $('ans'); box.innerHTML = '';
+    const box = $('ans'); box.innerHTML = ''; lastSlot = null;
     if (K() === 'slots') {
       const row = document.createElement('div'); row.className = 'slots';
       tab.slots(item).forEach(p => {
@@ -697,7 +697,7 @@ const DRILL = (() => {
     const bc = $('bCheck'); bc.textContent = 'Check'; bc.classList.remove('go'); $('bShow').disabled = false;
     dots(); rankLine(); draw('ask', null, true);
     const first = $('ans').querySelector('.slot');
-    if (first && !COARSE) first.focus();
+    if (first) first.focus();   // touch too: inputMode none keeps the device keyboard down
   }
   function setFb(kind, cue) {
     const f = $('fb'); f.className = 'fb' + (kind ? ' ' + kind : '');
@@ -730,7 +730,7 @@ const DRILL = (() => {
       setFb('bad', res.cue);
       markAnswer(false); draw('wrong', res, true);
       const bad = $('ans').querySelector('.slot.bad') || $('ans').querySelector('.slot');
-      if (bad && !COARSE) { bad.focus(); bad.select(); }
+      if (bad) { bad.focus(); if (!COARSE) bad.select(); }
     }
     return res;
   }
