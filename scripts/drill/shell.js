@@ -142,7 +142,9 @@ const DRILL = (() => {
     phase = ph; lastRes = res || null;
     const svg = $('svg'); svg.innerHTML = ''; defs(svg);
     A.svg = el('g', {}, svg);
-    tab.draw(A, item, { phase: ph, res: lastRes, resp, anim: anim !== false });
+    const V = { phase: ph, res: lastRes, resp, anim: anim !== false };
+    // A tab with manip(A, item, V) builds the worked answer out of manipulatives once the item is resolved.
+    if (tab.manip && (ph === 'right' || ph === 'show')) tab.manip(A, item, V); else tab.draw(A, item, V);
   }
 
   const kindOf = (t, it) => typeof t.kind === 'function' ? t.kind(it) : t.kind;
@@ -211,6 +213,20 @@ const DRILL = (() => {
     $('ans').querySelectorAll('.slot').forEach(inp => { const v = ans[inp.dataset.k]; if (v != null) inp.value = typeof v === 'string' ? v : Q.str(v); inp.classList.remove('bad', 'ok'); inp.classList.add(cls); inp.readOnly = true; });
   }
 
+  /* ---------- worked answer ---------- */
+  // A tab with worked(item) returns lines of HTML, shown once the item is resolved (right or shown).
+  function setWork(on) {
+    const stage = $('stageWrap');
+    let w = $('work');
+    if (!w) { w = document.createElement('div'); w.id = 'work'; w.className = 'work'; w.setAttribute('aria-live', 'polite'); stage.appendChild(w); }
+    const lines = on && tab.worked ? tab.worked(item) : null;
+    w.hidden = !lines; stage.classList.toggle('worked', !!lines);
+    w.innerHTML = lines ? '<div class="wh">Worked answer</div>' + lines.map((l, i) => '<div class="wl fade" style="animation-delay:' + (i * .5) + 's">' + l + '</div>').join('') : '';
+    const k = $('ans').querySelector('.keypad'); if (k && lines) k.style.display = 'none';
+    // On a phone the picture is above the answer panel: bring the worked answer into view.
+    if (lines && window.innerWidth <= 760) stage.scrollIntoView({ block: 'start', behavior: RM ? 'auto' : 'smooth' });
+  }
+
   /* ---------- one item ---------- */
   const level = () => PAGE.levels ? save.lv[tab.id] : 0;
   const openLevel = () => Math.min(PAGE.levels, save.stars[tab.id] + 1);   // the highest level unlocked on this tab
@@ -251,7 +267,7 @@ const DRILL = (() => {
     $('q').textContent = typeof tab.q === 'function' ? tab.q(item) : tab.q;
     const pr = $('prompt'); pr.innerHTML = tab.prompt ? tab.prompt(item) : '';
     const plen = pr.textContent.length; pr.style.fontSize = plen > 24 ? '23px' : plen > 17 ? '27px' : '';
-    buildAnswer(); setFb('', '');
+    buildAnswer(); setFb('', ''); setWork(false);
     const bc = $('bCheck'); bc.textContent = 'Check'; bc.classList.remove('go'); $('bShow').disabled = false;
     dots(); rankLine(); draw('ask', null, true);
     const first = $('ans').querySelector('.slot');
@@ -308,6 +324,7 @@ const DRILL = (() => {
     else resp.shown = ans;
   }
   function afterResolve() {
+    setWork(true);
     $('ans').querySelectorAll('button, input').forEach(b => { if (b.classList.contains('slot')) b.readOnly = true; else b.disabled = true; });
     const bc = $('bCheck'); bc.hidden = false; bc.textContent = marks.length >= ROUND ? 'Finish' : 'Next →'; bc.classList.add('go'); $('bShow').disabled = true;
     dots(); if (!COARSE) bc.focus();
@@ -343,6 +360,7 @@ const DRILL = (() => {
     store(); tabsBar(); rankLine();
     $('askBox').hidden = true; $('ans').hidden = true; $('acts').hidden = true; $('fb').hidden = true;
     const i = PAGE.tabs.indexOf(tab), nx = PAGE.tabs[i + 1];
+    setWork(false);
     const d = $('done'); d.hidden = false;
     const won = earned ? '★ Level ' + played + ' done' : newBest ? 'New best!' : '';
     d.innerHTML = '<div class="score">' + score + '<small>/' + ROUND + '</small></div>' +

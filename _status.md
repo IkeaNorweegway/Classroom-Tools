@@ -20,6 +20,8 @@ Current state only, one line per item. Keep it under 130 lines: put session deta
 
 ## In progress
 
+- **Worked answers in the drill trainers** (2026-12-03): after an item is answered or shown, the stage shows a tile or rod model (`tab.manip`) with the written steps beside it (`tab.worked`; below it on a phone; keypad hides). Shell support in `shell.js`; both written for Square Roots only (`view-sr.js`). Waiting for the teacher to check the style before the other trainers. Checked: 4200 generated items, screenshots desktop and emulated phone, Square Roots tests and layout. Not tested: real phone, Chromebooks.
+
 - **Trainers put the cursor in the answer box on every question** (2026-12-03): now on touch screens too (the device keyboard stays down; the on-screen keypad types into the new box, not the previous question's). `scripts/drill/shell.js`, rebuilt; `sci7-word-problems-trainer-v1.html` edited directly. Checked: desktop and emulated iPad. Not tested: a real iPad (Safari may hide the cursor until the first tap) or Chromebook.
 
 - **Trainers link the filled-in notes** (2026-12-02): every "notes" link in the drill trainers (Math 9 topic, PAT, PAT questions, word problems, Worksheet Creator; Science 7 units and word problems v1–v3; Social 9) opens the notes answer key (`-notes-answers-v1`; Science 7 `-notes-answers-v2`) at the same section. Changed in `scripts/drill/view-*.js` and `ws-app.js` and rebuilt; `sci7-word-problems-trainer-v1.html` (no source) edited directly. Every key has the sections the links jump to; drill tests pass.
