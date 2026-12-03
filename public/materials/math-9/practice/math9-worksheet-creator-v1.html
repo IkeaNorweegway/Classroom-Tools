@@ -6489,6 +6489,297 @@ const PAGE = {
   levels: 3,
   tabs: [T_TWO, T_BR, T_BOTH, T_FRAC, T_FLIP, T_INEQ]
 };
+/* ---------- worked answers: a balance model, with the written steps beside it ---------- */
+// Each equation is worked as a row of balances: a bag is x, a cube is 1, red is negative. Every step does
+// the same to both pans. An inequality's balance tips down on the heavier side; · or ÷ by a negative swaps the sides.
+// WORK.frames(tab, item) gives the steps (also used by the tests); tab.worked writes them, tab.manip draws them.
+const WORK = (() => {
+  const { q, of, add, sub, mul, div, val, isInt, eq } = Q;
+  const X = n => ({ t: 'x', n: of(n) }), K = v => ({ t: 'k', v: of(v) });
+  const G = (m, inner) => ({ t: 'g', m: of(m), inner }), D = (d, inner) => ({ t: 'd', d, inner });   // m(inner), inner ÷ d
+  const pan = (x, k) => { const P = []; if (val(of(x))) P.push(X(x)); if (val(of(k)) || !P.length) P.push(K(k)); return P; };
+  const FL = MODEL.FLIP, REL = { '=': '=', '<': '&lt;', '>': '&gt;', '<=': '≤', '>=': '≥' }, RS = { '=': '=', '<': '<', '>': '>', '<=': '≤', '>=': '≥' };
+  const absQ = v => q(Math.abs(v.n), v.d);
+  // What a pan weighs when x = v.
+  const wt = (P, v) => P.reduce((s, it) => add(s, it.t === 'x' ? mul(it.n, v) : it.t === 'k' ? it.v : it.t === 'g' ? mul(it.m, wt(it.inner, v)) : div(wt(it.inner, v), it.d)), q(0));
+
+  /* ---------- the written steps ---------- */
+  const xH = a => { a = absQ(a); const c = a.n === 1 ? '' : a.n; return a.d === 1 ? c + '<i>x</i>' : fracHTML(c + '<i>x</i>', a.d); };
+  function term(it) {
+    if (it.t === 'x') return [val(it.n) < 0, xH(it.n)];
+    if (it.t === 'k') return [val(it.v) < 0, qHTML(absQ(it.v))];
+    if (it.t === 'g') return [val(it.m) < 0, (eq(absQ(it.m), 1) ? '' : qHTML(absQ(it.m))) + '(' + sideH(it.inner) + ')'];
+    return [false, fracHTML(sideH(it.inner), it.d)];
+  }
+  const sideH = P => P.map((it, i) => { const [s, b] = term(it); return i ? (s ? ' − ' : ' + ') + b : (s ? '−' : '') + b; }).join('');
+  const note = t => '<small>' + t + '</small>';
+  const xs = n => (Math.abs(n) === 1 ? '' : Math.abs(n)) + 'x';
+  const take = c => ({ op: (c > 0 ? '−' : '+') + Math.abs(c), why: c > 0 ? 'take ' + c + ' from both sides' : 'add ' + -c + ' to both sides' });
+  const takeX = b => ({ op: (b > 0 ? '−' : '+') + xs(b), why: (b > 0 ? 'take ' : 'add ') + mathHTML(xs(b)) + (b > 0 ? ' from' : ' to') + ' both sides' });
+  const by = a => ({ op: a < 0 ? '÷(' + fm(a) + ')' : '÷' + a, why: 'divide both sides by ' + fm(a), k: a });
+  const times = a => ({ op: a < 0 ? '·(' + fm(a) + ')' : '·' + a, why: 'multiply both sides by ' + fm(a), k: a });
+  const COLLECT = { op: 'collect', why: 'collect the <i>x</i> terms' };
+  const expand = a => ({ op: 'expand', why: 'expand: ' + fm(a) + ' times each term inside' });
+  // A start, then moves [L, R, step]; a step that multiplies or divides by a negative flips an inequality.
+  function run(L, R, rel, moves) {
+    const F = [{ L, R, rel }];
+    moves.forEach(([L2, R2, s]) => {
+      const flip = rel !== '=' && s.k != null && s.k < 0; if (flip) rel = FL[rel];
+      F.push({ L: L2, R: R2, rel, op: s.op, why: s.why + (flip ? ', so the sign flips' : ''), flip });
+    });
+    return F;
+  }
+  // x alone on the right: read it again from x (a text line, not drawn).
+  function finish(F) {
+    const f = F[F.length - 1];
+    if (f.R.length === 1 && f.R[0].t === 'x' && eq(f.R[0].n, 1) && !f.L.some(i => i.t === 'x')) F.push({ L: f.R, R: f.L, rel: f.rel === '=' ? '=' : FL[f.rel], why: 'read it from <i>x</i>', text: true });
+    return F;
+  }
+  function fromSteps(St) {
+    const F = [{ L: pan(St[0].L.x, St[0].L.k), R: pan(St[0].R.x, St[0].R.k), rel: '=' }];
+    for (let i = 1; i < St.length; i++) {
+      const p = St[i - 1], s = St[i], m = s.op[0] === '÷' ? by(p.L.x !== 0 ? p.L.x : p.R.x) : /x$/.test(s.op) ? takeX(p.L.x - s.L.x) : take(val(sub(p.L.k, s.L.k)));
+      F.push({ L: pan(s.L.x, s.L.k), R: pan(s.R.x, s.R.k), rel: '=', op: m.op, why: m.why });
+    }
+    return finish(F);
+  }
+  const X1 = () => [X(1)];
+  function two(it) {
+    if (!it.form) return fromSteps(MODEL.steps(it.a, it.c, 0, it.d));
+    const { a, c, d, x } = it;
+    if (it.form === 'like') { const s = a + it.b; return run([X(a), K(c), X(it.b)], [K(d)], '=', [[pan(s, c), [K(d)], COLLECT], [[X(s)], [K(d - c)], take(c)], [X1(), [K(x)], by(s)]]); }
+    if (it.form === 'brack') return run([G(a, [X(1), K(c)])], [K(d)], '=', [[pan(a, a * c), [K(d)], expand(a)], [[X(a)], [K(d - a * c)], take(a * c)], [X1(), [K(x)], by(a)]]);
+    if (it.form === 'over') return run([D(a, [X(1), K(c)])], [K(d)], '=', [[pan(1, c), [K(a * d)], times(a)], [X1(), [K(x)], take(c)]]);
+    if (it.form === 'part') return run([X(q(it.p, it.k)), K(c)], [K(d)], '=', [[[X(q(it.p, it.k))], [K(d - c)], take(c)], [[X(it.p)], [K((d - c) * it.k)], times(it.k)], [X1(), [K(x)], by(it.p)]]);
+    return run([K(c), X(-a)], [K(d)], '=', [[[X(-a)], [K(d - c)], take(c)], [X1(), [K(x)], by(-a)]]);
+  }
+  function both(it) {
+    if (!it.form) return fromSteps(MODEL.steps(it.a, it.c, it.b, it.d));
+    const { x } = it, end = (co, M) => co === 1 ? M : M.concat([[X1(), [K(x)], by(co)]]);
+    if (it.form === 'br2') {
+      const A = it.a, B = it.b;
+      return run([G(A, [X(1), K(it.c)])], [G(B, [X(1), K(it.d)])], '=', end(A - B, [[pan(A, A * it.c), pan(B, B * it.d), { op: 'expand', why: 'expand both brackets' }], [pan(A - B, A * it.c), [K(B * it.d)], takeX(B)], [[X(A - B)], [K(B * it.d - A * it.c)], take(A * it.c)]]));
+    }
+    if (it.form === 'br1') {
+      const ap = it.a * it.p, n = it.a * it.c + it.k;
+      return run([G(it.a, [X(it.p), K(it.c)]), K(it.k)], pan(it.b, it.d), '=', end(ap - it.b, [[pan(ap, n), pan(it.b, it.d), { op: 'expand', why: 'expand, then collect the numbers' }], [pan(ap - it.b, n), [K(it.d)], takeX(it.b)], [[X(ap - it.b)], [K(it.d - n)], take(n)]]));
+    }
+    if (it.form === 'like') {
+      const s = it.a + it.e, r = s - it.b;
+      return run([X(it.a), K(it.c), X(it.e)], pan(it.b, it.d), '=', end(r, [[pan(s, it.c), pan(it.b, it.d), COLLECT], [pan(r, it.c), [K(it.d)], takeX(it.b)], [[X(r)], [K(it.d - it.c)], take(it.c)]]));
+    }
+    const s = it.a + it.b;
+    return finish(run([K(it.c), X(-it.a)], pan(it.b, it.d), '=', [[[K(it.c)], pan(s, it.d), takeX(-it.a)], [[K(it.c - it.d)], [X(s)], take(it.d)], [[K(x)], X1(), by(s)]]));
+  }
+  function frac(it) {
+    const L = it.L, all = { op: '·' + L, why: 'multiply every term by ' + L + ', the LCD' }, m = v => mul(v, L);
+    if (!it.form) return run([X(it.A), K(it.K)], [K(it.R)], '=', [[[X(m(it.A)), K(m(it.K))], [K(m(it.R))], all]]);
+    if (it.form === 'both') return run([X(it.A), K(it.K)], [X(it.B), K(it.R)], '=', [[[X(m(it.A)), K(m(it.K))], [X(m(it.B)), K(m(it.R))], all]]);
+    if (it.form === 'xx') return run([X(it.A), X(it.B)], [K(it.R)], '=', [[[X(m(it.A)), X(m(it.B))], [K(m(it.R))], all], [[X(m(add(it.A, it.B)))], [K(m(it.R))], COLLECT]]);
+    const Lp = L / it.p;
+    return run([D(it.p, [X(1), K(it.c)]), K(it.K)], [K(it.R)], '=', [[[G(Lp, [X(1), K(it.c)]), K(m(it.K))], [K(m(it.R))], all], [pan(Lp, add(Lp * it.c, m(it.K))), [K(m(it.R))], { op: 'expand', why: 'expand, then collect the numbers' }]]);
+  }
+  function flip(it) {
+    const { rel, v } = it;
+    if (!it.form) {
+      const s = it.start;
+      if (it.kind === 'divneg' || it.kind === 'divpos') { const a = parseInt(s.lhs.replace('−', '-'), 10); return run([X(a)], [K(s.rhs)], rel, [[X1(), [K(v)], by(a)]]); }
+      if (it.kind === 'mulneg') { const a = parseInt(s.lhs.split('/')[1], 10); return run([X(q(-1, a))], [K(s.rhs)], rel, [[X1(), [K(v)], times(-a)]]); }
+      if (it.kind === 'negone') return run([X(-1)], [K(s.rhs)], rel, [[X1(), [K(v)], /·/.test(it.op) ? times(-1) : by(-1)]]);
+      const n = parseInt(s.lhs.slice(2).replace('− ', '-').replace('+ ', ''), 10);
+      return run(pan(1, n), [K(s.rhs)], rel, [[X1(), [K(v)], take(n)]]);
+    }
+    const { a, c, d } = it;
+    if (it.form === 'two') return run(pan(a, c), [K(d)], rel, [[[X(a)], [K(d - c)], take(c)], [X1(), [K(v)], by(a)]]);
+    if (it.form === 'both') { const r = a - it.b; return run(pan(a, c), pan(it.b, d), rel, [[pan(r, c), [K(d)], takeX(it.b)], [[X(r)], [K(d - c)], take(c)], [X1(), [K(v)], by(r)]]); }
+    if (it.form === 'over') { const f = q(it.s, it.w); return run([X(f), K(c)], [K(d)], rel, [[[X(f)], [K(d - c)], take(c)], [X1(), [K(v)], times(it.s * it.w)]]); }
+    return finish(run([K(d)], pan(a, c), rel, [[[K(d - c)], [X(a)], take(c)], [[K(v)], X1(), by(a)]]));
+  }
+  function ineq(it) {
+    const { b } = it;
+    if (!it.form) return it.back ? finish([{ L: [K(b)], R: X1(), rel: FL[it.rel] }]) : [{ L: X1(), R: [K(b)], rel: it.rel }];
+    const { a, c, d, srel } = it;
+    if (it.form === 'two') return run(pan(a, c), [K(d)], srel, [[[X(a)], [K(d - c)], take(c)], [X1(), [K(b)], by(a)]]);
+    if (it.form === 'right') return finish(run([K(d)], pan(a, c), srel, [[[K(d - c)], [X(a)], take(c)], [[K(b)], X1(), by(a)]]));
+    if (it.form === 'both') { const r = a - it.e; return run(pan(a, c), pan(it.e, d), srel, [[pan(r, c), [K(d)], takeX(it.e)], [[X(r)], [K(d - c)], take(c)], [X1(), [K(b)], by(r)]]); }
+    return run([G(a, [X(1), K(c)])], [K(d)], srel, [[pan(1, c), [K(d / a)], by(a)], [X1(), [K(b)], take(c)]]);
+  }
+  const FR = { two, both, frac, flip, ineq };
+  const frames = (id, it) => FR[id](it);
+  const lines = F => F.map((f, i) => sideH(f.L) + ' ' + REL[f.rel] + ' ' + sideH(f.R) + (i && f.why ? note(f.why) : ''));
+  const check = (F, x) => { const l = wt(F[0].L, x), r = wt(F[0].R, x); return note('Check <i>x</i> = ' + qHTML(x) + ': both sides are ' + qHTML(l) + (eq(l, r) ? ' ✓' : ' ✗')); };
+  // A test point in the starting inequality.
+  const test = (F, t) => { const l = wt(F[0].L, t), r = wt(F[0].R, t); return note('Test <i>x</i> = ' + fm(t) + ': ' + qHTML(l) + ' ' + REL[F[0].rel] + ' ' + qHTML(r) + (MODEL.holds(F[0].rel, val(l), val(r)) ? ' ✓' : ' ✗')); };
+  const testAt = (id, it) => id === 'flip' ? it.t : it.b + (it.rel[0] === '>' ? 2 : -2);
+  function brLines(it) {
+    if (!it.form) {
+      const ap = it.a * it.p, ac = it.a * it.c, pa = v => v < 0 ? '(' + fm(v) + ')' : fm(v);
+      return [T_BR.prompt(it), '= ' + mathHTML(coef(ap)) + (ac < 0 ? ' − ' : ' + ') + Math.abs(ac) + note(pa(it.a) + ' · ' + mathHTML(coef(it.p)) + ' = ' + mathHTML(coef(ap)) + ', ' + pa(it.a) + ' · ' + pa(it.c) + ' = ' + fm(ac))];
+    }
+    const k = MODEL.brKey(it), mid = it.form === 'frac' ? 'multiply each term inside by the fraction' : it.form === 'minus' ? 'the minus goes to both terms inside' : 'multiply each term inside';
+    return [ROWS.rowHTML(exprBr(it)), '= ' + ROWS.rowHTML(expBr(it)) + note(mid), '= ' + ROWS.rowHTML(ansRow(k.k, k.c0)) + note('collect like terms: opposites cancel')];
+  }
+  function worked(id, it) {
+    if (id === 'br') return brLines(it);
+    const F = frames(id, it), out = lines(F);
+    if (id === 'two' || id === 'both') out.push(check(F, it.x));
+    if (id === 'flip' || id === 'ineq') {
+      out.push(test(F, testAt(id, it)));
+      if (id === 'ineq') { const A = MODEL.ineqAnswer(it); out.push(note((A.closed ? 'closed dot: ' + fm(A.at) + ' is included' : 'open dot: ' + fm(A.at) + ' is not included') + '; shade ' + (A.dir === 'R' ? 'right' : 'left'))); }
+    }
+    return out;
+  }
+
+  /* ---------- the pictures: pieces, pans, balances ---------- */
+  const blk = (w, h, draw) => ({ w, h, draw });
+  function bag(A, g, x, y, w, h, col, label, dashed, ft, fb) {
+    const cx = x + w / 2;
+    A.el('path', { d: 'M' + (cx - 7) + ' ' + (y + 9) + 'L' + (cx - 4) + ' ' + y + 'H' + (cx + 4) + 'L' + (cx + 7) + ' ' + (y + 9) + 'Z', fill: col, 'fill-opacity': .55, stroke: col, 'stroke-width': 1.5 }, g);
+    A.el('rect', { x, y: y + 8, width: w, height: h - 8, rx: 10, fill: col, 'fill-opacity': .2, stroke: col, 'stroke-width': 2, 'stroke-dasharray': dashed ? '4 3' : null }, g);
+    if (label) A.mtx(g, cx, y + 8 + (h - 8) / 2, label, { 'font-size': label.length > 2 ? 16 : 19, fill: col });
+    else A.frac(g, cx, y + 8 + (h - 8) / 2, ft, String(fb), { 'font-size': 12, fill: col });
+  }
+  function itemBlocks(A, it) {
+    if (it.t === 'x') {
+      const neg = val(it.n) < 0, col = neg ? C.red : C.blue, a = absQ(it.n), s = neg ? '−' : '';
+      if (a.d === 1 && a.n <= 5) return Array.from({ length: a.n }, () => blk(30, 38, (g, x, y) => bag(A, g, x, y, 30, 38, col, s + 'x')));
+      if (a.d === 1) return [blk(48, 38, (g, x, y) => bag(A, g, x, y, 48, 38, col, s + a.n + 'x'))];
+      return [blk(40, 48, (g, x, y) => bag(A, g, x, y, 40, 48, col, null, true, s + (a.n === 1 ? '' : a.n) + 'x', a.d))];
+    }
+    if (it.t === 'k') {
+      const neg = val(it.v) < 0, col = neg ? C.red : C.yellow, a = absQ(it.v), s = neg ? '−' : '';
+      if (a.n === 0) return [];
+      if (a.d === 1 && a.n <= 12) {
+        const n = a.n, per = n <= 4 ? n : n <= 8 ? 4 : 5, rows = Math.ceil(n / per);
+        return [blk(per * 18 - 3, rows * 18 - 3, (g, x, y) => { for (let i = 0; i < n; i++) A.el('rect', { x: x + (i % per) * 18, y: y + (rows - 1 - Math.floor(i / per)) * 18, width: 15, height: 15, rx: 2.5, fill: col, 'fill-opacity': .85, stroke: C.stage, 'stroke-width': 1 }, g); })];
+      }
+      if (a.d === 1) { const t = s + a.n, w = 20 + t.length * 11; return [blk(w, 30, (g, x, y) => { A.el('rect', { x, y, width: w, height: 30, rx: 6, fill: col, 'fill-opacity': .2, stroke: col, 'stroke-width': 2 }, g); A.mtx(g, x + w / 2, y + 15, t, { 'font-size': 18, fill: col }); })]; }
+      const t = s + a.n, w = 16 + Math.max(t.length, String(a.d).length) * 9;
+      return [blk(w, 40, (g, x, y) => { A.el('rect', { x, y, width: w, height: 40, rx: 6, fill: col, 'fill-opacity': .2, stroke: col, 'stroke-width': 2, 'stroke-dasharray': '4 3' }, g); A.frac(g, x + w / 2, y + 20, t, String(a.d), { 'font-size': 13, fill: col }); })];
+    }
+    if (it.t === 'g') {
+      const box = boxBlock(A, blocks(A, it.inner), {}), m = val(it.m);
+      if (isInt(it.m) && m >= 2 && m <= 4) return Array.from({ length: m }, () => box);
+      const t = fm(it.m) + ' ×', tw = 8 + t.length * 10;
+      return [blk(tw + box.w, box.h, (g, x, y) => { A.mtx(g, x + tw / 2 - 2, y + box.h / 2, t, { 'font-size': 18, fill: C.gold }); box.draw(g, x + tw, y); })];
+    }
+    const f = flow(blocks(A, it.inner), 110, 4), w = Math.max(f.w, 24) + 8;
+    return [blk(w, f.h + 32, (g, x, y) => { drawFlow(g, f, x + (w - f.w) / 2, y); A.el('line', { x1: x, x2: x + w, y1: y + f.h + 7, y2: y + f.h + 7, stroke: C.text, 'stroke-width': 2.5 }, g); A.mtx(g, x + w / 2, y + f.h + 21, String(it.d), { 'font-size': 18, fill: C.gold }); })];
+  }
+  const blocks = (A, P) => P.flatMap(it => itemBlocks(A, it));
+  // Blocks in rows, bottom up, each row centred and its blocks standing on one line.
+  function flow(bs, maxW, gap) {
+    const rows = [[]]; let w = 0;
+    bs.forEach(b => { if (rows[rows.length - 1].length && w + b.w > maxW) { rows.push([]); w = 0; } rows[rows.length - 1].push(b); w += b.w + gap; });
+    const rw = rows.map(r => r.reduce((s, b) => s + b.w + gap, -gap)), rh = rows.map(r => Math.max(0, ...r.map(b => b.h)));
+    const W = Math.max(0, ...rw), H = Math.max(0, rh.reduce((s, h) => s + h + gap, -gap)), at = [];
+    let yb = H;
+    rows.forEach((r, i) => { let x = (W - rw[i]) / 2; r.forEach(b => { at.push([b, x, yb - b.h]); x += b.w + gap; }); yb -= rh[i] + gap; });
+    return { w: W, h: H, at };
+  }
+  const drawFlow = (g, f, x, y) => f.at.forEach(([b, bx, by2]) => b.draw(g, x + bx, y + by2));
+  function boxBlock(A, bs, o) {
+    const f = flow(bs, o.maxW || 170, 4), p = 5, w = f.w + 2 * p, h = f.h + 2 * p;
+    return blk(w, h, (g, x, y) => {
+      const k = A.el('g', { opacity: o.dim ? .3 : null }, g);
+      A.el('rect', { x, y, width: w, height: h, rx: 8, fill: 'none', stroke: o.col || C.muted, 'stroke-width': o.col ? 2.5 : 1.5, 'stroke-dasharray': o.col ? null : '5 4' }, k);
+      drawFlow(k, f, x + p, y + p);
+    });
+  }
+  function pill(A, g, x, y, s, col) {
+    const w = 16 + s.length * 10.5;
+    A.el('rect', { x: x - w / 2, y: y - 14, width: w, height: 28, rx: 14, fill: '#2a2110', stroke: col, 'stroke-width': 2 }, g);
+    A.mtx(g, x, y + 1, s, { 'font-size': 17, fill: col });
+  }
+  // One balance, 300 by 222 before scaling.
+  function balance(A, g, f, x0, y0, s, last) {
+    const h = A.el('g', { transform: 'translate(' + x0 + ',' + y0 + ') scale(' + s + ')' }, g);
+    const cx = 150, py = 58, arm = 92, tip = f.rel === '=' ? 0 : f.rel[0] === '<' ? -1 : 1, dy = tip * 12;   // tip 1: the left pan is heavier
+    if (last) A.el('rect', { x: 2, y: 0, width: 296, height: 222, rx: 14, fill: 'none', stroke: C.green, 'stroke-width': 2.5 }, h);
+    A.el('path', { d: 'M' + cx + ' ' + py + 'l-14 22h28z', fill: C.edge, stroke: C.muted, 'stroke-width': 2 }, h);
+    A.el('line', { x1: cx, x2: cx, y1: py + 22, y2: 206, stroke: C.muted, 'stroke-width': 4 }, h);
+    A.el('rect', { x: cx - 48, y: 206, width: 96, height: 7, rx: 3.5, fill: C.muted }, h);
+    const e = (arm + 12) / arm;
+    A.el('line', { x1: cx - arm * e, x2: cx + arm * e, y1: py + dy * e, y2: py - dy * e, stroke: C.text, 'stroke-width': 4.5, 'stroke-linecap': 'round' }, h);
+    A.el('circle', { cx, cy: py, r: 5, fill: C.text }, h);
+    [[cx - arm, py + dy, f.L], [cx + arm, py - dy, f.R]].forEach(([px, top, P]) => {
+      const bot = top + 112;
+      A.el('path', { d: 'M' + px + ' ' + top + 'L' + (px - 52) + ' ' + bot + 'M' + px + ' ' + top + 'L' + (px + 52) + ' ' + bot, stroke: C.muted, 'stroke-width': 1.5, opacity: .5, fill: 'none' }, h);
+      A.el('path', { d: 'M' + (px - 58) + ' ' + bot + 'Q' + px + ' ' + (bot + 24) + ' ' + (px + 58) + ' ' + bot + 'Z', fill: C.panel, stroke: C.muted, 'stroke-width': 2 }, h);
+      // the widest wrap that lets the pieces fill the pan best
+      const bs = blocks(A, P), fl = [110, 150, 200, 260, 340].map(m => flow(bs, m, 4)).reduce((b, f) => Math.min(124 / f.w, 96 / f.h) > Math.min(124 / b.w, 96 / b.h) ? f : b);
+      if (!fl.at.length) return;
+      const sc = Math.min(1, 124 / fl.w, 96 / fl.h), k = A.el('g', { transform: 'translate(' + (px - fl.w * sc / 2) + ',' + (bot - 2 - fl.h * sc) + ') scale(' + sc + ')' }, h);
+      drawFlow(k, fl, 0, 0);
+    });
+    A.el('circle', { cx, cy: 150, r: 15, fill: C.stage, stroke: f.flip ? C.gold : C.edge, 'stroke-width': 2 }, h);
+    A.mtx(h, cx, 151, RS[f.rel], { 'font-size': 22, fill: f.flip ? C.gold : C.text });
+    if (f.op) pill(A, h, cx, 16, f.op, C.gold);
+  }
+  const group = (A, i) => A.el('g', { class: 'fade', style: 'animation-delay:' + i * .6 + 's' }, A.svg);
+  const heading = (A, s, y, math) => (math ? A.mtx : A.tx)(group(A, 0), 320, y || 20, s, { 'font-size': 17, fill: C.muted });
+  // The drawn steps in one or two rows inside box; the last one is the answer.
+  function strip(A, F, box) {
+    const S2 = F.filter(f => !f.text), n = S2.length, rows = n <= 2 ? 1 : 2, cols = Math.ceil(n / rows);
+    const cw = box.w / cols, ch = box.h / rows, s = Math.min(1.15, cw / 300, ch / 222);
+    S2.forEach((f, i) => {
+      const r = Math.floor(i / cols), c = i % cols, inRow = Math.min(cols, n - r * cols);
+      balance(A, group(A, i), f, box.x + (box.w - inRow * cw) / 2 + c * cw + (cw - 300 * s) / 2, box.y + r * ch + (ch - 222 * s) / 2, s, i === n - 1);
+    });
+    return n;
+  }
+  function eqManip(A, F, head) { heading(A, head); strip(A, F, { x: 8, y: 34, w: 624, h: 382 }); }
+  function ineqManip(A, F, ans, t, line) {
+    heading(A, F.some(f => f.flip) ? 'The heavier side sits lower. · or ÷ by a negative swaps which side is heavier' : 'The heavier side sits lower: the sign opens toward it');
+    const n = strip(A, F, { x: 8, y: 30, w: 624, h: 278 }), g = group(A, n), y = 362;
+    const N = A.numLine(g, Object.assign({ x0: 70, x1: 570, y }, line)), X0 = N.X(ans.at), right = ans.dir === 'R';
+    A.el('path', { d: 'M' + X0 + ' ' + y + 'H' + (right ? 588 : 52), stroke: C.blue, 'stroke-width': 7, 'stroke-linecap': 'round', 'marker-end': 'url(#aL)' }, g);
+    A.el('circle', { cx: X0, cy: y, r: 9, fill: ans.closed ? C.blue : C.stage, stroke: C.blue, 'stroke-width': 3 }, g);
+    A.el('circle', { cx: N.X(t), cy: y, r: 7, fill: C.yellow, stroke: C.stage, 'stroke-width': 2 }, g);
+    A.mtx(g, N.X(t), y - 26, 'x = ' + fm(t) + ' ✓', { 'font-size': 16, fill: C.yellow });
+  }
+  /* Brackets: groups of bags and cubes, then all of them collected. */
+  const opp = P => P.map(it => it.t === 'x' ? X(Q.neg(it.n)) : K(Q.neg(it.v)));
+  function tileRow(A, bs, y, h, i, label) {
+    const g = group(A, i), f = flow(bs, 1100, 10);
+    if (f.at.length) { const sc = Math.min(1.3, 600 / f.w, h / f.h); drawFlow(A.el('g', { transform: 'translate(' + (320 - f.w * sc / 2) + ',' + (y + (h - f.h * sc) / 2) + ') scale(' + sc + ')' }, g), f, 0, 0); }
+    if (label) A.mtx(g, 320, y + h + 14, label[0], { 'font-size': 18, fill: label[1] });
+  }
+  const copies = (A, n, P, o) => Array.from({ length: n }, (_, i) => boxBlock(A, blocks(A, P), typeof o === 'function' ? o(i) : o || {}));
+  function brManip(A, it) {
+    const k = it.form ? MODEL.brKey(it) : { k: it.a * it.p, c0: it.a * it.c }, res = [[blocks(A, pan(k.k, k.c0)), ['= ' + side({ x: k.k, k: k.c0 }), C.green]]];
+    const grp = (a, p, c) => { const P = [X(p), K(c)]; return copies(A, Math.abs(a), a < 0 ? opp(P) : P); }, inside = (p, c) => '(' + side({ x: p, k: c }) + ')';
+    let rows, head;
+    if (!it.form) {
+      head = Math.abs(it.a) + (Math.abs(it.a) === 1 ? ' group of ' : ' groups of ') + inside(it.p, it.c) + (it.a < 0 ? ', each piece turned to its opposite' : '');
+      rows = [[grp(it.a, it.p, it.c), null]].concat(res);
+    } else if (it.form === 'two') {
+      const m = it.op === '−';
+      head = it.a + ' groups of ' + inside(it.p, it.c) + (m ? ', take away ' : ' and ') + it.b + ' groups of ' + inside(it.s, it.d);
+      rows = [[grp(it.a, it.p, it.c), null], [grp(m ? -it.b : it.b, it.s, it.d), m ? ['taking away: every piece turns to its opposite', C.muted] : null]].concat(res);
+    } else if (it.form === 'minus') {
+      head = side({ x: it.n, k: it.m }) + ', take away ' + it.a + (it.a === 1 ? ' group of ' : ' groups of ') + inside(it.p, it.c);
+      rows = [[blocks(A, pan(it.n, it.m)), null], [grp(-it.a, it.p, it.c), ['taking away: every piece turns to its opposite', C.muted]]].concat(res);
+    } else {
+      const P = [X(it.p / it.w), K(it.c / it.w)];
+      head = it.u + '/' + it.w + ' of ' + inside(it.p, it.c) + ': ' + it.w + ' equal shares, keep ' + it.u + (it.s < 0 ? ', then the opposite' : '');
+      rows = [[copies(A, it.w, P, i => i < it.u ? { col: C.gold } : { dim: true }), null]].concat(res);
+    }
+    heading(A, head, 22, true);
+    const n = rows.length, top = 44, gapH = (404 - top) / n;
+    rows.forEach(([bs, label], i) => tileRow(A, bs, top + i * gapH, gapH - 30, i, label));
+  }
+  function manip(id, A, it) {
+    if (id === 'br') return brManip(A, it);
+    const F = frames(id, it);
+    if (id === 'flip') return ineqManip(A, F, { at: it.v, closed: it.ans.length === 2, dir: it.ans[0] === '>' ? 'R' : 'L' }, it.t, { min: it.v - 10, max: it.v + 10, every: 2 });
+    if (id === 'ineq') return ineqManip(A, F, MODEL.ineqAnswer(it), testAt(id, it), { min: -8, max: 8, every: 1 });
+    eqManip(A, F, id === 'frac' ? 'Multiply every term by ' + it.L + ': the fraction pieces become whole bags and cubes' : 'Do the same to both pans: the balance stays level');
+  }
+  return { frames, wt, worked, manip, testAt };
+})();
+PAGE.tabs.forEach(t => { t.worked = it => WORK.worked(t.id, it); t.manip = (A, it) => WORK.manip(t.id, A, it); });
+
 DRILL.boot(PAGE);
 })();
 /* ===== TRAINER: math9-polynomials-trainer-v2 ===== */
