@@ -3823,6 +3823,223 @@ const PAGE = {
   notes: '../notes/square-roots/math9-square-roots-notes-answers-v1.html',
   tabs: [T_PERF, T_BETWEEN, T_EST, T_RAT, T_HYP, T_LEG, T_FD]
 };
+/* ---------- worked answers: every step written out ---------- */
+const WORKED = (() => {
+  // A root drawn to the height of what is under it (the text √ sits badly in the math font).
+  const rt = x => '<span class="rad"><svg viewBox="0 0 12 20" preserveAspectRatio="none" aria-label="square root of"><path d="M0 12L3 11L6 19L12 0"/></svg><span>' + x + '</span></span>';
+  const m = v => String(v).replace(/-/g, '−');
+  const fr = (n, d) => fracHTML(n, d);
+  const sq = x => x + '<sup>2</sup>';
+  const isq = n => Math.round(Math.sqrt(n));
+  const note = t => '<small>' + t + '</small>';
+  const dec = v => String(+v.toFixed(4));
+  const qv = v => { v = Q.of(v); return v.d === 1 ? m(v.n) : (v.n < 0 ? '−' : '') + fr(Math.abs(v.n), v.d); };
+  const times = (k, v) => k + ' · ' + k + ' = ' + v;
+  const around = n => { const lo = Math.floor(Math.sqrt(n)); return [sq(lo) + ' = ' + lo * lo + ' and ' + sq(lo + 1) + ' = ' + (lo + 1) * (lo + 1), lo * lo + ' &lt; ' + n + ' &lt; ' + (lo + 1) * (lo + 1)]; };
+  const between = n => { const lo = Math.floor(Math.sqrt(n)); return around(n).concat(lo + ' &lt; ' + rt(n) + ' &lt; ' + (lo + 1)); };
+  function perf(it) {
+    if (it.form === 'sum' || it.form === 'diff') {
+      const op = it.form === 'sum' ? ' + ' : ' − ', t = it.form === 'sum' ? it.A + it.B : it.A - it.B;
+      return [rt(it.A + op + it.B), '= ' + rt(t) + note(times(it.v, t)), '= ' + it.v];
+    }
+    if (it.form === 'expr') {
+      const op = ' ' + it.op + ' ';
+      return [m(it.k) + rt(it.n) + op + it.j, '= ' + m(it.k) + ' · ' + it.r + op + it.j + note(times(it.r, it.n)), '= ' + m(it.k * it.r) + op + it.j, '= ' + m(it.v)];
+    }
+    if (it.form === 'two') return [rt(it.n) + ' ' + it.op + ' ' + rt(it.m), '= ' + it.r + ' ' + it.op + ' ' + it.s + note(times(it.r, it.n) + ', ' + times(it.s, it.m)), '= ' + m(it.v)];
+    const neg = it.form === 'neg', a = (neg ? '−' : '') + rt(it.n);
+    return [a, '= ' + (neg ? '−' : '') + rt(it.k + ' · ' + it.k), '= ' + m(it.v)];
+  }
+  function betw(it) {
+    const f = Math.floor(Math.sqrt(it.n)), c = f + 1, r = rt(it.n);
+    if (it.form === 'plus') return between(it.n).concat(it.k + ' + ' + f + ' &lt; ' + it.k + ' + ' + r + ' &lt; ' + it.k + ' + ' + c, it.lo + ' &lt; ' + it.k + ' + ' + r + ' &lt; ' + it.hi);
+    if (it.form === 'minus') return between(it.n).concat(it.k + ' − ' + c + ' &lt; ' + it.k + ' − ' + r + ' &lt; ' + it.k + ' − ' + f, it.lo + ' &lt; ' + it.k + ' − ' + r + ' &lt; ' + it.hi);
+    if (it.form === 'neg') return between(it.n).concat(m(it.lo) + ' &lt; −' + r + ' &lt; ' + m(it.hi));
+    if (it.form === 'inside') return [rt(it.a + ' ' + it.op + ' ' + it.b) + ' = ' + r].concat(between(it.n));
+    return between(it.n);
+  }
+  function est(it) {
+    const base = around(it.n), r = rt(it.n);
+    if (it.whole) { const a = it.n - it.lo * it.lo, b = it.hi * it.hi - it.n; return base.concat(it.n + ' is ' + a + ' from ' + it.lo * it.lo + ' and ' + b + ' from ' + it.hi * it.hi, r + ' ≈ ' + it.v); }
+    const d = oneDec(it.x), steps = between(it.n).concat(d + ' · ' + d + ' = ' + (d * d).toFixed(2) + note('close to ' + it.n), r + ' ≈ ' + d);
+    if (!it.form) return steps;
+    const e = estShown(it), line = it.form === 'plus' ? [it.k + ' + ' + r, it.k + ' + ' + d] : it.form === 'minus' ? [it.k + ' − ' + r, it.k + ' − ' + d] : ['2' + r, '2 · ' + d];
+    return steps.concat(line[0] + ' ≈ ' + line[1], '≈ ' + e);
+  }
+  function rat(it) {
+    const yes = '<strong>Rational</strong>' + note('the decimal ends or repeats'), no = '<strong>Irrational</strong>' + note('the decimal never ends or repeats');
+    if (!it.form) {
+      if (it.kind === 'int') { if (it.rat) { const k = isq(it.n); return [rt(it.n) + ' = ' + rt(k + ' · ' + k), '= ' + k, yes]; } return between(it.n).concat(it.n + ' is not a perfect square', no); }
+      if (it.kind === 'frac') { if (it.rat) { const a = isq(it.a), b = isq(it.b); return [rt(fr(it.a, it.b)), '= ' + fr(rt(it.a), rt(it.b)), '= ' + fr(a, b), yes]; } return [rt(fr(it.a, it.b)), 'Top and bottom are not both perfect squares', no]; }
+      if (it.rat) { const k = dec(Math.sqrt(it.d)); return [k + ' · ' + k + ' = ' + it.d, rt(it.d) + ' = ' + k, yes]; }
+      return [rt(it.d), it.d + ' is not a perfect square', no];
+    }
+    if (it.form === 'unred') {
+      const g = Q.gcd(it.a, it.b), p = it.a / g, q = it.b / g, top = [rt(fr(it.a, it.b)), '= ' + rt(fr(it.a + ' ÷ ' + g, it.b + ' ÷ ' + g)), '= ' + rt(fr(p, q))];
+      return it.rat ? top.concat('= ' + fr(isq(p), isq(q)), yes) : top.concat('Not both perfect squares', no);
+    }
+    if (it.form === 'inside') { const t = it.op === '+' ? it.a + it.b : it.a - it.b, s = [rt(it.a + ' ' + it.op + ' ' + it.b), '= ' + rt(t)]; return it.rat ? s.concat('= ' + isq(t), yes) : s.concat(t + ' is not a perfect square', no); }
+    if (it.form === 'plus') { const a = it.k + ' ' + it.op + ' ' + rt(it.n); if (!it.rat) return [a, it.n + ' is not a perfect square', no]; const r = isq(it.n); return [a, '= ' + it.k + ' ' + it.op + ' ' + r, '= ' + m(it.op === '+' ? it.k + r : it.k - r), yes]; }
+    if (it.rat) { const k = dec(Math.sqrt(it.d)); return [k + ' · ' + k + ' = ' + it.d, rt(it.d) + ' = ' + k, yes]; }
+    return [rt(it.d), it.d + ' is not a perfect square', no];
+  }
+  // The last line of a Pythagorean answer: left as a root, or the root taken.
+  const finish = (k, c2, c, root) => { const v = '<i>' + k + '</i>'; return root ? [v + ' = ' + rt(c2)] : [v + ' = ' + rt(c2), v + ' = ' + c]; };
+  const it_ = v => '<i>' + v + '</i>';
+  const add = (k, a, b, v = it_(k)) => [sq(v) + ' = ' + sq(a) + ' + ' + sq(b), sq(v) + ' = ' + a * a + ' + ' + b * b, sq(v) + ' = ' + (a * a + b * b)];
+  const take = (k, c, a, v = it_(k)) => [sq(v) + ' = ' + sq(c) + ' − ' + sq(a), sq(v) + ' = ' + c * c + ' − ' + a * a, sq(v) + ' = ' + (c * c - a * a)];
+  function hyp(it) {
+    if (it.form === 'two') return add('x', it.a, it.b).concat('<i>x</i> = ' + it.x, add('y', it.x, it.d), finish('y', it.x * it.x + it.d * it.d, it.c, it.root));
+    const pre = it.form === 'grid' ? ['Across: ' + it.a + ', up or down: ' + it.b] : [];
+    return pre.concat(add('c', it.a, it.b), finish('c', it.a * it.a + it.b * it.b, it.c, it.root));
+  }
+  function leg(it) {
+    if (it.form === 'two') return take('h', it.p, it.a).concat('<i>h</i> = ' + it.h, take('b', it.c, it.h), finish('b', it.c * it.c - it.h * it.h, it.b, it.root));
+    const v = it.form === 'iso' ? 'h' : 'b', pre = it.form === 'iso' ? ['Half the base: ' + it.base + ' ÷ 2 = ' + it.a] : [];
+    return pre.concat(take(v, it.c, it.a), finish(v, it.c * it.c - it.a * it.a, it.b, it.root));
+  }
+  function fd(it) {
+    if (it.form === 'unred') { const a = it.k * it.p * it.p, b = it.k * it.q * it.q; return [rt(fr(a, b)), '= ' + rt(fr(a + ' ÷ ' + it.k, b + ' ÷ ' + it.k)), '= ' + rt(fr(it.p * it.p, it.q * it.q)), '= ' + fr(rt(it.p * it.p), rt(it.q * it.q)), '= ' + qv(it.v)]; }
+    if (it.form === 'mixed') { const a = it.p * it.p; return [rt(it.w + ' ' + fr(it.n, it.d)), '= ' + rt(fr(it.w + ' · ' + it.d + ' + ' + it.n, it.d)), '= ' + rt(fr(a, it.d)), '= ' + fr(rt(a), rt(it.d)), '= ' + qv(it.v)]; }
+    if (it.form === 'dec') { const f = fdDecFrac(it), b = isq(parseFloat(String(f.d).replace(/ /g, ''))); return [rt(it.d), '= ' + rt(fr(f.n, f.d)), '= ' + fr(rt(f.n), rt(f.d)), '= ' + fr(isq(f.n), b), '= ' + dec(Q.val(it.v))]; }
+    if (it.form === 'times') {
+      if (it.kind === 'frac') { const a = it.p * it.p, b = it.q * it.q; return [it.j + rt(fr(a, b)), '= ' + it.j + ' · ' + fr(rt(a), rt(b)), '= ' + it.j + ' · ' + fr(it.p, it.q), '= ' + fr(it.j + ' · ' + it.p, it.q), '= ' + qv(it.v)]; }
+      const r = dec(Q.val(it.r)); return [it.j + rt(it.d), '= ' + it.j + ' · ' + r + note(r + ' · ' + r + ' = ' + it.d), '= ' + dec(Q.val(it.v))];
+    }
+    if (it.kind === 'frac') { const a = it.p * it.p, b = it.q * it.q; return [rt(fr(a, b)), '= ' + fr(rt(a), rt(b)), '= ' + qv(it.v)]; }
+    return [rt(it.d), '= ' + rt(fr(it.k * it.k, 100)), '= ' + fr(it.k, 10), '= ' + it.k / 10];
+  }
+  return { perf, between: betw, est, rat, hyp, leg, fd };
+})();
+PAGE.tabs.forEach(t => { t.worked = WORKED[t.id]; });
+
+/* ---------- manipulatives: the worked answer built from tiles ---------- */
+const MANIP = (() => {
+  const isq = n => Math.floor(Math.sqrt(n) + 1e-9);
+  const group = (A, i) => A.el('g', { class: 'fade', style: 'animation-delay:' + i * .6 + 's' }, A.svg);
+  const text = (A, g, x, y, s, col, fs) => A.tx(g, x, y, s, { 'font-size': fs || 22, fill: col || A.C.text });
+  /* n unit tiles packed as a square: the full square first, the leftovers wrapped round it.
+     parts = [[count, colour], ...] colours the tiles in filling order. Returns the width used. */
+  function tiles(A, g, x, y, size, parts, u) {
+    const n = parts.reduce((a, p) => a + p[0], 0), f = isq(n), gap = u > 5 ? 1 : u > 2.5 ? .4 : 0;
+    const cell = i => i < f * f ? [i % f, f - 1 - Math.floor(i / f)] : i - f * f < f ? [f, f - 1 - (i - f * f)] : [f - (i - f * f - f), -1];
+    let i = 0;
+    parts.forEach(([count, col]) => { for (let k = 0; k < count; k++, i++) { const [cx, cy] = cell(i); A.el('rect', { x: x + cx * u + gap / 2, y: y + (size - f + cy) * u + gap / 2, width: u - gap, height: u - gap, fill: col }, g); } });
+  }
+  const across = n => { const f = isq(n); return f * f === n ? f : f + 1; };
+  const outline = (A, g, x, y, w, col) => A.el('rect', { x, y, width: w, height: w, fill: 'none', stroke: col, 'stroke-width': 2, 'stroke-dasharray': '6 5' }, g);
+  /* One square, with its side length; a leftover strip shows a number that is not a perfect square. */
+  function square(A, n, col) {
+    const f = isq(n), exact = f * f === n, s = across(n), u = Math.min(26, 290 / s), w = s * u, x = 320 - w / 2, y = 205 - w / 2;
+    const g = group(A, 0); tiles(A, g, x, y, s, [[f * f, col || A.C.blue]], u);
+    text(A, g, x - 24, y + w - f * u / 2, String(f), A.C.green, 26); text(A, g, x + f * u / 2, y + w + 24, String(f), A.C.green, 26);
+    text(A, g, 320, 24, exact ? n + ' tiles make a ' + f + ' by ' + f + ' square' : f * f + ' tiles make a ' + f + ' by ' + f + ' square', A.C.text, 20);
+    if (!exact) {
+      const h = group(A, 1); tiles(A, h, x, y, s, [[f * f, 'transparent'], [n - f * f, A.C.yellow]], u); outline(A, h, x, y, w, A.C.muted);
+      text(A, h, 320, 400, (n - f * f) + ' left over: not enough for ' + s + ' by ' + s + ' (' + s * s + ')', A.C.yellow, 20);
+    }
+  }
+  /* Two squares of tiles joined (op '+') or one taken from another (op '−'), rebuilt as one square. */
+  function squares(A, g0, a2, b2, op, top, height, step) {
+    const plus = op === '+', first = a2, res = plus ? a2 + b2 : a2 - b2;
+    const sides = [across(first), across(b2), across(res)], u = Math.min(18, (height - 62) / Math.max(...sides), 500 / (sides[0] + sides[1] + sides[2]));
+    const widths = sides.map(s => s * u), pad = (640 - widths[0] - widths[1] - widths[2]) / 4;
+    const xs = [pad, 2 * pad + widths[0], 3 * pad + widths[0] + widths[1]], base = top + height - 34;
+    const one = (i, k, n, parts, col, label) => { const g = group(A, step + k); tiles(A, g, xs[i], base - widths[i], sides[i], parts, u); text(A, g, xs[i] + widths[i] / 2, base + 18, label, col, 18); return g; };
+    one(0, 0, first, [[first, A.C.blue]], A.C.blue, first + ' tiles');
+    const g1 = one(1, 1, b2, [[b2, plus ? A.C.yellow : A.C.red]], plus ? A.C.yellow : A.C.red, b2 + ' tiles');
+    text(A, g1, xs[1] - pad / 2, base - Math.max(widths[0], widths[1]) / 2, plus ? '+' : '−', A.C.text, 28);
+    const g2 = one(2, 2, res, plus ? [[a2, A.C.blue], [b2, A.C.yellow]] : [[res, A.C.blue]], A.C.green, res + ' tiles');
+    text(A, g2, xs[2] - pad / 2, base - Math.max(widths[1], widths[2]) / 2, '=', A.C.text, 28);
+    const f = isq(res), exact = f * f === res;
+    if (!exact) outline(A, g2, xs[2], base - widths[2], widths[2], A.C.muted);
+    text(A, g2, xs[2] + widths[2] / 2, base - widths[2] - 16, exact ? f + ' by ' + f : 'side √' + res, A.C.green, 20);
+  }
+  const heading = (A, s, y) => text(A, group(A, 0), 320, y || 24, s, A.C.muted, 18);
+  /* Rods of unit lengths on one line: parts = [[length, colour, label]]; a negative length goes back. */
+  function rods(A, parts, total, y, step) {
+    let at = 0, lo = 0, hi = 0; parts.forEach(p => { at += p[0]; lo = Math.min(lo, at); hi = Math.max(hi, at); });
+    const u = Math.min(34, 560 / (hi - lo || 1)), X = v => 320 + (v - (lo + hi) / 2) * u;
+    at = 0;
+    parts.forEach(([len, col, label], i) => {
+      const g = group(A, step + i), x = X(Math.min(at, at + len)), yy = y + i * 54;
+      for (let k = 0; k < Math.floor(Math.abs(len) + 1e-9); k++) A.el('rect', { x: x + k * u + .5, y: yy, width: Math.max(.8, u - 1), height: 24, fill: col }, g);
+      const rest = Math.abs(len) % 1; if (rest > 1e-9) A.el('rect', { x: x + Math.floor(Math.abs(len)) * u, y: yy, width: rest * u, height: 24, fill: col }, g);
+      text(A, g, x + Math.abs(len) * u / 2, yy + 38, label, col, 17); at += len;
+    });
+    const g = group(A, step + parts.length), yy = y + parts.length * 54 + 12;
+    A.el('line', { x1: X(lo) - 8, x2: X(hi) + 8, y1: yy, y2: yy, stroke: A.C.axis, 'stroke-width': 2 }, g);
+    [0, at].forEach(v => { A.el('line', { x1: X(v), x2: X(v), y1: yy - 8, y2: yy + 8, stroke: A.C.axis, 'stroke-width': 2 }, g); });
+    text(A, g, X(0), yy + 24, '0', A.C.muted, 18); text(A, g, X(at), yy + 24, total, A.C.green, 24);
+  }
+  /* The square of a fraction: p by p small squares shaded, where q of them make one whole. */
+  function fracSquare(A, p, q, title) {
+    const m = Math.max(p, q), s = 270, u = s / m, x = 320 - s / 2, y = 62, g = group(A, 0);
+    heading(A, title || 'The big outlined square is 1 whole');
+    for (let k = 0; k <= m; k++) if (u > 4) { A.el('line', { x1: x + k * u, x2: x + k * u, y1: y, y2: y + s, stroke: A.C.edge }, g); A.el('line', { x1: x, x2: x + s, y1: y + k * u, y2: y + k * u, stroke: A.C.edge }, g); }
+    const h = group(A, 1); A.el('rect', { x, y: y + s - p * u, width: p * u, height: p * u, fill: A.C.blue, 'fill-opacity': .7, stroke: A.C.blue }, h);
+    A.el('rect', { x, y: y + s - q * u, width: q * u, height: q * u, fill: 'none', stroke: A.C.text, 'stroke-width': 3 }, g);
+    const k = group(A, 2);
+    A.el('line', { x1: x, x2: x + p * u, y1: y + s + 10, y2: y + s + 10, stroke: A.C.green, 'stroke-width': 4 }, k);
+    text(A, k, 320, y + s + 32, 'side: ' + p + ' of ' + q + ' equal parts = ' + p + '/' + q, A.C.green, 20);
+    text(A, k, 320, y + s + 58, 'area: ' + p * p + ' of ' + q * q + ' small squares', A.C.blue, 18);
+  }
+  function perf(A, it) {
+    if (it.form === 'sum' || it.form === 'diff') { heading(A, it.form === 'sum' ? 'Join the tiles, then make one square' : 'Take tiles away, then make one square'); return squares(A, null, it.A, it.B, it.form === 'sum' ? '+' : '−', 60, 300, 0); }
+    if (it.form === 'two') { heading(A, 'Each root is the side of a square'); return rods(A, [[it.r, A.C.blue, 'side of ' + it.n + ' tiles: ' + it.r], [it.op === '+' ? it.s : -it.s, it.op === '+' ? A.C.yellow : A.C.red, 'side of ' + it.m + ' tiles: ' + it.s]], String(it.v).replace('-', '−'), 110, 0); }
+    if (it.form === 'expr') {
+      const n = Math.abs(it.k), j = it.op === '+' ? it.j : -it.j;
+      heading(A, n + ' copies of the side of ' + it.n + ' tiles (' + it.r + ')' + (it.k < 0 ? ', going back' : ''));
+      const parts = []; parts.push([it.k * it.r, it.k < 0 ? A.C.red : A.C.blue, n + ' · ' + it.r + ' = ' + n * it.r]); parts.push([j, j < 0 ? A.C.red : A.C.yellow, (j < 0 ? 'take away ' : 'add ') + it.j]);
+      return rods(A, parts, String(it.v).replace('-', '−'), 110, 0);
+    }
+    square(A, it.n, it.form === 'neg' ? A.C.red : A.C.blue);
+  }
+  const between = (A, it) => square(A, it.n);
+  const est = (A, it) => square(A, it.n);
+  function rat(A, it) {
+    const whole = n => Number.isInteger(Math.sqrt(n));
+    if (it.form === 'unred') { const g = Q.gcd(it.a, it.b), p = it.a / g, q = it.b / g; if (it.rat) return fracSquare(A, isq(p), isq(q)); heading(A, 'Reduced: ' + p + ' tiles over ' + q + ' tiles'); return squares2(A, p, q); }
+    if (it.form === 'inside') return square(A, it.op === '+' ? it.a + it.b : it.a - it.b);
+    if (it.form === 'plus') return square(A, it.n);
+    if (it.kind === 'int') return square(A, it.n);
+    if (it.kind === 'frac') { if (it.rat) return fracSquare(A, isq(it.a), isq(it.b)); heading(A, 'Top and bottom, as tiles'); return squares2(A, it.a, it.b); }
+    const h = Math.round(it.d * 10000);
+    if (it.rat) return fracSquare(A, Math.round(Math.sqrt(it.d) * 100), 100);
+    if (whole(h)) return fracSquare(A, isq(h), 100);
+    heading(A, it.d + ' of 1 whole does not make a neat square');
+    const g = group(A, 0), s = 270; A.el('rect', { x: 185, y: 60, width: s, height: s, fill: 'none', stroke: A.C.text, 'stroke-width': 3 }, g);
+    const w = Math.sqrt(it.d) * s; if (w <= 330) A.el('rect', { x: 185, y: 60 + s - w, width: w, height: w, fill: A.C.yellow, 'fill-opacity': .6 }, group(A, 1));
+    text(A, group(A, 2), 320, 380, 'side √' + it.d + ' never ends', A.C.yellow, 20);
+  }
+  function squares2(A, p, q) {
+    [[p, 175, 'top'], [q, 465, 'bottom']].forEach(([n, cx, name], i) => {
+      const f = isq(n), s = across(n), u = Math.min(24, 220 / s), w = s * u, g = group(A, i);
+      tiles(A, g, cx - w / 2, 200 - w / 2, s, [[f * f, A.C.blue], [n - f * f, A.C.yellow]], u); if (f * f !== n) outline(A, g, cx - w / 2, 200 - w / 2, w, A.C.muted);
+      text(A, g, cx, 360, name + ': ' + n + (f * f === n ? ' makes a square' : ' leaves ' + (n - f * f) + ' over'), f * f === n ? A.C.blue : A.C.yellow, 18);
+    });
+  }
+  function pythag(A, rows) {
+    heading(A, 'Each side has a square of tiles on it');
+    const h = rows.length > 1 ? 180 : 300;
+    rows.forEach((r, i) => { const y = rows.length > 1 ? 42 + i * 188 : 60; squares(A, null, r[0], r[1], r[2], y, h, i * 3); });
+  }
+  const hyp = (A, it) => pythag(A, it.form === 'two' ? [[it.a * it.a, it.b * it.b, '+'], [Math.round(it.x * it.x), it.d * it.d, '+']] : [[it.a * it.a, it.b * it.b, '+']]);
+  const leg = (A, it) => pythag(A, it.form === 'two' ? [[it.p * it.p, it.a * it.a, '−'], [it.c * it.c, Math.round(it.h * it.h), '−']] : [[it.c * it.c, it.a * it.a, '−']]);
+  function fd(A, it) {
+    if (it.form === 'times') {
+      const r = Q.val(it.r), each = it.kind === 'frac' ? it.p + '/' + it.q : String(+r.toFixed(4)), total = String(+Q.val(it.v).toFixed(4));
+      heading(A, it.j + ' copies of ' + each);
+      return rods(A, [[it.j * r, A.C.blue, it.j + ' · ' + each + ' = ' + total]], total, 150, 0);
+    }
+    if (it.form === 'dec') { const f = fdDecFrac(it), a = isq(f.n), b = isq(parseFloat(String(f.d).replace(/ /g, ''))); return fracSquare(A, a, b); }
+    if (it.kind === 'dec' && !it.form) return fracSquare(A, it.k, 10);
+    fracSquare(A, it.p, it.q);
+  }
+  return { perf, between, est, rat, hyp, leg, fd };
+})();
+PAGE.tabs.forEach(t => { t.manip = (A, it, V) => { A.C = C; MANIP[t.id](A, it, V); }; });
+
 DRILL.boot(PAGE);
 })();
 /* ===== TRAINER: math9-linear-relations-trainer-v1 ===== */
