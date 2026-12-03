@@ -5,6 +5,8 @@
 // the unit's core idea, which moves on hover.
 import { unitArt } from '../data/unitArt';
 import EditorialCardList from './editorial/EditorialCardList.astro';
+import EditorialLinkPills from './editorial/EditorialLinkPills.astro';
+import ActionCard from './ActionCard.astro';
 import { useEditorial, type Design } from '../data/design';
 import type { Audience, CourseKey } from '../data/courses';
 import type { MaterialType } from '../data/materialTypes';
@@ -20,8 +22,23 @@ interface Item {
   quickLinks?: { label: string; href: string; type: MaterialType; hint?: string }[];
 }
 
+/** Course landing pages: other destinations (Problem of the Day, Unit Review…). */
+interface Link {
+  href: string;
+  title: string;
+  /** Editorial: tooltip only. Classic: the action card's text. */
+  description?: string;
+  /** Classic only: the action card's call to action. */
+  cta?: string;
+  lang?: string;
+}
+
 interface Props {
   items: Item[];
+  /** With links, the editorial look is the landing layout: cards in two
+   *  columns with a column of link pills beside them (stacked below 1024 px). */
+  links?: Link[];
+  linksHeading?: string;
   heading?: string;
   numbered?: boolean;
   course?: CourseKey;
@@ -29,11 +46,24 @@ interface Props {
   design?: Design;
 }
 
-const { items, heading, numbered = true, course, audience, design } = Astro.props;
+const { items, links = [], linksHeading = 'Links', heading, numbered = true, course, audience, design } = Astro.props;
 const editorial = useEditorial(design, course, audience);
+const landing = editorial && links.length > 0;
 ---
 
-{editorial ? <EditorialCardList items={items} heading={heading} /> : (
+{landing ? (
+<section class="ed-section ed-landing" id="list">
+  <div class="ed-landing-cards" role="region" aria-labelledby={heading ? 'list-title' : undefined}>
+    {heading && (
+      <div class="ed-section-head">
+        <h2 class="ed-h2" id="list-title">{heading}</h2>
+      </div>
+    )}
+    <EditorialCardList items={items} bare />
+  </div>
+  <EditorialLinkPills links={links} heading={linksHeading} />
+</section>
+) : editorial ? <EditorialCardList items={items} heading={heading} /> : (<>
 <section class="mb-10">
   {heading && <h2 class="mb-4 text-sm font-semibold text-slate-500">{heading}</h2>}
   <ol class="grid gap-3">
@@ -62,4 +92,11 @@ const editorial = useEditorial(design, course, audience);
     ))}
   </ol>
 </section>
+{links.length > 0 && (
+  <div class="mb-10 grid gap-4 sm:grid-cols-2">
+    {links.map((l, i) => (
+      <ActionCard href={l.href} title={l.title} description={l.description ?? ''} cta={l.cta ?? 'Open'} index={items.length + i} lang={l.lang} />
+    ))}
+  </div>
 )}
+</>)}

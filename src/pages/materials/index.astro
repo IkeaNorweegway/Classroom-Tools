@@ -2,7 +2,6 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CourseHero from '../../components/CourseHero.astro';
 import TopicList from '../../components/TopicList.astro';
-import ActionCard from '../../components/ActionCard.astro';
 import { getCollection } from 'astro:content';
 import { science6 } from '../../data/science6';
 import { materialCount, weeksRange } from '../../data/manifest';
@@ -41,25 +40,12 @@ const materials = materialCount(science6.units);
   />
 
   <TopicList course="science"
+    links={[
+      { href: `${base}units/year-review`, title: "Year review", description: "End-of-year review covering all six units. Notes and a mixed-topic practice workbook.", cta: "View materials" },
+      { href: `${base}materials/fr`, title: "Français · immersion", description: "Notes guidées et cahiers d'exercices en français pour toutes les unités. Niveau H–I.", cta: "Voir les matériaux", lang: "fr" },
+    ]}
     heading="Units"
     items={unitCards.map(u => ({ art: u.slug, href: `${base}units/${u.slug}`, title: u.label, description: hooks[u.slug] ?? u.description, meta: hooks[u.slug] ? u.description : undefined }))}
   />
 
-  <div class="grid gap-4 sm:grid-cols-2">
-    <ActionCard course="science"
-      href={`${base}units/year-review`}
-      title="Year review"
-      description="End-of-year review covering all six units. Notes and a mixed-topic practice workbook."
-      cta="View materials"
-      index={6}
-    />
-    <ActionCard course="science"
-      href={`${base}materials/fr`}
-      title="Français · immersion"
-      description="Notes guidées et cahiers d'exercices en français pour toutes les unités. Niveau H–I."
-      cta="Voir les matériaux"
-      index={7}
-      lang="fr"
-    />
-  </div>
 </BaseLayout>

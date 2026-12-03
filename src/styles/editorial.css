@@ -418,6 +418,46 @@ main:has(.ed-zone) { padding-top: 1rem; }
 .ed-action-cta { margin-top: 1rem; font-size: 0.875rem; font-weight: 800; color: rgb(var(--accent-ink)); }
 .ed-action--yellow .ed-action-cta, .ed-action--pink .ed-action-cta, .ed-action--mint .ed-action-cta { color: var(--ed-ink); }
 
+/* ── Course landing: cards in two columns, link pills beside them ─────── */
+
+.ed-landing { display: grid; gap: 2.5rem 1.75rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) { .ed-landing { grid-template-columns: minmax(0, 1fr) minmax(14rem, 17rem); align-items: start; } }
+.ed-landing .ed-list { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .ed-landing .ed-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Half-width card: art and kicker share the top row, then title and text run the full width. */
+.ed-landing .ed-item-main { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.35rem 0.85rem; padding: 1.1rem 1.15rem 1.25rem; }
+.ed-landing .ed-item-body { display: contents; }
+.ed-landing .ed-art-tile { grid-column: 1; grid-row: 1; width: 3.75rem; height: 3.75rem; border-radius: 1rem; }
+.ed-landing .ed-item-kicker { grid-column: 2; grid-row: 1; margin: 0; font-size: 0.75rem; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.ed-landing .ed-item-arrow { grid-column: 3; grid-row: 1; align-self: start; margin: 0; }
+.ed-landing :is(.ed-item-title, .ed-item-desc, .ed-item-meta) { grid-column: 1 / -1; }
+.ed-landing .ed-item-title { margin-top: 0.5rem; line-height: 1.25; }
+.ed-landing .ed-item-desc { margin-top: 0.1rem; }
+.ed-landing .ed-item-meta { margin-top: 0.15rem; }
+
+.ed-pills { display: flex; flex-direction: column; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+@media (max-width: 1023.98px) { .ed-pills { flex-direction: row; flex-wrap: wrap; } }
+.ed-pill {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+  min-height: 48px; padding: 0.55rem 1.1rem 0.55rem 1.25rem;
+  border-radius: 999px;
+  background: rgb(var(--accent-soft));
+  box-shadow: inset 0 0 0 1px rgb(var(--accent) / 0.25), 0 12px 24px -20px rgb(var(--accent) / 0.9);
+  font-size: 0.9375rem; font-weight: 700; line-height: 1.25; color: var(--ed-text); text-decoration: none;
+  transition: transform 240ms var(--ease-out), background-color 200ms var(--ease-out), box-shadow 240ms var(--ease-out);
+}
+.ed-pill-arrow { flex: none; color: rgb(var(--accent-ink)); transition: transform 240ms var(--ease-out); }
+@media (hover: hover) {
+  .ed-pill:hover { transform: translateY(-2px); background: #fff; box-shadow: inset 0 0 0 1px rgb(var(--accent) / 0.45), 0 14px 26px -16px rgb(var(--accent) / 0.9); }
+  .ed-pill:hover .ed-pill-arrow { transform: translateX(3px); }
+}
+.ed-pill:active { transform: scale(0.97); }
+.ed-pill:focus-visible { outline: 3px solid rgb(var(--accent-ink)); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .ed-pill, .ed-pill-arrow { transition: none; }
+  .ed-pill:hover, .ed-pill:active, .ed-pill:hover .ed-pill-arrow { transform: none; }
+}
+
 /* ── Answer keys ──────────────────────────────────────────────────────── */
 
 .ed-keys summary {
