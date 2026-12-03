@@ -410,5 +410,42 @@ window.EXTRA = ok => {
     });
   }
   ok(document.querySelectorAll('.tab').length === 6, 'six tabs');
+  /* ---- worked answers: the balance steps (WORK) ---- */
+  {
+    const W = WORK, tabs = { two: M.genTwo, both: M.genBoth, frac: M.genFrac, flip: M.genFlip, ineq: M.genIneq, br: M.genBr };
+    const isX1 = P => P.length === 1 && P[0].t === 'x' && Q.eq(P[0].n, 1), kOf = P => P.length === 1 && P[0].t === 'k' ? P[0].v : null;
+    let bad = 0, err = '', n = 0;
+    const fail = (it, why) => { bad++; if (!err) err = why + ' ' + JSON.stringify(it); };
+    for (const id in tabs) for (const lv of [1, 2, 3]) for (let i = 0; i < 300; i++) {
+      const it = tabs[id](0, lv); n++;
+      try {
+        const lines = W.worked(id, it);
+        if (!lines.length || lines.some(l => /undefined|NaN|null|✗/.test(l))) fail(it, id + ' L' + lv + ' line');
+        if (id === 'br') continue;
+        const F = W.frames(id, it), drawn = F.filter(f => !f.text), last = drawn[drawn.length - 1], end = F[F.length - 1];
+        if (drawn.length > 5) fail(it, id + ' too many balances');
+        if (id === 'two' || id === 'both') {
+          // every balance stays level at the answer, and the last one reads x = answer
+          if (F.some(f => !Q.eq(W.wt(f.L, it.x), W.wt(f.R, it.x)))) fail(it, id + ' not level');
+          if (!isX1(end.L) || !Q.eq(kOf(end.R), it.x)) fail(it, id + ' end');
+        } else if (id === 'frac') {
+          const a = M.fracAns(it), L = last.L, R = last.R, x0 = L.filter(p => p.t === 'x'), k0 = L.filter(p => p.t === 'k');
+          // the same equation at two values of x, times the LCD
+          [2, 7].forEach(v => { if (!Q.eq(W.wt(L, v), Q.mul(W.wt(F[0].L, v), it.L)) || !Q.eq(W.wt(R, v), Q.mul(W.wt(F[0].R, v), it.L))) fail(it, 'frac not times L'); });
+          if (it.form === 'both') { if (!Q.eq(L[0].n, a.A) || !Q.eq(L[1].v, a.K) || !Q.eq(R[0].n, a.B) || !Q.eq(R[1].v, a.R)) fail(it, 'frac both ans'); }
+          else { if (x0.length !== 1 || !Q.eq(x0[0].n, a.A) || !Q.eq(k0.length ? k0[0].v : 0, a.K || 0) || !Q.eq(kOf(R), a.R)) fail(it, 'frac ans'); }
+          if (last.L.concat(last.R).some(p => (p.t === 'x' && !Q.isInt(p.n)) || (p.t === 'k' && !Q.isInt(p.v)) || p.t === 'd')) fail(it, 'frac not whole');
+        } else {
+          // every line has the same solutions as the first; the last reads x (rel) answer
+          const rel = id === 'flip' ? it.ans : it.rel, at = id === 'flip' ? it.v : it.b;
+          if (!isX1(end.L) || end.rel !== rel || !Q.eq(kOf(end.R), at)) fail(it, id + ' end ' + end.rel);
+          for (let t = at - 6; t <= at + 6; t += 0.5) { const tr = F.map(f => M.holds(f.rel, Q.val(W.wt(f.L, t)), Q.val(W.wt(f.R, t)))); if (tr.some(b => b !== tr[0])) { fail(it, id + ' not equivalent at ' + t); break; } }
+          const t = W.testAt(id, it); if (!M.holds(F[0].rel, Q.val(W.wt(F[0].L, t)), Q.val(W.wt(F[0].R, t)))) fail(it, id + ' test point');
+          if (F.some(f => f.flip) !== F.slice(1).some(f => f.op && /\((−|-)/.test(f.op) && /[÷·]/.test(f.op))) fail(it, id + ' flip mark');
+        }
+      } catch (e) { fail(it, id + ' L' + lv + ' threw ' + e.message); }
+    }
+    ok(bad === 0, 'worked answers: every balance level or equivalent, ends at the answer (' + n + ' items)' + (err ? ' ' + err : ''));
+  }
 };
 </script>
