@@ -291,8 +291,8 @@ table.rep th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.
       <div class="diary" id="diary" aria-live="polite"></div>
     </section>
 
-    <section class="panel factory" aria-label="Photosynthesis right now">
-      <h2>Making sugar right now</h2>
+    <section class="panel factory" aria-label="Photosynthesis on a sunny day">
+      <h2>Sugar made on a sunny day</h2>
       <div class="gauges" id="gauges">
         <div class="gauge light" id="inLight"><span id="giLight"></span><div class="gt"><span id="bLight"></span></div>Light<span class="tag">limiting</span></div>
         <div class="gauge water" id="inWater"><span id="giWater"></span><div class="gt"><span id="bWater"></span></div>Water<span class="tag">limiting</span></div>
@@ -439,9 +439,10 @@ function upkeep() {
   return u;
 }
 
-function compute() {
-  var P = S.parts, T = S.traits, w = WX[weatherAt(S.day)];
-  var sun = w.light * dayLight(S.day);
+// o, if given, asks about a made-up moment: o.wx is the weather and o.f the time of day (0 to 1)
+function compute(o) {
+  var P = S.parts, T = S.traits, w = WX[o ? o.wx : weatherAt(S.day)];
+  var sun = w.light * dayLight(o ? o.f : S.day);
   var reach = 0.7 + 0.1 * (P.stem - 1);
   var chlF = 0.6 + 0.1 * (P.chl - 1);
   var lightL = sun * reach * chlF;
@@ -1015,10 +1016,10 @@ function alertModal(id, c) {
 var tour = null;
 var KIND_NAME = { light: 'light', water: 'water', co2: 'carbon dioxide', night: 'light, because it is night' };
 function tourSteps() {
-  var c = compute(), k = c.helps, can = !!k && S.parts[k] < PARTS[k].max && S.store >= costOf(k);
+  var c = sunnyDay().c, k = c.helps, can = !!k && S.parts[k] < PARTS[k].max && S.store >= costOf(k);
   return [
     { sel: '#scene', t: 'This is your strawberry plant. Its leaves make sugar from light, water, and carbon dioxide.' },
-    { sel: '#gauges', t: 'The lowest gauge is the limiting one. It holds the plant back. Right now it is ' + KIND_NAME[c.kind] + '.' },
+    { sel: '#gauges', t: 'These gauges show a sunny day. The lowest gauge is the limiting one. It holds the plant back. Now it is ' + KIND_NAME[c.kind] + '.' },
     can ? { sel: '[data-k="' + k + '"]', t: PARTS[k].name + ' would help. Press the green button to grow more.', wait: true }
         : { sel: '#shopGrow', t: 'Spend sugar here to grow parts. Grow the part that lifts the limiting gauge.' },
     { sel: '#mSugar', t: 'Every part uses a little sugar each day. Do not let the store run out.' },
@@ -1343,9 +1344,25 @@ function renderScene(c) {
 }
 
 /* ── Photosynthesis panel and status bar ── */
+// The panel shows a sunny day with today's plant and soil, not the moment.
+// It changes once a day, and when the plant grows a part.
+var sunny = null;
+function sunnyDay() {
+  var day = Math.floor(S.day), key = [day, S.gen, S.year, S.diff, JSON.stringify(S.parts), JSON.stringify(S.traits)].join('|'), g = 0, i, prev;
+  if (sunny && sunny.key === key) return sunny;
+  for (i = 0; i < 30; i++) g += compute({ wx: 'sun', f: (i + 0.5) / 30 }).glucose / 30;
+  prev = sunny && sunny.gen === S.gen && sunny.year === S.year ? (sunny.day === day ? sunny.yday : sunny.day === day - 1 ? sunny.g : null) : null;
+  sunny = { key: key, day: day, gen: S.gen, year: S.year, g: g, yday: prev, use: upkeep(), c: compute({ wx: 'sun', f: 0.35 }) };
+  return sunny;
+}
+function sinceYesterday(sd) {
+  if (sd.yday === null) return '';
+  var d = R1(sd.g - sd.yday);
+  return d === 0 ? ' Same as yesterday.' : d > 0 ? ' Up ' + d + ' g from yesterday.' : ' Down ' + (-d) + ' g from yesterday.';
+}
 var WHY = {
   night: 'Night. No light, so no photosynthesis. The plant lives on stored sugar.',
-  lowsun: 'Light is limiting. There is not much light right now.',
+  lowsun: 'Light is limiting. The leaves catch all the light there is.',
   shade: 'Light is limiting. The grass is shading the leaves.',
   chl: 'Light is limiting. The leaves are not catching all the light that reaches them.',
   xylem: 'Water is limiting. The xylem cannot carry all the water the roots take in.',
@@ -1425,6 +1442,8 @@ function renderHUD(c) {
     if (fk) { setIcon('fcI' + i, fk, 26); setText('fcN' + i, WX[fk].name); setText('fcD' + i, 'Day ' + (fd + 1)); }
   }
 
+  var sd = sunnyDay(), lc = c;
+  c = sd.c;
   var W = c.water, need = Math.max(W.need, 0.1), got = Math.min(W.uptake, W.cap);
   setH('bLight', c.lightL); setH('bWater', c.waterL); setH('bCo2', c.co2L);
   setCls('inLight', 'lim', c.kind === 'light'); setCls('inWater', 'lim', c.kind === 'water'); setCls('inCo2', 'lim', c.kind === 'co2');
@@ -1433,10 +1452,10 @@ function renderHUD(c) {
   setText('vXylem', R(W.cap) + ' mL a day');
   setText('vNeed', R(W.need) + ' mL a day');
   setCls('vUptake', 'low', got < need && W.uptake <= W.cap); setCls('vXylem', 'low', got < need && W.cap < W.uptake);
-  setText('vMake', 'Glucose: ' + R1(c.glucose) + ' g a day');
-  setText('vUse', 'The plant uses ' + R1(use) + ' g a day.');
-  setText('why', WHY[c.lim] + (c.sick && c.kind !== 'night' ? ' Leaf spot is damaging the leaves.' : '') +
-                 (S.flags.full ? ' Storage is full, so sugar is being wasted.' : ''));
+  setText('vMake', 'Glucose: ' + R1(sd.g) + ' g a day');
+  setText('vUse', 'The plant uses ' + R1(sd.use) + ' g a day.' + sinceYesterday(sd));
+  setText('why', WHY[c.lim] + (c.sick ? ' Leaf spot is damaging the leaves.' : ''));
+  c = lc;
   setW('bStore', S.store / cap * 100); setText('vStore', Math.floor(S.store) + ' / ' + cap + ' g');
   setW('bHealth', S.health); setText('vHealth', R(S.health) + '%');
   setCls('mHealth', 'low', S.health < 45);
@@ -1547,7 +1566,7 @@ function handleEvents() {
 function render() {
   if (!S) return;
   var c = compute();
-  renderScene(c); renderHUD(c); renderShop(c);
+  renderScene(c); renderHUD(c); renderShop(sunnyDay().c);
 }
 function frame(now) {
   requestAnimationFrame(frame);
