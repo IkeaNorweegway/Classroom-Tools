@@ -12,6 +12,11 @@ export const ela5Folder = 'grade-5-ela';
 /** Anchor notes are versioned apart from the rest of a unit (pills layout). */
 const notesVersion: Record<string, string> = {
   'tall-tales': 'v2',
+  'information-report': 'v3',
+  'opinion': 'v2',
+  'science-fiction': 'v2',
+  'lyric-poetry': 'v2',
+  'scripted-drama': 'v2',
 };
 
 function ela5Unit(slug: string, label: string, sheets: [string, string][], v = 'v1', readerExtras: { label: string; doc: string }[] = []): CourseUnit {
