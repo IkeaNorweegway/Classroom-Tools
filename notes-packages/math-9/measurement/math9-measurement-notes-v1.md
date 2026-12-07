@@ -46,11 +46,11 @@ _______________________________________________
 
 | Shape | Formula | Variables |
 |---|---|---|
-| Rectangle | A = l × w | l = length, w = width |
-| Triangle | A = (b × h) / 2 | b = base, h = _______________ height |
-| Parallelogram | A = b × h | h = perpendicular height |
-| Circle | A = π × r² | r = radius |
-| Trapezoid | A = (a + b)/2 × h | a, b = parallel sides |
+| Rectangle | A = l · w | l = length, w = width |
+| Triangle | A = (b · h) / 2 | b = base, h = _______________ height |
+| Parallelogram | A = b · h | h = perpendicular height |
+| Circle | A = π · r² | r = radius |
+| Trapezoid | A = (a + b)/2 · h | a, b = parallel sides |
 
 **π = ___ (to 2 decimal places)**
 
@@ -58,15 +58,15 @@ _______________________________________________
 
 **Worked Example — Composite 2D shape:**
 
-A shape made of a rectangle (4 cm × 6 cm) with a semicircle on top (diameter 4 cm).
+A shape made of a rectangle (4 cm · 6 cm) with a semicircle on top (diameter 4 cm).
 
-> Rectangle area: ___ × ___ = ___cm²
+> Rectangle area: ___ · ___ = ___cm²
 >
-> Semicircle area: (1/2) × π × r² = (1/2) × π × ___² = ___ cm²
+> Semicircle area: (1/2) · π · r² = (1/2) · π · ___² = ___ cm²
 >
 > Total area: ___ + ___ ≈ ___ cm²
 
-**Explain:** Why do we use (1/2) × πr² for the semicircle rather than the full formula?
+**Explain:** Why do we use (1/2) · πr² for the semicircle rather than the full formula?
 
 _______________________________________________
 
@@ -130,9 +130,9 @@ The height in area formulas is always the _______________ distance from the base
 
 **Right Prism — general formula:**
 
-SA = 2 × (area of base) + _______________ × (perimeter of base)
+SA = 2 · (area of base) + _______________ · (perimeter of base)
 
-The lateral surface area = _______________ of the base × height of prism
+The lateral surface area = _______________ of the base · height of prism
 
 *(Think: unroll the sides into a rectangle with width = height and length = perimeter of base)*
 
@@ -144,9 +144,9 @@ Dimensions: l = 5 cm, w = 3 cm, h = 4 cm
 
 > Net: three pairs of faces
 >
-> Two l × w faces: 2 × (5 × 3) = ___ cm²
-> Two l × h faces: 2 × (5 × 4) = ___ cm²
-> Two w × h faces: 2 × (3 × 4) = ___ cm²
+> Two l · w faces: 2 · (5 · 3) = ___ cm²
+> Two l · h faces: 2 · (5 · 4) = ___ cm²
+> Two w · h faces: 2 · (3 · 4) = ___ cm²
 >
 > SA = ___ + ___ + ___ = ___ cm²
 
@@ -160,11 +160,11 @@ _______________________________________________
 
 Equilateral triangle base (side 6 cm, height 5.2 cm), prism height = 10 cm.
 
-> Area of one triangular base = (6 × 5.2)/2 = ___ cm²
-> Two bases: 2 × ___ = ___ cm²
+> Area of one triangular base = (6 · 5.2)/2 = ___ cm²
+> Two bases: 2 · ___ = ___ cm²
 >
 > Perimeter of base = 6 + 6 + 6 = ___ cm
-> Lateral area = perimeter × height = ___ × 10 = ___ cm²
+> Lateral area = perimeter · height = ___ · 10 = ___ cm²
 >
 > SA = ___ + ___ = ___ cm²
 
@@ -179,7 +179,7 @@ A cylinder has: two _______________ (circles) + one _______________ (rectangle w
 SA = 2πr² + 2πrh
 
 > 2πr² = area of the ___ circular faces
-> 2πrh = lateral area (circumference × height)
+> 2πrh = lateral area (circumference · height)
 
 ---
 
@@ -208,7 +208,7 @@ _______________________________________________
 >
 > Why it fails: Surface area measures the total *outer area* in cm² (or m²). Volume measures the *space inside* in cm³ (or m³). A flat sheet of metal can have a huge surface area but almost zero volume. A thick cube can have the same surface area as a flat box but much more volume. They measure fundamentally different things.
 >
-> Verify: A cube with side 2 cm. SA = 6 × 4 = ___cm². Volume = 2³ = ___cm³. Different units, different values.
+> Verify: A cube with side 2 cm. SA = 6 · 4 = ___cm². Volume = 2³ = ___cm³. Different units, different values.
 
 ---
 
@@ -243,7 +243,7 @@ _______________________________________________
 
 ## Section 3 — Volume of Right Prisms and Cylinders
 
-**Learning target:** I can calculate the volume of right prisms and cylinders using the base area × height formula.
+**Learning target:** I can calculate the volume of right prisms and cylinders using the base area · height formula.
 
 ### Vocabulary
 
@@ -257,7 +257,7 @@ _______________________________________________
 
 **Volume of any right prism or cylinder:**
 
-V = B × h
+V = B · h
 
 where B = area of the _______________ and h = _______________ of the solid
 
@@ -267,9 +267,9 @@ where B = area of the _______________ and h = _______________ of the solid
 
 l = 6 m, w = 4 m, h = 3 m
 
-> B = l × w = 6 × 4 = ___ m²
+> B = l · w = 6 · 4 = ___ m²
 >
-> V = B × h = ___ × 3 = ___ m³
+> V = B · h = ___ · 3 = ___ m³
 
 ---
 
@@ -279,7 +279,7 @@ r = 5 cm, h = 12 cm
 
 > B = πr² = π(5)² = ___ π cm²
 >
-> V = B × h = ___ π × 12 = ___ π ≈ ___ cm³
+> V = B · h = ___ π · 12 = ___ π ≈ ___ cm³
 
 **Explain:** Both a cylinder and a rectangular prism use V = Bh. What makes a cylinder different is the shape of B. What is B for each?
 
@@ -292,9 +292,9 @@ Cylinder: B = _______________
 
 Base is a right triangle with legs 6 cm and 8 cm. Prism height = 10 cm.
 
-> B = (base × height)/2 = (6 × 8)/2 = ___ cm²
+> B = (base · height)/2 = (6 · 8)/2 = ___ cm²
 >
-> V = ___ × 10 = ___ cm³
+> V = ___ · 10 = ___ cm³
 
 ---
 
@@ -308,7 +308,7 @@ Base is a right triangle with legs 6 cm and 8 cm. Prism height = 10 cm.
 **Alberta context — Oil tank:**
 A cylindrical oil storage tank near Fort McMurray has radius 8 m and height 15 m.
 
-Volume of oil it can hold: V = π × ___ × ___ = ___ π ≈ ___ m³
+Volume of oil it can hold: V = π · ___ · ___ = ___ π ≈ ___ m³
 
 *Note: 1 m³ = 1000 L, so the tank holds approximately ___ L.*
 
@@ -349,17 +349,17 @@ Volume of oil it can hold: V = π × ___ × ___ = ___ π ≈ ___ m³
 SA = area of _______________ + area of _______________ triangular faces
 
 For a square-based pyramid (base side s, slant height l):
-SA = s² + 4 × (1/2 × s × l) = s² + 2sl
+SA = s² + 4 · (1/2 · s · l) = s² + 2sl
 
 **Pyramid — Volume:**
 
-V = (1/3) × B × h
+V = (1/3) · B · h
 
 where B = base area, h = perpendicular height (NOT slant height)
 
 ---
 
-> **Key insight: Volume of pyramid = ⅓ × volume of matching prism**
+> **Key insight: Volume of pyramid = ⅓ · volume of matching prism**
 >
 > A square pyramid with the same base and height as a square prism fits exactly ___ times inside the prism. This is not a coincidence — it is a geometric fact.
 >
@@ -371,7 +371,7 @@ where B = base area, h = perpendicular height (NOT slant height)
 
 Base 6 cm × 6 cm, perpendicular height 4 cm, slant height 5 cm.
 
-> Base area = 6 × 6 = ___ cm²
+> Base area = 6 · 6 = ___ cm²
 >
 > SA = ___ + 2(6)(5) = ___ + ___ = ___ cm²
 >
@@ -498,7 +498,7 @@ r = 6 cm.
 
 **Worked Example:**
 
-A cylinder (r = 4 cm, h = 10 cm) sits on top of a rectangular prism (20 cm × 20 cm × 5 cm).
+A cylinder (r = 4 cm, h = 10 cm) sits on top of a rectangular prism (20 cm · 20 cm · 5 cm).
 
 [SVG: Composite object showing a cylinder sitting on top of a rectangular prism, both labelled]
 
@@ -515,7 +515,7 @@ A cylinder (r = 4 cm, h = 10 cm) sits on top of a rectangular prism (20 cm × 20
 >
 > SA = SA of prism − circle on top + SA of cylinder − circle on bottom
 >
-> SA of prism = 2(20×20) + 4(20×5) = ___ + ___ = ___ cm²
+> SA of prism = 2(20·20) + 4(20·5) = ___ + ___ = ___ cm²
 >   Subtract top circle: ___ cm² − ___ π ≈ ___ cm²
 >
 > SA of cylinder = 2π(4)² + 2π(4)(10) = ___ π + ___ π = ___ π cm²
@@ -541,7 +541,7 @@ How much should be subtracted? _______________________________________________
 ---
 
 **Alberta context — Grain elevator:**
-An Alberta grain elevator is modelled as a rectangular prism (base 8 m × 8 m × 20 m) with a square pyramid on top (base 8 m × 8 m, slant height 5 m).
+An Alberta grain elevator is modelled as a rectangular prism (base 8 m · 8 m · 20 m) with a square pyramid on top (base 8 m × 8 m, slant height 5 m).
 
 Volume:
 > V of prism = ___ m³

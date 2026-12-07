@@ -14,7 +14,7 @@ Grade 9 Mathematics · Alberta Curriculum
 
 _______________________________________________
 
-**2.** [LO 1] Write 3 × 3 × 3 × 3 as a power. *(1 mark)*
+**2.** [LO 1] Write 3 · 3 · 3 · 3 as a power. *(1 mark)*
 
 _______________________________________________
 

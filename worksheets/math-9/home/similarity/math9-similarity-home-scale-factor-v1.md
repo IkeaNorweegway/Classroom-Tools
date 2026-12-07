@@ -18,7 +18,7 @@ sections: s2
 **A 4 cm by 6 cm rectangle is enlarged so the 6 cm side becomes 15 cm. How long is the other side?**
 
 1. Scale factor: 15 ÷ 6 = 2.5
-2. Multiply the other side: 4 × 2.5 = 10 cm
+2. Multiply the other side: 4 · 2.5 = 10 cm
 3. Check: the copy is bigger, and 10 is bigger than 4. ✓
 :::
 

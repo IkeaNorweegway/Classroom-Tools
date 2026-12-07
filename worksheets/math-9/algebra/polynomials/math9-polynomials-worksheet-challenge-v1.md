@@ -60,11 +60,11 @@ _______________________________________________
 
 Show algebraically that (x + a)(x − a) = x² − a² for any value of a. Then use this pattern to mentally evaluate:
 
-(a) 101 × 99 = (100 + 1)(100 − 1) = ___
+(a) 101 · 99 = (100 + 1)(100 − 1) = ___
 
-(b) 52 × 48 = ___
+(b) 52 · 48 = ___
 
-(c) 97 × 97 — can the (x+a)(x−a) pattern help here? Why or why not?
+(c) 97 · 97 — can the (x+a)(x−a) pattern help here? Why or why not?
 
 _______________________________________________
 

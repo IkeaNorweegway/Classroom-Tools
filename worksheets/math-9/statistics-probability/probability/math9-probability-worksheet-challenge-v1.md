@@ -15,13 +15,13 @@ Correct reasoning: _______________________________________________
 
 (b) A bag has 5 red and 5 blue marbles. Two are drawn WITHOUT replacement. A student calculates:
 
-> P(both red) = (5/10) × (5/10) = 25/100 = 1/4
+> P(both red) = (5/10) · (5/10) = 25/100 = 1/4
 
 Error: _______________________________________________
 
-Correct: P(both red) = (5/10) × (___/___) = ___
+Correct: P(both red) = (5/10) · (___/___) = ___
 
-(c) A student says P(A or B) = P(A) × P(B) because "or means more things happened."
+(c) A student says P(A or B) = P(A) · P(B) because "or means more things happened."
 
 Error: _______________________________________________
 
@@ -33,7 +33,7 @@ A class has 15 students: 8 boys and 7 girls. Three students are chosen at random
 
 (a) P(all three are girls):
 
-P(G₁) × P(G₂|G₁) × P(G₃|G₁G₂) = (___/15) × (___/14) × (___/13) = ___
+P(G₁) · P(G₂|G₁) · P(G₃|G₁G₂) = (___/15) · (___/14) · (___/13) = ___
 
 (b) P(first two are boys, third is a girl):
 
@@ -99,17 +99,17 @@ A school locker combination has 3 digits, each from 0 to 9 (repetition allowed).
 
 (d) P(combination is greater than 500) — hint: first digit must be 5–9.
 
-___ × ___ × ___ / ___ = ___
+___ · ___ · ___ / ___ = ___
 
 **6.** Alberta context — card draw at a First Nations cultural event.
 
 At a community game, cards are placed in a circle: 12 cards representing 4 seasons (3 cards per season). Two are drawn without replacement.
 
-(a) P(both are summer) = (3/12) × (2/11) = ___
+(a) P(both are summer) = (3/12) · (2/11) = ___
 
 (b) P(both are the same season) = P(both summer) + P(both fall) + P(both winter) + P(both spring)
 
-= 4 × ___ = ___
+= 4 · ___ = ___
 
 (c) P(the two cards represent different seasons) = 1 − P(same season) = ___
 
@@ -121,13 +121,13 @@ A bag has 3 defective and 7 working light bulbs (10 total). Three are chosen wit
 
 (a) P(no defective bulbs are chosen):
 
-P(working, working, working) = (7/10) × (6/9) × (5/8) = ___
+P(working, working, working) = (7/10) · (6/9) · (5/8) = ___
 
 (b) P(at least one defective) = 1 − ___ = ___
 
 (c) Verify by finding P(exactly one defective) + P(exactly two defective) + P(exactly three defective). These should sum to the same value.
 
-P(exactly three defective) = (3/10) × (2/9) × (1/8) = ___
+P(exactly three defective) = (3/10) · (2/9) · (1/8) = ___
 
 (You don't need to compute all cases — just verify the direction is right.)
 

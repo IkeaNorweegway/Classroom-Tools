@@ -339,26 +339,26 @@ To multiply a monomial by a polynomial: multiply the monomial by _______________
 
 > Example: 3x(2x² − 4x + 1)
 >
-> = 3x × 2x² + 3x × (−4x) + 3x × 1
+> = 3x · 2x² + 3x · (−4x) + 3x · 1
 >
 > = _______________ + _______________ + _______________
 
 **Exponent rule — multiplying powers with the same base:**
 
-x^m × x^n = x^(___)
+x^m · x^n = x^(___)
 
-> x × x = x^___ (not 2x)
-> x² × x³ = x^___
+> x · x = x^___ (not 2x)
+> x² · x³ = x^___
 
 ---
 
-> **MISCONCEPTION: x × x = 2x**
+> **MISCONCEPTION: x · x = 2x**
 >
 > Wrong idea: When multiplying x by x, students often write 2x (adding the coefficient) instead of x² (multiplying the exponents).
 >
-> Why it fails: x × x means "x groups of x" — the result is x², the area of a square with side x. Adding the exponents is multiplication. Doubling the coefficient is addition (x + x = 2x, a completely different operation).
+> Why it fails: x · x means "x groups of x" — the result is x², the area of a square with side x. Adding the exponents is multiplication. Doubling the coefficient is addition (x + x = 2x, a completely different operation).
 >
-> Correct: x × x = x² &nbsp;&nbsp;|&nbsp;&nbsp; x + x = 2x
+> Correct: x · x = x² &nbsp;&nbsp;|&nbsp;&nbsp; x + x = 2x
 
 ---
 
@@ -366,19 +366,19 @@ x^m × x^n = x^(___)
 
 4x(3x² − 2x + 5)
 
-= 4x × ___ + 4x × ___ + 4x × ___
+= 4x · ___ + 4x · ___ + 4x · ___
 
 = ___ + ___ + ___
 
 **Alberta context — Building area:**
 A rectangular room has width 2x metres and length (x² + 3x − 1) metres. Write a simplified polynomial for the area.
 
-Area = 2x × (_______________)
+Area = 2x · (_______________)
      = ___________________________
 
 ### Retrieval Check — Section 5 *(Close your notes)*
 
-1. What is x² × x³?
+1. What is x² · x³?
 
 2. Expand: 2x(x + 5)
 
@@ -412,8 +412,8 @@ To multiply two binomials, every term in the first bracket must multiply every t
 
 | | x | +4 |
 |---|---|---|
-| **x** | x × x = ___ | x × 4 = ___ |
-| **+3** | 3 × x = ___ | 3 × 4 = ___ |
+| **x** | x · x = ___ | x · 4 = ___ |
+| **+3** | 3 · x = ___ | 3 · 4 = ___ |
 
 Sum of partial products: ___ + ___ + ___ + ___
 
@@ -464,7 +464,7 @@ An Edmonton hockey rink section has length (x + 8) m and width (x + 5) m. Area =
 
 ---
 
-> **Connection prompt:** You have now used the distributive property in three different situations (subtracting polynomials, monomial × polynomial, binomial × binomial). What is the one rule that applies in all three cases?
+> **Connection prompt:** You have now used the distributive property in three different situations (subtracting polynomials, monomial · polynomial, binomial · binomial). What is the one rule that applies in all three cases?
 >
 > _______________________________________________
 > _______________________________________________

@@ -33,7 +33,7 @@ Start with **Meets**. Proficient and Excellent build on it.
 
 After each answer, add **one line** that shows it makes sense:
 
-- **Estimate first,** then compare: "2⅞ is about 3, so 5 × 2⅞ should be about 15."
+- **Estimate first,** then compare: "2⅞ is about 3, so 5 · 2⅞ should be about 15."
 - **Multiply back** to check a division.
 - **Use a number line** for adding and subtracting negatives.
 - **Say why the sign makes sense:** "negative, because the account balance went down."

@@ -1,14 +1,14 @@
 ---
 title: Square Roots
-plainSummary: "A square root undoes squaring: 7 × 7 = 49, so the square root of 49 is 7. This year your child extends square roots to fractions and decimals (√0.36 = 0.6), estimates roots that don't come out evenly (√30 is a little under 5.5), and uses the Pythagorean theorem to find missing sides of right triangles. Right triangles hide in lots of real problems, like ladders, ramps and TV screens."
+plainSummary: "A square root undoes squaring: 7 · 7 = 49, so the square root of 49 is 7. This year your child extends square roots to fractions and decimals (√0.36 = 0.6), estimates roots that don't come out evenly (√30 is a little under 5.5), and uses the Pythagorean theorem to find missing sides of right triangles. Right triangles hide in lots of real problems, like ladders, ramps and TV screens."
 comesFrom:
   - grade: "Grade 7"
     idea: "Area of squares, rectangles and triangles."
   - grade: "Grade 8"
     idea: "Perfect squares, square roots of whole numbers, and the Pythagorean theorem."
 assumed:
-  - "The perfect squares from 1 × 1 up to 12 × 12 (1, 4, 9, … 144)"
-  - "What an exponent means: 5² = 5 × 5 = 25"
+  - "The perfect squares from 1 · 1 up to 12 · 12 (1, 4, 9, … 144)"
+  - "What an exponent means: 5² = 5 · 5 = 25"
   - "Finding the area of a square from its side length"
   - "Spotting the hypotenuse: the longest side, across from the right angle"
   - "The Pythagorean theorem: a² + b² = c²"
@@ -38,7 +38,7 @@ tips:
 1. **Find the perfect squares on either side.** 25 = 5² and 36 = 6², so √30 is between 5 and 6.
    *Say:* "Which two perfect squares is 30 between?"
 2. **Decide which it's closer to.** 30 is 5 away from 25 and 6 away from 36, so the answer is a little under halfway: about 5.5.
-3. **Check by squaring.** 5.5 × 5.5 = 30.25, which is very close. A calculator gives √30 ≈ 5.48.
+3. **Check by squaring.** 5.5 · 5.5 = 30.25, which is very close. A calculator gives √30 ≈ 5.48.
 
 ### Example 2: A ladder against a wall
 
@@ -57,6 +57,6 @@ tips:
 
 1. **Fractions:** take the root of the top and the bottom. √49 = 7 and √64 = 8, so √(49/64) = 7/8.
 2. **Decimals:** 0.36 = 36/100, so √0.36 = 6/10 = 0.6.
-3. **Check:** 7/8 × 7/8 = 49/64 ✓ and 0.6 × 0.6 = 0.36 ✓
+3. **Check:** 7/8 · 7/8 = 49/64 ✓ and 0.6 · 0.6 = 0.36 ✓
 
 **Common slip:** saying √0.36 = 0.06. Checking by squaring catches it.

@@ -92,11 +92,11 @@ Flags appear in callout blocks:
 
 | Shape | Formula | Key variable |
 |---|---|---|
-| Rectangle | A = l × w | — |
-| Triangle | A = (b × h) / 2 | h = **perpendicular** height |
-| Parallelogram | A = b × h | h = perpendicular height |
-| Circle | A = π × r² | r = radius |
-| Trapezoid | A = (a + b)/2 × h | a, b = parallel sides |
+| Rectangle | A = l · w | — |
+| Triangle | A = (b · h) / 2 | h = **perpendicular** height |
+| Parallelogram | A = b · h | h = perpendicular height |
+| Circle | A = π · r² | r = radius |
+| Trapezoid | A = (a + b)/2 · h | a, b = parallel sides |
 
 **SAY:**
 - "These formulas are the building blocks for everything in this unit. Know them cold."
@@ -122,24 +122,24 @@ Flags appear in callout blocks:
 ---
 
 **Beat 4 — Worked example: composite 2D shape**
-**SHOW:** Board: Draw a rectangle (4 cm × 6 cm) with a semicircle sitting on top (diameter 4 cm). Label dimensions.
+**SHOW:** Board: Draw a rectangle (4 cm · 6 cm) with a semicircle sitting on top (diameter 4 cm). Label dimensions.
 **SAY:**
 - "Composite 2D shape — made of a rectangle and a semicircle."
 - "Strategy: identify the parts, calculate each area, add them."
-- "Rectangle: **[4]** × **[6]** = **[24]** cm²."
+- "Rectangle: **[4]** · **[6]** = **[24]** cm²."
 - "Semicircle: the diameter is 4 cm, so the radius is **[2]** cm."
-- "A semicircle is half a full circle. So the formula is (1/2) × π × r²."
-- "(1/2) × π × **[2]**² = (1/2) × π × **[4]** ≈ **[6.28]** cm²."
+- "A semicircle is half a full circle. So the formula is (1/2) · π · r²."
+- "(1/2) · π · **[2]**² = (1/2) · π · **[4]** ≈ **[6.28]** cm²."
 - "Total: **[24]** + **[6.28]** ≈ **[30.28]** cm²."
 **CUE:** ★ Write: Fill in all blanks in the Worked Example.
 
 ---
 
 **Beat 5 — Self-explanation: why (1/2)?**
-**SHOW:** Board: Full circle formula A = πr². Below it: semicircle = (1/2) × πr².
+**SHOW:** Board: Full circle formula A = πr². Below it: semicircle = (1/2) · πr².
 **SAY:**
 - "Before we move on — explain this step in your own words."
-- "Why do we use (1/2) × πr² for the semicircle rather than the full formula?"
+- "Why do we use (1/2) · πr² for the semicircle rather than the full formula?"
 - "Don't copy the question — write what you actually think the reason is."
 **CUE:** ★ Write: "Answer the 'explain' question in your notes now — one or two sentences, in your own words."
 
@@ -184,10 +184,10 @@ Flags appear in callout blocks:
 
 **Answer guide:**
 1. A = πr² = π(6)² = 36π ≈ 113.10 cm². Both forms required — exact (36π) and evaluated (113.10).
-2. A = (14 × 9)/2 = 63 m².
+2. A = (14 · 9)/2 = 63 m².
 3. The slant height is the side of the triangle, not the vertical drop from apex to base. Area measures the space enclosed, which requires the perpendicular distance between the base and the apex. Using slant height gives a larger (incorrect) value.
-4. Diameter = 10 cm, so r = 5 cm. Semicircle = (1/2) × π × 5² = (1/2) × 25π ≈ 39.27 cm².
-5. *(Stretch)* Square area = 8² = 64 cm². Quarter-circle area = (1/4) × π × 8² = 16π ≈ 50.27 cm². Remaining area = 64 − 50.27 ≈ 13.73 cm².
+4. Diameter = 10 cm, so r = 5 cm. Semicircle = (1/2) · π · 5² = (1/2) · 25π ≈ 39.27 cm².
+5. *(Stretch)* Square area = 8² = 64 cm². Quarter-circle area = (1/4) · π · 8² = 16π ≈ 50.27 cm². Remaining area = 64 − 50.27 ≈ 13.73 cm².
 
 *Q3 and Q5 are the stretch items. Students who finish early: prompt them to draw a diagram for Q5 before calculating. Drawing the shape first almost always leads to the correct operation.*
 
@@ -237,14 +237,14 @@ Flags appear in callout blocks:
 ---
 
 **Beat 4 — Right prism general formula**
-**SHOW:** Board: Write: *SA = 2 × (area of base) + (perimeter of base) × height of prism*. Label each part.
+**SHOW:** Board: Write: *SA = 2 · (area of base) + (perimeter of base) · height of prism*. Label each part.
 **SAY:**
 - "The general formula for any right prism has two parts."
 - "Two bases — top and bottom. These are always the same shape."
 - "The lateral surface — all the rectangular faces around the side. When you unroll them, they form a rectangle."
 - "That rectangle has: width = the height of the prism, length = the perimeter of the base."
-- "So lateral area = **[perimeter of base]** × **[height of prism]**."
-**CUE:** ★ Write: "SA = 2 × (area of base) + **[perimeter of base]** × **[height of prism]**"
+- "So lateral area = **[perimeter of base]** · **[height of prism]**."
+**CUE:** ★ Write: "SA = 2 · (area of base) + **[perimeter of base]** · **[height of prism]**"
 
 ---
 
@@ -253,9 +253,9 @@ Flags appear in callout blocks:
 **SAY:**
 - "Rectangular prism: 5 by 3 by 4."
 - "Three pairs of faces — because opposite faces are always equal."
-- "Pair 1 (top and bottom): 2 × (5 × 3) = 2 × 15 = **[30]** cm²."
-- "Pair 2 (front and back): 2 × (5 × 4) = 2 × 20 = **[40]** cm²."
-- "Pair 3 (left and right): 2 × (3 × 4) = 2 × 12 = **[24]** cm²."
+- "Pair 1 (top and bottom): 2 · (5 · 3) = 2 · 15 = **[30]** cm²."
+- "Pair 2 (front and back): 2 · (5 · 4) = 2 · 20 = **[40]** cm²."
+- "Pair 3 (left and right): 2 · (3 · 4) = 2 · 12 = **[24]** cm²."
 - "SA = **[30]** + **[40]** + **[24]** = **[94]** cm²."
 **CUE:** ★ Write: "Fill in all blanks in Worked Example 1."
 
@@ -267,7 +267,7 @@ Flags appear in callout blocks:
 - "Before moving on — explain Step 1 in your own words: why does a rectangular prism have exactly three pairs of faces, and why does each pair consist of faces with equal area?"
 **CUE:** ★ Write: "Answer the 'Explain' question — why three pairs? — in your own words before moving on."
 
-*Expected: opposite faces are identical rectangles — the top and bottom have the same l × w dimensions, the front and back have the same l × h, and the left and right have the same w × h. Students who write "because there are 6 faces and 6 ÷ 2 = 3" haven't fully explained it — prompt: "Why are they equal?"*
+*Expected: opposite faces are identical rectangles — the top and bottom have the same l · w dimensions, the front and back have the same l · h, and the left and right have the same w · h. Students who write "because there are 6 faces and 6 ÷ 2 = 3" haven't fully explained it — prompt: "Why are they equal?"*
 
 ---
 
@@ -275,10 +275,10 @@ Flags appear in callout blocks:
 **SHOW:** Board: Draw a triangular prism. Label: equilateral triangle base, side = 6 cm, triangle height = 5.2 cm, prism height = 10 cm. Draw the net.
 **SAY:**
 - "Triangular prism — same strategy. Two triangular bases plus three rectangular lateral faces."
-- "Area of one triangular base: (6 × 5.2)/2 = **[15.6]** cm²."
-- "Two bases: 2 × **[15.6]** = **[31.2]** cm²."
+- "Area of one triangular base: (6 · 5.2)/2 = **[15.6]** cm²."
+- "Two bases: 2 · **[15.6]** = **[31.2]** cm²."
 - "Perimeter of base: 6 + 6 + 6 = **[18]** cm."
-- "Lateral area: **[18]** × 10 = **[180]** cm²."
+- "Lateral area: **[18]** · 10 = **[180]** cm²."
 - "SA = **[31.2]** + **[180]** = **[211.2]** cm²."
 **CUE:** ★ Write: "Fill in all blanks in Worked Example 2."
 
@@ -291,8 +291,8 @@ Flags appear in callout blocks:
 - "When you unroll the curved surface, it becomes a rectangle."
 - "The width of that rectangle is the height of the cylinder."
 - "The length of that rectangle is the circumference of the circle: **[2πr]**."
-- "So the lateral area = 2πr × h = 2πrh."
-- "Plus the two circular ends: 2 × πr² = 2πr²."
+- "So the lateral area = 2πr · h = 2πrh."
+- "Plus the two circular ends: 2 · πr² = 2πr²."
 - "SA = 2πr² + 2πrh."
 **CUE:** ★ Write: "A cylinder has two **[circular]** faces and one **[rectangular]** lateral surface when unrolled."
 
@@ -331,7 +331,7 @@ Flags appear in callout blocks:
 - "A flat sheet of metal can have a huge surface area but almost no volume."
 - "A thick cube can have the same surface area as a flat box and much more volume."
 - "They measure fundamentally different things. The units alone tell you this."
-- "Verify in your notes: cube side 2 cm. SA = 6 × 4 = **[24]** cm². Volume = 2³ = **[8]** cm³. Different numbers, different units."
+- "Verify in your notes: cube side 2 cm. SA = 6 · 4 = **[24]** cm². Volume = 2³ = **[8]** cm³. Different numbers, different units."
 **CUE:** ★ Write: "Fill in the verification blanks in the misconception box."
 
 > **FLAG — Misconception:** "Volume and surface area measure the same thing." This is listed in the course context as a key Shape & Space misconception. Students who hold this belief will conflate formulas and units throughout the entire unit. The verification calculation in the student notes — SA = 24 cm², V = 8 cm³ for a 2-cm cube — is the clearest single counterexample. Walk through it live. Do not skip this beat.
@@ -356,7 +356,7 @@ Flags appear in callout blocks:
 
 **Answer guide:**
 1. SA = 2πr² + 2πrh
-2. Square prism base: SA = 2(5²) + 4(5 × 8) = 50 + 160 = 210 cm².
+2. Square prism base: SA = 2(5²) + 4(5 · 8) = 50 + 160 = 210 cm².
 3. 150π = 2π(5)² + 2π(5)h → 150π = 50π + 10πh → 100π = 10πh → h = 10 cm.
 4. A net shows all faces laid flat in 2D, making it easy to identify every face and avoid missing any. It also shows which faces are the base and which are lateral, preventing formula confusion.
 5. *(Stretch)* SA = 2πr² + 2πr(2r) = 2πr² + 4πr² = 6πr².
@@ -366,7 +366,7 @@ Flags appear in callout blocks:
 ---
 
 ## Section 3 — Volume of Right Prisms and Cylinders
-*Learning target: I can calculate the volume of right prisms and cylinders using the base area × height formula.*
+*Learning target: I can calculate the volume of right prisms and cylinders using the base area · height formula.*
 *Timing: ~25 minutes direct instruction*
 
 *Bring to class: same box and can from Lesson 2; a measuring cup or container of known volume.*
@@ -385,25 +385,25 @@ Flags appear in callout blocks:
 ---
 
 **Beat 2 — The single formula for all prisms**
-**SHOW:** Board: Write large: *V = B × h* where B = base area, h = height of the solid.
+**SHOW:** Board: Write large: *V = B · h* where B = base area, h = height of the solid.
 **SAY:**
 - "One formula. Works for every right prism and every cylinder."
-- "V = B × h. B is the area of the base. h is the height of the solid."
+- "V = B · h. B is the area of the base. h is the height of the solid."
 - "The shape of B is different for different solids — but the formula is always V = Bh."
-- "Rectangular prism: B = l × w, so V = l × w × h."
-- "Cylinder: B = πr², so V = πr² × h."
-- "Triangular prism: B = (1/2)bh_triangle, so V = (1/2)bh_triangle × h_prism."
+- "Rectangular prism: B = l · w, so V = l · w · h."
+- "Cylinder: B = πr², so V = πr² · h."
+- "Triangular prism: B = (1/2)bh_triangle, so V = (1/2)bh_triangle · h_prism."
 - "Learn the framework. The specific formula follows from B."
-**CUE:** ★ Write: "V = B × h, where B = area of the **[base]** and h = **[height of the solid]**."
+**CUE:** ★ Write: "V = B · h, where B = area of the **[base]** and h = **[height of the solid]**."
 
 ---
 
 **Beat 3 — Worked Example 1: Rectangular prism**
 **SHOW:** Board: l = 6 m, w = 4 m, h = 3 m. Write the substitution steps.
 **SAY:**
-- "V = B × h. B = l × w for a rectangular prism."
-- "B = 6 × 4 = **[24]** m²."
-- "V = **[24]** × 3 = **[72]** m³."
+- "V = B · h. B = l · w for a rectangular prism."
+- "B = 6 · 4 = **[24]** m²."
+- "V = **[24]** · 3 = **[72]** m³."
 - "Units: m³. Cubic metres. Always cubic units for volume."
 **CUE:** ★ Write: "Fill in all blanks in Worked Example 1."
 
@@ -412,9 +412,9 @@ Flags appear in callout blocks:
 **Beat 4 — Worked Example 2: Cylinder**
 **SHOW:** Board: r = 5 cm, h = 12 cm. Write the substitution steps.
 **SAY:**
-- "V = B × h. B = πr² for a cylinder."
+- "V = B · h. B = πr² for a cylinder."
 - "B = π(5)² = **[25]**π cm²."
-- "V = **[25]**π × 12 = **[300]**π ≈ **[942.48]** cm³."
+- "V = **[25]**π · 12 = **[300]**π ≈ **[942.48]** cm³."
 - "Leave the exact answer as 300π for full marks on an exact-form question."
 **CUE:** ★ Write: "Fill in all blanks in Worked Example 2."
 
@@ -425,7 +425,7 @@ Flags appear in callout blocks:
 **SAY:**
 - "Both shapes use V = Bh. Before moving on — explain what makes them different."
 - "Both a cylinder and a rectangular prism use the same formula. What is B for each, and why are they different?"
-**CUE:** ★ Write: "Rectangular prism: B = **[l × w]**. Cylinder: B = **[πr²]**. Explain in your own words why B is different."
+**CUE:** ★ Write: "Rectangular prism: B = **[l · w]**. Cylinder: B = **[πr²]**. Explain in your own words why B is different."
 
 ---
 
@@ -433,8 +433,8 @@ Flags appear in callout blocks:
 **SHOW:** Board: Right triangle base with legs 6 cm and 8 cm. Prism height = 10 cm.
 **SAY:**
 - "Triangular prism — the base is a triangle."
-- "B = (6 × 8)/2 = **[24]** cm²."
-- "V = **[24]** × 10 = **[240]** cm³."
+- "B = (6 · 8)/2 = **[24]** cm²."
+- "V = **[24]** · 10 = **[240]** cm³."
 - "Same formula. Different B shape."
 **CUE:** ★ Write: "Fill in all blanks in the triangular prism worked example."
 
@@ -456,7 +456,7 @@ Flags appear in callout blocks:
 **SAY:**
 - "Cylindrical oil storage tank near Fort McMurray. Radius 8 m, height 15 m."
 - "How much oil can it hold?"
-- "V = π × **[8]**² × **[15]** = π × **[64]** × **[15]** = **[960]**π ≈ **[3015.93]** m³."
+- "V = π · **[8]**² · **[15]** = π · **[64]** · **[15]** = **[960]**π ≈ **[3015.93]** m³."
 - "Unit conversion: 1 m³ = 1000 L."
 - "So the tank holds approximately **[960 000]** L. That's almost a million litres."
 - "This is why engineers care about volume — not surface area — when specifying tank capacity."
@@ -472,10 +472,10 @@ Flags appear in callout blocks:
 **CUE:** ↩ Check: "Notes closed. Write the general volume formula for any prism. Then apply it to two shapes."
 
 **Answer guide:**
-1. V = B × h, where B is the area of the base.
+1. V = B · h, where B is the area of the base.
 2. V = πr²h = π(3)²(10) = 90π ≈ 282.74 m³.
-3. Trapezoidal base area: B = (6 + 10)/2 × 4 = 32 cm². V = 32 × 8 = 256 cm³.
-4. V = B × h → 500 = 25 × h → h = 20 cm.
+3. Trapezoidal base area: B = (6 + 10)/2 · 4 = 32 cm². V = 32 · 8 = 256 cm³.
+4. V = B · h → 500 = 25 · h → h = 20 cm.
 5. *(Stretch)* Cylinder A: V = π(4)²(6) = 96π; SA = 2π(16) + 2π(4)(6) = 32π + 48π = 80π. Cylinder B: V = π(6)²(4) = 144π; SA = 2π(36) + 2π(6)(4) = 72π + 48π = 120π. Cylinder B has greater volume AND greater surface area. Key insight: increasing the radius has a squared effect on volume; increasing height has only a linear effect.
 
 ---
@@ -507,21 +507,21 @@ Flags appear in callout blocks:
 **SAY:**
 - "Surface area of a pyramid = base area + all the triangular faces."
 - "For a square-based pyramid: base is a square, four triangular faces."
-- "SA = base area + 4 × (area of one triangle)."
-- "Area of one triangle: (1/2) × base × slant height = (1/2) × s × l."
-- "SA = s² + 4 × (1/2)sl = s² + 2sl."
+- "SA = base area + 4 · (area of one triangle)."
+- "Area of one triangle: (1/2) · base · slant height = (1/2) · s · l."
+- "SA = s² + 4 · (1/2)sl = s² + 2sl."
 - "Notice: slant height l, not perpendicular height h. The slant height is the height of each triangular face."
 **CUE:** ★ Write: "SA = area of **[base]** + area of **[triangular]** faces. For square pyramid: SA = s² + 2sl."
 
 ---
 
 **Beat 3 — Pyramid: volume**
-**SHOW:** Board: Write: *V = (1/3) × B × h*. Label: B = base area, h = perpendicular height.
+**SHOW:** Board: Write: *V = (1/3) · B · h*. Label: B = base area, h = perpendicular height.
 **SAY:**
 - "Volume of any pyramid: one-third times base area times perpendicular height."
 - "The one-third factor is not an estimate — it is exact."
 - "Why one-third? Let's test it."
-**CUE:** ★ Write: "V = (1/3) × B × h, where h = **[perpendicular height]**, NOT slant height."
+**CUE:** ★ Write: "V = (1/3) · B · h, where h = **[perpendicular height]**, NOT slant height."
 
 ---
 
@@ -546,7 +546,7 @@ Flags appear in callout blocks:
 **Beat 5 — Worked Example 1: Square-based pyramid**
 **SHOW:** Board: Base 6 cm × 6 cm, perpendicular height 4 cm, slant height 5 cm. Write the substitution steps for both SA and V.
 **SAY:**
-- "Base area = 6 × 6 = **[36]** cm²."
+- "Base area = 6 · 6 = **[36]** cm²."
 - "SA = **[36]** + 2(6)(5) = **[36]** + **[60]** = **[96]** cm²."
 - "V = (1/3)(36)(4) = **[48]** cm³."
 - "SA uses slant height (5 cm). Volume uses perpendicular height (4 cm)."
@@ -563,7 +563,7 @@ Flags appear in callout blocks:
 - "The slant height (5 cm) is used for surface area but NOT for volume. Why?"
 **CUE:** ★ Write: "Answer the 'Explain' question about slant vs. perpendicular height in your notes now."
 
-*Expected: SA uses the slant height because it is the height of each triangular face — the formula (1/2 × base × height) for each triangle uses the height of that triangle, which runs along the slant. Volume uses the perpendicular height because volume measures the space inside, which is determined by the vertical distance from base to apex — not the slant distance along the outside.*
+*Expected: SA uses the slant height because it is the height of each triangular face — the formula (1/2 · base · height) for each triangle uses the height of that triangle, which runs along the slant. Volume uses the perpendicular height because volume measures the space inside, which is determined by the vertical distance from base to apex — not the slant distance along the outside.*
 
 ---
 
@@ -648,7 +648,7 @@ Flags appear in callout blocks:
 1. Slant height: l = √(5² + 12²) = √(25 + 144) = √169 = 13 cm. SA = π(5)² + π(5)(13) = 25π + 65π = 90π ≈ 282.74 cm². V = (1/3)π(5)²(12) = (1/3)π(300) = 100π ≈ 314.16 cm³.
 2. V = (4/3)π(9)³ = (4/3)π(729) = 972π ≈ 3053.63 m³. SA = 4π(9)² = 324π ≈ 1017.88 m².
 3. A pyramid has a pointed apex — as you move up from the base, each horizontal cross-section gets smaller, so the pyramid occupies progressively less space than the matching prism at every height level. Exactly one-third of the prism's volume is enclosed.
-4. SA = (10)² + 4 × (1/2)(10)(13) = 100 + 260 = 360 m².
+4. SA = (10)² + 4 · (1/2)(10)(13) = 100 + 260 = 360 m².
 5. *(Stretch)* Cylinder: r = r, h = 2r → V_cylinder = πr²(2r) = 2πr³. Sphere r: V_sphere = (4/3)πr³. Ratio: (4/3)πr³ ÷ 2πr³ = (4/3) ÷ 2 = 2/3. The sphere's volume is (2/3) of the cylinder's volume.
 
 ---
@@ -705,7 +705,7 @@ Flags appear in callout blocks:
 ---
 
 **Beat 4 — Worked Example: cylinder on rectangular prism**
-**SHOW:** Board: Draw the composite object — cylinder (r = 4 cm, h = 10 cm) sitting on top of a rectangular prism (20 cm × 20 cm × 5 cm). Label all dimensions. Circle the hidden face (the circular base of the cylinder / the circular region on the prism top) in red.
+**SHOW:** Board: Draw the composite object — cylinder (r = 4 cm, h = 10 cm) sitting on top of a rectangular prism (20 cm · 20 cm · 5 cm). Label all dimensions. Circle the hidden face (the circular base of the cylinder / the circular region on the prism top) in red.
 **SAY:**
 - "Step 0: identify the hidden face."
 - "The circular base of the cylinder sits on the prism top. That circle is hidden on both shapes."
@@ -724,7 +724,7 @@ Flags appear in callout blocks:
 3. Total SA = (adjusted prism SA) + (adjusted cylinder SA)
 **SAY:**
 - "Now surface area — this is where students lose marks."
-- "SA of full prism = 2(20×20) + 4(20×5) = **[800]** + **[400]** = **[1200]** cm²."
+- "SA of full prism = 2(20·20) + 4(20·5) = **[800]** + **[400]** = **[1200]** cm²."
 - "But the top of the prism has a circular hole where the cylinder sits. That circle is hidden."
 - "Subtract: **[1200]** − **[16]**π ≈ **[1149.73]** cm²."
 - "SA of full cylinder = 2π(4)² + 2π(4)(10) = **[32]**π + **[80]**π = **[112]**π cm²."
@@ -754,17 +754,17 @@ Flags appear in callout blocks:
 - Pause for responses.
 - "The two touching faces — one on each box — are hidden. They've been counted in both SA calculations."
 - "How much should be subtracted? Two times the area of one joining face."
-**CUE:** ★ Write: "How much to subtract: **[2 × area of the joining face]**."
+**CUE:** ★ Write: "How much to subtract: **[2 · area of the joining face]**."
 
 ---
 
 **Beat 8 — Alberta context: Grain elevator**
-**SHOW:** Board: Draw the grain elevator — rectangular prism (8 m × 8 m × 20 m) with a square pyramid on top (base 8 m × 8 m, slant height 5 m). Label all dimensions. Circle the hidden face (top of prism = base of pyramid) in red.
+**SHOW:** Board: Draw the grain elevator — rectangular prism (8 m · 8 m · 20 m) with a square pyramid on top (base 8 m × 8 m, slant height 5 m). Label all dimensions. Circle the hidden face (top of prism = base of pyramid) in red.
 **SAY:**
 - "Alberta grain elevator. Classic Prairie landmark."
 - "Composite shape: rectangular prism with a square pyramid cap."
 - "Step 0: hidden face — the top of the prism and the base of the pyramid. Both are the same 8 × 8 square."
-- "Volume of the prism: V = 8 × 8 × 20 = **[1280]** m³."
+- "Volume of the prism: V = 8 · 8 · 20 = **[1280]** m³."
 - "For the pyramid volume, we need the perpendicular height — not the slant height."
 - "h = √(l² − (s/2)²) = √(25 − 16) = √9 = **[3]** m."
 - "Volume of pyramid: V = (1/3)(64)(3) = **[64]** m³."
@@ -780,9 +780,9 @@ Flags appear in callout blocks:
 - "The prism top is hidden — don't count it."
 - "The pyramid base is hidden — don't count it."
 - "Include: 4 prism sides + 1 prism base + 4 pyramid triangular faces."
-- "Prism sides: 4 × (8 × 20) = **[640]** m²."
-- "Prism base: 8 × 8 = **[64]** m²."
-- "4 pyramid triangular faces: 4 × (1/2 × 8 × 5) = **[80]** m²."
+- "Prism sides: 4 · (8 · 20) = **[640]** m²."
+- "Prism base: 8 · 8 = **[64]** m²."
+- "4 pyramid triangular faces: 4 · (1/2 · 8 · 5) = **[80]** m²."
 - "Total SA = 640 + 64 + 80 = **[784]** m²."
 **CUE:** ★ Write: "Fill in the SA blank for the grain elevator."
 
@@ -866,8 +866,8 @@ Quick reference — all fill-in blank answers in section order.
 |---|---|
 | Triangle — h = ___ height | perpendicular |
 | π = ___ (to 2 decimal places) | 3.14 |
-| Rectangle area: ___ × ___ = ___ cm² | 4 × 6 = 24 |
-| Semicircle area: (1/2) × π × ___² = ___ cm² | 2² = 4; ≈ 6.28 |
+| Rectangle area: ___ · ___ = ___ cm² | 4 · 6 = 24 |
+| Semicircle area: (1/2) · π · ___² = ___ cm² | 2² = 4; ≈ 6.28 |
 | Total area: ___ + ___ ≈ ___ cm² | 24 + 6.28 ≈ 30.28 |
 | Perpendicular height is always the ___ distance from the base | perpendicular |
 
@@ -878,24 +878,24 @@ Quick reference — all fill-in blank answers in section order.
 | Blank | Answer |
 |---|---|
 | Surface area = total area of all ___ | outer faces |
-| SA = 2 × (area of base) + ___ × (perimeter of base) | height |
-| Lateral surface area = ___ of the base × height of prism | perimeter |
-| Two l × w faces: 2 × (5 × 3) = ___ cm² | 30 |
-| Two l × h faces: 2 × (5 × 4) = ___ cm² | 40 |
-| Two w × h faces: 2 × (3 × 4) = ___ cm² | 24 |
+| SA = 2 · (area of base) + ___ · (perimeter of base) | height |
+| Lateral surface area = ___ of the base · height of prism | perimeter |
+| Two l · w faces: 2 · (5 · 3) = ___ cm² | 30 |
+| Two l · h faces: 2 · (5 · 4) = ___ cm² | 40 |
+| Two w · h faces: 2 · (3 · 4) = ___ cm² | 24 |
 | SA = ___ + ___ + ___ = ___ cm² | 30 + 40 + 24 = 94 |
-| Triangular base area = (6 × 5.2)/2 = ___ cm² | 15.6 |
-| Two bases: 2 × ___ = ___ cm² | 15.6 / 31.2 |
+| Triangular base area = (6 · 5.2)/2 = ___ cm² | 15.6 |
+| Two bases: 2 · ___ = ___ cm² | 15.6 / 31.2 |
 | Perimeter of base = ___ cm | 18 |
-| Lateral area = ___ × 10 = ___ cm² | 18 / 180 |
+| Lateral area = ___ · 10 = ___ cm² | 18 / 180 |
 | SA = ___ + ___ = ___ cm² | 31.2 + 180 = 211.2 |
 | A cylinder has two ___ (circles) + one ___ (rectangle) | circular / lateral |
 | 2πr² = area of the ___ circular faces | two |
 | SA = 2π(___) + 2π(___) | 16 / 36 |
 | = ___π + ___π | 32 / 72 |
 | = ___π ≈ ___ cm² | 104 / 326.73 |
-| SA = ___ cm² (2 × 4 cube verify) | 24 |
-| Volume = ___ cm³ (2 × 4 cube verify) | 8 |
+| SA = ___ cm² (2 · 4 cube verify) | 24 |
+| Volume = ___ cm³ (2 · 4 cube verify) | 8 |
 
 ---
 
@@ -903,16 +903,16 @@ Quick reference — all fill-in blank answers in section order.
 
 | Blank | Answer |
 |---|---|
-| V = B × h, where B = area of the ___ and h = ___ | base / height of the solid |
-| B = l × w = 6 × 4 = ___ m² | 24 |
-| V = B × h = ___ × 3 = ___ m³ | 24 / 72 |
+| V = B · h, where B = area of the ___ and h = ___ | base / height of the solid |
+| B = l · w = 6 · 4 = ___ m² | 24 |
+| V = B · h = ___ · 3 = ___ m³ | 24 / 72 |
 | B = πr² = π(5)² = ___π cm² | 25 |
-| V = ___π × 12 = ___π ≈ ___ cm³ | 25 / 300 / 942.48 |
-| Rectangular prism: B = ___ | l × w |
+| V = ___π · 12 = ___π ≈ ___ cm³ | 25 / 300 / 942.48 |
+| Rectangular prism: B = ___ | l · w |
 | Cylinder: B = ___ | πr² |
-| B = (6 × 8)/2 = ___ cm² | 24 |
-| V = ___ × 10 = ___ cm³ | 24 / 240 |
-| V = π × ___ × ___ = ___π ≈ ___ m³ (oil tank) | 64 / 15 / 960 / 3015.93 |
+| B = (6 · 8)/2 = ___ cm² | 24 |
+| V = ___ · 10 = ___ cm³ | 24 / 240 |
+| V = π · ___ · ___ = ___π ≈ ___ m³ (oil tank) | 64 / 15 / 960 / 3015.93 |
 | Tank holds approximately ___ L | 960 000 |
 
 ---
@@ -922,10 +922,10 @@ Quick reference — all fill-in blank answers in section order.
 | Blank | Answer |
 |---|---|
 | SA = area of ___ + area of ___ triangular faces | base / lateral |
-| V = (1/3) × B × h, h = ___ height | perpendicular |
+| V = (1/3) · B · h, h = ___ height | perpendicular |
 | A pyramid fits exactly ___ times inside the matching prism | 3 |
 | A cone fits ___ times inside a matching cylinder | 3 |
-| Base area = 6 × 6 = ___ cm² (pyramid ex.) | 36 |
+| Base area = 6 · 6 = ___ cm² (pyramid ex.) | 36 |
 | SA = ___ + 2(6)(5) = ___ + ___ = ___ cm² | 36 / 36 / 60 / 96 |
 | V = (1/3)(36)(4) = ___ cm³ | 48 |
 | πr² = area of the circular ___ | base |
@@ -952,7 +952,7 @@ Quick reference — all fill-in blank answers in section order.
 | SA of cylinder = ___π + ___π = ___π cm² | 32 / 80 / 112 |
 | Adjusted cylinder SA: ___π − ___π = ___π cm² | 112 / 16 / 96 |
 | Total SA ≈ ___ + ___ ≈ ___ cm² | 1149.73 + 301.59 ≈ 1451.32 |
-| How much to subtract (two boxes): ___ | 2 × area of joining face |
+| How much to subtract (two boxes): ___ | 2 · area of joining face |
 | Grain elevator V of prism = ___ m³ | 1280 |
 | Pyramid h = √(25 − 16) = ___ m | 3 |
 | V of pyramid = ___ m³ | 64 |

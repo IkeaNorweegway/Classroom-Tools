@@ -24,7 +24,7 @@ const kmS = x => num(x) + ' km/h';
 
 /* RN3 Trip */
 const T_TRIP = {
-  id: 'trip', code: 'RN3', name: 'Trip', sec: 3, notes: '../notes/rational-numbers/math9-rational-numbers-notes-v1.html',
+  id: 'trip', code: 'RN3', name: 'Trip', sec: 3, notes: '../notes/rational-numbers/math9-rational-numbers-notes-answers-v1.html',
   q: 'How far in all?', kind: 'slots', gen: M.genTrip, typeOf: it => it.form + ':' + it.ctx,
   prompt: it => story(it.who + ' ' + it.ctx + ' at ' + B(kmS(it.s[0])) + ' for ' + B(tHTML(it.t[0])) + ', then at ' + B(kmS(it.s[1])) + ' for ' + B(tHTML(it.t[1])) + '.'),
   slots: () => [{ k: 'v', label: 'distance', wide: true }, { h: '<span style="font-family:inherit">km</span>' }],
@@ -38,7 +38,7 @@ const T_TRIP = {
       lab(A, m, y - 30, kmS(it.s[i]), cols[i], { 'font-size': 19 });
       lab(A, m, y + 32, tTXT(it.t[i]), red && !done(V) ? C.red : C.text, { 'font-size': 20 });
       if (red || (done(V) && it.t[i].m)) lab(A, m, y + 60, it.t[i].m + '/60 h = ' + tTXT({ n: it.t[i].m / Q.gcd(it.t[i].m, 60), d: 60 / Q.gcd(it.t[i].m, 60) }), red ? C.red : C.muted, { 'font-size': 16, class: 'fade' });
-      if (after(V)) lab(A, m, y + 92, done(V) ? num(it.d[i]) + ' km' : 'speed × time', done(V) ? cols[i] : C.muted, { 'font-size': 19, class: 'fade' });
+      if (after(V)) lab(A, m, y + 92, done(V) ? num(it.d[i]) + ' km' : 'speed · time', done(V) ? cols[i] : C.muted, { 'font-size': 19, class: 'fade' });
     });
     A.el('circle', { cx: x0, cy: y, r: 9, fill: C.text }, A.svg); A.el('line', { x1: x0 + W, x2: x0 + W, y1: y - 40, y2: y + 10, stroke: C.text, 'stroke-width': 3 }, A.svg);
     A.el('path', { d: 'M' + (x0 + W) + ' ' + (y - 40) + 'h26l-8 9l8 9h-26', fill: C.green, stroke: 'none' }, A.svg);
@@ -49,7 +49,7 @@ const T_TRIP = {
 
 /* SR1 Rug */
 const T_RUG = {
-  id: 'rug', code: 'SR1', name: 'Rug', sec: 1, notes: '../notes/square-roots/math9-square-roots-notes-v1.html',
+  id: 'rug', code: 'SR1', name: 'Rug', sec: 1, notes: '../notes/square-roots/math9-square-roots-notes-answers-v1.html',
   q: 'Side length of the square', kind: 'slots', gen: M.genRug, typeOf: it => it.w,
   prompt: it => story('A square ' + it.w + ' covers ' + B(it.p + '%') + ' of ' + it.place + ' ' + B(it.L + ' m') + ' by ' + B(it.W + ' m') + ' ' + it.what + '.'),
   slots: () => ['side =', { k: 'v', label: 'side', wide: true }, { h: '<span style="font-family:inherit">m</span>' }],
@@ -66,12 +66,12 @@ const T_RUG = {
     if (!after(V)) return;
     const X = 470, code = V.res && V.res.code;
     lab(A, X + 70, 110, it.what + ' area', C.blue, { 'font-size': 15 });
-    mlab(A, X + 70, 140, it.L + ' × ' + it.W + ' = ' + it.L * it.W, C.blue, { class: 'fade' });
+    mlab(A, X + 70, 140, it.L + ' · ' + it.W + ' = ' + it.L * it.W, C.blue, { class: 'fade' });
     if (code === 'full') lab(A, X + 70, 190, 'only ' + it.p + '%', C.red, { class: 'pulse' });
     if (done(V) || code === 'area' || code === 'half' || code === 'perim') {
       lab(A, X + 70, 190, it.w + ' area', C.yellow, { 'font-size': 15 });
       mlab(A, X + 70, 220, it.p + '% → ' + it.area, C.yellow, { class: 'fade' });
-      mlab(A, X + 70, 270, 'side × side = ' + it.area, code === 'area' || code === 'half' || code === 'perim' ? C.red : C.muted, { 'font-size': 19, class: 'fade' });
+      mlab(A, X + 70, 270, 'side · side = ' + it.area, code === 'area' || code === 'half' || code === 'perim' ? C.red : C.muted, { 'font-size': 19, class: 'fade' });
     }
     if (done(V)) mlab(A, X + 70, 320, '√' + it.area + ' = ' + it.v, C.green, { class: 'fade' });
   }
@@ -85,7 +85,7 @@ function tape(A, x, y, h, segs, px, a) {
 
 /* LR4 Bill */
 const T_BILL = {
-  id: 'bill', code: 'LR4', name: 'Bill', sec: 4, notes: '../notes/linear-relations/math9-linear-relations-notes-v1.html',
+  id: 'bill', code: 'LR4', name: 'Bill', sec: 4, notes: '../notes/linear-relations/math9-linear-relations-notes-answers-v1.html',
   q: it => it.form === 'total' ? 'What is the total?' : 'How many ' + M.billCtx(it).units + '?', kind: 'slots', gen: M.genBill, typeOf: it => it.form + ':' + it.ctx,
   prompt: it => { const c = M.billCtx(it); return story(c.plan(B($c(it.fee)), B($c(it.rate))) + ' ' + (it.form === 'total' ? c.use(it.who, B(it.n)) : c.paid(it.who, B($c(it.T))))); },
   slots: it => it.form === 'total' ? ['$', { k: 'v', label: 'total in dollars', wide: true }] : [{ k: 'v', label: 'how many', wide: true }, { h: '<span style="font-family:inherit">' + M.billCtx(it).units + '</span>' }],
@@ -99,7 +99,7 @@ const T_BILL = {
     lab(A, x0 + fw / 2, y + h / 2 - 10, 'fee', C.teal, { 'font-size': 14 }); lab(A, x0 + fw / 2, y + h / 2 + 12, $c(it.fee), C.text, { 'font-size': 19 });
     box(A, x0 + fw, y, uw, h, C.gold);
     const nTxt = it.form === 'n' && !done(V) ? 'n' : String(it.n);
-    lab(A, x0 + fw + uw / 2, y + h / 2 - 10, nTxt + ' × ' + $c(it.rate), C.gold, { 'font-size': 17 });
+    lab(A, x0 + fw + uw / 2, y + h / 2 - 10, nTxt + ' · ' + $c(it.rate), C.gold, { 'font-size': 17 });
     if (done(V) || (it.form === 'n' && after(V))) lab(A, x0 + fw + uw / 2, y + h / 2 + 14, '= ' + $c(it.rate * it.n), it.form === 'n' && !done(V) ? C.muted : C.text, { 'font-size': 17, class: 'fade' });
     const tot = it.form === 'total' && !done(V) ? '$ ?' : $c(it.T);
     brace(A, x0, x0 + W, y - 14, 'total ' + tot, it.form === 'total' && done(V) ? C.green : C.text, true);
@@ -115,7 +115,7 @@ function chunks(A, x, y, h, n, w, col, last) {
   for (let i = 0; i < n; i++) A.el('rect', { x: x + i * w + 1, y, width: Math.max(1, w - 2), height: h, rx: 4, fill: i === n - 1 && last ? last : col, 'fill-opacity': i % 2 ? .4 : .28, stroke: i === n - 1 && last ? last : col, 'stroke-width': 1.5, class: 'fade', style: 'animation-delay:' + i * 40 + 'ms' }, A.svg);
 }
 const T_SAVE = {
-  id: 'save', code: 'LE5', name: 'Save up', sec: 5, notes: '../notes/linear-equations/math9-linear-equations-notes-v1.html',
+  id: 'save', code: 'LE5', name: 'Save up', sec: 5, notes: '../notes/linear-equations/math9-linear-equations-notes-answers-v1.html',
   q: it => 'Fewest whole ' + M.saveCtx(it).unit, kind: 'slots', gen: M.genSave, typeOf: it => it.form,
   prompt: it => { const c = M.saveCtx(it); return story(it.who + ' has ' + B('$' + it.H) + ' and wants a ' + B('$' + it.G) + ' ' + it.thing + '. ' + it.who + ' ' + c.earn(B($c(it.rate))) + '.'); },
   slots: it => [{ k: 'v', label: 'how many', wide: true }, { h: '<span style="font-family:inherit">' + M.saveCtx(it).unit + '</span>' }],
@@ -146,7 +146,7 @@ const T_SAVE = {
 };
 
 const T_BUDGET = {
-  id: 'budget', code: 'LE4', name: 'Budget', sec: 4, notes: '../notes/linear-equations/math9-linear-equations-notes-v1.html',
+  id: 'budget', code: 'LE4', name: 'Budget', sec: 4, notes: '../notes/linear-equations/math9-linear-equations-notes-answers-v1.html',
   q: it => 'Greatest number of ' + M.budCtx(it).unit, kind: 'slots', gen: M.genBudget, typeOf: it => it.form,
   prompt: it => { const c = M.budCtx(it); return story(it.who + ' has ' + B('$' + it.B) + ' for ' + c.place + '. ' + c.fee + ' is ' + B($c(it.fee)) + ' and ' + c.each + ' costs ' + B($c(it.rate)) + '.'); },
   slots: it => [{ k: 'v', label: 'how many', wide: true }, { h: '<span style="font-family:inherit">' + M.budCtx(it).unit + '</span>' }],
@@ -172,7 +172,7 @@ const T_BUDGET = {
 
 /* LE5 Shares: a bar model */
 const T_SHARES = {
-  id: 'shares', code: 'LE5', name: 'Shares', sec: 5, notes: '../notes/linear-equations/math9-linear-equations-notes-v1.html',
+  id: 'shares', code: 'LE5', name: 'Shares', sec: 5, notes: '../notes/linear-equations/math9-linear-equations-notes-answers-v1.html',
   q: it => 'How much for ' + it.names[0] + '?', kind: 'slots', gen: M.genShares, typeOf: it => it.form + ':' + it.k,
   prompt: it => {
     const n = it.names, u = it.ctx.unit, amt = x => u === '$' ? '$' + x : x + ' ' + u, times = it.k === 2 ? 'twice as many' : 'three times as many', much = u === '$' ? (it.k === 2 ? 'twice as much' : 'three times as much') : times;
@@ -208,7 +208,7 @@ const T_SHARES = {
 
 /* LE5 Catch up: two plans as tapes; the cheaper-fee plan catches up rate-gap per unit */
 const T_CATCH = {
-  id: 'catch', code: 'LE5', name: 'Catch up', sec: 5, notes: '../notes/linear-equations/math9-linear-equations-notes-v1.html',
+  id: 'catch', code: 'LE5', name: 'Catch up', sec: 5, notes: '../notes/linear-equations/math9-linear-equations-notes-answers-v1.html',
   q: it => 'Same cost after how many ' + M.catchCtx(it).unit + '?', kind: 'slots', gen: M.genCatch, typeOf: it => it.form,
   prompt: it => { const c = M.catchCtx(it); return story(c.who + ' A: ' + B('$' + it.fA) + ' ' + c.fee + ', then ' + B('$' + it.rA) + ' ' + c.each + '. ' + c.who + ' B: ' + B('$' + it.fB) + ' ' + c.fee + ', then ' + B('$' + it.rB) + ' ' + c.each + '.'); },
   slots: it => ['n =', { k: 'v', label: 'how many', wide: true }],
@@ -239,7 +239,7 @@ const T_CATCH = {
 
 /* SR3 Ladder: right triangles in scenes */
 const T_LADDER = {
-  id: 'ladder', code: 'SR3', name: 'Ladder', sec: 3, notes: '../notes/square-roots/math9-square-roots-notes-v1.html',
+  id: 'ladder', code: 'SR3', name: 'Ladder', sec: 3, notes: '../notes/square-roots/math9-square-roots-notes-answers-v1.html',
   q: it => ({ ladder: 'How high up the wall?', kite: 'How high is the kite?', screen: 'Length of the diagonal', park: 'How much shorter?' })[it.form] + (it.form === 'kite' ? '' : ' (one decimal)'),
   kind: 'slots', gen: M.genLadder, typeOf: it => it.form,
   prompt: it => story(({
@@ -289,7 +289,7 @@ const T_LADDER = {
 
 /* ME2 Paint: an oblique box, then its faces listed */
 const T_PAINT = {
-  id: 'paint', code: 'ME2', name: 'Paint', sec: 2, notes: '../notes/measurement/math9-measurement-notes-v1.html',
+  id: 'paint', code: 'ME2', name: 'Paint', sec: 2, notes: '../notes/measurement/math9-measurement-notes-answers-v1.html',
   q: it => 'Area to cover (cm²)', kind: 'slots', gen: M.genPaint, typeOf: it => it.form,
   prompt: it => story('A ' + it.what + (it.form === 'open' ? ' with ' + B('no top') : '') + ' is ' + B(it.l + ' cm') + ' long, ' + B(it.w + ' cm') + ' wide and ' + B(it.h + ' cm') + ' tall. ' + it.job),
   slots: () => [{ k: 'v', label: 'area', wide: true }, { h: '<span style="font-family:inherit">cm²</span>' }],
@@ -307,23 +307,23 @@ const T_PAINT = {
     lab(A, x0 + L / 2, y0 + 22, it.l + ' cm', C.blue); lab(A, x0 - 10, y0 - H / 2, it.h + ' cm', C.blue, { 'text-anchor': 'end' });
     lab(A, fr[0] + D / 2 + 30, fr[1] - D / 2 + 6, it.w + ' cm', C.teal, { 'text-anchor': 'start' });
     if (!wide) return;
-    const rows = [['bottom', it.l + ' × ' + it.w, it.lw, 1, C.gold], [it.form === 'open' ? 'top: none' : 'top', it.l + ' × ' + it.w, it.lw, it.form === 'open' ? 0 : 1, C.gold], ['front, back', it.l + ' × ' + it.h, it.lh, 2, C.blue], ['two ends', it.w + ' × ' + it.h, it.wh, 2, C.teal]];
+    const rows = [['bottom', it.l + ' · ' + it.w, it.lw, 1, C.gold], [it.form === 'open' ? 'top: none' : 'top', it.l + ' · ' + it.w, it.lw, it.form === 'open' ? 0 : 1, C.gold], ['front, back', it.l + ' · ' + it.h, it.lh, 2, C.blue], ['two ends', it.w + ' · ' + it.h, it.wh, 2, C.teal]];
     const X = 360; let y = 70;
     rows.forEach(([nm, f, a, k, col]) => {
       const off = k === 0, warn = (off && code === 'all6') || (k === 2 && code === 'half') || (nm === 'bottom' && code === 'nobase') || (nm === 'top' && code === 'five');
       lab(A, X, y, nm, off ? C.muted : col, { 'font-size': 16, 'text-anchor': 'start' });
-      lab(A, X + 250, y, off ? '—' : (k === 2 ? '2 × ' : '') + f + (done(V) ? ' = ' + k * a : ''), warn ? C.red : off ? C.muted : C.text, { 'font-size': 16, 'text-anchor': 'end', class: warn ? 'pulse' : '' });
+      lab(A, X + 250, y, off ? '—' : (k === 2 ? '2 · ' : '') + f + (done(V) ? ' = ' + k * a : ''), warn ? C.red : off ? C.muted : C.text, { 'font-size': 16, 'text-anchor': 'end', class: warn ? 'pulse' : '' });
       y += 44;
     });
     A.el('line', { x1: X, x2: X + 250, y1: y - 18, y2: y - 18, stroke: C.edge, 'stroke-width': 2 }, A.svg);
     lab(A, X + 250, y + 6, done(V) ? it.v + ' cm²' : (it.form === 'open' ? '5 faces' : '6 faces'), done(V) ? C.green : code === 'vol' ? C.red : C.muted, { 'font-size': 19, 'text-anchor': 'end', class: 'fade' });
-    if (code === 'vol') lab(A, X + 125, y + 46, 'l × w × h is volume', C.red, { 'font-size': 16 });
+    if (code === 'vol') lab(A, X + 125, y + 46, 'l · w · h is volume', C.red, { 'font-size': 16 });
   }
 };
 
 /* PR1 Predict: a sample grid, then the whole as copies of the sample */
 const T_PREDICT = {
-  id: 'predict', code: 'PR1', name: 'Predict', sec: 1, notes: '../notes/probability/math9-probability-notes-v1.html',
+  id: 'predict', code: 'PR1', name: 'Predict', sec: 1, notes: '../notes/probability/math9-probability-notes-answers-v1.html',
   q: it => M.predCtx(it).q, kind: 'slots', gen: M.genPredict, typeOf: it => it.form,
   prompt: it => { const c = M.predCtx(it); return story(c.s(B(it.n), B(it.h)) + ' ' + c.w(B(it.N.toLocaleString('en-CA')))); },
   slots: () => [{ k: 'v', label: 'how many', wide: true }],
@@ -346,10 +346,10 @@ const T_PREDICT = {
     lab(A, 485, 58, it.N.toLocaleString('en-CA') + ' in all', C.blue, { 'font-size': 20 });
     A.el('path', { d: 'M290 200H345', stroke: C.yellow, 'stroke-width': 3, 'marker-end': 'url(#aY)' }, A.svg);
     if (!after(V)) return;
-    lab(A, 318, 178, '× ' + it.m, code === 'sample' || code === 'scale' ? C.red : C.yellow, { 'font-size': 20, class: 'fade' });
+    lab(A, 318, 178, '· ' + it.m, code === 'sample' || code === 'scale' ? C.red : C.yellow, { 'font-size': 20, class: 'fade' });
     lab(A, 320, 360, it.N.toLocaleString('en-CA') + ' = ' + it.m + ' groups of ' + it.n, code === 'pp' ? C.text : C.muted, { 'font-size': 18, class: 'fade' });
     if (code === 'pp') lab(A, 160, 330, 'out of all ' + it.n + ', not ' + (it.n - it.h), C.red, { 'font-size': 16 });
-    if (done(V)) lab(A, 320, 395, it.m + ' × ' + it.h + ' = ' + it.v, C.green, { 'font-size': 22, class: 'fade' });
+    if (done(V)) lab(A, 320, 395, it.m + ' · ' + it.h + ' = ' + it.v, C.green, { 'font-size': 22, class: 'fade' });
   }
 };
 
@@ -357,7 +357,7 @@ const SUB = [T_TRIP, T_RUG, T_BILL, T_SAVE, T_BUDGET, T_SHARES, T_CATCH, T_LADDE
 const sub = it => SUB.find(t => t.id === it.t);
 /* Mixed: one of the ten at random, as on the PAT */
 const T_MIX = {
-  id: 'mix', code: 'PAT', name: 'Mixed', sec: 5, notes: '../notes/linear-equations/math9-linear-equations-notes-v1.html',
+  id: 'mix', code: 'PAT', name: 'Mixed', sec: 5, notes: '../notes/linear-equations/math9-linear-equations-notes-answers-v1.html',
   q: it => { const t = sub(it); return typeof t.q === 'function' ? t.q(it.it) : t.q; }, kind: 'slots',
   gen: () => { const t = Q.pick(SUB); return { t: t.id, it: t.gen() }; }, typeOf: it => it.t,
   prompt: it => sub(it).prompt(it.it), slots: it => sub(it).slots(it.it),
@@ -366,7 +366,7 @@ const T_MIX = {
 
 const PAGE = {
   key: 'math9-pat-trainer-v1', course: 'Math 9 · PAT prep', title: 'PAT Word Problems',
-  notes: '../notes/linear-equations/math9-linear-equations-notes-v1.html',
+  notes: '../notes/linear-equations/math9-linear-equations-notes-answers-v1.html',
   tabs: SUB.concat([T_MIX])
 };
 DRILL.boot(PAGE);

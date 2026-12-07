@@ -187,7 +187,7 @@ Explain: c² gives the total; we subtract the known leg-squared first to isolate
 
 | Blank | Answer |
 |---|---|
-| 6-8-10 is a ___ × (3,4,5) triple | **2×** |
+| 6-8-10 is a ___ · (3,4,5) triple | **2×** |
 
 **Alberta context — pipeline:**
 
@@ -223,7 +223,7 @@ Explain: c² gives the total; we subtract the known leg-squared first to isolate
 |---|---|
 | √(9/16) = √9/√16 = ___/___ | **3/4** |
 | √0.49 = √(49/100) = ___/___ = ___ | 7/10 = **0.7** |
-| Method 2: ___ × ___ = 0.49 | 0.7 × 0.7 |
+| Method 2: ___ · ___ = 0.49 | 0.7 · 0.7 |
 
 **Practice table:**
 
@@ -245,7 +245,7 @@ Explain: c² gives the total; we subtract the known leg-squared first to isolate
 
 | Expression | Distributes? | Example answer |
 |---|---|---|
-| √(a × b) | **Yes** | √(4×9) = √36 = **6** = √4×√9 ✓ |
+| √(a · b) | **Yes** | √(4·9) = √36 = **6** = √4·√9 ✓ |
 | √(a ÷ b) | **Yes** | √(36/4) = √9 = **3** = √36/√4 ✓ |
 | √(a + b) | **No** | √(9+16) = 5 ≠ 3+4 = 7 |
 | √(a − b) | **No** | √(25−9) = 4 ≠ 5−3 = 2 |
@@ -273,7 +273,7 @@ Explain: c² gives the total; we subtract the known leg-squared first to isolate
 | 1. Perfect vs. non-perfect square | Perfect: result of squaring an integer (e.g., 49 = 7²). Non-perfect: positive integer not the square of any integer (e.g., 50). |
 | 2. Why is √2 irrational? | Its decimal expansion never terminates and never repeats — it has been mathematically proven impossible to write √2 as any fraction a/b, no matter how precise. |
 | 3. Pythagorean theorem | a² + b² = c², where a, b are the **legs** and c is the **hypotenuse** (side opposite the right angle). |
-| 4. x^(1/2) equals? Why? | **√x**. Because x^(1/2) × x^(1/2) = x^1, and √x × √x = x — they perform the same operation. |
+| 4. x^(1/2) equals? Why? | **√x**. Because x^(1/2) · x^(1/2) = x^1, and √x · √x = x — they perform the same operation. |
 
 ### Part B — Ladder problem (13 m, 5 m from wall)
 

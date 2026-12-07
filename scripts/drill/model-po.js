@@ -425,7 +425,7 @@ const MODEL = (() => {
     return { code: 'other', cue: 'Flip the second, then collect' };
   }
 
-  /* PO5 monomial × polynomial */
+  /* PO5 monomial · polynomial */
   function genMono(n, lv = 2) {
     if (lv === 1) return genMono1();
     if (lv === 3) return genMono3();
@@ -495,7 +495,7 @@ const MODEL = (() => {
     [[m1, P1, 1], [m2, P2, it.op === '+' ? 1 : -1]].forEach(([m, P, s]) => { const tmp = Z(); P.forEach(t => { tmp[Math.max(t.e, m.e)] += m.c * t.c; }); for (let e = 0; e < 4; e++) slow[e] += s * tmp[e]; });
     if (sameP(slow, r)) return { code: 'xx', cue: 'x · x = x², exponents add' };
     const g = [0, 1, 2, 3].map(i => Q.val(r['c' + i] || q(0)));
-    if ([0, 1, 2, 3].every(i => Math.abs(g[i]) === Math.abs(it.p[i]))) return { code: 'sign', cue: 'Check signs: − × − = +' };
+    if ([0, 1, 2, 3].every(i => Math.abs(g[i]) === Math.abs(it.p[i]))) return { code: 'sign', cue: 'Check signs: − · − = +' };
     return { code: 'other', cue: 'Multiply, then collect' };
   }
   function checkMonoCut(it, r) {
@@ -516,11 +516,11 @@ const MODEL = (() => {
     if (m.e > 0) { const noAdd = Z(); P.forEach(t => { noAdd[Math.max(t.e, m.e)] += m.c * t.c; }); if (sameP(noAdd, r)) return { code: 'xx', cue: 'x · x = x², exponents add' }; }
     const first = Z(); first[P[0].e + m.e] += m.c * P[0].c; P.slice(1).forEach(t => { first[t.e] += t.c; });
     if (sameP(first, r)) return { code: 'firstonly', cue: 'Multiply every term inside' };
-    if ([0, 1, 2, 3].every(i => Math.abs(Q.val(r['c' + i] || q(0))) === Math.abs(it.p[i]))) return { code: 'sign', cue: 'Check signs: − × − = +' };
-    return { code: 'other', cue: 'Each box: side × side' };
+    if ([0, 1, 2, 3].every(i => Math.abs(Q.val(r['c' + i] || q(0))) === Math.abs(it.p[i]))) return { code: 'sign', cue: 'Check signs: − · − = +' };
+    return { code: 'other', cue: 'Each box: side · side' };
   }
 
-  /* PO6 binomial × binomial: (p·x + a)(s·x + b) */
+  /* PO6 binomial · binomial: (p·x + a)(s·x + b) */
   function genBin(n, lv = 2) {
     if (lv === 1) { const a = rnd(1, 9), b = rnd(1, 9); return { p: 1, s: 1, a, b, r: [a * b, a + b, 1, 0] }; }
     if (lv === 3) return genBin3();
@@ -553,7 +553,7 @@ const MODEL = (() => {
     if (g[2] === R[2] && g[0] === R[0] && g[1] === 0) return { code: 'dropped', cue: 'Square means two brackets' };
     if (g[2] === R[2] && g[0] === R[0] && (g[1] === it.p * it.a || g[1] === -it.p * it.a)) return { code: 'onemid', cue: 'Add both x boxes' };
     if (g[0] === R[0] && g[1] === R[1] && g[2] === it.p) return { code: 'pnotsq', cue: 'Square the ' + it.p + ' too' };
-    if ([0, 1, 2].every(i => Math.abs(g[i]) === Math.abs(R[i]))) return { code: 'sign', cue: 'Check signs: − × − = +' };
+    if ([0, 1, 2].every(i => Math.abs(g[i]) === Math.abs(R[i]))) return { code: 'sign', cue: 'Check signs: − · − = +' };
     return { code: 'other', cue: 'Fill all four boxes, then add' };
   }
   function checkBinMult(it, r) {
@@ -561,7 +561,7 @@ const MODEL = (() => {
     if (sameP(R, r)) return { ok: true };
     const g = [0, 1, 2].map(i => Q.val(r['c' + i] || q(0))), one = [it.a * it.b, it.a + it.b, 1, 0];
     if (sameP(one, r)) return { code: 'noK', cue: 'Multiply by ' + nstr(it.k) + ' too' };
-    if (sameP([one[0], one[1], it.k, 0], r)) return { code: 'onlyx2', cue: 'Every term × ' + nstr(it.k) };
+    if (sameP([one[0], one[1], it.k, 0], r)) return { code: 'onlyx2', cue: 'Every term · ' + nstr(it.k) };
     if (sameP(one.map(v => v * it.k * it.k), r)) return { code: 'k2', cue: 'Multiply only one bracket' };
     if (g[2] === R[2] && g[0] === R[0] && g[1] === 0) return { code: 'dropped', cue: 'Four boxes: keep the middle' };
     if ([0, 1, 2].every(i => Math.abs(g[i]) === Math.abs(R[i]))) return { code: 'sign', cue: 'Check each sign' };
@@ -584,7 +584,7 @@ const MODEL = (() => {
     const g = [0, 1, 2].map(i => Q.val(r['c' + i] || q(0))), R = it.r;
     if (g[2] === R[2] && g[0] === R[0] && g[1] === 0) return { code: 'middle', cue: 'Four boxes: keep the middle' };
     if (g[2] === R[2] && g[0] === R[0] && (g[1] === it.p * it.b || g[1] === it.a * it.s)) return { code: 'onemid', cue: 'Add both x boxes' };
-    if ([0, 1, 2].every(i => Math.abs(g[i]) === Math.abs(R[i]))) return { code: 'sign', cue: 'Check signs: − × − = +' };
+    if ([0, 1, 2].every(i => Math.abs(g[i]) === Math.abs(R[i]))) return { code: 'sign', cue: 'Check signs: − · − = +' };
     return { code: 'other', cue: 'Fill all four boxes, then add' };
   }
 

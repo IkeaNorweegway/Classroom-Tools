@@ -1,8 +1,8 @@
 # Square Roots — Mid-Unit Quiz — Answer Key
 Teacher use only · Keep off student copies
 
-1. **7** (7 × 7 = 49). (1 mark)
-2. **12** (12 × 12 = 144). (1 mark)
+1. **7** (7 · 7 = 49). (1 mark)
+2. **12** (12 · 12 = 144). (1 mark)
 3. **5 and 6** (√25 = 5 and √36 = 6, so √30 is between them). (2 marks: one each)
 4. **≈ 7.1** (√49 = 7 and √64 = 8, so √50 is a bit over 7; 7.1² = 50.41). Any reasonable estimate between 7.0 and 7.1 with working. (2 marks)
 5. c = √(5² + 12²) = √(25 + 144) = √169 = **13 cm**. (2 marks: setup, answer)

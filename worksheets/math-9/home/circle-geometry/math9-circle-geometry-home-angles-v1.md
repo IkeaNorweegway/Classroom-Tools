@@ -26,7 +26,7 @@ sections: s3
 
 **1.** The angle at the centre is 80°. The angle at the edge on the same arc is ___ ÷ 2 = ___°
 
-**2.** The angle at the edge is 35°. The angle at the centre on the same arc is ___ × 2 = ___°
+**2.** The angle at the edge is 35°. The angle at the centre on the same arc is ___ · 2 = ___°
 
 **3.** AB is a diameter and C is on the circle. Angle CAB = 28°. Find angle ACB and angle ABC.
 

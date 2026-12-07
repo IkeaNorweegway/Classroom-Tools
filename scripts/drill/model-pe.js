@@ -191,7 +191,7 @@ const MODEL = (() => {
     if (eq(g, 0)) return { code: 'zero', cue: 'Anything to the 0 is 1, not 0' };
     if (eq(g, it.a)) return { code: 'base', cue: 'The 0 power is 1, not the base' };
     if (it.form === 'neg' && eq(g, 1)) return { code: 'neg', cue: 'No brackets: −(1) = −1' };
-    if (it.form === 'times') return { code: 'times', cue: it.k + ' × 1 = ' + it.k };
+    if (it.form === 'times') return { code: 'times', cue: it.k + ' · 1 = ' + it.k };
     if (it.form === 'sum') return { code: 'sum', cue: '1 + 1' };
     return { code: 'other', cue: 'Follow the pattern down to 1' };
   }
@@ -476,7 +476,7 @@ const MODEL = (() => {
     const cOk = eq(r.c, it.c), eOk = eq(r.e, it.e);
     if (cOk && eOk) return { ok: true };
     if (eOk && eq(r.c, it.k)) return { code: 'coef', cue: 'Raise the ' + Math.abs(it.k) + ' to the ' + it.n + ' too' };
-    if (eOk && eq(r.c, it.k * it.n)) return { code: 'coefmul', cue: Math.abs(it.k) + '·' + Math.abs(it.k) + '·…, not ' + Math.abs(it.k) + ' × ' + it.n };
+    if (eOk && eq(r.c, it.k * it.n)) return { code: 'coefmul', cue: Math.abs(it.k) + '·' + Math.abs(it.k) + '·…, not ' + Math.abs(it.k) + ' · ' + it.n };
     if (eOk && eq(r.c, -it.c)) return { code: 'sign', cue: it.n % 2 ? 'Odd power of a negative: negative' : 'Even power: negatives pair up' };
     if (cOk && eq(r.e, it.m + it.n)) return { code: 'addexp', cue: 'Power of a power: multiply' };
     return { code: 'other', cue: 'Every factor inside gets the power' };
@@ -523,7 +523,7 @@ const MODEL = (() => {
     }
     if (form === 'prod') {
       for (;;) {
-        const a = rnd(2, 10), op = pick(['×', '÷']), big = chance(.5);
+        const a = rnd(2, 10), op = pick(['·', '÷']), big = chance(.5);
         if (big && Math.pow(a, 2) <= 100) continue;
         let m, n;
         if (op === '÷') { m = rnd(2, 7); n = m + rnd(1, 3); if (n > 9) continue; }
@@ -560,7 +560,7 @@ const MODEL = (() => {
     }
     if (it.form === 'prod') {
       if (eq(g, Q.div(1, it.v))) return { code: 'flip', cue: 'Check the sign of the exponent' };
-      if (eq(g, pow(it.a, it.m + it.n))) return { code: 'add', cue: it.op === '×' ? 'Add ' + it.m + ' and −' + it.n : 'Subtract the exponents' };
+      if (eq(g, pow(it.a, it.m + it.n))) return { code: 'add', cue: it.op === '·' ? 'Add ' + it.m + ' and −' + it.n : 'Subtract the exponents' };
       if (eq(g, Q.neg(it.v))) return { code: 'negans', cue: 'Negative exponent: flip, not negative' };
       return { code: 'other', cue: 'Reciprocal, then the positive power' };
     }

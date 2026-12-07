@@ -113,11 +113,11 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 > **(x+a)(x−a)** = x²−ax+ax−a² = **x²−a²** ✓
 > The middle terms cancel because they are equal and opposite.
 
-**(a) 101 × 99 = (100+1)(100−1) = 100²−1² = 10000−1 = **9999****
+**(a) 101 · 99 = (100+1)(100−1) = 100²−1² = 10000−1 = **9999****
 
-**(b) 52 × 48 = (50+2)(50−2) = 2500−4 = **2496****
+**(b) 52 · 48 = (50+2)(50−2) = 2500−4 = **2496****
 
-**(c) 97 × 97:**
+**(c) 97 · 97:**
 
 > This is (97)² — a square, NOT a product of the form (x+a)(x−a). The pattern requires two different numbers equidistant from a centre value.
 > Use instead: (100−3)² = 10000−600+9 = **9409**
@@ -158,19 +158,19 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 **(c) The missing term:**
 
 > The missing term is **2ab** — called the "cross product" or "middle term."
-> It appears because multiplying two binomials produces FOUR partial products, not two. The inner and outer terms (a×b and b×a) both equal ab, and together they sum to 2ab.
+> It appears because multiplying two binomials produces FOUR partial products, not two. The inner and outer terms (a·b and b·a) both equal ab, and together they sum to 2ab.
 
 ---
 
 **8.** Reverse engineering: 2x³+5x²−x−6
 
-**(a) Monomial × something:**
+**(a) Monomial · something:**
 
-> The GCF of all coefficients is 1, so no monomial factor other than 1 divides all terms. The simplest monomial form is **1 × (2x³+5x²−x−6)**, which is trivial.
+> The GCF of all coefficients is 1, so no monomial factor other than 1 divides all terms. The simplest monomial form is **1 · (2x³+5x²−x−6)**, which is trivial.
 >
 > *(If students factor x from the first two terms and −1 from the last two: x²(2x+5) − (x+6) — doesn't factor cleanly. The problem may intend part (b) is the primary task.)*
 
-**(b) Binomial × trinomial:**
+**(b) Binomial · trinomial:**
 
 > Try (x+2) as a factor: 2x³+5x²−x−6 ÷ (x+2):
 > (x+2)(2x²+x−3)

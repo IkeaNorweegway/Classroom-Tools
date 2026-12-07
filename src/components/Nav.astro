@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { navSubjects, courseByKey, audiences, audiencePath, type Audience, type Course, type CourseKey } from '../data/courses';
 import Search from './Search.astro';
+import WordHelpButton from './WordHelpButton.astro';
 
 interface Props {
   course?: CourseKey;
@@ -152,9 +153,10 @@ let n = 0; // entry stagger index
     </div>
 
     {active && (
+      <div class="flex items-center gap-3">
       <nav
         aria-label={`${active.grade} ${active.name}`}
-        class="-mx-4 px-4 sm:-mx-6 sm:px-6 overflow-x-auto [scrollbar-width:none]"
+        class="min-w-0 flex-1 -ml-4 pl-4 sm:-ml-6 sm:pl-6 overflow-x-auto [scrollbar-width:none]"
       >
         <div class="relative w-max" data-hover-track>
         <span class={`hover-pill hover-pill--sub ${dark ? 'hover-pill--dark' : ''}`} aria-hidden="true"></span>
@@ -183,6 +185,8 @@ let n = 0; // entry stagger index
         </ul>
         </div>
       </nav>
+      <WordHelpButton dark={dark} />
+      </div>
     )}
   </div>
 </header>

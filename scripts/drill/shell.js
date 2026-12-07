@@ -24,17 +24,23 @@
    Streak: first-try rights in a row, counted only at the open level (a lower level cannot break it); the best is kept.
    Weighting: each question type has a score, saved per tab. A first-try right answer lowers it (to half weight at
    most), a miss or Show me raises it (to about 2.5× at most). Each new item is picked from 8 generated candidates
-   by weight, so missed types come back more often and types answered right still appear, less often. */
+   by weight, so missed types come back more often and types answered right still appear, less often.
+   Mixed review: the "Mixed" button after the tabs opens a picker (two or more tabs, and a level on a levelled page;
+   every level is open there). A round deals the picked tabs evenly in shuffled order, the question label starts with
+   the tab's code and the 📖 link follows each item. Nothing is saved in mixed review: no stars, bests, streaks or
+   weights (the saved weights are still read, so missed types come back more often). The score screen links the
+   notes of up to three tabs that were missed. */
 const DRILL = (() => {
   const $ = id => document.getElementById(id);
   const NS = 'http://www.w3.org/2000/svg';
   const RM = DEBUG || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const COARSE = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
-  const ROUND = 10, MASTER = 9;
+  let ROUND = 10, MASTER = 9;   // a page may set PAGE.round (a review page: 20); a star needs 90 % first try
   const C = { stage: '#0b0f17', grid: '#18212f', grid2: '#222d3e', axis: '#c9d3e1', tick: '#8d9bb0', text: '#f5f7fb', muted: '#a7b4c8',
     blue: '#58c4dd', yellow: '#f7d96f', teal: '#5cd0b3', gold: '#f0ac5f', green: '#83c167', red: '#fc6255', pink: '#ef7fc6', edge: '#263246', panel: '#151d2b' };
+  let mix = null, picking = false, mixSel = null, mixLv = 2;   // mixed review: the round, the picker, the picks
   let PAGE, tab, item, resp = {}, att = 0, resolved = false, marks = [], phase = 'ask', lastRes = null, gen = 0, timers = [], lastKey = '';
-  const blank = () => ({ v: 2, tab: null, best: {}, w: {}, lv: {}, stars: {}, bests: {}, streak: {} });
+  const blank = () => ({ v: 2, tab: null, best: {}, w: {}, lv: {}, stars: {}, bests: {}, streak: {}, rv: {}, pick: null });
   let save = blank();
   // Saved data -> a save that is safe to use. Old saves (no v) of a levelled page: a best of 9 or 10 earns the first star.
   function clean(raw, P) {
@@ -51,6 +57,18 @@ const DRILL = (() => {
       s.lv[id] = r.v === 2 ? num(obj(r.lv)[id], 1, open) : open;
       s.bests[id] = {}; for (let n = 1; n <= P.levels; n++) { const x = num(obj(obj(r.bests)[id])[n], 0, ROUND); if (x) s.bests[id][n] = x; }
     });
+    // A review page: stars s (levels 1–4, 4 = Mixed) and bests b per set of units, and the last picks.
+    if (P.units) {
+      const ids = P.units.map(u => u.id), okIds = k => k.split('+').every(x => ids.includes(x));
+      Object.entries(obj(r.rv)).forEach(([k, v]) => {
+        if (!okIds(k)) return; v = obj(v);
+        const st = Array.isArray(v.s) ? [...new Set(v.s.filter(n => Number.isInteger(n) && n >= 1 && n <= 4))].sort() : [];
+        const b = {}; Object.entries(obj(v.b)).forEach(([n, x]) => { if (+n >= 1 && +n <= 4) { const y = num(x, 0, ROUND); if (y) b[n] = y; } });
+        s.rv[k] = { s: st, b };
+      });
+      const pk = obj(r.pick);
+      if (Array.isArray(pk.ids)) s.pick = { ids: pk.ids.filter(x => ids.includes(x)), lv: num(pk.lv, 1, 4) };
+    }
     return s;
   }
   function load() { if (DEBUG) { save = clean(null, PAGE); return; } try { save = clean(JSON.parse(localStorage.getItem(PAGE.key) || 'null'), PAGE); } catch (e) { save = clean(null, PAGE); } }
@@ -142,7 +160,9 @@ const DRILL = (() => {
     phase = ph; lastRes = res || null;
     const svg = $('svg'); svg.innerHTML = ''; defs(svg);
     A.svg = el('g', {}, svg);
-    tab.draw(A, item, { phase: ph, res: lastRes, resp, anim: anim !== false });
+    const V = { phase: ph, res: lastRes, resp, anim: anim !== false };
+    // A tab with manip(A, item, V) builds the worked answer out of manipulatives once the item is resolved.
+    if (tab.manip && (ph === 'right' || ph === 'show')) tab.manip(A, item, V); else tab.draw(A, item, V);
   }
 
   const kindOf = (t, it) => typeof t.kind === 'function' ? t.kind(it) : t.kind;
@@ -150,7 +170,7 @@ const DRILL = (() => {
 
   /* ---------- the answer area ---------- */
   function buildAnswer() {
-    const box = $('ans'); box.innerHTML = '';
+    const box = $('ans'); box.innerHTML = ''; lastSlot = null;
     if (K() === 'slots') {
       const row = document.createElement('div'); row.className = 'slots';
       tab.slots(item).forEach(p => {
@@ -211,8 +231,22 @@ const DRILL = (() => {
     $('ans').querySelectorAll('.slot').forEach(inp => { const v = ans[inp.dataset.k]; if (v != null) inp.value = typeof v === 'string' ? v : Q.str(v); inp.classList.remove('bad', 'ok'); inp.classList.add(cls); inp.readOnly = true; });
   }
 
+  /* ---------- worked answer ---------- */
+  // A tab with worked(item) returns lines of HTML, shown once the item is resolved (right or shown).
+  function setWork(on) {
+    const stage = $('stageWrap');
+    let w = $('work');
+    if (!w) { w = document.createElement('div'); w.id = 'work'; w.className = 'work'; w.setAttribute('aria-live', 'polite'); stage.appendChild(w); }
+    const lines = on && tab.worked ? tab.worked(item) : null;
+    w.hidden = !lines; stage.classList.toggle('worked', !!lines);
+    w.innerHTML = lines ? '<div class="wh">Worked answer</div>' + lines.map((l, i) => '<div class="wl fade" style="animation-delay:' + (i * .5) + 's">' + l + '</div>').join('') : '';
+    const k = $('ans').querySelector('.keypad'); if (k && lines) k.style.display = 'none';
+    // On a phone the picture is above the answer panel: bring the worked answer into view.
+    if (lines && window.innerWidth <= 760) stage.scrollIntoView({ block: 'start', behavior: RM ? 'auto' : 'smooth' });
+  }
+
   /* ---------- one item ---------- */
-  const level = () => PAGE.levels ? save.lv[tab.id] : 0;
+  const level = () => mix ? mix.cur : PAGE.levels ? save.lv[tab.id] : 0;
   const openLevel = () => Math.min(PAGE.levels, save.stars[tab.id] + 1);   // the highest level unlocked on this tab
   const bestNow = () => PAGE.levels ? (save.bests[tab.id][level()] || 0) : (save.best[tab.id] || 0);
   /* ---------- weighting: missed question types come back more often ---------- */
@@ -223,8 +257,16 @@ const DRILL = (() => {
   }
   const wKey = () => !PAGE.levels || level() === 2 ? tab.id : tab.id + '@' + level();
   const scores = () => (save.w[wKey()] = save.w[wKey()] || {});
-  const weightOf = k => Math.pow(2, scores()[k] || 0);
+  const weightOf = k => Math.pow(2, (save.w[wKey()] || {})[k] || 0);   // reading adds nothing to the save
   function record(right) {
+    if (mix) {   // mixed review saves nothing; it notes which tabs were missed, for the score screen
+      if (!right) { const m = mix.miss[tab.id] = mix.miss[tab.id] || { n: 0, link: linkOf() }; m.n++; }
+      if (!REV()) return;
+      // a review page keeps its own weights (no streaks)
+      const s = scores(), k = item.__key;
+      if (k != null) s[k] = right ? Math.max(-1, (s[k] || 0) - .5) : Math.min(1.3, (s[k] || 0) + 1);
+      store(); return;
+    }
     if (!PAGE.levels || level() === openLevel()) {
       const st = save.streak[tab.id] = save.streak[tab.id] || { c: 0, b: 0 };
       if (right) { st.c += 1; st.b = Math.max(st.b, st.c); } else st.c = 0;
@@ -235,6 +277,7 @@ const DRILL = (() => {
   }
   function newItem(given) {
     let it = given, key = '';
+    if (mix && !it) tab = mixDeal();
     if (!it) {
       const cands = [];
       for (let i = 0; i < 40 && cands.length < 8; i++) { const c = tab.gen(marks.length, level() || undefined), k = JSON.stringify(c); if (k !== lastKey) cands.push(c); }
@@ -246,16 +289,16 @@ const DRILL = (() => {
     lastKey = key || JSON.stringify(it);
     Object.defineProperty(it, '__key', { value: keyOf(it), enumerable: false, configurable: true, writable: true });
     item = it; resp = {}; att = 0; resolved = false;
-    if (tab.link) setNotes(linkOf());
+    if (tab.link || mix) setNotes(linkOf());
     $('askBox').hidden = false; $('ans').hidden = false; $('acts').hidden = false; $('fb').hidden = false; $('done').hidden = true;
-    $('q').textContent = typeof tab.q === 'function' ? tab.q(item) : tab.q;
+    $('q').textContent = (mix ? tab.code + ' ' + tab.name + ' · ' : '') + (typeof tab.q === 'function' ? tab.q(item) : tab.q);
     const pr = $('prompt'); pr.innerHTML = tab.prompt ? tab.prompt(item) : '';
     const plen = pr.textContent.length; pr.style.fontSize = plen > 24 ? '23px' : plen > 17 ? '27px' : '';
-    buildAnswer(); setFb('', '');
+    buildAnswer(); setFb('', ''); setWork(false);
     const bc = $('bCheck'); bc.textContent = 'Check'; bc.classList.remove('go'); $('bShow').disabled = false;
     dots(); rankLine(); draw('ask', null, true);
     const first = $('ans').querySelector('.slot');
-    if (first && !COARSE) first.focus();
+    if (first) first.focus();   // touch too: inputMode none keeps the device keyboard down
   }
   function setFb(kind, cue) {
     const f = $('fb'); f.className = 'fb' + (kind ? ' ' + kind : '');
@@ -288,7 +331,7 @@ const DRILL = (() => {
       setFb('bad', res.cue);
       markAnswer(false); draw('wrong', res, true);
       const bad = $('ans').querySelector('.slot.bad') || $('ans').querySelector('.slot');
-      if (bad && !COARSE) { bad.focus(); bad.select(); }
+      if (bad) { bad.focus(); if (!COARSE) bad.select(); }
     }
     return res;
   }
@@ -308,6 +351,7 @@ const DRILL = (() => {
     else resp.shown = ans;
   }
   function afterResolve() {
+    setWork(true);
     $('ans').querySelectorAll('button, input').forEach(b => { if (b.classList.contains('slot')) b.readOnly = true; else b.disabled = true; });
     const bc = $('bCheck'); bc.hidden = false; bc.textContent = marks.length >= ROUND ? 'Finish' : 'Next →'; bc.classList.add('go'); $('bShow').disabled = true;
     dots(); if (!COARSE) bc.focus();
@@ -320,11 +364,13 @@ const DRILL = (() => {
   }
   function nextOrFinish() { if (!$('done').hidden) return; if (marks.length >= ROUND) finish(); else newItem(); }
   function dots() {
-    const d = $('dots'); d.innerHTML = '';
+    const d = $('dots'); d.innerHTML = ''; d.hidden = picking;   // no round yet while the picker is open
     for (let i = 0; i < ROUND; i++) { const s = document.createElement('span'); if (marks[i]) s.className = marks[i]; else if (i === marks.length) s.className = 'now'; d.appendChild(s); }
+    d.classList.toggle('many', ROUND > 10);
     d.setAttribute('aria-label', 'This round: ' + marks.filter(m => m === 'g').length + ' first try out of ' + marks.length);
   }
   function finish() {
+    if (mix) return mixFinish();
     const score = marks.filter(m => m === 'g').length, played = level();
     let earned = false, newBest = false;
     if (!PAGE.levels) {
@@ -343,18 +389,18 @@ const DRILL = (() => {
     store(); tabsBar(); rankLine();
     $('askBox').hidden = true; $('ans').hidden = true; $('acts').hidden = true; $('fb').hidden = true;
     const i = PAGE.tabs.indexOf(tab), nx = PAGE.tabs[i + 1];
+    setWork(false);
     const d = $('done'); d.hidden = false;
     const won = earned ? '★ Level ' + played + ' done' : newBest ? 'New best!' : '';
     d.innerHTML = '<div class="score">' + score + '<small>/' + ROUND + '</small></div>' +
       (won ? '<div class="won">' + won + '</div>' : '') +
       '<button type="button" class="btn primary" id="bAgain">' + (earned && played < PAGE.levels ? 'Level ' + (played + 1) + ' →' : '↻ Again') + '</button>' +
       (nx ? '<button type="button" class="btn" id="bNextTab">' + nx.name + ' →</button>' : '') +
-      (score < 7 ? '<a class="notes" style="justify-content:center" href="' + notesHref(linkOf()) + '" target="_blank" rel="noopener">📖 Notes §' + linkOf().sec + '</a>' : '');
+      (score < 7 ? '<a class="notes" style="justify-content:center" href="' + notesHref(linkOf()) + '" target="_blank" rel="noopener">📖 Jump back to the notes <small>§' + linkOf().sec + '</small></a>' : '');
     $('bAgain').onclick = () => setTab(tab.id);
     if (nx) $('bNextTab').onclick = () => setTab(nx.id);
     $('svg').innerHTML = ''; defs($('svg'));
-    const g = el('g', {}, $('svg'));
-    marks.forEach((m, k) => el('circle', { cx: 320 + (k - 4.5) * 46, cy: 210, r: 16, fill: m === 'g' ? C.green : m === 'y' ? C.yellow : C.red, class: 'pop', style: 'animation-delay:' + k * 60 + 'ms' }, g));
+    roundMarks(el('g', {}, $('svg')));
     if (!COARSE) $('bAgain').focus();
   }
   const notesHref = t => (t.notes || PAGE.notes) + '#:~:text=' + encodeURIComponent(PAGE.secText ? PAGE.secText(t) : 'Section ' + t.sec + ' ' + (t.sep || PAGE.sep || '—'));
@@ -363,6 +409,14 @@ const DRILL = (() => {
   function rankLine() {
     const r = $('rank'); if (!r) return;
     r.innerHTML = '';
+    if (mix || picking) {
+      const t = document.createElement('span'); t.className = 'rtxt';
+      if (REV()) {
+        const b = mix ? revRec(mix.ids).b[mix.lv] || 0 : 0;
+        t.textContent = mix ? (mix.lv === MIXED ? 'Mixed · this one Level ' + mix.cur : lvName(mix.lv)) + ' · Best ' + b + '/' + ROUND : '';
+      } else t.textContent = mix ? 'Mixed review' + (mix.lv ? ' · Level ' + mix.lv : '') + ' · not saved' : 'Mixed review · not saved';
+      r.appendChild(t); return;
+    }
     if (PAGE.levels) {
       const stars = save.stars[tab.id] || 0, open = openLevel(), cur = level();
       for (let n = 1; n <= PAGE.levels; n++) {
@@ -390,37 +444,199 @@ const DRILL = (() => {
   }
   function tabsBar() {
     const bar = $('tabs'); bar.innerHTML = '';
+    if (REV()) {   // a review page: one pill per picked unit; any of them, or Units, opens the picker
+      const on = mix ? mix.ids : mixSel || [];
+      PAGE.units.filter(u => on.includes(u.id)).forEach(u => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', 'false');
+        b.innerHTML = '<small>' + esc(u.code) + '</small>' + esc(u.short || u.name); b.title = u.name;
+        b.addEventListener('click', () => mixPicker()); bar.appendChild(b);
+      });
+      let m = $('mixBtn');
+      if (!m) {
+        m = document.createElement('button'); m.type = 'button'; m.className = 'tab mixtab'; m.id = 'mixBtn';
+        m.innerHTML = '<small>PICK</small>Units'; m.setAttribute('aria-label', 'Pick units');
+        m.addEventListener('click', () => mixPicker()); bar.after(m);
+      }
+      m.setAttribute('aria-pressed', picking ? 'true' : 'false');
+      const tot = $('total'); if (tot) tot.textContent = Object.values(save.rv).reduce((a, v) => a + v.s.length, 0) + ' ★';
+      return;
+    }
     PAGE.tabs.forEach(t => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+      b.setAttribute('aria-selected', t === tab && !mix && !picking ? 'true' : 'false');
       const stars = PAGE.levels ? (save.stars[t.id] || 0) : 0;
       b.innerHTML = '<small>' + t.code + (stars ? ' <span class="tstars" aria-label="' + stars + (stars === 1 ? ' star' : ' stars') + '">' + '★'.repeat(stars) + '</span>' : '') + '</small>' + t.name +
         (!PAGE.levels && (save.best[t.id] || 0) >= 8 ? '<span class="star" aria-label="8 or more"></span>' : '');
       b.addEventListener('click', () => setTab(t.id));
       bar.appendChild(b);
     });
+    // The mixed review button sits after the tabs, outside the scrolling bar, so it is always in view.
+    let m = $('mixBtn');
+    if (!m && PAGE.tabs.length > 1) {
+      m = document.createElement('button'); m.type = 'button'; m.className = 'tab mixtab'; m.id = 'mixBtn';
+      m.innerHTML = '<small>REVIEW</small>Mix'; m.title = 'Mixed review: questions from several topics'; m.setAttribute('aria-label', 'Mixed review');
+      m.addEventListener('click', () => mixPicker());
+      bar.after(m);
+    }
+    if (m) m.setAttribute('aria-pressed', mix || picking ? 'true' : 'false');
+    // A trainer whose course has a unit review page links to it, beside Mix (build.sh sets REVIEW_LINK).
+    if (typeof REVIEW_LINK === 'string' && !$('revBtn')) {
+      const a = document.createElement('a'); a.className = 'tab mixtab'; a.id = 'revBtn'; a.href = REVIEW_LINK;
+      a.innerHTML = '<small>UNITS</small>Review'; a.title = 'Unit review: every concept from the units you have learned'; a.setAttribute('aria-label', 'Unit review');
+      (m || bar).after(a);
+    }
     const tot = $('total');
     if (tot) tot.textContent = PAGE.levels
       ? PAGE.tabs.reduce((a, t) => a + (save.stars[t.id] || 0), 0) + '/' + (PAGE.tabs.length * PAGE.levels) + ' ★'
       : PAGE.tabs.reduce((a, t) => a + (save.best[t.id] || 0), 0) + '/' + (PAGE.tabs.length * ROUND);
   }
   function setNotes(t) {
-    const n = $('notes'); n.href = notesHref(t); $('notesTxt').textContent = '§' + t.sec;
-    n.title = 'Notes, Section ' + t.sec; n.setAttribute('aria-label', 'Open the notes at Section ' + t.sec);
+    const n = $('notes'); n.href = notesHref(t); $('notesSec').textContent = '§' + t.sec;
+    n.title = 'Notes, Section ' + t.sec; n.setAttribute('aria-label', 'Jump back to the notes, Section ' + t.sec);
   }
   // A tab with link(item) points the 📖 button at the current item's own notes.
   const linkOf = () => tab.link ? Object.assign({}, tab, tab.link(item)) : tab;
   function setTab(id) {
     tab = PAGE.tabs.find(t => t.id === id) || PAGE.tabs[0];
+    mix = null; picking = false;
     save.tab = tab.id; store(); marks = []; lastKey = '';
     tabsBar();
     setNotes(tab);
     newItem();
   }
+  /* ---------- mixed review (any trainer) and unit review (a review page: PAGE.units) ---------- */
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  function hideAsk() { $('askBox').hidden = true; $('ans').hidden = true; $('acts').hidden = true; $('fb').hidden = true; }
+  const REV = () => !!PAGE.units, MIXED = 4;   // level 4 on a review page is Mixed: a random level for each question
+  // What the picker offers: units on a review page, single tabs on a trainer.
+  const groups = () => REV() ? PAGE.units : PAGE.tabs.map(t => ({ id: t.id, code: t.code, name: t.name, tabs: [t.id] }));
+  const minPick = () => REV() ? 1 : 2;
+  const lvName = n => n === MIXED ? 'Mixed' : 'Level ' + n;
+  const revKey = ids => ids.slice().sort().join('+');
+  const revRec = ids => save.rv[revKey(ids)] || { s: [], b: {} };
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // The next tab: the picked groups in shuffled order, reshuffled each pass; inside a unit its tabs take turns the same
+  // way. The same tab never comes twice in a row when there is a choice.
+  function mixDeal() {
+    const G = groups().filter(g => mix.ids.includes(g.id));
+    if (!mix.deck.length) {
+      mix.deck = shuffle(G.map(g => g.id));
+      if (mix.deck.length > 1 && mix.deck[0] === mix.lastG) [mix.deck[0], mix.deck[1]] = [mix.deck[1], mix.deck[0]];
+    }
+    const gid = mix.lastG = mix.deck.shift(), g = G.find(x => x.id === gid);
+    let sub = mix.sub[gid];
+    if (!sub || !sub.length) {
+      sub = mix.sub[gid] = shuffle(g.tabs.slice());
+      if (sub.length > 1 && sub[0] === mix.last) [sub[0], sub[1]] = [sub[1], sub[0]];
+    }
+    mix.last = sub.shift();
+    mix.cur = mix.lv === MIXED ? 1 + Math.floor(Math.random() * PAGE.levels) : mix.lv;
+    return PAGE.tabs.find(t => t.id === mix.last);
+  }
+  function mixStart(ids, lv) {
+    const G = groups();
+    ids = (ids || mixSel).filter(id => G.some(g => g.id === id));
+    if (ids.length < minPick()) return;
+    mixSel = ids.slice(); if (lv != null) mixLv = lv;
+    const top = PAGE.levels ? (REV() ? MIXED : PAGE.levels) : 0;
+    const lvl = top ? Math.min(top, Math.max(1, mixLv)) : 0;
+    if (REV()) { save.pick = { ids: mixSel.slice(), lv: lvl }; store(); }
+    mix = { ids, lv: lvl, cur: lvl, deck: [], sub: {}, last: null, lastG: null, miss: {} };
+    picking = false; marks = []; lastKey = '';
+    tabsBar(); newItem();
+  }
+  function mixPicker() {
+    const G = groups(), rev = REV(), top = PAGE.levels ? (rev ? MIXED : PAGE.levels) : 0;
+    if (!mixSel) mixSel = rev ? [] : G.map(g => g.id);
+    if (top) mixLv = Math.min(top, Math.max(1, mixLv));
+    mix = null; picking = true; marks = []; gen++; timers.forEach(clearTimeout); timers = [];
+    if (typeof setWork === 'function') setWork(false);
+    tabsBar(); rankLine(); dots(); hideAsk(); setNotes(tab);
+    const d = $('done'); d.hidden = false;
+    const lvRow = top ? '<div class="mixh">Level</div><div class="mixlv" role="group" aria-label="Level">' +
+      Array.from({ length: top }, (_, k) => '<button type="button" data-lv="' + (k + 1) + '"></button>').join('') + '</div>' : '';
+    d.innerHTML = '<div class="q">' + (rev ? 'Unit review' : 'Mixed review') + '</div>' +
+      '<div class="mixh">' + (rev ? 'Units you have learned' : 'Topics') + ' <button type="button" class="mixall" id="mixAll"></button></div>' +
+      '<div class="mixgrid' + (rev ? ' units' : '') + '" role="group" aria-label="' + (rev ? 'Units' : 'Topics') + '">' + G.map(g => '<button type="button" data-id="' + esc(g.id) + '"><small>' + esc(g.code) + '</small>' + esc(g.name) + '</button>').join('') + '</div>' +
+      lvRow +
+      '<button type="button" class="btn primary" id="mixGo"></button>';
+    const sync = () => {
+      d.querySelectorAll('.mixgrid button').forEach(b => b.setAttribute('aria-pressed', mixSel.includes(b.dataset.id)));
+      const rec = rev && mixSel.length ? revRec(mixSel) : null;
+      d.querySelectorAll('.mixlv button').forEach(b => {
+        const n = +b.dataset.lv, star = rec && rec.s.includes(n);
+        b.setAttribute('aria-pressed', n === mixLv);
+        b.textContent = (n === MIXED ? 'Mixed' : n) + (star ? ' ★' : '');
+        b.setAttribute('aria-label', lvName(n) + (star ? ', star earned' : ''));
+      });
+      $('mixAll').textContent = mixSel.length === G.length ? 'Clear' : 'All';
+      const go = $('mixGo'), n = mixSel.length, unit = rev ? (n === 1 ? 'unit' : 'units') : 'topics';
+      go.disabled = n < minPick();
+      go.textContent = n < minPick() ? (rev ? 'Pick the units you have learned' : 'Pick two or more topics') : 'Start: ' + n + ' ' + unit + ' →';
+      const r = $('rank');
+      if (rev && r) r.querySelector('.rtxt').textContent = rec && rec.b[mixLv] ? 'Best ' + rec.b[mixLv] + '/' + ROUND + ' at ' + lvName(mixLv) + ' for these units' : 'Unit review · ' + ROUND + ' questions';
+    };
+    d.querySelectorAll('.mixgrid button').forEach(b => b.onclick = () => {
+      const id = b.dataset.id; mixSel = mixSel.includes(id) ? mixSel.filter(x => x !== id) : G.map(g => g.id).filter(x => x === id || mixSel.includes(x)); sync();
+    });
+    d.querySelectorAll('.mixlv button').forEach(b => b.onclick = () => { mixLv = +b.dataset.lv; sync(); });
+    $('mixAll').onclick = () => { mixSel = mixSel.length === G.length ? [] : G.map(g => g.id); sync(); };
+    $('mixGo').onclick = () => mixStart();
+    sync();
+    // The picture: what this review is.
+    const svg = $('svg'); svg.innerHTML = ''; defs(svg); const g = el('g', {}, svg);
+    if (rev) {
+      tx(g, 320, 130, 'Unit review', { 'font-size': 40, 'font-weight': 700 });
+      tx(g, 320, 185, 'Pick the units you have learned.', { 'font-size': 19, fill: C.muted });
+      tx(g, 320, 215, 'Questions come from every idea in them, shuffled together.', { 'font-size': 19, fill: C.muted });
+      tx(g, 320, 245, 'Mixed gives each question a random level.', { 'font-size': 19, fill: C.muted });
+      tx(g, 320, 295, MASTER + ' of ' + ROUND + ' right on the first try earns that level\u2019s star.', { 'font-size': 17, fill: C.gold });
+    } else {
+      tx(g, 320, 150, 'Mixed review', { 'font-size': 40, 'font-weight': 700 });
+      tx(g, 320, 205, 'Questions from the topics you pick, shuffled together.', { 'font-size': 19, fill: C.muted });
+      tx(g, 320, 235, 'You decide which idea each one needs.', { 'font-size': 19, fill: C.muted });
+      tx(g, 320, 285, 'Practice only: no stars or points are saved.', { 'font-size': 17, fill: C.gold });
+    }
+    if (!COARSE) $('mixGo').focus();
+  }
+  function mixFinish() {
+    const score = marks.filter(m => m === 'g').length, rev = REV();
+    let won = '', next = null;
+    if (rev) {   // a review page saves a best and a star per set of units and level
+      const k = revKey(mix.ids), rec = save.rv[k] = save.rv[k] || { s: [], b: {} }, old = rec.b[mix.lv] || 0;
+      if (score > old) rec.b[mix.lv] = score;
+      if (score >= MASTER && !rec.s.includes(mix.lv)) { rec.s.push(mix.lv); rec.s.sort(); won = '★ ' + lvName(mix.lv) + ' done'; }
+      else if (score > old && old > 0) won = 'New best!';
+      if (score >= MASTER && mix.lv && mix.lv < MIXED) next = mix.lv + 1;
+      store();
+    }
+    rankLine(); hideAsk(); tabsBar();
+    if (typeof setWork === 'function') setWork(false);
+    const miss = Object.entries(mix.miss).sort((a, b) => b[1].n - a[1].n || PAGE.tabs.findIndex(t => t.id === a[0]) - PAGE.tabs.findIndex(t => t.id === b[0])).slice(0, 3);
+    const d = $('done'); d.hidden = false;
+    d.innerHTML = '<div class="score">' + score + '<small>/' + ROUND + '</small></div>' +
+      '<div class="won">' + (won || (rev ? 'Unit review' : 'Mixed review') + (mix.lv ? ' · ' + lvName(mix.lv) : '')) + '</div>' +
+      (miss.length ? '<div class="mixh">Look back at</div>' + miss.map(([id, m]) => { const t = PAGE.tabs.find(x => x.id === id);
+        return '<a class="notes" style="justify-content:center" href="' + notesHref(m.link) + '" target="_blank" rel="noopener">📖 ' + esc(t.code + ' ' + t.name) + ' <small>§' + m.link.sec + '</small></a>'; }).join('') : '') +
+      '<button type="button" class="btn primary" id="bAgain">' + (next ? lvName(next) + ' →' : '↻ Again') + '</button>' +
+      '<button type="button" class="btn" id="bMixPick">' + (rev ? 'Change units' : 'Change topics') + '</button>';
+    $('bAgain').onclick = () => mixStart(mix.ids, next || mix.lv || null);
+    $('bMixPick').onclick = () => mixPicker();
+    $('svg').innerHTML = ''; defs($('svg'));
+    roundMarks(el('g', {}, $('svg')));
+    if (!COARSE) $('bAgain').focus();
+  }
+  // The round's marks on the score screen, in rows of 10.
+  function roundMarks(g) {
+    const rows = Math.ceil(marks.length / 10);
+    marks.forEach((m, k) => el('circle', { cx: 320 + (k % 10 - 4.5) * 46, cy: 210 + (Math.floor(k / 10) - (rows - 1) / 2) * 56, r: 16, fill: m === 'g' ? C.green : m === 'y' ? C.yellow : C.red, class: 'pop', style: 'animation-delay:' + k * 60 + 'ms' }, g));
+  }
   function boot(P) {
-    PAGE = P; load();
+    PAGE = P; ROUND = P.round || 10; MASTER = Math.ceil(ROUND * .9); load();
     if (RM) document.body.classList.add('nomo');
     if (P.sans) document.body.classList.add('sans');
+    // Course colour for the top bar (the site's editorial canvas); the picture stays dark.
+    document.body.dataset.course = /^Science/.test(P.course) ? 'science7' : /^Social/.test(P.course) ? 'social9' : 'math9';
     $('course').textContent = P.course; $('title').textContent = P.title;
     $('bCheck').addEventListener('click', check);
     $('bShow').addEventListener('click', show);
@@ -428,16 +644,23 @@ const DRILL = (() => {
       if (e.key !== 'Enter' || e.target.tagName === 'BUTTON' || e.target.tagName === 'A' || !$('done').hidden) return;
       e.preventDefault(); check();
     });
-    setTab(save.tab);
+    if (P.units) {   // a review page opens on the unit picker, with the last picks
+      tab = P.tabs[0];
+      if (save.pick) { mixSel = save.pick.ids; mixLv = save.pick.lv; }
+      mixPicker();
+    } else setTab(save.tab);
     if (DEBUG) window.DRILL = { PAGE, MODEL: typeof MODEL !== 'undefined' ? MODEL : null, setTab, setLevel, level, newItem, check, show,
-      clean: raw => clean(raw, PAGE), getSave: () => JSON.parse(JSON.stringify(save)), putSave: raw => { save = clean(raw, PAGE); setTab(save.tab); },
+      mixStart, mixPicker, mixState: () => mix && { ids: mix.ids.slice(), lv: mix.lv, cur: mix.cur, miss: JSON.parse(JSON.stringify(mix.miss)) }, picking: () => picking,
+      clean: raw => clean(raw, PAGE), getSave: () => JSON.parse(JSON.stringify(save)), putSave: raw => { save = clean(raw, PAGE); if (PAGE.units) { mixSel = save.pick ? save.pick.ids : null; if (save.pick) mixLv = save.pick.lv; mixPicker(); } else setTab(save.tab); },
       fill: vals => { $('ans').querySelectorAll('.slot').forEach(inp => { inp.value = vals[inp.dataset.k] != null ? vals[inp.dataset.k] : ''; }); },
       pickChoice: v => { const b = [...$('ans').querySelectorAll('.choice')].find(x => x.dataset.v === String(v)); if (b) b.click(); },
       setResp: o => { Object.assign(resp, o); draw(phase, lastRes, false); },
       state: () => ({ tab: tab.id, item, att, resolved, marks: marks.slice(), phase, fb: $('fb').textContent, resp }),
       keyOf: (it, t) => { const cur = tab; if (t) tab = t; try { return keyOf(it); } finally { tab = cur; } }, weights: () => Object.assign({}, scores()), resetWeights: () => { save.w[wKey()] = {}; }, setScore: (k, s) => { scores()[k] = s; } };
   }
-  return { boot, kindOf, C, el, tx, mtx, frac, mathHTML, fracHTML, qHTML };
+  // A page that rewrites the question label (step labels) calls this, so mixed review keeps the tab's code in front.
+  const label = s => { $('q').textContent = (mix ? tab.code + ' ' + tab.name + ' · ' : '') + s; };
+  return { boot, kindOf, C, el, tx, mtx, frac, mathHTML, fracHTML, qHTML, label };
 })();
 /* ===== DRILL SHELL END ===== */
 

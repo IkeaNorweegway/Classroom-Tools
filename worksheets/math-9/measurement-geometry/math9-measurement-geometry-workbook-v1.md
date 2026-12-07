@@ -65,9 +65,9 @@ A rectangular prism has dimensions 8 cm × 5 cm × 3 cm.
 
 (b) Calculate the surface area.
 
-Two 8 × 5 faces: 2 × ___ = ___
-Two 8 × 3 faces: 2 × ___ = ___
-Two 5 × 3 faces: 2 × ___ = ___
+Two 8 · 5 faces: 2 · ___ = ___
+Two 8 · 3 faces: 2 · ___ = ___
+Two 5 · 3 faces: 2 · ___ = ___
 
 Total SA = ___ cm²
 
@@ -85,7 +85,7 @@ Scale factor = ___/___  = ___
 
 (b) Find EF and DF.
 
-EF = 9 × ___ = ___ &nbsp;&nbsp; DF = 12 × ___ = ___
+EF = 9 · ___ = ___ &nbsp;&nbsp; DF = 12 · ___ = ___
 
 (c) Angle A = 47°. Which angle in DEF equals 47°? ___
 
@@ -121,11 +121,11 @@ An oil storage tank near Fort McMurray is cylindrical with radius 6 m and height
 
 (a) Find the volume. Leave in terms of π, then evaluate.
 
-V = πr²h = π × ___ × ___ = ___ π ≈ ___ m³
+V = πr²h = π · ___ · ___ = ___ π ≈ ___ m³
 
 (b) 1 m³ = 1000 L. How many litres can the tank hold?
 
-___ × 1000 = ___ L
+___ · 1000 = ___ L
 
 (c) If the tank is 3/4 full, how many litres does it contain?
 
@@ -161,7 +161,7 @@ A map of a section of the Trans-Canada Highway uses a scale of 1 : 200 000.
 
 (a) Two towns are 6.4 cm apart on the map. How far apart are they in km?
 
-Real distance = 6.4 × 200 000 = ___ cm = ___ km
+Real distance = 6.4 · 200 000 = ___ cm = ___ km
 
 (b) A rest stop is 45 km from a city. How far is this on the map in cm?
 
@@ -210,7 +210,7 @@ AD/AB = 3/(3 + 5) = ___/___
 
 DE/BC = ___/___
 
-BC = 4 × ___/___  = ___ (units)
+BC = 4 · ___/___  = ___ (units)
 
 ---
 
@@ -222,7 +222,7 @@ A triangular prism has an equilateral triangular base with side 6 cm and height 
 
 (b) Perimeter of the base = ___
 
-(c) Lateral area = perimeter × height = ___
+(c) Lateral area = perimeter · height = ___
 
 (d) Total surface area = 2(base area) + lateral area = ___
 
@@ -287,11 +287,11 @@ _______________________________________________
 
 (a) A square pyramid has base 10 m × 10 m and perpendicular height 9 m.
 
-V = (1/3) × ___ × ___  = ___ m³
+V = (1/3) · ___ · ___  = ___ m³
 
 (b) A cone has radius 5 cm and height 12 cm.
 
-V = (1/3) × π × ___ × ___  = ___ π ≈ ___ cm³
+V = (1/3) · π · ___ · ___  = ___ π ≈ ___ cm³
 
 (c) How many times does the cone's volume fit into a cylinder with the same radius and height?
 
@@ -378,11 +378,11 @@ _______________________________________________
 
 **Q18 ★** — Composite objects · Volume
 
-A grain elevator in Alberta is modelled as a rectangular prism (base 8 m × 8 m × 20 m) topped by a square pyramid (base 8 m × 8 m, perpendicular height 3 m).
+A grain elevator in Alberta is modelled as a rectangular prism (base 8 m · 8 m · 20 m) topped by a square pyramid (base 8 m × 8 m, perpendicular height 3 m).
 
 (a) Volume of prism = ___
 
-(b) Volume of pyramid = (1/3) × ___ × 3 = ___
+(b) Volume of pyramid = (1/3) · ___ · 3 = ___
 
 (c) Total volume = ___
 
@@ -506,7 +506,7 @@ In circle O, chord AB has length 24 cm and is 5 cm from the centre.
 
 (b) A second chord CD is equidistant from the centre. How long is CD?
 
-(c) An inscribed angle APB subtends arc AB. The central angle AOB = 2 × APB. If APB = 40°, find arc AB (as a percent of the circle).
+(c) An inscribed angle APB subtends arc AB. The central angle AOB = 2 · APB. If APB = 40°, find arc AB (as a percent of the circle).
 
 Hint: Central angle / 360° = arc fraction.
 

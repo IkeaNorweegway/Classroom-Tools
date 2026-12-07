@@ -37,8 +37,8 @@ tips:
 
 1. **The coin doesn't affect the die,** so the events are independent.
    *Say:* "Does the coin change anything about the die?"
-2. **Multiply.** P(heads) × P(6) = 1/2 × 1/6 = 1/12.
-3. **Check with a table.** 2 coin results × 6 die results = 12 outcomes, and only 1 is heads-and-6. ✓
+2. **Multiply.** P(heads) · P(6) = 1/2 · 1/6 = 1/12.
+3. **Check with a table.** 2 coin results · 6 die results = 12 outcomes, and only 1 is heads-and-6. ✓
 
 ### Example 2: Dependent events
 
@@ -47,9 +47,9 @@ tips:
 1. **First draw:** 3 red out of 5, so 3/5.
 2. **Second draw:** now there are 2 red left out of 4, so 2/4.
    *Say:* "What's left in the bag after the first one comes out?"
-3. **Multiply.** 3/5 × 2/4 = 6/20 = 3/10.
+3. **Multiply.** 3/5 · 2/4 = 6/20 = 3/10.
 
-**Compare:** if the first marble went back in, it would be 3/5 × 3/5 = 9/25. Not replacing changes the answer.
+**Compare:** if the first marble went back in, it would be 3/5 · 3/5 = 9/25. Not replacing changes the answer.
 
 ### Example 3: Experiment versus theory
 

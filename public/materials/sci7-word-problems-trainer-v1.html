@@ -1224,7 +1224,7 @@ const DRILL = (() => {
 
   /* ---------- the answer area ---------- */
   function buildAnswer() {
-    const box = $('ans'); box.innerHTML = '';
+    const box = $('ans'); box.innerHTML = ''; lastSlot = null;
     if (K() === 'slots') {
       const row = document.createElement('div'); row.className = 'slots';
       tab.slots(item).forEach(p => {
@@ -1321,7 +1321,7 @@ const DRILL = (() => {
     const bc = $('bCheck'); bc.textContent = 'Check'; bc.classList.remove('go'); $('bShow').disabled = false;
     dots(); draw('ask', null, true);
     const first = $('ans').querySelector('.slot');
-    if (first && !COARSE) first.focus();
+    if (first) first.focus();   // touch too: inputMode none keeps the device keyboard down
   }
   function setFb(kind, cue) {
     const f = $('fb'); f.className = 'fb' + (kind ? ' ' + kind : '');
@@ -1353,7 +1353,7 @@ const DRILL = (() => {
       setFb('bad', res.cue);
       markAnswer(false); draw('wrong', res, true);
       const bad = $('ans').querySelector('.slot.bad') || $('ans').querySelector('.slot');
-      if (bad && !COARSE) { bad.focus(); bad.select(); }
+      if (bad) { bad.focus(); if (!COARSE) bad.select(); }
     }
     return res;
   }
@@ -1728,8 +1728,8 @@ const SW = (() => {
 /* ===== SCIENCE WORD PROBLEMS KIT END ===== */
 /* ===================== PAGE: tabs (pictures and the reasoning chain are in sw.js) ===================== */
 const NOTES7 = {
-  eco: 'sci7-interactions-ecosystems-notes-v1.html', pla: 'sci7-plants-food-fibre-notes-v1.html', hea: 'sci7-heat-temperature-notes-v1.html',
-  str: 'sci7-structures-forces-notes-v1.html', ear: 'sci7-planet-earth-notes-v1.html'
+  eco: 'sci7-interactions-ecosystems-notes-answers-v2.html', pla: 'sci7-plants-food-fibre-notes-answers-v2.html', hea: 'sci7-heat-temperature-notes-answers-v2.html',
+  str: 'sci7-structures-forces-notes-answers-v2.html', ear: 'sci7-planet-earth-notes-answers-v2.html'
 };
 // Each item opens its own unit's notes at its own section.
 const link7 = it => ({ notes: NOTES7[it.unit], sec: it.sec });

@@ -249,6 +249,7 @@ export const courses: Course[] = [
       { label: 'PAT Prep', path: 'math9/pat-prep', match: includes('pat-prep') },
       { label: 'POTD', path: 'math9/potd', match: includes('potd') },
       { label: 'Word Problems', path: 'math9/word-problems', match: includes('word-problems') },
+      { label: 'Worksheet Creator', path: 'math9/worksheet-creator', match: includes('worksheet-creator') },
       { label: 'All materials', path: 'math9/materials', match: endsWith('/math9/materials') },
     ],
     parentSubnav: [

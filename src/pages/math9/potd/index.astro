@@ -93,7 +93,7 @@ function sPick(arr) { return arr[sRandInt(0, arr.length - 1)]; }
 // ─── PROBLEM GENERATORS ───
 
 function genTargetBuilding() {
-  const ops = ['+', '−', '×'];
+  const ops = ['+', '−', '·'];
   for (let attempt = 0; attempt < 50; attempt++) {
     const digits = [];
     for (let i = 0; i < 4; i++) digits.push(sRandInt(1, 9));
@@ -112,8 +112,8 @@ function genTargetBuilding() {
     const sorted = [...digits].sort((a, b) => a - b);
     return {
       category: 'Target Building',
-      question: `Use the digits <strong>${sorted.join(', ')}</strong> exactly once each.<br>Arrange them to make a true equation using ${op === '×' ? 'multiplication and addition' : op === '+' ? 'addition' : 'subtraction'}.<br><br><em>How many different solutions can you find?</em>`,
-      answer: `One solution: ${op === '−' ? `${Math.max(perm[0]*10+perm[1], perm[2]*10+perm[3])} − ${Math.min(perm[0]*10+perm[1], perm[2]*10+perm[3])} = ${result}` : op === '+' ? `${perm[0]*10+perm[1]} + ${perm[2]*10+perm[3]} = ${result}` : `${perm[0]} × ${perm[1]} + ${perm[2]} + ${perm[3]} = ${result}`}`,
+      question: `Use the digits <strong>${sorted.join(', ')}</strong> exactly once each.<br>Arrange them to make a true equation using ${op === '·' ? 'multiplication and addition' : op === '+' ? 'addition' : 'subtraction'}.<br><br><em>How many different solutions can you find?</em>`,
+      answer: `One solution: ${op === '−' ? `${Math.max(perm[0]*10+perm[1], perm[2]*10+perm[3])} − ${Math.min(perm[0]*10+perm[1], perm[2]*10+perm[3])} = ${result}` : op === '+' ? `${perm[0]*10+perm[1]} + ${perm[2]*10+perm[3]} = ${result}` : `${perm[0]} · ${perm[1]} + ${perm[2]} + ${perm[3]} = ${result}`}`,
       solution: `Try different arrangements of the digits.\nThink about place value — which digit goes in the tens place?`,
       discussion: [
         'What strategy did you use to find your solution?',
@@ -225,7 +225,7 @@ function genEstimationDots() {
     question: `<strong>Don't count one by one!</strong><br>Estimate how many dots you see. Then explain your strategy.`,
     visual: `<svg viewBox="0 0 ${width} ${height}" width="100%" style="max-width:${width}px" role="img" aria-label="A scattered arrangement of approximately ${actual} dots">${svg}</svg>`,
     answer: `There are exactly ${actual} dots.`,
-    solution: `One strategy: see ${rows} rows of roughly ${cols} dots = ${rows} × ${cols} = ${total}.\nThen subtract the ${removed} gap${removed !== 1 ? 's' : ''} = ${actual}.`,
+    solution: `One strategy: see ${rows} rows of roughly ${cols} dots = ${rows} · ${cols} = ${total}.\nThen subtract the ${removed} gap${removed !== 1 ? 's' : ''} = ${actual}.`,
     discussion: [
       'What grouping strategy did you use? (rows, columns, clusters?)',
       'How close was your estimate? What made it hard?',
@@ -294,14 +294,14 @@ function genKakoomaGrid() {
 
 function genFermiEstimation() {
   const scenarios = [
-    { q: 'How many textbooks are in our school right now?', hints: 'Think: how many classrooms? How many books per class?', approach: 'Classrooms × books per class. ~30 classrooms × ~30 books = ~900 textbooks.' },
-    { q: 'How many hours have you spent in math class in your entire life?', hints: 'Think: how many years of school? How many math classes per week?', approach: '~10 years × ~35 weeks × ~4 hours/week = ~1,400 hours.' },
-    { q: 'How many words are on one page of a typical textbook?', hints: 'Think: how many lines? How many words per line?', approach: '~35 lines × ~10 words/line = ~350 words per page.' },
-    { q: 'If you stacked all the desks in our school on top of each other, how tall would the stack be?', hints: 'Think: how many classrooms? How many desks? How tall is one desk?', approach: '~30 classrooms × ~30 desks = 900 desks × ~0.75m = ~675 metres.' },
-    { q: 'How many pizzas does our school cafeteria sell in a year?', hints: 'Think: how many pizza days? How many slices per student?', approach: 'Maybe 1 pizza day/week × ~35 weeks. If 200 students buy 2 slices = 400 slices = ~50 pizzas/week × 35 = ~1,750 pizzas.' },
-    { q: 'How many steps do you take walking to all your classes in one day?', hints: 'Think: how many class changes? How far is each walk?', approach: '~6 class changes × ~200 steps each = ~1,200 steps between classes.' },
-    { q: 'How many litres of water does our school use in one day?', hints: 'Think: drinking fountains, bathrooms, kitchen, cleaning.', approach: '~500 people × ~5 litres/person (drinking, washing) + kitchen + cleaning = ~3,000–5,000 litres.' },
-    { q: 'If you lined up all the pencils used by students in our school in one year, how long would the line be?', hints: 'Think: how many students? How many pencils per student per year?', approach: '~500 students × ~10 pencils × 19cm = ~950 metres, almost 1 km.' },
+    { q: 'How many textbooks are in our school right now?', hints: 'Think: how many classrooms? How many books per class?', approach: 'Classrooms · books per class. ~30 classrooms · ~30 books = ~900 textbooks.' },
+    { q: 'How many hours have you spent in math class in your entire life?', hints: 'Think: how many years of school? How many math classes per week?', approach: '~10 years · ~35 weeks · ~4 hours/week = ~1,400 hours.' },
+    { q: 'How many words are on one page of a typical textbook?', hints: 'Think: how many lines? How many words per line?', approach: '~35 lines · ~10 words/line = ~350 words per page.' },
+    { q: 'If you stacked all the desks in our school on top of each other, how tall would the stack be?', hints: 'Think: how many classrooms? How many desks? How tall is one desk?', approach: '~30 classrooms · ~30 desks = 900 desks · ~0.75m = ~675 metres.' },
+    { q: 'How many pizzas does our school cafeteria sell in a year?', hints: 'Think: how many pizza days? How many slices per student?', approach: 'Maybe 1 pizza day/week · ~35 weeks. If 200 students buy 2 slices = 400 slices = ~50 pizzas/week · 35 = ~1,750 pizzas.' },
+    { q: 'How many steps do you take walking to all your classes in one day?', hints: 'Think: how many class changes? How far is each walk?', approach: '~6 class changes · ~200 steps each = ~1,200 steps between classes.' },
+    { q: 'How many litres of water does our school use in one day?', hints: 'Think: drinking fountains, bathrooms, kitchen, cleaning.', approach: '~500 people · ~5 litres/person (drinking, washing) + kitchen + cleaning = ~3,000–5,000 litres.' },
+    { q: 'If you lined up all the pencils used by students in our school in one year, how long would the line be?', hints: 'Think: how many students? How many pencils per student per year?', approach: '~500 students · ~10 pencils · 19cm = ~950 metres, almost 1 km.' },
   ];
   const s = sPick(scenarios);
   return {
@@ -325,8 +325,8 @@ function genMissingOperation() {
   return {
     category: 'Number Puzzle',
     question: `Place +, −, ×, or ÷ between the numbers to make the equation true:<br><br><strong style="font-size:1.5rem;">${a} __ ${b} __ ${c} = ${target}</strong><br><br><em>Remember: order of operations matters!</em>`,
-    answer: `${a} × ${b} + ${c} = ${target}`,
-    solution: `${a} × ${b} + ${c}\n= ${a*b} + ${c}\n= ${target}\nMultiplication before addition (BEDMAS).`,
+    answer: `${a} · ${b} + ${c} = ${target}`,
+    solution: `${a} · ${b} + ${c}\n= ${a*b} + ${c}\n= ${target}\nMultiplication before addition (BEDMAS).`,
     discussion: [
       'Did order of operations change which solution works?',
       'Could you find a different target using the same numbers but different operations?',

@@ -9,7 +9,7 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 | Term | Definition | Example |
 |---|---|---|
-| Area | The amount of 2D space inside a shape | A = l × w for a rectangle |
+| Area | The amount of 2D space inside a shape | A = l · w for a rectangle |
 | Perimeter | The total distance around the outside of a shape | P = 2l + 2w |
 | Composite shape | A shape made of two or more simpler shapes | Rectangle + semicircle |
 | π (pi) | The ratio of a circle's circumference to its diameter | ≈ 3.14159... |
@@ -30,7 +30,7 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 | Rectangle, 12×4.5 | **54 m²** |
 | Parallelogram, b=10, h=7 | **70 m²** |
 
-**Composite example (rect 4×6 + semicircle d=4):**
+**Composite example (rect 4·6 + semicircle d=4):**
 
 | Blank | Answer |
 |---|---|
@@ -71,16 +71,16 @@ Height in area = always the **perpendicular** distance (NOT the slant side).
 
 | Blank | Answer |
 |---|---|
-| SA = 2(area of base) + ___ × perimeter | **height** |
-| Lateral area = ___ of base × height | **perimeter** |
+| SA = 2(area of base) + ___ · perimeter | **height** |
+| Lateral area = ___ of base · height | **perimeter** |
 
 **WE1 — Rectangular prism l=5, w=3, h=4:**
 
 | Faces | Area |
 |---|---|
-| Two l×w (5×3) | **30 cm²** |
-| Two l×h (5×4) | **40 cm²** |
-| Two w×h (3×4) | **24 cm²** |
+| Two l·w (5·3) | **30 cm²** |
+| Two l·h (5·4) | **40 cm²** |
+| Two w·h (3·4) | **24 cm²** |
 | **SA** | **94 cm²** |
 
 Faces come in 3 pairs because opposite faces are congruent (parallel).
@@ -89,15 +89,15 @@ Faces come in 3 pairs because opposite faces are congruent (parallel).
 
 | Blank | Answer |
 |---|---|
-| One triangular base = (6×5.2)/2 | **15.6 cm²** |
+| One triangular base = (6·5.2)/2 | **15.6 cm²** |
 | Two bases | **31.2 cm²** |
 | Perimeter = 6+6+6 | **18 cm** |
-| Lateral = 18×10 | **180 cm²** |
+| Lateral = 18·10 | **180 cm²** |
 | SA = 31.2+180 | **211.2 cm²** |
 
 **Cylinder SA = 2πr² + 2πrh:**
 - 2πr² = **two** circular faces
-- 2πrh = lateral (circumference × height)
+- 2πrh = lateral (circumference · height)
 
 **WE3 — Cylinder r=4, h=9:**
 
@@ -109,10 +109,10 @@ Faces come in 3 pairs because opposite faces are congruent (parallel).
 
 Lateral area 2πrh: unrolling the curved surface gives a rectangle with width=h and length=circumference=2πr. Area=2πrh.
 
-**Misconception verify — cube side 2:** SA=6×4=**24 cm²**. V=8 **cm³**. Different units, different values.
+**Misconception verify — cube side 2:** SA=6·4=**24 cm²**. V=8 **cm³**. Different units, different values.
 
 **Practice:**
-1. 8×3×5: 2(24+40+15) = **158 cm²**
+1. 8·3·5: 2(24+40+15) = **158 cm²**
 2. r=2.5, h=6: 2π(6.25)+2π(15) = 12.5π+30π = **42.5π ≈ 133.52 m²**
 
 ### Retrieval Check — Section 2
@@ -120,7 +120,7 @@ Lateral area 2πrh: unrolling the curved surface gives a rectangle with width=h 
 | Question | Answer |
 |---|---|
 | 1. SA cylinder formula | **SA = 2πr² + 2πrh** |
-| 2. Square prism s=5, h=8 | 2(25)+4(5×8)=50+160=**210 cm²** |
+| 2. Square prism s=5, h=8 | 2(25)+4(5·8)=50+160=**210 cm²** |
 | 3. SA=150π, r=5 — find h | 2π(25)+2π(5)h=150π → 50π+10πh=150π → h=**10 cm** |
 | 4. Why draw the net? | Shows each face clearly and separately, making it impossible to miss or double-count any face |
 | 5. (Stretch) Cylinder h=2r | SA=2πr²+2πr(2r)=2πr²+4πr²=**6πr²** |
@@ -141,25 +141,25 @@ Lateral area 2πrh: unrolling the curved surface gives a rectangle with width=h 
 
 | Blank | Answer |
 |---|---|
-| V = B × h; B = area of ___ | **base** |
+| V = B · h; B = area of ___ | **base** |
 | h = ___ of the solid | **height** |
 
 **WE1 — Rectangular prism l=6, w=4, h=3:**
 
-> B = 6×4 = **24 m²** | V = 24×3 = **72 m³**
+> B = 6·4 = **24 m²** | V = 24·3 = **72 m³**
 
 **WE2 — Cylinder r=5, h=12:**
 
-> B = π(25) = **25π cm²** | V = 25π×12 = **300π ≈ 942.48 cm³**
+> B = π(25) = **25π cm²** | V = 25π·12 = **300π ≈ 942.48 cm³**
 
 | Blank | Answer |
 |---|---|
-| Rectangular prism: B = ___ | **l × w** |
+| Rectangular prism: B = ___ | **l · w** |
 | Cylinder: B = ___ | **πr²** |
 
 **Triangular prism — legs 6 and 8, height 10:**
 
-> B = (6×8)/2 = **24 cm²** | V = 24×10 = **240 cm³**
+> B = (6·8)/2 = **24 cm²** | V = 24·10 = **240 cm³**
 
 **Alberta oil tank — r=8, h=15:**
 
@@ -169,9 +169,9 @@ Lateral area 2πrh: unrolling the curved surface gives a rectangle with width=h 
 
 | Question | Answer |
 |---|---|
-| 1. General volume formula | **V = B × h** (base area × height) |
+| 1. General volume formula | **V = B · h** (base area · height) |
 | 2. Cylinder r=3, h=10 | V=π(9)(10)=**90π ≈ 282.74 m³** |
-| 3. Trapezoidal prism | B=(6+10)/2×4=32 cm². V=32×8=**256 cm³** |
+| 3. Trapezoidal prism | B=(6+10)/2·4=32 cm². V=32·8=**256 cm³** |
 | 4. V=500, B=25 — find h | h=500/25=**20 cm** |
 | 5. (Stretch) Cylinder A (r=4,h=6) vs B (r=6,h=4) | VA=96π; VB=144π → **B has greater volume**. SA_A=80π; SA_B=120π → **B also has greater SA**. |
 
@@ -204,7 +204,7 @@ Lateral area 2πrh: unrolling the curved surface gives a rectangle with width=h 
 
 | Blank | Answer |
 |---|---|
-| Base = 6×6 | **36 cm²** |
+| Base = 6·6 | **36 cm²** |
 | SA = 36 + 2(6)(5) | 36+60 = **96 cm²** |
 | V = (1/3)(36)(4) | **48 cm³** |
 
@@ -259,11 +259,11 @@ Slant height for SA: measures the triangular face height. Perpendicular height f
 | SA strategy: subtract ___ faces | **hidden** (twice — once from each shape) |
 | V strategy: ___ the volumes | **add** |
 
-**WE — Cylinder (r=4, h=10) on prism (20×20×5):**
+**WE — Cylinder (r=4, h=10) on prism (20·20·5):**
 
 | Part | Work |
 |---|---|
-| V of prism | 20×20×5 = **2000 cm³** |
+| V of prism | 20·20·5 = **2000 cm³** |
 | V of cylinder | π(16)(10) = **160π** |
 | Total V | **2000+160π ≈ 2502.65 cm³** |
 | Hidden area (circle) | π(16) = **16π cm²** |
@@ -275,19 +275,19 @@ Slant height for SA: measures the triangular face height. Perpendicular height f
 
 We subtract hidden circle from BOTH shapes because each shape's full SA would include that circle — but in the composite, it's interior to both.
 
-**Common mistake:** Adding both full SAs double-counts the two touching faces. Must subtract **2 × (hidden face area)**.
+**Common mistake:** Adding both full SAs double-counts the two touching faces. Must subtract **2 · (hidden face area)**.
 
-**Alberta grain elevator — prism (8×8×20) + pyramid (base 8×8, l=5):**
+**Alberta grain elevator — prism (8·8·20) + pyramid (base 8×8, l=5):**
 
 | Part | Work |
 |---|---|
 | Pyramid h = √(5²−4²) = √9 | **3 m** |
-| V of prism | 8×8×20 = **1280 m³** |
+| V of prism | 8·8·20 = **1280 m³** |
 | V of pyramid | (1/3)(64)(3) = **64 m³** |
 | Total V | **1344 m³** |
-| SA: prism lateral (4 sides, no top/base) | 4(8×20) = **640 m²** |
+| SA: prism lateral (4 sides, no top/base) | 4(8·20) = **640 m²** |
 | SA: prism bottom base | **64 m²** |
-| SA: pyramid lateral (4 triangular faces) | 4×(½×8×5) = **80 m²** |
+| SA: pyramid lateral (4 triangular faces) | 4·(½·8·5) = **80 m²** |
 | Total SA | **784 m²** |
 
 ### Retrieval Check — Section 5

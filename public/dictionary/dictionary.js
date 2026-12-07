@@ -8,8 +8,8 @@
 
    Two ways in:
    - Material pages: the viewer's DictionarySupport.astro injects this file into the iframe.
-   - Site pages: BaseLayout adds it with data-mode="page", which also draws a small floating
-     on/off pill. (In a viewer the on/off button is in the viewer's back bar.)
+   - Site pages: BaseLayout adds it with data-mode="page", which also shows and wires the
+     on/off button in the top bar. (In a viewer, DictionarySupport.astro wires that button.)
 
    The on/off choice is saved in localStorage ("wordhelp"), shared by the viewer and the iframe.
    Bump the ?v= on the script tag (DictionarySupport.astro, BaseLayout.astro) when you change
@@ -101,7 +101,7 @@
 
   // ── Finding glossary words in the page ──
   var SKIP = 'a,button,input,textarea,select,label,summary,option,svg,script,style,pre,code,' +
-    '[contenteditable],[data-no-define],.vocab-wrap,h1,h2,th,.section-title,.cover,.wh-pop,.wh-pill,.ra-fab,.ra-dock,.key-link,.name-line,.skip-link,nav';
+    '[contenteditable],[data-no-define],.vocab-wrap,h1,h2,th,.section-title,.cover,.wh-pop,.ra-fab,.ra-dock,.key-link,.name-line,.skip-link,nav';
   var WORD = /[A-Za-z][A-Za-z'’-]*/g;
 
   // Glossary matches in one piece of text, left to right, longest phrase (up to 3 words) first.
@@ -332,8 +332,8 @@
   }
   function onScroll() { if (pop && !pop.hidden) { if (popFor && pinned) place(popFor); else hide(); } }
 
-  // ── Wiring, and the floating on/off pill ──
-  var pill = null, wired = false;
+  // ── Wiring, and the top-bar on/off button ──
+  var wired = false;
   function wire() {
     if (wired) return;
     wired = true;
@@ -344,20 +344,20 @@
     doc.addEventListener('keydown', onKey);
     window.addEventListener('scroll', onScroll, { passive: true, capture: true });
     window.addEventListener('resize', function () { hide(); });
+    toggles.forEach(function (b) {
+      b.hidden = false;
+      b.addEventListener('click', function () { setOn(!enabled); });
+    });
   }
 
-  function drawPill() {
-    if (!pageMode) return;
-    if (!pill) {
-      pill = doc.createElement('button');
-      pill.type = 'button';
-      pill.className = 'wh-pill';
-      pill.addEventListener('click', function () { setOn(!enabled); });
-      doc.body.appendChild(pill);
-    }
-    pill.setAttribute('aria-pressed', enabled ? 'true' : 'false');
-    pill.title = enabled ? 'Word help is on: hover an underlined word to see what it means. Click to turn off.' : 'Word help is off. Click to turn on.';
-    pill.innerHTML = '<span aria-hidden="true">\u{1F4D6}</span> Word help ' + (enabled ? 'on' : 'off');
+  // Site pages: the buttons are in the top bar (WordHelpButton.astro), hidden until wired here.
+  var toggles = pageMode ? Array.prototype.slice.call(doc.querySelectorAll('[data-wh-toggle]')) : [];
+
+  function drawToggles() {
+    toggles.forEach(function (b) {
+      b.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+      b.title = enabled ? 'Word help is on: hover an underlined word to see what it means. Click to turn off.' : 'Word help is off. Click to turn on.';
+    });
   }
 
   function apply() {
@@ -367,7 +367,7 @@
     root.classList.remove('wh-over');
     if (!enabled) clearHighlights();
     else loadGlossary().then(scan);
-    drawPill();
+    drawToggles();
   }
 
   // Styles: the viewer injects dictionary.css beside this script; pages link it themselves.

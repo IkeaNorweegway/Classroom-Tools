@@ -43,7 +43,7 @@ A) 16 &nbsp; B) −16 &nbsp; C) −8 &nbsp; D) 8
 **3.** (−9)⁰ =
 A) −9 &nbsp; B) 0 &nbsp; C) 1 &nbsp; D) −1
 
-**4.** 6³ × 6⁵ =
+**4.** 6³ · 6⁵ =
 A) 6⁸ &nbsp; B) 6¹⁵ &nbsp; C) 36⁸ &nbsp; D) 12⁸
 
 **5.** x¹⁰ ÷ x² =
@@ -73,12 +73,12 @@ A) −16 &nbsp; B) 1/16 &nbsp; C) −8 &nbsp; D) 1/8
 (a) 4⁰ &nbsp; (b) −4⁰ &nbsp; (c) 2⁰ + 2¹ + 2²
 
 **12.** Simplify. Write each answer as a single power or a single term. *[1 each]*
-(a) 5² × 5⁴ × 5 &nbsp; (b) m³ × m⁰ × m⁶ &nbsp; (c) 2x³ × 4x⁵
+(a) 5² · 5⁴ · 5 &nbsp; (b) m³ · m⁰ · m⁶ &nbsp; (c) 2x³ · 4x⁵
 
 **13.** (a) Use expanded form and cancelling to show that 7⁶ ÷ 7² = 7⁴. *[2]*
 (b) Simplify y¹² ÷ y³. *[1]*
 
-**14.** Jordan wrote (x⁴)³ = x⁷. Priya wrote x⁴ × x³ = x¹².
+**14.** Jordan wrote (x⁴)³ = x⁷. Priya wrote x⁴ · x³ = x¹².
 (a) Both made a mistake. Give the correct answer for each. *[2]*
 (b) How can you tell whether to add or multiply the exponents? *[1]*
 

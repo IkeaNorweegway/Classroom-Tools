@@ -19,11 +19,11 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 > **Error:** Used the same denominator (10) for both draws — didn't account for "without replacement." After drawing one red, only 9 marbles remain and only 4 reds.
 >
-> **Setup:** P(both red) = (5/10) × (4/9)
+> **Setup:** P(both red) = (5/10) · (4/9)
 >
 > **Final answer: P(both red) = 20/90 = 2/9**
 
-**(c) "P(A or B) = P(A) × P(B)":**
+**(c) "P(A or B) = P(A) · P(B)":**
 
 > **Error:** Used the multiplication rule (for AND) instead of the addition rule (for OR). Multiplication applies when BOTH events must happen. OR requires addition.
 >
@@ -36,13 +36,13 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 **(a) P(all three girls):**
 
-> **Setup:** (7/15) × (6/14) × (5/13) = 210/2730
+> **Setup:** (7/15) · (6/14) · (5/13) = 210/2730
 >
 > **Final answer: 210/2730 = 1/13**
 
 **(b) P(first two boys, third girl):**
 
-> **Setup:** (8/15) × (7/14) × (7/13)
+> **Setup:** (8/15) · (7/14) · (7/13)
 > After 2 boys drawn: 8 boys→6 boys, but 7 girls unchanged, 13 total.
 > Wait: 15-2=13 remain, still 7 girls. P(G|2 boys)=7/13.
 >
@@ -105,7 +105,7 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 **5.** Locker combination — 3 digits from 0–9
 
-**(a)** Total combinations: 10 × 10 × 10 = **1000**
+**(a)** Total combinations: 10 · 10 · 10 = **1000**
 
 **(b) P(all three digits the same):**
 
@@ -114,28 +114,28 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 **(c) P(first digit is 0):**
 
-> First digit = 0: 1 × 10 × 10 = 100 combinations
+> First digit = 0: 1 · 10 · 10 = 100 combinations
 > P = 100/1000 = **1/10**
 
 **(d) P(combination > 499) — first digit must be 5,6,7,8, or 9:**
 
-> 5 × 10 × 10 = 500 combinations
+> 5 · 10 · 10 = 500 combinations
 > P = 500/1000 = **1/2**
 
 ---
 
-**6.** Cultural event — 12 cards (4 seasons × 3 each), 2 drawn without replacement
+**6.** Cultural event — 12 cards (4 seasons · 3 each), 2 drawn without replacement
 
 **(a) P(both summer):**
 
-> **Setup:** (3/12) × (2/11) = 6/132
+> **Setup:** (3/12) · (2/11) = 6/132
 >
 > **= 1/22**
 
 **(b) P(both same season):**
 
 > Each season contributes (3/12)(2/11) = 1/22.
-> 4 seasons × 1/22 = **4/22 = 2/11**
+> 4 seasons · 1/22 = **4/22 = 2/11**
 
 **(c) P(different seasons):**
 

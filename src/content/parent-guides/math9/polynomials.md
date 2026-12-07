@@ -7,11 +7,11 @@ comesFrom:
   - grade: "Grade 8"
     idea: "Using brackets and the distributive property, like 3(x + 4) = 3x + 12, often with algebra tiles."
 assumed:
-  - "3x means 3 × x"
+  - "3x means 3 · x"
   - "Like terms: 3x and 5x can be combined, but 3x and 3x² can't"
   - "Multiplying with negative numbers"
   - "The distributive property: 2(x + 5) = 2x + 10"
-  - "x × x = x²"
+  - "x · x = x²"
 leadsTo:
   - course: "Math 10C"
     idea: "Factoring: working backwards, from x² + 5x + 6 to (x + 2)(x + 3)."
@@ -21,13 +21,13 @@ leadsTo:
     idea: "Polynomial functions and their graphs."
 watchFor:
   - "Combining unlike terms: 3x + 4x² is not 7x²."
-  - "Writing x × x as 2x. It's x²."
+  - "Writing x · x as 2x. It's x²."
   - "Not distributing a minus sign: −(x² − 2x) is −x² + 2x, not −x² − 2x."
   - "Missing the middle terms: (x + 2)(x + 3) is x² + 5x + 6, not x² + 6."
 tips:
   - "Before they combine anything, ask \"Which terms are the same kind?\" Circling like terms in the same colour helps."
   - "For multiplying brackets, have them draw a 2 × 2 box (an area model) and fill in each part."
-  - "Check by substituting a number. If x = 1, then (x + 2)(x + 3) = 3 × 4 = 12, and x² + 5x + 6 = 1 + 5 + 6 = 12."
+  - "Check by substituting a number. If x = 1, then (x + 2)(x + 3) = 3 · 4 = 12, and x² + 5x + 6 = 1 + 5 + 6 = 12."
   - "When subtracting a bracket, ask them to rewrite it as adding the opposite first."
 ---
 

@@ -134,7 +134,7 @@ Result: _______________________
 2. Correct: (5x² − 2x + 3) − (3x² + x − 4) = 5x² − 2x + 3 − 3x² − x + 4 = 2x² − 3x + 7. Student likely kept the −4 as negative instead of changing it to +4 when distributing the minus sign.
 
 ## Section 5
-1. 3x × 2x² = 6x³; 3x × (−4x) = −12x²; 3x × 1 = 3x. Result: 6x³ − 12x² + 3x
+1. 3x · 2x² = 6x³; 3x · (−4x) = −12x²; 3x · 1 = 3x. Result: 6x³ − 12x² + 3x
 2. 2x(x + 3) − 4(x² − 1) = 2x² + 6x − 4x² + 4 = (2x² − 4x²) + 6x + 4 = −2x² + 6x + 4
 
 ## Section 6

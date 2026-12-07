@@ -33,9 +33,9 @@ Sketch the net and label all six faces:
 
 Calculate SA by adding the six face areas:
 
-Two (5 × 3) faces: ___
-Two (5 × 2) faces: ___
-Two (3 × 2) faces: ___
+Two (5 · 3) faces: ___
+Two (5 · 2) faces: ___
+Two (3 · 2) faces: ___
 
 SA = ___
 
@@ -65,15 +65,15 @@ l = ___ m &nbsp;&nbsp; SA = ___ π m² &nbsp;&nbsp; V = ___ π m³
 
 **5.** Square-based pyramid.
 
-Base = 8 m × 8 m, perpendicular height = 3 m, slant height = 5 m.
+Base = 8 m · 8 m, perpendicular height = 3 m, slant height = 5 m.
 
 (a) Volume (use perpendicular height):
 
-V = (1/3) × ___ × ___ = ___ m³
+V = (1/3) · ___ · ___ = ___ m³
 
 (b) Surface area (use slant height):
 
-SA = base² + 2 × base × slant = ___² + 2(___)(___) = ___ + ___ = ___ m²
+SA = base² + 2 · base · slant = ___² + 2(___)(___) = ___ + ___ = ___ m²
 
 **6.** Identify which measurement — SA or V — answers each question. Then find it.
 
@@ -85,13 +85,13 @@ SA or V? ___ Calculate: ___
 
 SA or V? ___ Calculate: ___
 
-(c) "How much cardboard is needed to make a rectangular cereal box (20 cm × 7 cm × 30 cm)?"
+(c) "How much cardboard is needed to make a rectangular cereal box (20 cm · 7 cm · 30 cm)?"
 
 SA or V? ___ Calculate: ___
 
 **7.** Composite object — identify all faces.
 
-A cylinder (r = 3 cm, h = 8 cm) sits on top of a square prism (10 × 10 × 4 cm base).
+A cylinder (r = 3 cm, h = 8 cm) sits on top of a square prism (10 · 10 · 4 cm base).
 
 (a) Volume = volume of prism + volume of cylinder
 

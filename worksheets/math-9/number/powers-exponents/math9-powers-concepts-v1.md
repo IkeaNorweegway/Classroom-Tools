@@ -9,7 +9,7 @@ The concept reference is built around one large numbered diagram and a matching 
 
 | Pin | Term | Meaning | Example |
 |---|---|---|---|
-| 1 | Power | Shorthand for repeated multiplication | 3⁴ = 3×3×3×3 |
+| 1 | Power | Shorthand for repeated multiplication | 3⁴ = 3·3·3·3 |
 | 2 | Base | The factor being repeated | In 3⁴, base = 3 |
 | 3 | Exponent | How many times the base is used as a factor | In 3⁴, exponent = 4 |
 | 4 | Integral exponent | An exponent that is a positive or negative whole number, or zero | 3⁴, 3⁰, 3⁻² |
@@ -23,7 +23,7 @@ Each law is shown as a card with the rule and a green tag naming what happens to
 
 | Law | Rule | What happens | Example |
 |---|---|---|---|
-| Product of powers | aᵐ × aⁿ = aᵐ⁺ⁿ | Add the exponents | 2³ × 2⁴ = 2⁷ |
+| Product of powers | aᵐ · aⁿ = aᵐ⁺ⁿ | Add the exponents | 2³ · 2⁴ = 2⁷ |
 | Quotient of powers | aᵐ ÷ aⁿ = aᵐ⁻ⁿ | Subtract the exponents | 5⁶ ÷ 5² = 5⁴ |
 | Power of a power | (aᵐ)ⁿ = aᵐⁿ | Multiply the exponents | (3²)⁴ = 3⁸ |
 | Power of a product | (ab)ⁿ = aⁿbⁿ | Give each factor the power | (2x)³ = 8x³ |

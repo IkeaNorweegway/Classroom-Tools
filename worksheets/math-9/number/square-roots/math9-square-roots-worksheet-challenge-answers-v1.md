@@ -35,10 +35,10 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 **2.** Prove or disprove
 
-**(a) √(ab) = √a × √b — test with a=4, b=9**
+**(a) √(ab) = √a · √b — test with a=4, b=9**
 
-> Left: √(4×9) = √36 = **6**
-> Right: √4 × √9 = 2 × 3 = **6**
+> Left: √(4·9) = √36 = **6**
+> Right: √4 · √9 = 2 · 3 = **6**
 > Equal? **Yes → Rule WORKS** (radicals distribute over multiplication)
 
 **(b) √(a+b) = √a + √b — test with a=9, b=16**
@@ -59,15 +59,15 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 **(a) Exact side length**
 
-> **Setup:** s² = 50, so s = √50. Factor: √50 = √(25×2) = √25 × √2
+> **Setup:** s² = 50, so s = √50. Factor: √50 = √(25·2) = √25 · √2
 >
 > **Side = 5√2 cm**
 
 **(b) Exact perimeter**
 
-> **Setup:** Perimeter = 4 × side
+> **Setup:** Perimeter = 4 · side
 >
-> **Perimeter = 4 × 5√2 = 20√2 cm**
+> **Perimeter = 4 · 5√2 = 20√2 cm**
 
 **(c) Rational or irrational? Physical meaning?**
 
@@ -83,7 +83,7 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 **(b) Verify (9, 12, 15)**
 
-> 9² + 12² = 81 + 144 = **225 = 15²** ✓ *(this is 3 × (3,4,5))*
+> 9² + 12² = 81 + 144 = **225 = 15²** ✓ *(this is 3 · (3,4,5))*
 
 **(c) Verify (5, 12, 13) and find two scaled triples**
 
@@ -124,13 +124,13 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 **(a) (√5)⁴**
 
-> **Setup:** (√5)⁴ = (5^(1/2))⁴ = 5^(1/2 × 4) = 5^2
+> **Setup:** (√5)⁴ = (5^(1/2))⁴ = 5^(1/2 · 4) = 5^2
 >
 > **= 25**
 
 **(b) √(x⁴)**
 
-> **Setup:** √(x⁴) = (x⁴)^(1/2) = x^(4 × 1/2) = x²
+> **Setup:** √(x⁴) = (x⁴)^(1/2) = x^(4 · 1/2) = x²
 >
 > **= x²**
 
@@ -156,9 +156,9 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 **(c) Area of one slant surface**
 
-> **Setup:** Area = slant length × depth
+> **Setup:** Area = slant length · depth
 >
-> Area = √61 × 8 = **8√61 ≈ 62.5 m²**
+> Area = √61 · 8 = **8√61 ≈ 62.5 m²**
 
 ---
 

@@ -17,11 +17,11 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 >
 > **Final answer: 7/12**
 
-**(b) (−3/4) ÷ (3/8) = (−3/4) × (3/8) = −9/32**
+**(b) (−3/4) ÷ (3/8) = (−3/4) · (3/8) = −9/32**
 
 > **Error named:** Did not take the reciprocal of the divisor — multiplied by the divisor instead of its reciprocal.
 >
-> **Setup:** (−3/4) ÷ (3/8) = (−3/4) × (8/3). Sign: neg × pos = negative.
+> **Setup:** (−3/4) ÷ (3/8) = (−3/4) · (8/3). Sign: neg · pos = negative.
 >
 > **Final answer: −2**
 
@@ -29,7 +29,7 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 > **Error named:** Treated the negative sign as surviving the squaring — even powers always produce a positive result regardless of the sign of the base.
 >
-> **Setup:** (−2/3)² = (−2/3) × (−2/3). neg × neg = positive.
+> **Setup:** (−2/3)² = (−2/3) · (−2/3). neg · neg = positive.
 >
 > **Final answer: 4/9**
 
@@ -65,11 +65,11 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 > **Step 1 — innermost bracket:** −2/3 + 1/2. LCD = 6: −4/6 + 3/6 = **−1/6**
 >
-> **Step 2 — exponent:** (−1/6)² = (−1/6) × (−1/6) = **1/36** *(neg × neg = pos)*
+> **Step 2 — exponent:** (−1/6)² = (−1/6) · (−1/6) = **1/36** *(neg · neg = pos)*
 >
 > **Step 3 — subtraction inside outer bracket:** 1/36 − 1/4. LCD = 36: 1/36 − 9/36 = **−8/36 = −2/9**
 >
-> **Step 4 — division:** (−2/9) ÷ (−3/8) = (−2/9) × (−8/3). neg × neg = positive. = 16/27
+> **Step 4 — division:** (−2/9) ÷ (−3/8) = (−2/9) · (−8/3). neg · neg = positive. = 16/27
 >
 > **Final answer: 16/27**
 
@@ -77,24 +77,24 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 **5.** Find x
 
-**(a) 3/4 × x = −9/8**
+**(a) 3/4 · x = −9/8**
 
 > **Setup:** Isolate x by dividing both sides by 3/4 (i.e., multiply by 4/3).
-> x = (−9/8) × (4/3)
+> x = (−9/8) · (4/3)
 >
 > **Final answer: x = −3/2**
 
 **(b) x ÷ (−2/3) = 9/4**
 
 > **Setup:** Isolate x by multiplying both sides by −2/3.
-> x = (9/4) × (−2/3)
+> x = (9/4) · (−2/3)
 >
 > **Final answer: x = −3/2**
 
-**(c) (x + 1/2) × (−4/3) = 2**
+**(c) (x + 1/2) · (−4/3) = 2**
 
 > **Setup:** First divide both sides by −4/3 (multiply by −3/4):
-> x + 1/2 = 2 × (−3/4) = −3/2
+> x + 1/2 = 2 · (−3/4) = −3/2
 > Then subtract 1/2: x = −3/2 − 1/2
 >
 > **Final answer: x = −2**
@@ -113,13 +113,13 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 > **Setup:** Multiply total by each fraction.
 >
-> Family A: 780 × 1/3 = **$260**
-> Family B: 780 × 5/12 = **$325**
-> Family C: 780 × 1/4 = **$195**
+> Family A: 780 · 1/3 = **$260**
+> Family B: 780 · 5/12 = **$325**
+> Family C: 780 · 1/4 = **$195**
 
 **(c) Family B reduces to 1/4**
 
-> **Setup:** New B payment = $780 × 1/4 = $195. Change = $325 − $195 = $130 reduction.
+> **Setup:** New B payment = $780 · 1/4 = $195. Change = $325 − $195 = $130 reduction.
 >
 > Family B's payment decreases by **$130**. The remaining families must absorb this increase — the question of which family is not specified in the problem, so either A, C, or both could absorb it. Any valid allocation that sums to $130 is acceptable.
 
@@ -129,7 +129,7 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 > **Model explanation:** Dividing by 1/3 asks "how many one-third pieces fit into this number?" Since each whole contains three thirds, any number n contains 3n thirds. Counting those thirds gives the same result as multiplying by 3. The two operations are equivalent because the reciprocal of 1/3 is 3/1 = 3.
 >
-> **Numerical example:** 6 ÷ 1/3 = **18** and 6 × 3 = **18**. Same ✓
+> **Numerical example:** 6 ÷ 1/3 = **18** and 6 · 3 = **18**. Same ✓
 
 ---
 
@@ -140,7 +140,7 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 > **Sample problem:** A scuba diver descends at −5/12 m/s for 4 seconds, then rises 5/6 m. What is the diver's net change in depth?
 >
 > **Solution:**
-> Descent: (−5/12) × 4 = −20/12 = −5/3
+> Descent: (−5/12) · 4 = −20/12 = −5/3
 > Net: −5/3 + 5/6 = −10/6 + 5/6 = −5/6 ✓
 >
 > *(Student's problem and solution must be internally consistent and reach −5/6.)*

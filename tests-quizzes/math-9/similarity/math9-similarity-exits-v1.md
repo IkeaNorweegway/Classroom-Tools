@@ -85,7 +85,7 @@ Tree height = _____ m &nbsp;&nbsp; Similarity reason: __________________________
 # Answer Key — Similarity and Scale Exit Tickets
 
 ## Section 1
-1. Cross-multiply: 5 × 36 = 12x → 180 = 12x → x = 15. Or: 36 ÷ 12 = 3, so 5 × 3 = 15.
+1. Cross-multiply: 5 · 36 = 12x → 180 = 12x → x = 15. Or: 36 ÷ 12 = 3, so 5 · 3 = 15.
 2. Ratio: a comparison of two quantities with the same unit (e.g., 3 red marbles to 5 blue marbles). Rate: a comparison of two quantities with different units (e.g., 80 km/h, $3.50/L). A ratio has no units (or same units cancel); a rate always has units from two different measures.
 
 ## Section 2
@@ -97,5 +97,5 @@ Tree height = _____ m &nbsp;&nbsp; Similarity reason: __________________________
 2. AA: requires proving only two angle pairs equal — often easier because angles can be identified from parallel lines, vertical angles, or shared angles. SSS: requires measuring/knowing all three side ratios — useful when angles aren't accessible but measurements are. Real-world: AA is useful in surveying — if you can identify two matching angles (from the sun's position or parallel lines), you can establish similarity without measuring all sides.
 
 ## Section 4
-1. 4.6 cm × 5 m/cm = 23 m.
+1. 4.6 cm · 5 m/cm = 23 m.
 2. Set up proportion: tree height/9 m = 1 m/1.5 m → tree height = 9/1.5 = 6 m. The triangles are similar by AA: both contain a right angle (objects are vertical, shadows are horizontal) and both experience the same sun angle at the same time of day.

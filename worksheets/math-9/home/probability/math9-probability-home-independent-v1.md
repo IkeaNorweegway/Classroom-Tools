@@ -19,14 +19,14 @@ sections: s3
 
 1. The spinner doesn't affect the coin, so the events are independent.
 2. P(red) = 1/4 and P(heads) = 1/2
-3. Multiply: 1/4 × 1/2 = 1/8
+3. Multiply: 1/4 · 1/2 = 1/8
 :::
 
 ## Your turn
 
-**1.** Flip a coin and roll a die. P(tails and an even number) = 1/2 × ___/6 = ___
+**1.** Flip a coin and roll a die. P(tails and an even number) = 1/2 · ___/6 = ___
 
-**2.** Roll two dice. P(both 6) = 1/6 × 1/6 = ___
+**2.** Roll two dice. P(both 6) = 1/6 · 1/6 = ___
 
 **3.** Roll a die twice. What is the probability both rolls are less than 3?
 

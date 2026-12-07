@@ -40,21 +40,21 @@ Number line: −5/6 sits just left of −0.5's neighbour toward −1; −1/2 at 
 
 **3.** Multiplying
 
-**(a) (−3/4) × (2/9)**
+**(a) (−3/4) · (2/9)**
 
-> Sign: neg × pos = **negative**
-> (3 × 2)/(4 × 9) = 6/36 = **−1/6**
+> Sign: neg · pos = **negative**
+> (3 · 2)/(4 · 9) = 6/36 = **−1/6**
 
-**(b) (−9/16) × (−4/3) — cross-cancel**
+**(b) (−9/16) · (−4/3) — cross-cancel**
 
-> Sign: neg × neg = **positive**
+> Sign: neg · neg = **positive**
 > Cancel 9 ↔ 3 (÷3): 3 and 1 · Cancel 4 ↔ 16 (÷4): 1 and 4
-> (3/4) × (1/1) = **3/4**
+> (3/4) · (1/1) = **3/4**
 
 **(c) (−2/5)²**
 
-> = (−2/5) × (−2/5)
-> neg × neg = positive
+> = (−2/5) · (−2/5)
+> neg · neg = positive
 > = **4/25**
 
 *Common mistake:* (−2/5)² ≠ −4/25. The negative base squared always gives a positive result.
@@ -65,22 +65,22 @@ Number line: −5/6 sits just left of −0.5's neighbour toward −1; −1/2 at 
 
 **(a) (5/8) ÷ (1/4)**
 
-> = (5/8) × (4/1)
+> = (5/8) · (4/1)
 > = 20/8 = **5/2**
 
 **(b) (−7/12) ÷ (7/6)**
 
-> = (−7/12) × (6/7)
-> Cancel 7 ↔ 7 and 6 ↔ 12 (÷6): (−1/2) × (1/1)
+> = (−7/12) · (6/7)
+> Cancel 7 ↔ 7 and 6 ↔ 12 (÷6): (−1/2) · (1/1)
 > = **−1/2**
 
 **(c) (−4) ÷ (−2/3)**
 
-> = (−4/1) × (−3/2)
-> neg × neg = positive
+> = (−4/1) · (−3/2)
+> neg · neg = positive
 > = 12/2 = **6**
 
-*Common mistake:* Forgetting to flip the divisor. (−4) ÷ (−2/3) ≠ (−4) × (−2/3).
+*Common mistake:* Forgetting to flip the divisor. (−4) ÷ (−2/3) ≠ (−4) · (−2/3).
 
 ---
 
@@ -102,16 +102,16 @@ Starting: 40.5 cm | Day 1: −2.25 | Day 2: +5.5 | Day 3: −1.75 | Day 4: +3
 
 **6.** Order of operations
 
-**(a) 3/4 × (−2/5) + 1/3**
+**(a) 3/4 · (−2/5) + 1/3**
 
-> Step 1 (×): 3/4 × (−2/5) = −6/20 = **−3/10**
+> Step 1 (·): 3/4 · (−2/5) = −6/20 = **−3/10**
 > Step 2 (+): −3/10 + 1/3 → LCD 30: −9/30 + 10/30 = **1/30**
 
 **(b) (1/3 + 1/6)² ÷ (−1/2)**
 
 > Bracket first: 1/3 + 1/6 = 2/6 + 1/6 = **1/2**
 > Exponent: (1/2)² = **1/4**
-> Divide: (1/4) ÷ (−1/2) = (1/4) × (−2) = **−1/2**
+> Divide: (1/4) ÷ (−1/2) = (1/4) · (−2) = **−1/2**
 
 ---
 
@@ -134,7 +134,7 @@ Starting: 40.5 cm | Day 1: −2.25 | Day 2: +5.5 | Day 3: −1.75 | Day 4: +3
 
 **8.** Water tank drain rate
 
-> (−5/12) × 1¾ = (−5/12) × (7/4)
+> (−5/12) · 1¾ = (−5/12) · (7/4)
 > = −35/48
 
 **Total change = −35/48 m**
@@ -147,8 +147,8 @@ Starting: 40.5 cm | Day 1: −2.25 | Day 2: +5.5 | Day 3: −1.75 | Day 4: +3
 
 **(a) (−1/3)³**
 
-> = (−1/3) × (−1/3) × (−1/3)
-> = (1/9) × (−1/3)
+> = (−1/3) · (−1/3) · (−1/3)
+> = (1/9) · (−1/3)
 > = **−1/27**
 > *(odd power of a negative → negative)*
 
@@ -171,11 +171,11 @@ Starting: 40.5 cm | Day 1: −2.25 | Day 2: +5.5 | Day 3: −1.75 | Day 4: +3
 **(a) 4⅚ ÷ 2/3**
 
 > 4⅚ = 29/6
-> (29/6) × (3/2) = 87/12 = 7.25
+> (29/6) · (3/2) = 87/12 = 7.25
 > **Full coats = 7**
 
 **(b) Fraction of a coat with what's left**
 
-> Used: 7 × 2/3 = 14/3 = 28/6
+> Used: 7 · 2/3 = 14/3 = 28/6
 > Remaining: 29/6 − 28/6 = 1/6 L
-> As a fraction of a coat: (1/6) ÷ (2/3) = (1/6) × (3/2) = 3/12 = **1/4 of a coat**
+> As a fraction of a coat: (1/6) ÷ (2/3) = (1/6) · (3/2) = 3/12 = **1/4 of a coat**

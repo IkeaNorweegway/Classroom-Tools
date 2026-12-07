@@ -62,13 +62,13 @@ Principal square root is always **positive**.
 
 ## Q5 ★ — Product of powers rule
 
-**(a) 3⁴ × 3⁵**
+**(a) 3⁴ · 3⁵**
 > Rule: same base → add exponents. 3^(4+5) = **3⁹** *(= 19,683 if evaluated)*
 
-**(b) x⁶ × x³**
+**(b) x⁶ · x³**
 > **x⁹**
 
-**(c) (−2)³ × (−2)⁴**
+**(c) (−2)³ · (−2)⁴**
 > Same base. (−2)^(3+4) = **(−2)⁷ = −128**
 > **Negative** — exponent 7 is odd.
 
@@ -124,7 +124,7 @@ Explanation: each row divides by 4. 4¹ = 4; 4¹ ÷ 4 = 1. So **4⁰ = 1**. The 
 
 > Key decision: identify as hypotenuse problem → a² + b² = c²
 > 9² + 12² = 81 + 144 = 225
-> c = √225 = **15 cm** *(9-12-15 is a 3×(3,4,5) triple)*
+> c = √225 = **15 cm** *(9-12-15 is a 3·(3,4,5) triple)*
 
 **(b) Hypotenuse 13 m, leg 5 m:**
 
@@ -136,20 +136,20 @@ Explanation: each row divides by 4. 4¹ = 4; 4¹ ÷ 4 = 1. So **4⁰ = 1**. The 
 
 ## Q10 ★ — Multiplying rational numbers
 
-**(a) (−3/4) × (2/5):**
+**(a) (−3/4) · (2/5):**
 
-> Sign decision: neg × pos = **negative**
+> Sign decision: neg · pos = **negative**
 > = −6/20 = **−3/10**
 
-**(b) (−7/8) × (−4/3) — cross-cancel:**
+**(b) (−7/8) · (−4/3) — cross-cancel:**
 
-> Sign: neg × neg = **positive**
-> Cancel 4 and 8 (÷4): (−7/2) × (−1/3) = 7/6
+> Sign: neg · neg = **positive**
+> Cancel 4 and 8 (÷4): (−7/2) · (−1/3) = 7/6
 > **= 7/6**
 
 **(c) (−5/6)²:**
 
-> = (−5/6) × (−5/6). neg × neg = positive
+> = (−5/6) · (−5/6). neg · neg = positive
 > **= 25/36**
 
 ---
@@ -194,12 +194,12 @@ Explanation: each row divides by 4. 4¹ = 4; 4¹ ÷ 4 = 1. So **4⁰ = 1**. The 
 **(a) Each crew's share:**
 
 > Remaining: 1 − 3/4 = **1/4**
-> Each crew: 1/4 ÷ 5 = 1/4 × 1/5 = **1/20** of the total section
+> Each crew: 1/4 ÷ 5 = 1/4 · 1/5 = **1/20** of the total section
 
 **(b) Metres per crew:**
 
 > Full section = 2 km = 2000 m
-> Each crew: 2000 × 1/20 = **100 m**
+> Each crew: 2000 · 1/20 = **100 m**
 
 ---
 
@@ -207,12 +207,12 @@ Explanation: each row divides by 4. 4¹ = 4; 4¹ ÷ 4 = 1. So **4⁰ = 1**. The 
 
 **(a) First student — (x³)² ÷ x⁴ = x²:**
 
-> (x³)² = x⁶ (power of power: 3×2) → x⁶ ÷ x⁴ = x² (quotient: 6−4)
+> (x³)² = x⁶ (power of power: 3·2) → x⁶ ÷ x⁴ = x² (quotient: 6−4)
 > **Answer x² is correct** ✓
 
-**(b) Second student — 3² × 3⁴ = 3⁸:**
+**(b) Second student — 3² · 3⁴ = 3⁸:**
 
-> Error: multiplied exponents for a product (should add). **Correct: 3² × 3⁴ = 3⁶ = 729**
+> Error: multiplied exponents for a product (should add). **Correct: 3² · 3⁴ = 3⁶ = 729**
 
 **(c) When to add vs. multiply:**
 
@@ -233,7 +233,7 @@ Explanation: each row divides by 4. 4¹ = 4; 4¹ ÷ 4 = 1. So **4⁰ = 1**. The 
 
 > Step 1 (bracket): 3/4 − 1/2 = 3/4 − 2/4 = **1/4**
 > Step 2 (exponent): (1/4)² = **1/16**
-> Step 3 (divide): (1/16) ÷ (−3/8) = (1/16) × (−8/3) = −8/48 = **−1/6**
+> Step 3 (divide): (1/16) ÷ (−3/8) = (1/16) · (−8/3) = −8/48 = **−1/6**
 > **Final answer: −1/6**
 
 ---
@@ -242,9 +242,9 @@ Explanation: each row divides by 4. 4¹ = 4; 4¹ ÷ 4 = 1. So **4⁰ = 1**. The 
 
 **(a) (2x²)³ ÷ (4x⁵)**
 
-> Step 1: 2³ × x⁶ = 8x⁶. Step 2: 8x⁶ ÷ 4x⁵ = **2x**
+> Step 1: 2³ · x⁶ = 8x⁶. Step 2: 8x⁶ ÷ 4x⁵ = **2x**
 
-**(b) (3⁻² × 3⁴)²**
+**(b) (3⁻² · 3⁴)²**
 
 > Inside: 3^(−2+4) = 3². Then (3²)² = 3⁴ = **81**
 
@@ -287,7 +287,7 @@ Explanation: each row divides by 4. 4¹ = 4; 4¹ ÷ 4 = 1. So **4⁰ = 1**. The 
 
 > (a) c = √(49+49) = √98. **√98 = 7√2 km**
 > (b) **Irrational** — 98 is not a perfect square; √2 is proven irrational
-> (c) √98 = √(49×**2**) = 7√**2**. Diagonal = **7√2 ≈ 9.9 km**
+> (c) √98 = √(49·**2**) = 7√**2**. Diagonal = **7√2 ≈ 9.9 km**
 
 ---
 
@@ -296,7 +296,7 @@ Explanation: each row divides by 4. 4¹ = 4; 4¹ ÷ 4 = 1. So **4⁰ = 1**. The 
 > Step 1 (bracket): −2/3 + 1/6 = −4/6 + 1/6 = −1/2
 > Step 2 (bracket squared): (−1/2)² = **1/4**
 > Step 3 ((−1/2)³): = **−1/8**
-> Step 4 (divide): (1/4) ÷ (−1/8) = (1/4) × (−8) = **−2**
+> Step 4 (divide): (1/4) ÷ (−1/8) = (1/4) · (−8) = **−2**
 > Step 5 (subtract): −2 − 1/4 = **−9/4**
 
 ---
@@ -320,7 +320,7 @@ Explanation: each row divides by 4. 4¹ = 4; 4¹ ÷ 4 = 1. So **4⁰ = 1**. The 
 
 > c² = 25/9 + 16/9 = 41/9. c = **√41/3 m** *(irrational — 41 is not a perfect square)*
 
-**S3** — [(−3/4)² × (−3/4)⁰] ÷ (−3/4)⁻²
+**S3** — [(−3/4)² · (−3/4)⁰] ÷ (−3/4)⁻²
 
 > Step 1: (−3/4)^(2+0) = (−3/4)²
 > Step 2: (−3/4)² ÷ (−3/4)⁻² = (−3/4)^(2−(−2)) = (−3/4)⁴

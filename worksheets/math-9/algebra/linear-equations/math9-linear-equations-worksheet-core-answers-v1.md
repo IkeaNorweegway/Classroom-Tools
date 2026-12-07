@@ -37,7 +37,7 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 > Distribute: **−2x + 10** = 14 → −2x = 4 → **x = −2**
 > Verify: −2(−2−5) = −2(−7) = 14 ✓
 
-*Common mistake:* −2(x−5) ≠ −2x−10. The negative distributes AND flips the sign of −5: −2×(−5) = +10.
+*Common mistake:* −2(x−5) ≠ −2x−10. The negative distributes AND flips the sign of −5: −2·(−5) = +10.
 
 **(c) 5(2x − 1) = 3(x + 6):**
 
@@ -137,7 +137,7 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 **(b)** 95n ≤ 380 → n ≤ **4**
 
 **(c)** They can stay **4** whole nights.
-*(75 + 95×5 = 510 > 415, so 5 nights exceeds budget. 75 + 95×4 = 415 ≤ 415 ✓)*
+*(75 + 95·5 = 510 > 415, so 5 nights exceeds budget. 75 + 95·4 = 415 ≤ 415 ✓)*
 
 ---
 

@@ -1,0 +1,22 @@
+---
+// A titled block of the editorial page. `kicker` is optional plain words that
+// must not repeat the heading. Never numbered.
+interface Props {
+  title: string;
+  id?: string;
+  kicker?: string;
+  intro?: string;
+  class?: string;
+}
+const { title, id, kicker, intro, class: extra } = Astro.props;
+const headId = id ? `${id}-title` : undefined;
+---
+
+<section class:list={['ed-section', extra]} id={id} aria-labelledby={headId}>
+  <div class="ed-section-head">
+    {kicker && <p class="ed-section-kicker" data-no-define>{kicker}</p>}
+    <h2 class="ed-h2" id={headId}>{title}</h2>
+    {intro && <p class="ed-section-intro">{intro}</p>}
+  </div>
+  <slot />
+</section>

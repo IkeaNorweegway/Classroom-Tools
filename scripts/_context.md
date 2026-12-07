@@ -12,6 +12,9 @@ Render scripts for this workspace. Run them from the repo root (`D:\Classroom to
 
 | Script | Runs here? | What it converts | Output |
 |---|---|---|---|
+| `concepts_kit.py` | Module | Shared kit for the concept-sheet renderers below: page shell, figure helpers and colours. The figure rules are in the comment at its top. | used by the renderers |
+| `render_math9_concepts.py` | Yes (Python) | The 10 Math 9 concept sheets, built from the script itself (the markdown is generated; the script is the source). Powers is hand-made and supplies the base CSS. | `worksheets/` HTML + md; `public/materials/math-9/` HTML |
+| `render_sci7_concepts.py` | Yes (Python) | The 5 Science 7 concept sheets, built from the script itself (the markdown is generated; the script is the source). | `public/materials/sci7-*-concepts-v1.html`; md in `worksheets/grade-7-science/` |
 | `render_math9_posters.pl` | Yes | Math 9 concept sheets → six-page tiled wall posters (17×33 in) | `worksheets/math-9/[strand]/[topic]/math9-[topic]-poster-v1.html` |
 | `render_math9_rational_numbers_memory_poster.pl` | Yes | Rational Numbers quick-recall poster, four-page tile (17×22 in) | `worksheets/math-9/number/rational-numbers/` |
 | `render_math9_posters.py` | No (Python) | Earlier Python version of the poster script. The `.pl` version is the one in use. | same as the `.pl` |

@@ -9,11 +9,11 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 | Power | Expanded form | Value |
 |---|---|---|
-| 2⁵ | 2×2×2×2×2 | **32** |
-| (−3)³ | (−3)×(−3)×(−3) = 9×(−3) | **−27** |
-| (−2)⁴ | (−2)×(−2)×(−2)×(−2) | **16** |
-| −2⁴ | −(2×2×2×2) | **−16** |
-| (1/2)³ | (1/2)×(1/2)×(1/2) | **1/8** |
+| 2⁵ | 2·2·2·2·2 | **32** |
+| (−3)³ | (−3)·(−3)·(−3) = 9·(−3) | **−27** |
+| (−2)⁴ | (−2)·(−2)·(−2)·(−2) | **16** |
+| −2⁴ | −(2·2·2·2) | **−16** |
+| (1/2)³ | (1/2)·(1/2)·(1/2) | **1/8** |
 | (−1)¹⁰⁰ | Pattern: even exponent → positive | **1** |
 
 *Common mistake:* −2⁴ and (−2)⁴ are NOT the same. −2⁴ = −16; (−2)⁴ = +16. The brackets determine the base.
@@ -38,11 +38,11 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 | Expression | Rule | Simplified |
 |---|---|---|
-| 3⁵ × 3⁴ | Product of powers (add) | **3⁹** |
+| 3⁵ · 3⁴ | Product of powers (add) | **3⁹** |
 | (x²)⁵ | Power of a power (multiply) | **x¹⁰** |
 | a⁸ ÷ a³ | Quotient of powers (subtract) | **a⁵** |
 | (4y)² | Power of a product | **16y²** |
-| 6⁰ × 6³ | Zero exponent + product | **6³ = 216** |
+| 6⁰ · 6³ | Zero exponent + product | **6³ = 216** |
 | m⁻² | Negative exponent | **1/m²** |
 
 ---
@@ -51,11 +51,11 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 **(a) (2x²)³**
 
-> 2³ × (x²)³ = **8 × x⁶ = 8x⁶**
+> 2³ · (x²)³ = **8 · x⁶ = 8x⁶**
 
 **(b) (a³b²)⁴**
 
-> a^(3×4) × b^(2×4) = **a¹²b⁸**
+> a^(3·4) · b^(2·4) = **a¹²b⁸**
 
 **(c) (3/x)²**
 
@@ -63,7 +63,7 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 **(d) (−5m)²**
 
-> (−5)² × m² = **25m²** *(negative squared = positive)*
+> (−5)² · m² = **25m²** *(negative squared = positive)*
 
 ---
 
@@ -71,7 +71,7 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 | Error statement | Error named | Correct answer |
 |---|---|---|
-| 4³ × 4⁵ = 4¹⁵ | Multiplied exponents — should ADD for products | **4⁸** |
+| 4³ · 4⁵ = 4¹⁵ | Multiplied exponents — should ADD for products | **4⁸** |
 | (x³)⁴ = x⁷ | Added exponents — should MULTIPLY for power of power | **x¹²** |
 | 2⁰ = 0 | Confused zero exponent with multiplication by zero | **2⁰ = 1** |
 | 3⁻² = −9 | Confused negative exponent with negative result; also squared incorrectly | **3⁻² = 1/9** |
@@ -80,7 +80,7 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 **6.** Mixed practice
 
-**(a) x⁴ × x² × x³**
+**(a) x⁴ · x² · x³**
 
 > x^(4+2+3) = **x⁹**
 
@@ -88,13 +88,13 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 > Power of power: m¹⁰. Quotient: m^(10−4) = **m⁶**
 
-**(c) (2a³)² × a⁴**
+**(c) (2a³)² · a⁴**
 
-> Power of product: 4a⁶. Then × a⁴: 4a^(6+4) = **4a¹⁰**
+> Power of product: 4a⁶. Then · a⁴: 4a^(6+4) = **4a¹⁰**
 
 **(d) (3x⁻²)⁴**
 
-> 3⁴ × x^(−2×4) = 81 × x⁻⁸ = **81/x⁸**
+> 3⁴ · x^(−2·4) = 81 · x⁻⁸ = **81/x⁸**
 
 ---
 
@@ -125,13 +125,13 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 **9.** Evaluate using exponent rules
 
-**(a) (2⁴ × 2⁻²)³**
+**(a) (2⁴ · 2⁻²)³**
 
-> Inside bracket first: 2^(4+(−2)) = 2². Then (2²)³ = 2^(2×3) = 2⁶ = **64**
+> Inside bracket first: 2^(4+(−2)) = 2². Then (2²)³ = 2^(2·3) = 2⁶ = **64**
 
-**(b) (3² ÷ 3⁴) × 3³**
+**(b) (3² ÷ 3⁴) · 3³**
 
-> 3^(2−4) = 3⁻². Then 3⁻² × 3³ = 3^(−2+3) = 3¹ = **3**
+> 3^(2−4) = 3⁻². Then 3⁻² · 3³ = 3^(−2+3) = 3¹ = **3**
 
 **(c) (−1)²⁰²**
 
@@ -143,7 +143,7 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 | Law | Symbol form |
 |---|---|
-| Product of powers | aᵐ × aⁿ = **aᵐ⁺ⁿ** |
+| Product of powers | aᵐ · aⁿ = **aᵐ⁺ⁿ** |
 | Quotient of powers | aᵐ ÷ aⁿ = **aᵐ⁻ⁿ** |
 | Power of a power | (aᵐ)ⁿ = **aᵐⁿ** |
 | Zero exponent | a⁰ = **1** |

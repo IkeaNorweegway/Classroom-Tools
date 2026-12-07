@@ -434,80 +434,60 @@
     .sign-note { margin-top: 8px; padding: 6px 9px; }
   }
 
-  /* ── Grid legend for units with many terms ───────────────────────────── */
-  .legend-grid {
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 7px;
-    margin-top: 14px;
-  }
-  .legend-grid li {
-    display: grid;
-    grid-template-columns: 1.5rem minmax(0, 1fr);
-    column-gap: 8px;
-    align-items: baseline;
-    padding: 7px 9px;
-    border-radius: 9px;
-    background: #fff;
-    border: 1px solid var(--rule);
-  }
-  .legend-grid li:nth-child(3n+1) { background: #fcfdff; }
-  .legend-grid .legend-num { width: 1.35rem; height: 1.35rem; font-size: 8.5pt; grid-row: span 3; align-self: start; margin-top: 1px; }
-  .legend-grid .legend-term { font-size: 10pt; }
-  .legend-grid .legend-mean { font-size: 9pt; line-height: 1.35; }
-  .legend-grid .legend-eg { font-size: 8.5pt; margin-top: 2px; }
+  /* ── Figure panels ───────────────────────────────────────────────────── */
+  .panels { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; padding: 8px; }
+  .panel { margin: 0; padding: 7px 8px 6px; background: #fff; border: 1px solid var(--rule); border-radius: 11px; break-inside: avoid; }
+  .panel svg { display: block; width: 100%; height: auto; }
+  .panel figcaption { font-size: 9.5pt; font-weight: 800; letter-spacing: .01em; color: #475569; margin-bottom: 3px; line-height: 1.25; }
+  .s2 { grid-column: span 2; } .s3 { grid-column: span 3; } .s4 { grid-column: span 4; } .s6 { grid-column: span 6; }
+
+  /* ── Legend, three across ────────────────────────────────────────────── */
+  .legend.legend-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+  .legend.legend-grid li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: 0 8px; align-content: start; padding: 6px 9px; }
+  .legend-grid .legend-num { width: 1.35rem; height: 1.35rem; font-size: 8.5pt; grid-row: 1; align-self: center; }
+  .legend-grid .legend-term { grid-column: 2; font-size: 10pt; line-height: 1.3; align-self: center; }
+  .legend-grid .legend-mean { grid-column: 2; font-size: 9pt; line-height: 1.35; }
+  .legend-grid .legend-eg { grid-column: 2; justify-self: start; text-align: left; white-space: normal; font-size: 9.5pt; line-height: 1.3; }
 
   /* ── Extra important-rule band ───────────────────────────────────────── */
-  .band {
-    margin-top: 24px;
-    padding: 15px 18px 17px;
-    border: 1px solid #fcd34d;
-    border-radius: 14px;
-    background: #fffdf5;
-  }
+  .band { margin-top: 24px; padding: 15px 18px 17px; border: 1px solid #fcd34d; border-radius: 14px; background: #fffdf5; break-inside: avoid; }
   .band h2 { font-size: 13.5pt; font-weight: 800; color: #92400e; margin-bottom: 4px; }
   .band p { font-size: 10.5pt; color: #78350f; }
-  .band .band-eq {
-    margin-top: 10px;
-    padding: 9px 12px;
-    border-radius: 9px;
-    background: #fffbeb;
-    font-family: 'Cambria Math', Georgia, serif;
-    font-size: 13pt;
-    color: #0f172a;
-  }
-  .band .band-eq sup { font-size: .68em; }
+  .band .band-eq { margin-top: 10px; padding: 9px 12px; border-radius: 9px; background: #fffbeb; font-family: 'Cambria Math', Georgia, serif; font-size: 13pt; color: #0f172a; }
 
-  /* ── Rule-card mini visuals ──────────────────────────────────────────── */
-  .law-visual { margin: 4px 0 8px; }
-  .law-visual svg { display: block; width: 100%; height: auto; max-height: 132px; }
-  .law-steps { display: grid; gap: 4px; margin: 4px 0 8px; }
-  .law-step { display: flex; align-items: baseline; gap: 7px; font-size: 9.5pt; color: #334155; }
-  .law-step b { color: var(--accent-dark); }
+  .law-visual { margin: 2px 0 8px; }
+  .law-visual svg { display: block; width: 100%; height: auto; max-height: 150px; }
+  .law-eq .second { display: block; font-size: .8em; color: #475569; }
+  .law-move { border-radius: 12px; text-transform: none; letter-spacing: 0; font-size: 9.5pt; }
 
-  /* ── Generic SVG figure text ─────────────────────────────────────────── */
-  .fig-label { fill: #0f172a; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 17px; font-weight: 700; }
-  .fig-sub { fill: #64748b; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-  .fig-math { fill: #0f172a; font-family: 'Cambria Math', Georgia, serif; font-weight: 700; }
-  .fig-accent { fill: var(--accent); }
-  .fig-muted { fill: #64748b; }
-  .fig-line { fill: none; stroke: #94a3b8; stroke-width: 2; }
-  .fig-line-strong { fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round; }
-  .fig-fill { fill: var(--accent-light); }
-  .fig-fill-strong { fill: var(--accent-soft); }
-  .fig-bar { stroke: var(--accent-dark); stroke-width: 3; stroke-linecap: round; }
-
-  @media (max-width: 760px) {
-    .legend-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (max-width: 520px) {
-    .legend-grid { grid-template-columns: 1fr; }
-    .legend-grid .legend-num { grid-row: span 3; }
+  @media (max-width: 640px) {
+    .s2, .s3, .s4, .s6 { grid-column: 1 / -1; }
+    .s4 { overflow-x: auto; }
+    .s4 svg { width: 440px; max-width: none; }
+    .legend.legend-grid { grid-template-columns: 1fr; }
+    .law-visual .mini { grid-template-columns: repeat(2, 1fr) !important; }
   }
   @media print {
-    .legend-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
-    .legend-grid li { padding: 5px 7px; }
+    @page { size: letter; margin: 9mm 11mm; }
+    body { padding: 0; max-width: none; }
+    .page-head { padding: 7px 16px 8px; margin-bottom: 8px; }
+    .page-head h1 { font-size: 21pt; }
+    .page-head .dek { display: none; }
+    .section-head { margin-bottom: 6px; }
+    .panels { gap: 6px; padding: 6px; }
+    .panel { padding: 4px 6px 3px; }
+    .panel figcaption { font-size: 8.25pt; margin-bottom: 1px; }
+    .legend.legend-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 7px; }
+    .legend.legend-grid.many { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .legend.legend-grid li { padding: 3px 7px; }
+    .legend-grid .legend-term { font-size: 9.25pt; }
+    .legend-grid .legend-mean { font-size: 8.25pt; line-height: 1.25; }
+    .legend-grid .legend-eg { font-size: 8.5pt; line-height: 1.2; }
+    .big-idea { margin-top: 7px; padding: 7px 12px; }
+    .big-idea p { font-size: 9.75pt; line-height: 1.35; }
+    .big-idea .mark { font-size: 17pt; }
+    .law-move { font-size: 9pt; }
+    .rules { break-before: page; margin-top: 0; }
     .band { margin-top: 14px; padding: 11px 14px 12px; }
   }
 </style>
@@ -525,105 +505,38 @@
     <h2 id="picture-title">The big picture</h2>
     <span class="count">Numbers match the legend</span>
   </div>
-
-  <div class="figure">
-    <svg class="anatomy" viewBox="0 0 720 460" role="img" aria-label="A balance scale showing 3x plus 5 equals 14 and the solution x equals 3; an inequality number line showing x is greater than or equal to 2; an LCD card clearing fractions; and a six-step solve-in-order strip.">
-
-      <g>
-        <line class="fig-line-strong" x1="200" y1="160" x2="200" y2="292" stroke="#475569"/>
-        <line class="fig-line-strong" x1="100" y1="160" x2="300" y2="160" stroke="#0f172a"/>
-        <line x1="200" y1="292" x2="150" y2="306" stroke="#475569" stroke-width="3"/>
-        <line x1="200" y1="292" x2="250" y2="306" stroke="#475569" stroke-width="3"/>
-        <line x1="100" y1="160" x2="76" y2="214" stroke="#475569" stroke-width="2"/>
-        <line x1="100" y1="160" x2="124" y2="214" stroke="#475569" stroke-width="2"/>
-        <rect x="58" y="214" width="88" height="10" rx="5" fill="#dbeafe" stroke="#3b82f6"/>
-        <line x1="300" y1="160" x2="276" y2="214" stroke="#475569" stroke-width="2"/>
-        <line x1="300" y1="160" x2="324" y2="214" stroke="#475569" stroke-width="2"/>
-        <rect x="256" y="214" width="88" height="10" rx="5" fill="#dbeafe" stroke="#3b82f6"/>
-        <text class="fig-math" x="102" y="264" text-anchor="middle" font-size="30">3x + 5</text>
-        <text class="fig-math" x="300" y="264" text-anchor="middle" font-size="30">14</text>
-        <circle class="pin" cx="200" cy="136" r="18"/><text class="pin-num" x="200" y="142.5" text-anchor="middle">1</text>
-        <line class="leader" x1="200" y1="150" x2="200" y2="158"/>
-        <rect x="166" y="316" width="68" height="34" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
-        <text class="fig-math fig-accent" x="200" y="340" text-anchor="middle" font-size="22">x = 3</text>
-        <circle class="pin" cx="142" cy="326" r="18"/><text class="pin-num" x="142" y="332.5" text-anchor="middle">2</text>
-        <line class="leader" x1="154" y1="330" x2="166" y2="334"/>
-      </g>
-
-      <g>
-        <text class="fig-sub" x="400" y="94" font-size="12" letter-spacing="1">INEQUALITY</text>
-        <line class="fig-line-strong" x1="410" y1="150" x2="700" y2="150" stroke="#475569"/>
-        <g class="fig-sub" text-anchor="middle" font-size="13">
-          <text x="440" y="178">0</text><text x="480" y="178">1</text><text x="520" y="178">2</text>
-          <text x="560" y="178">3</text><text x="600" y="178">4</text><text x="640" y="178">5</text>
-        </g>
-        <line x1="520" y1="150" x2="690" y2="150" stroke="#1d4ed8" stroke-width="8" opacity=".28"/>
-        <circle cx="520" cy="150" r="9" fill="#1d4ed8"/>
-        <text class="fig-math fig-accent" x="590" y="124" text-anchor="middle" font-size="25">x ≥ 2</text>
-        <circle class="pin" cx="410" cy="118" r="18"/><text class="pin-num" x="410" y="124.5" text-anchor="middle">4</text>
-        <line class="leader" x1="422" y1="128" x2="456" y2="146"/>
-        <circle class="pin" cx="660" cy="196" r="18"/><text class="pin-num" x="660" y="202.5" text-anchor="middle">5</text>
-        <line class="leader" x1="654" y1="184" x2="636" y2="158"/>
-      </g>
-
-      <g>
-        <rect x="400" y="236" width="300" height="132" rx="12" fill="#fff" stroke="#e2e8f0"/>
-        <text class="fig-sub" x="550" y="260" text-anchor="middle" font-size="11" letter-spacing="1">CLEAR THE FRACTIONS</text>
-        <text class="fig-math" x="550" y="296" text-anchor="middle" font-size="24">x/3 + 1/4 = 5/12</text>
-        <text class="fig-accent" x="550" y="322" text-anchor="middle" font-size="15" font-weight="700">multiply every term by 12</text>
-        <text class="fig-math" x="550" y="352" text-anchor="middle" font-size="24">4x + 3 = 5</text>
-        <circle class="pin" cx="414" cy="250" r="18"/><text class="pin-num" x="414" y="256.5" text-anchor="middle">6</text>
-      </g>
-
-      <g>
-        <text class="fig-sub" x="40" y="402" font-size="12" letter-spacing="1">SOLVE IN ORDER</text>
-        <g font-family="'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="700">
-          <rect x="40" y="414" width="102" height="30" rx="7" fill="#eff6ff" stroke="#dbeafe"/><text x="91" y="433" text-anchor="middle" fill="#1e3a8a">Distribute</text>
-          <rect x="150" y="414" width="102" height="30" rx="7" fill="#eff6ff" stroke="#dbeafe"/><text x="201" y="433" text-anchor="middle" fill="#1e3a8a">Combine</text>
-          <rect x="260" y="414" width="102" height="30" rx="7" fill="#eff6ff" stroke="#dbeafe"/><text x="311" y="433" text-anchor="middle" fill="#1e3a8a">Variables</text>
-          <rect x="370" y="414" width="102" height="30" rx="7" fill="#eff6ff" stroke="#dbeafe"/><text x="421" y="433" text-anchor="middle" fill="#1e3a8a">Constants</text>
-          <rect x="480" y="414" width="102" height="30" rx="7" fill="#eff6ff" stroke="#dbeafe"/><text x="531" y="433" text-anchor="middle" fill="#1e3a8a">Divide</text>
-          <rect x="590" y="414" width="102" height="30" rx="7" fill="#dcfce7" stroke="#bbf7d0"/><text x="641" y="433" text-anchor="middle" fill="#166534">Verify</text>
-        </g>
-        <circle class="pin" cx="641" cy="390" r="18"/><text class="pin-num" x="641" y="396.5" text-anchor="middle">3</text>
-        <line class="leader" x1="641" y1="402" x2="641" y2="412"/>
-      </g>
-
-    </svg>
-  </div>
-
-  <ul class="legend legend-grid">
-<li><span class="legend-num">1</span><span class="legend-term">Equation</span><span class="legend-mean">Two expressions set equal.</span><span class="legend-eg">3x + 5 = 14</span></li>
+  <div class="figure panels"><figure class="panel s3"><figcaption>An equation is a balance</figcaption><svg viewBox="0 0 330 160" role="img" aria-label="A level balance scale with 3x plus 5 on one side and 14 on the other. The solution is x equals 3."><line x1="82" y1="34" x2="248" y2="34" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/><line x1="165" y1="34" x2="165" y2="128" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/><line x1="135" y1="128" x2="195" y2="128" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/><circle cx="165" cy="34" r="5" fill="#0f172a"/><line x1="82" y1="34" x2="37" y2="86" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/><line x1="82" y1="34" x2="127" y2="86" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/><path d="M36 86 H128 Q122 98 108 98 H56 Q42 98 36 86 Z" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="248" y1="34" x2="203" y2="86" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/><line x1="248" y1="34" x2="293" y2="86" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/><path d="M202 86 H294 Q288 98 274 98 H222 Q208 98 202 86 Z" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="82" y="80" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="16" font-weight="700" fill="#0f172a">3x + 5</text><text x="248" y="80" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="17" font-weight="700" fill="#0f172a">14</text><rect x="120" y="134" width="90" height="24" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/><text x="165" y="152" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="17" font-weight="700" fill="#1d4ed8">x = 3</text><circle cx="165" cy="13" r="11" fill="#1d4ed8" stroke="#fff" stroke-width="2"/><text class="pin-no" x="165" y="17.6" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="800" fill="#fff">1</text><line x1="80" y1="146" x2="120" y2="146" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round"/><circle cx="120" cy="146" r="2.8" fill="#3b82f6"/><circle cx="80" cy="146" r="11" fill="#1d4ed8" stroke="#fff" stroke-width="2"/><text class="pin-no" x="80" y="150.6" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="800" fill="#fff">2</text></svg></figure>
+<figure class="panel s3"><figcaption>An inequality and its solution set</figcaption><svg viewBox="0 0 330 160" role="img" aria-label="A number line for x greater than or equal to 2: a closed dot at 2 and shading to the right."><text x="165" y="36" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="26" font-weight="700" fill="#1d4ed8">x ≥ 2</text><line x1="28" y1="96" x2="304.8" y2="96" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/><polygon points="312,96 303.9,92.1 303.9,99.9" fill="#0f172a"/><line x1="56" y1="91" x2="56" y2="101" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round"/><text x="56" y="124" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="17" font-weight="700" fill="#0f172a">0</text><line x1="96" y1="91" x2="96" y2="101" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round"/><text x="96" y="124" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="17" font-weight="700" fill="#0f172a">1</text><line x1="136" y1="91" x2="136" y2="101" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round"/><text x="136" y="124" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="17" font-weight="700" fill="#0f172a">2</text><line x1="176" y1="91" x2="176" y2="101" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round"/><text x="176" y="124" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="17" font-weight="700" fill="#0f172a">3</text><line x1="216" y1="91" x2="216" y2="101" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round"/><text x="216" y="124" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="17" font-weight="700" fill="#0f172a">4</text><line x1="256" y1="91" x2="256" y2="101" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round"/><text x="256" y="124" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="17" font-weight="700" fill="#0f172a">5</text><line x1="296" y1="91" x2="296" y2="101" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round"/><text x="296" y="124" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="17" font-weight="700" fill="#0f172a">6</text><line x1="136" y1="96" x2="300.8" y2="96" stroke="#1d4ed8" stroke-width="7" stroke-linecap="round"/><polygon points="312,96 299.4,89.9 299.4,102.1" fill="#1d4ed8"/><circle cx="136" cy="96" r="8" fill="#1d4ed8"/><text x="136" y="148" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="600" fill="#475569">closed dot: 2 is included</text><line x1="96" y1="30" x2="130" y2="30" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round"/><circle cx="130" cy="30" r="2.8" fill="#3b82f6"/><circle cx="96" cy="30" r="11" fill="#1d4ed8" stroke="#fff" stroke-width="2"/><text class="pin-no" x="96" y="34.6" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="800" fill="#fff">4</text><line x1="256" y1="62" x2="256" y2="96" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round"/><circle cx="256" cy="96" r="2.8" fill="#3b82f6"/><circle cx="256" cy="62" r="11" fill="#1d4ed8" stroke="#fff" stroke-width="2"/><text class="pin-no" x="256" y="66.6" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="800" fill="#fff">6</text></svg></figure>
+<figure class="panel s3"><figcaption>Clear the fractions</figcaption><svg viewBox="0 0 330 130" role="img" aria-label="x over 3 plus 1 over 4 equals 5 over 12. Multiply every term by the LCD, 12, to get 4x plus 3 equals 5."><text x="165" y="28" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="21" font-weight="700" fill="#0f172a">x/3 + 1/4 = 5/12</text><line x1="96" y1="40" x2="96" y2="80.8" stroke="#1d4ed8" stroke-width="2.5" stroke-linecap="round"/><polygon points="96,88 99.9,79.9 92.1,79.9" fill="#1d4ed8"/><text x="112" y="68" text-anchor="start" font-family="'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="700" fill="#1d4ed8">multiply every term by 12</text><text x="165" y="114" text-anchor="middle" font-family="'Cambria Math', Georgia, serif" font-size="21" font-weight="700" fill="#0f172a">4x + 3 = 5</text><line x1="40" y1="64" x2="92" y2="64" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round"/><circle cx="92" cy="64" r="2.8" fill="#3b82f6"/><circle cx="40" cy="64" r="11" fill="#1d4ed8" stroke="#fff" stroke-width="2"/><text class="pin-no" x="40" y="68.6" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="800" fill="#fff">5</text></svg></figure>
+<figure class="panel s3"><figcaption>Solve in order</figcaption><svg viewBox="0 0 330 130" role="img" aria-label="Six steps in order: distribute, combine, variables, constants, divide, verify."><rect x="20" y="16" width="84" height="34" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/><text x="62" y="38" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="700" fill="#1e3a8a">Distribute</text><line x1="106" y1="33" x2="115.4" y2="33" stroke="#475569" stroke-width="2" stroke-linecap="round"/><polygon points="121,33 114.7,30 114.7,36" fill="#475569"/><rect x="123" y="16" width="84" height="34" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/><text x="165" y="38" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="700" fill="#1e3a8a">Combine</text><line x1="209" y1="33" x2="218.4" y2="33" stroke="#475569" stroke-width="2" stroke-linecap="round"/><polygon points="224,33 217.7,30 217.7,36" fill="#475569"/><rect x="226" y="16" width="84" height="34" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/><text x="268" y="38" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="700" fill="#1e3a8a">Variables</text><rect x="20" y="78" width="84" height="34" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/><text x="62" y="100" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="700" fill="#1e3a8a">Constants</text><line x1="106" y1="95" x2="115.4" y2="95" stroke="#475569" stroke-width="2" stroke-linecap="round"/><polygon points="121,95 114.7,92 114.7,98" fill="#475569"/><rect x="123" y="78" width="84" height="34" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/><text x="165" y="100" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="700" fill="#1e3a8a">Divide</text><line x1="209" y1="95" x2="218.4" y2="95" stroke="#475569" stroke-width="2" stroke-linecap="round"/><polygon points="224,95 217.7,92 217.7,98" fill="#475569"/><rect x="226" y="78" width="84" height="34" rx="8" fill="#dcfce7" stroke="#86efac" stroke-width="1.5"/><text x="268" y="100" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="700" fill="#166534">Verify</text><path d="M268 50 V64 H62 V70" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><polygon points="62,77 65,70.7 59,70.7" fill="#475569"/><line x1="268" y1="120" x2="268" y2="110" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round"/><circle cx="268" cy="110" r="2.8" fill="#3b82f6"/><circle cx="268" cy="120" r="11" fill="#1d4ed8" stroke="#fff" stroke-width="2"/><text class="pin-no" x="268" y="124.6" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="800" fill="#fff">3</text></svg></figure></div>
+  <ol class="legend legend-grid"><li><span class="legend-num">1</span><span class="legend-term">Equation</span><span class="legend-mean">Two expressions set equal.</span><span class="legend-eg">3x + 5 = 14</span></li>
 <li><span class="legend-num">2</span><span class="legend-term">Solution</span><span class="legend-mean">The value that makes the equation true.</span><span class="legend-eg">x = 3</span></li>
-<li><span class="legend-num">3</span><span class="legend-term">Verify</span><span class="legend-mean">Substitute back into the original equation to check.</span><span class="legend-eg">3(3) + 5 = 14 ✓</span></li>
-<li><span class="legend-num">4</span><span class="legend-term">Inequality</span><span class="legend-mean">Two expressions compared with &lt;, &gt;, ≤, or ≥.</span><span class="legend-eg">2x + 1 &gt; 7</span></li>
-<li><span class="legend-num">5</span><span class="legend-term">LCD</span><span class="legend-mean">Least common denominator; use it to clear fractions.</span><span class="legend-eg">LCD of 1/3 and 1/4 is 12</span></li>
-<li><span class="legend-num">6</span><span class="legend-term">Solution set</span><span class="legend-mean">All values that satisfy an inequality.</span><span class="legend-eg">x &gt; 3</span></li>
-</ul>
+<li><span class="legend-num">3</span><span class="legend-term">Verify</span><span class="legend-mean">Substitute the solution into the original equation to check.</span><span class="legend-eg">3(3) + 5 = 14 ✓</span></li>
+<li><span class="legend-num">4</span><span class="legend-term">Inequality</span><span class="legend-mean">Two expressions compared with &lt;, &gt;, ≤ or ≥.</span><span class="legend-eg">2x + 1 ≥ 5</span></li>
+<li><span class="legend-num">5</span><span class="legend-term">LCD</span><span class="legend-mean">Least common denominator; multiply by it to clear fractions.</span><span class="legend-eg">LCD of 3, 4 and 12 is 12</span></li>
+<li><span class="legend-num">6</span><span class="legend-term">Solution set</span><span class="legend-mean">All the values that make an inequality true.</span><span class="legend-eg">x ≥ 2</span></li></ol>
 </section>
 
 <div class="big-idea">
-  <span class="mark">x = ?</span>
-  <p><strong>The big idea:</strong> an equation is a balance — whatever you do to one side, you do to the other. An inequality is the same balance with a direction that flips when you multiply or divide by a negative.</p>
+  <span class="mark" aria-hidden="true">x = ?</span>
+  <p><strong>The big idea:</strong> an equation is a balance: whatever you do to one side, you do to the other. An inequality works the same way, but its sign flips when you multiply or divide by a negative.</p>
 </div>
 
-<section class="section" aria-labelledby="rules-title">
+<section class="section rules" aria-labelledby="rules-title">
   <div class="section-head">
     <h2 id="rules-title">The solving rules</h2>
     <span class="count">6 rules</span>
   </div>
   <p class="section-intro">The step order, the fraction-clearing move, and the one inequality exception.</p>
   <div class="law-grid">
-<article class="law"><div class="law-top"><span class="law-num">1</span><span class="law-name">Solve in order</span></div><div class="law-eq">Distribute → Combine → Variables → Constants → Divide → Verify</div><span class="law-move">→ same order every time</span><div class="law-eg">4(x − 3) = 2x + 6 → x = 9</div></article>
-<article class="law"><div class="law-top"><span class="law-num">2</span><span class="law-name">Clear the fractions</span></div><div class="law-eq">multiply every term by the LCD</div><span class="law-move">→ do this before anything else</span><div class="law-eg">x/3 + 1/4 = 5/12 → 4x + 3 = 5</div></article>
-<article class="law"><div class="law-top"><span class="law-num">3</span><span class="law-name">Inequality sign flip</span></div><div class="law-eq">multiply or divide by a negative</div><span class="law-move">→ flip the inequality sign</span><div class="law-eg">−3x ≤ −6 → x ≥ 2</div></article>
-<article class="law"><div class="law-top"><span class="law-num">4</span><span class="law-name">Verify the solution</span></div><div class="law-eq">substitute back into the original</div><span class="law-move">→ check both sides</span><div class="law-eg">3(3) + 5 = 14 ✓</div></article>
-<article class="law"><div class="law-top"><span class="law-num">5</span><span class="law-name">Graph a solution set</span></div><div class="law-eq">open circle &lt;, &gt; &nbsp;·&nbsp; closed circle ≤, ≥</div><span class="law-move">→ shade the true side</span><div class="law-eg">x ≥ 2: closed dot, arrow right</div></article>
-<article class="law"><div class="law-top"><span class="law-num">6</span><span class="law-name">Solution set</span></div><div class="law-eq">{x | x &gt; 3}</div><span class="law-move">→ read “all x greater than 3”</span><div class="law-eg">the set of every number that works</div></article>
+<article class="law"><div class="law-top"><span class="law-num">1</span><h3 class="law-name">Solve in order</h3></div><div class="law-eq">Distribute → Combine → Variables → Constants → Divide → Verify</div><span class="law-move">→ skip a step you do not need</span><div class="law-eg">4(x − 3) = 2x + 6 → 4x − 12 = 2x + 6 → 2x = 18 → x = 9</div></article>
+<article class="law"><div class="law-top"><span class="law-num">2</span><h3 class="law-name">Clear the fractions</h3></div><div class="law-eq">multiply every term by the LCD</div><span class="law-move">→ do this before the six steps</span><div class="law-eg">x/3 + 1/4 = 5/12 → 4x + 3 = 5 → x = 1/2</div></article>
+<article class="law"><div class="law-top"><span class="law-num">3</span><h3 class="law-name">Inequality sign flip</h3></div><div class="law-eq">× or ÷ both sides by a negative</div><span class="law-move">→ flip the inequality sign</span><div class="law-eg">−3x ≤ −6 → x ≥ 2</div></article>
+<article class="law"><div class="law-top"><span class="law-num">4</span><h3 class="law-name">Verify the solution</h3></div><div class="law-eq">substitute into the original</div><span class="law-move">→ check both sides match</span><div class="law-eg">3x + 5 = 14, x = 3: 3(3) + 5 = 14 ✓</div></article>
+<article class="law"><div class="law-top"><span class="law-num">5</span><h3 class="law-name">Graph a solution set</h3></div><div class="law-eq">open circle: &lt; or &gt;<span class="second">closed circle: ≤ or ≥</span></div><span class="law-move">→ shade the side that is true</span><div class="law-eg">x ≥ 2: closed circle at 2, shade to the right</div></article>
+<article class="law"><div class="law-top"><span class="law-num">6</span><h3 class="law-name">One solution or many</h3></div><div class="law-eq">equation: one value<span class="second">inequality: a set of values</span></div><span class="law-move">→ test a value to check the side</span><div class="law-eg">x ≥ 2: test x = 5. 5 ≥ 2 is true, so shade that side.</div></article>
 </div>
 </section>
-
-<section class="band"><h2>The one inequality rule</h2><p>Solve inequalities exactly like equations — with one exception.</p><div class="band-eq">When you <strong>multiply or divide both sides by a negative</strong>, flip the inequality sign.<br>−3x ≤ −6 &nbsp;→&nbsp; x ≥ 2</div></section>
-
+<section class="band"><h2>The one inequality rule</h2><p>Solve inequalities exactly like equations, with one exception.</p><div class="band-eq">When you <strong>multiply or divide both sides by a negative</strong>, flip the inequality sign.<br>−3x ≤ −6 &nbsp;→&nbsp; x ≥ 2</div></section>
 </body>
 </html>

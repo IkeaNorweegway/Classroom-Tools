@@ -276,7 +276,7 @@
       <div class="card">
         <div class="controls">
           <label><input type="number" id="xA" min="1" max="60" inputmode="numeric" aria-label="First top"> over <input type="number" id="xB" min="1" max="60" inputmode="numeric" aria-label="First bottom"></label>
-          <select id="xOp" aria-label="Operation"><option value="×">×</option><option value="÷">÷</option></select>
+          <select id="xOp" aria-label="Operation"><option value="·">·</option><option value="÷">÷</option></select>
           <label><input type="number" id="xC" min="1" max="60" inputmode="numeric" aria-label="Second top"> over <input type="number" id="xD" min="1" max="60" inputmode="numeric" aria-label="Second bottom"></label>
           <button class="btn" type="button" id="xRandom">Random problem</button>
           <span class="spacer"></span>
@@ -398,12 +398,12 @@ const TASKS = {
     '<div class="crumb">Tab 3</div><h2>Cross-cancelling</h2>' +
     '<p>To multiply fractions, multiply the tops together and the bottoms together. That makes one big fraction, so <b>any top can cancel with any bottom</b>.</p>' +
     '<p>Tap one number on top and one on the bottom, then divide both by a common factor. Cancel first and the numbers stay small.</p>' +
-    '<div class="box example"><div class="label">Worked example</div><p>3/8 × 4/9. The 3 and the 9 share a factor of 3: they become 1 and 3. The 4 and the 8 share a factor of 4: they become 1 and 2.</p>' +
-    '<p>Now multiply: (1 × 1)/(2 × 3) = 1/6.</p></div>' +
+    '<div class="box example"><div class="label">Worked example</div><p>3/8 · 4/9. The 3 and the 9 share a factor of 3: they become 1 and 3. The 4 and the 8 share a factor of 4: they become 1 and 2.</p>' +
+    '<p>Now multiply: (1 · 1)/(2 · 3) = 1/6.</p></div>' +
     '<div class="box todo"><div class="label">Try this</div><ol>' +
-    '<li>For 3/8 × 4/9, press <b>Multiply</b> without cancelling anything. Then start over, cancel first, and compare the numbers you had to work with.</li>' +
+    '<li>For 3/8 · 4/9, press <b>Multiply</b> without cancelling anything. Then start over, cancel first, and compare the numbers you had to work with.</li>' +
     '<li>Tap two top numbers. Read why they do not cancel.</li>' +
-    '<li>Change × to ÷. What has to happen before you can cancel?</li>' +
+    '<li>Change · to ÷. What has to happen before you can cancel?</li>' +
     '<li>Press <b>Random problem</b>. <b>Predict</b> the answer in lowest terms before you touch anything.</li>' +
     '</ol></div>' +
     '<div class="box watch"><div class="label">Watch out</div><p>Cancelling only works when you multiply. In 1/2 + 2/3 you cannot cancel the 2s. That would give 1 + 1/3 = 4/3, but the real sum is 7/6.</p></div>' +
@@ -491,7 +491,7 @@ function renderE() {
   const n = E.n, d = E.d, k = E.k, mult = E.way === 'mult';
   const n2 = mult ? n * k : n + k, d2 = mult ? d * k : d + k;
   const same = n * d2 === n2 * d;
-  const op = (mult ? '× ' : '+ ') + k;
+  const op = (mult ? '· ' : '+ ') + k;
 
   document.querySelectorAll('#pane-equiv .stepper').forEach(s => {
     const key = s.dataset.key, lim = E_LIMITS[key];
@@ -643,7 +643,7 @@ $('sShowF').addEventListener('click', () => { S.showF = !S.showF; renderFactors(
    Cells: t0/b0 are the first fraction, t1/b1 the second.
    ===================================================================== */
 
-const X = { entry: { a: 3, b: 8, c: 4, d: 9, op: '×' }, cells: {}, op: '×', flipped: null, picks: [], done: false, msg: null };
+const X = { entry: { a: 3, b: 8, c: 4, d: 9, op: '·' }, cells: {}, op: '·', flipped: null, picks: [], done: false, msg: null };
 const cur = id => { const h = X.cells[id].hist; return h[h.length - 1]; };
 const cell = v => ({ hist: [v], chips: primesOf(v).map(p => ({ p: p, x: false })) });
 
@@ -659,7 +659,7 @@ function flipX() {
   const en = X.entry;
   X.flipped = en.c + '/' + en.d;
   X.cells.t1 = cell(en.d); X.cells.b1 = cell(en.c);
-  X.op = '×'; X.picks = [];
+  X.op = '·'; X.picks = [];
   X.msg = { cls: 'good', html: 'Dividing by ' + en.c + '/' + en.d + ' is the same as multiplying by its reciprocal, ' + en.d + '/' + en.c + '. Now you can cancel.' };
   renderX();
 }
@@ -707,8 +707,8 @@ function renderX() {
     return c.map(ch => '<span class="chip ' + (ch.x ? 'x' : side) + '">' + ch.p + '</span>').join('');
   };
   $('xChips').innerHTML =
-    '<div class="chips">' + chips('t0', 'a') + '<span class="times">×</span>' + chips('t1', 'b') + '</div><div class="rule"></div>' +
-    '<div class="chips">' + chips('b0', 'a') + '<span class="times">×</span>' + chips('b1', 'b') + '</div>';
+    '<div class="chips">' + chips('t0', 'a') + '<span class="times">·</span>' + chips('t1', 'b') + '</div><div class="rule"></div>' +
+    '<div class="chips">' + chips('b0', 'a') + '<span class="times">·</span>' + chips('b1', 'b') + '</div>';
 }
 
 function pickX(id) {
@@ -750,10 +750,10 @@ function multiplyX() {
   const A = a * c, B = b * d, G = gcd(A, B);
   const low = () => (B / G === 1 ? '' + A / G : A / G + '/' + B / G);
   const cancelled = cur('t0') !== a || cur('t1') !== c || cur('b0') !== b || cur('b1') !== d;
-  let html = 'Tops: ' + cur('t0') + ' × ' + cur('t1') + ' = ' + r.P + '. Bottoms: ' + cur('b0') + ' × ' + cur('b1') + ' = ' + r.Q + '. ';
+  let html = 'Tops: ' + cur('t0') + ' · ' + cur('t1') + ' = ' + r.P + '. Bottoms: ' + cur('b0') + ' · ' + cur('b1') + ' = ' + r.Q + '. ';
   if (r.g === 1) html += '<b>The answer is ' + low() + ', already in lowest terms.</b>';
   else html += '<b>' + r.P + '/' + r.Q + ' is correct but not in lowest terms.</b> ' + r.P + ' and ' + r.Q + ' still share a factor of ' + r.g + ', so it simplifies to ' + low() + '.';
-  if (cancelled) html += ' Check the long way: ' + a + ' × ' + c + ' over ' + b + ' × ' + d + ' is ' + A + '/' + B + (G > 1 ? ', and dividing both by ' + G + ' gives ' + low() + '. Same answer, bigger numbers.' : '.');
+  if (cancelled) html += ' Check the long way: ' + a + ' · ' + c + ' over ' + b + ' · ' + d + ' is ' + A + '/' + B + (G > 1 ? ', and dividing both by ' + G + ' gives ' + low() + '. Same answer, bigger numbers.' : '.');
   else if (G > 1) html += ' Start over and cancel first: you will never have to handle a number as big as ' + Math.max(A, B) + '.';
   else html += ' There was nothing to cancel in this one.';
   X.picks = []; X.done = true;

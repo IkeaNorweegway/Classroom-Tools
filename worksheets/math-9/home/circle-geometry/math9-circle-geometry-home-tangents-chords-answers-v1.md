@@ -23,4 +23,4 @@ sections: s2, s4
 **5.** Half chord² = 25² − 7² = 625 − 49 = 576, half chord = 24, so the chord is **48 cm**
 
 **6.** Half² = 60² − 40² = 3600 − 1600 = 2000, half ≈ 44.7
-- The board over the table is about 2 × 44.7 ≈ **89 cm**
+- The board over the table is about 2 · 44.7 ≈ **89 cm**

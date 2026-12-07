@@ -48,9 +48,9 @@ _______________________________________________
 
 **Target:** I can multiply rational numbers in fraction form, determine the correct sign, and simplify.
 
-**1.** Calculate using cross-cancellation: &nbsp; (−3/4) × (8/9) = _______________
+**1.** Calculate using cross-cancellation: &nbsp; (−3/4) · (8/9) = _______________
 
-**2.** Before calculating (−2/5) × (−3/7) × (1/2), how do you determine the sign of the answer? What is the result?
+**2.** Before calculating (−2/5) · (−3/7) · (1/2), how do you determine the sign of the answer? What is the result?
 
 _______________________________________________
 _______________________________________________
@@ -82,10 +82,10 @@ _______________________________________________
 
 **Target:** I can evaluate multi-step expressions with rational numbers using the correct order of operations.
 
-**1.** Evaluate: &nbsp; (−1/2 + 1/4) × (−8) = _______________
+**1.** Evaluate: &nbsp; (−1/2 + 1/4) · (−8) = _______________
 
-**2.** Two students evaluate 1/3 + 3/4 × (−2/3).
-- Student A multiplies first: 3/4 × (−2/3), then adds 1/3. Gets −1/6.
+**2.** Two students evaluate 1/3 + 3/4 · (−2/3).
+- Student A multiplies first: 3/4 · (−2/3), then adds 1/3. Gets −1/6.
 - Student B adds first: 1/3 + 3/4, then multiplies. Gets −13/18.
 
 Who is correct? What rule did the other person break?
@@ -112,13 +112,13 @@ _______________________________________________
    Correct: 1/3 = 2/6, 1/2 = 3/6 → 2/6 + 3/6 = 5/6
 
 ## Section 3
-1. (−3/4) × (8/9): cross-cancel 3 and 9 (÷3) → (−1/4) × (8/3); cross-cancel 8 and 4 (÷4) → (−1/1) × (2/3) = −2/3
-2. Two negatives → even number of negatives → positive sign. Result: (2/5) × (3/7) × (1/2) = 6/70 = 3/35
+1. (−3/4) · (8/9): cross-cancel 3 and 9 (÷3) → (−1/4) · (8/3); cross-cancel 8 and 4 (÷4) → (−1/1) · (2/3) = −2/3
+2. Two negatives → even number of negatives → positive sign. Result: (2/5) · (3/7) · (1/2) = 6/70 = 3/35
 
 ## Section 4
-1. (−5/6) ÷ (2/3) = (−5/6) × (3/2) = −15/12 = −5/4 (or −1¼)
-2. Dividing by 1/4 asks "how many quarter-pieces fit in 6?" → many more than 6. 6 ÷ (1/4) = 6 × 4 = 24. Dividing by a fraction less than 1 multiplies by something greater than 1.
+1. (−5/6) ÷ (2/3) = (−5/6) · (3/2) = −15/12 = −5/4 (or −1¼)
+2. Dividing by 1/4 asks "how many quarter-pieces fit in 6?" → many more than 6. 6 ÷ (1/4) = 6 · 4 = 24. Dividing by a fraction less than 1 multiplies by something greater than 1.
 
 ## Section 5
-1. (−1/2 + 1/4) × (−8): Bracket first: −2/4 + 1/4 = −1/4. Then (−1/4) × (−8) = 8/4 = 2.
+1. (−1/2 + 1/4) · (−8): Bracket first: −2/4 + 1/4 = −1/4. Then (−1/4) · (−8) = 8/4 = 2.
 2. Student A is correct (BEDMAS: multiplication before addition). Student B violated the order of operations — addition comes after multiplication when there are no brackets.

@@ -40,7 +40,7 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 All outcomes: (H,R), (H,B), (H,Y), (T,R), (T,B), (T,Y)
 
-**(b)** Total: 2 × 3 = **6**
+**(b)** Total: 2 · 3 = **6**
 **(c)** P(H and B) = **1/6**
 **(d)** P(T and NOT Y) = P(T,R)+P(T,B) = **2/6 = 1/3**
 
@@ -62,8 +62,8 @@ All outcomes: (H,R), (H,B), (H,Y), (T,R), (T,B), (T,Y)
 
 **(a)** P(R draw 1) = **4/10 = 2/5**
 **(b)** P(B draw 2) = **6/10 = 3/5** — same because marble was **replaced** (composition unchanged)
-**(c)** P(R then B) = (4/10) × (6/10) = **24/100 = 6/25**
-**(d)** P(B then B) = (6/10) × (6/10) = **36/100 = 9/25**
+**(c)** P(R then B) = (4/10) · (6/10) = **24/100 = 6/25**
+**(d)** P(B then B) = (6/10) · (6/10) = **36/100 = 9/25**
 
 ---
 
@@ -161,9 +161,9 @@ Because: each coin flip is completely independent — the coin has no memory of 
 
 ## Q14 ★★ — 12G, 8B, 3 chosen without replacement
 
-> (a) P(all girls): (12/20)×(11/19)×(10/18) = 1320/6840 = **11/57**
+> (a) P(all girls): (12/20)·(11/19)·(10/18) = 1320/6840 = **11/57**
 >
-> (b) P(B then G then G): (8/20)×(12/19)×(11/18) = 1056/6840 = **44/285**
+> (b) P(B then G then G): (8/20)·(12/19)·(11/18) = 1056/6840 = **44/285**
 >
 > (c) **Dependent** — each selection removes a student from the pool, changing the probabilities for subsequent draws (denominator decreases each time).
 
@@ -189,9 +189,9 @@ Because: each coin flip is completely independent — the coin has no memory of 
 
 ---
 
-## Q17 ★ — Cafeteria combinations (2 soups × 3 sandwiches × 2 desserts)
+## Q17 ★ — Cafeteria combinations (2 soups · 3 sandwiches · 2 desserts)
 
-> (a) 2 × 3 × 2 = **12**
+> (a) 2 · 3 · 2 = **12**
 > (b) P(chicken AND cheese AND fruit) = (1/2)(1/3)(1/2) = **1/12**
 > (c) P(vegetable soup AND anything AND cookie) = (1/2)(1)(1/2) = **1/4**
 

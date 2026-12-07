@@ -199,7 +199,7 @@ Option 3: "Where do the two bisectors cross? Why there? [The centre. Every point
 ::: {.say}
 [Say]{.say-label .beat-label}
 Example 1: "1000 = π(5²)*h* → *h* = 1000 ÷ (25π) ≈ [12.7 cm]. Estimate first: 25π is about 80, and 1000 ÷ 80 is about [12.5]."
-Example 2: "Multiply both sides by 4.5: *x* = 4.5 × 3.2 ÷ 1.8 = [8.0]."
+Example 2: "Multiply both sides by 4.5: *x* = 4.5 · 3.2 ÷ 1.8 = [8.0]."
 Example 3: "41 ÷ 9.5 ≈ [4.3]. You can't buy 4.3 cans, so [5]. Round *up* when you're buying. Round to the precision you can measure when you're reporting a length."
 :::
 
@@ -238,7 +238,7 @@ Each team's M2–M3 work posted on chart paper. Focus question for round 1: **"P
 
 ::: {.cue}
 [Cue]{.cue-label .beat-label}
-Two rounds × 8 min. Yellow sticky = round 1, pink = round 2. ★ Write: one sticky per round, plus a copy in your journal.
+Two rounds · 8 min. Yellow sticky = round 1, pink = round 2. ★ Write: one sticky per round, plus a copy in your journal.
 :::
 :::
 
@@ -276,11 +276,11 @@ Last 10–15 min: the individual reflection on journal page M5. This is not home
 [Option 1 — Measure the Unmeasurable (sample measurements; use yours)]{.ag-label}
 
 **Shadow method.** Student 1.60 m tall, shadow 2.00 m; flagpole shadow 11.25 m, measured at the same time.
-*h* / 11.25 = 1.60 / 2.00 → *h* = 11.25 × 0.8 = **9.0 m**.
+*h* / 11.25 = 1.60 / 2.00 → *h* = 11.25 · 0.8 = **9.0 m**.
 **Similar by AA:** both make a 90° angle with the ground, and the sun's rays are parallel, so the angle at the tip of each shadow is equal.
 
 **Mirror method.** Eye height 1.50 m; student to mirror 1.20 m; mirror to flagpole base 7.20 m.
-*h* / 7.20 = 1.50 / 1.20 → *h* = 7.20 × 1.25 = **9.0 m**.
+*h* / 7.20 = 1.50 / 1.20 → *h* = 7.20 · 1.25 = **9.0 m**.
 **Similar by AA:** both have a right angle at the ground, and light reflects off the mirror at equal angles.
 
 **Scale diagram** at 1 cm : 1 m: a base of 11.25 cm and a height of 9 cm. The measured height should read 9 cm.
@@ -311,7 +311,7 @@ Best ≈ **r = 4.3 cm, h = 8.6 cm**: the height equals the diameter. SA ≈ **34
 
 **Too tall and skinny** → a long side wraps a small volume. **Too short and wide** → two huge circles for the top and bottom.
 
-**★★ Cone cup:** *h* = 3 × 100 ÷ (π × 4²) ≈ **5.97 cm**; cylinder *h* = 100 ÷ (π × 4²) ≈ **1.99 cm**. The cone needs 3 times the height because its volume is ⅓ of the matching cylinder's.
+**★★ Cone cup:** *h* = 3 · 100 ÷ (π · 4²) ≈ **5.97 cm**; cylinder *h* = 100 ÷ (π · 4²) ≈ **1.99 cm**. The cone needs 3 times the height because its volume is ⅓ of the matching cylinder's.
 :::
 
 ::: {.answer-guide}
@@ -332,7 +332,7 @@ Best ≈ **r = 4.3 cm, h = 8.6 cm**: the height equals the diameter. SA ≈ **34
 
 ## Assessment
 
-- **Rubric** (in the brief): 4 criteria × 3 = 12. Criteria 1, 2 and 4 are marked from the Recorder's journal and the final product, and every team member gets the same mark. Criterion 3 is marked from **each student's** blue *On your own* box (M2) and reflection question 2 (M5).
+- **Rubric** (in the brief): 4 criteria · 3 = 12. Criteria 1, 2 and 4 are marked from the Recorder's journal and the final product, and every team member gets the same mark. Criterion 3 is marked from **each student's** blue *On your own* box (M2) and reflection question 2 (M5).
 - **Outcome codes** are local, one per notes-package section: CG1–CG4 (Circle Geometry S1–S4), ME1–ME5 (Measurement S1–S5), SI1–SI4 (Similarity S1–S4), plus SR3 (Pythagorean theorem) and RN4–RN5.
 - **The project doesn't replace the strand test.** The test checks individual knowledge. The project checks application and explanation.
 - **Returning work:** hand it back with a comment on each criterion. Students write one paragraph in class (10 min, not homework): (1) What did I misunderstand or leave incomplete? (2) What would I change if I could redo it?

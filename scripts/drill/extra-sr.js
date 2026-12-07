@@ -197,7 +197,7 @@ window.EXTRA = ok => {
   ok(M.checkPerfect(pd, { v: q(8) }).code === 'half', 'perfect diff: half named');
   const px = { form: 'expr', k: 2, n: 49, r: 7, op: '−', j: 5, v: 9 };
   ok(M.checkPerfect(px, { v: q(4) }).code === 'both' && M.checkPerfect(px, { v: q(4) }).cue === 'Multiply first, then subtract', 'perfect expr: k(r − j) named');
-  ok(M.checkPerfect(px, { v: q(2) }).code === 'nomult', 'perfect expr: forgot × k named');
+  ok(M.checkPerfect(px, { v: q(2) }).code === 'nomult', 'perfect expr: forgot · k named');
   ok(M.checkPerfect(px, { v: q(93) }).code === 'noroot', 'perfect expr: kept the square named');
   ok(M.checkPerfect(px, { v: q(44) }).code === 'half', 'perfect expr: half named');
   const pt = { form: 'two', n: 9, m: 16, r: 3, s: 4, op: '+', v: 7 };
@@ -251,7 +251,7 @@ window.EXTRA = ok => {
     });
   } catch (e) { struct.push(['crash', e.message]); }
   ok(struct.every(p => !p[1]), 'no hyphen before a digit in svg text at Level 3 ' + struct.filter(p => p[1]).map(p => p[0] + ':' + p[1].slice(0, 40)).join(' '));
-  ok(document.querySelectorAll('.tab').length === 7, 'seven tabs');
+  ok(document.querySelectorAll('.tab:not(.mixtab)').length === 7, 'seven tabs');
   // the two-triangle pictures show no working before an answer; prompts keep their spaces
   { const D = window.DRILL; let early = 0;
     ['hyp', 'leg'].forEach(id => { D.setTab(id); D.setLevel(3); for (let i = 0; i < 60; i++) { D.newItem(); if (/²/.test(document.getElementById('svg').textContent)) early++; } });

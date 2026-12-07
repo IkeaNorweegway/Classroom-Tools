@@ -21,4 +21,4 @@ teacherSummary: "Principal square roots of rational numbers, estimating non-perf
 
 ## What's the big idea?
 
-Squaring a number means multiplying it by itself: 7 × 7 = 49. A **square root** goes backwards: √49 = 7. Some square roots are whole numbers. Others, like √20, go on forever, so you estimate them. The best part is the **Pythagorean theorem**, a² + b² = c², which finds any missing side of a right triangle.
+Squaring a number means multiplying it by itself: 7 · 7 = 49. A **square root** goes backwards: √49 = 7. Some square roots are whole numbers. Others, like √20, go on forever, so you estimate them. The best part is the **Pythagorean theorem**, a² + b² = c², which finds any missing side of a right triangle.

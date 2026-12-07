@@ -24,9 +24,9 @@ Correct estimate with explanation: _____________________________________________
 
 **2.** Prove or disprove. Show calculations.
 
-(a) √(ab) = √a × √b — does this work? Test with a = 4, b = 9.
+(a) √(ab) = √a · √b — does this work? Test with a = 4, b = 9.
 
-Left: √(4 × 9) = ___ &nbsp;&nbsp; Right: √4 × √9 = ___ &nbsp;&nbsp; Equal? ___ → Rule is ___
+Left: √(4 · 9) = ___ &nbsp;&nbsp; Right: √4 · √9 = ___ &nbsp;&nbsp; Equal? ___ → Rule is ___
 
 (b) √(a + b) = √a + √b — does this work? Test with a = 9, b = 16.
 
@@ -38,13 +38,13 @@ Left: ___ &nbsp;&nbsp; Right: ___ &nbsp;&nbsp; Equal? ___ → Rule is ___
 
 **3.** A square has area 50 cm².
 
-(a) What is the exact side length? Leave in simplified radical form. (Hint: √50 = √(25 × 2))
+(a) What is the exact side length? Leave in simplified radical form. (Hint: √50 = √(25 · 2))
 
-Side = √50 = √25 × √2 = ___________
+Side = √50 = √25 · √2 = ___________
 
 (b) What is the exact perimeter?
 
-Perimeter = 4 × ___________ = ___________
+Perimeter = 4 · ___________ = ___________
 
 (c) Is the side length rational or irrational? Explain what this means physically — can you measure it exactly with a ruler?
 
@@ -78,9 +78,9 @@ _______________________________________________
 
 (a) Simplify: (√5)⁴ — write in two steps.
 
-(√5)⁴ = (5^(1/2))⁴ = 5^(___ × ___) = 5^___ = ___
+(√5)⁴ = (5^(1/2))⁴ = 5^(___ · ___) = 5^___ = ___
 
-(b) Simplify: √(x⁴) = x^(___ × 1/2) = x^___
+(b) Simplify: √(x⁴) = x^(___ · 1/2) = x^___
 
 (c) Evaluate: 27^(1/3) — this is the cube root of 27. What integer cubed equals 27?
 
@@ -98,7 +98,7 @@ Slant = √(5² + 6²) = ___
 
 (c) The architect wants to cover the slant surface with shingles. The roof extends 8 m into the page. What is the area of one slant surface?
 
-Area = slant × depth = ___ × 8 = ___ m²
+Area = slant · depth = ___ · 8 = ___ m²
 
 **8.** Open-ended — design it.
 

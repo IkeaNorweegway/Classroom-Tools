@@ -18,6 +18,18 @@ Math 9 builds the algebraic and geometric reasoning students need for senior mat
 
 ---
 
+## Multiplication Notation (binding, set 2026-12-01)
+
+- **Multiplication is a raised dot:** `4 · 6 = 24`, `length · width`, `3 · 3 · 3`. Use the middle dot `·` (U+00B7, `&middot;`, `\cdot` in LaTeX), with a space on each side. Never a full stop, and never `×` or the letter x.
+- **Keep `×` for sizes** (read as "by"): `a 4 cm × 6 cm rectangle`, `a 20 × 20 × 5 cm box`, `a 7 × 7 table`. Inside a calculation it is a dot: `A = 4 cm · 6 cm = 24 cm²`.
+- **Keep `×` in scientific notation:** `4.7 × 10⁶`.
+- **Keep `×` where the sign stands alone as the name of an operation:** arrow labels (`× 3`), "× or ÷ both sides", area-model corner cells, "3× as long". Also close buttons.
+- Where `·` already separates items on a line, do not let it run into a product; use another separator.
+- Trainer and practice answer checks must accept `*`, `x`, `×` and `·`: students cannot easily type a dot.
+- Applies to Math 9 only so far; other courses still use `×`.
+
+---
+
 ## Depth Ceilings by Strand
 
 **Number:**
@@ -29,7 +41,7 @@ Math 9 builds the algebraic and geometric reasoning students need for senior mat
 - Linear relations: y = mx + b form; graphing; slope as rise/run and as a rate of change; direct and partial variation; NOT systems of equations (Grade 10)
 - Equations: multi-step linear equations with rational coefficients; NOT quadratic equations
 - Inequalities (taught inside Linear equations, Section 4): one-variable linear inequalities; graphing on number line; NOT compound inequalities
-- Polynomials: degree ≤ 2; add, subtract, monomial × polynomial, binomial × binomial (area model); NOT factoring trinomials
+- Polynomials: degree ≤ 2; add, subtract, monomial · polynomial, binomial · binomial (area model); NOT factoring trinomials
 
 **Shape & Space:**
 - Circle geometry: chord properties, central and inscribed angle theorem, tangent-radius property; NO formal proof of theorems (descriptive/investigative)
@@ -145,7 +157,7 @@ One project per strand, each with **3 options** of equal difficulty on one share
 - The driving questions are launched in **strand Lesson 1** (10 min) to create the need to know. The project periods come later.
 - Each project has two 10-minute mini-lessons with worked examples that are *not* taken from any option, one gallery-walk critique with a revision log, and a real audience.
 - Each option's model uses the **Rule of Four** (table, graph, equation, words), and the journal has a Checker's table-vs-equation test.
-- Rubric: Model (S&P) · Solve and predict (S&P) · Explain the meaning (Understanding, **individual**) · Communicate (Understanding). 4 × 3 = 12.
+- Rubric: Model (S&P) · Solve and predict (S&P) · Explain the meaning (Understanding, **individual**) · Communicate (Understanding). 4 · 3 = 12.
 - **Local outcome codes** (no official codes yet): one per notes-package section. RN1–RN5, PE1–PE7, SR1–SR4 (Number); LR1–LR4, LE1–LE5, PO1–PO6 (Algebra); CG1–CG4, ME1–ME5, SI1–SI4 (Measurement & Geometry); ST1–ST4, PR1–PR4 (Statistics & Probability).
 - Real prices and data carry a source and a "checked" date; transit fares change every January.
 

@@ -76,17 +76,17 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 | Organized list | Systematic listing of all possible outcomes | {HH,HT,TH,TT} for two coins |
 | Grid/table method | 2D table listing all outcome combinations | Two-dice sum table |
 | Compound event | Event involving two or more separate experiments | Flip coin AND roll die |
-| Fundamental Counting Principle | Total outcomes = product of outcomes at each step | 2 × 3 = 6 |
+| Fundamental Counting Principle | Total outcomes = product of outcomes at each step | 2 · 3 = 6 |
 
 ### Guided Notes
 
 | Blank | Answer |
 |---|---|
-| Total outcomes = ___ × ___ | **m × n** |
-| Coin + 3-spinner: ___ × ___ = ___ | **2 × 3 = 6** |
+| Total outcomes = ___ · ___ | **m · n** |
+| Coin + 3-spinner: ___ · ___ = ___ | **2 · 3 = 6** |
 | P(H and G) | **1/6** |
 | P(T and NOT R) | **2/6 = 1/3** (TG and TB) |
-| Restaurant 4×3×2 | **24 meals** |
+| Restaurant 4·3·2 | **24 meals** |
 
 **Two-dice table total outcomes:** 36
 
@@ -102,9 +102,9 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 | Question | Answer |
 |---|---|
-| 1. Spinner 4 sections × die 6 faces | **4 × 6 = 24** total outcomes |
+| 1. Spinner 4 sections · die 6 faces | **4 · 6 = 24** total outcomes |
 | 2. P(sum ≥ 10) from two dice | Outcomes: (4,6),(5,5),(6,4),(5,6),(6,5),(6,6) = 6. **P = 6/36 = 1/6** |
-| 3. Locker 3 digits 0–9 | **10 × 10 × 10 = 1000** |
+| 3. Locker 3 digits 0–9 | **10 · 10 · 10 = 1000** |
 | 4. Two coins — P(at least one tail) | {HH,HT,TH,TT}. At least one T: {HT,TH,TT}=3. **P = 3/4** |
 | 5. (Stretch) P(sum is prime) | Prime sums {2,3,5,7,11}: 1+2+4+6+2=**15 outcomes**. P=**15/36=5/12** |
 
@@ -117,17 +117,17 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 | Term | Definition | Example |
 |---|---|---|
 | Independent events | Events where one outcome does not affect the probability of the other | Two coin flips; die + spinner |
-| Multiplication rule (independent) | P(A and B) = P(A) × P(B) | P(H and 3) = 1/2 × 1/6 = 1/12 |
-| P(A and B) | Probability that both A and B occur | P(both red) = 5/8 × 5/8 |
+| Multiplication rule (independent) | P(A and B) = P(A) · P(B) | P(H and 3) = 1/2 · 1/6 = 1/12 |
+| P(A and B) | Probability that both A and B occur | P(both red) = 5/8 · 5/8 |
 
 ### Guided Notes
 
 | Blank | Answer |
 |---|---|
 | Independent: outcome of one does NOT affect ___ of other | **probability** |
-| P(H and 3) = (1/2)×(1/6) | = **1/12** |
+| P(H and 3) = (1/2)·(1/6) | = **1/12** |
 | From sample space: 1 out of 12. Same? | **Yes ✓** |
-| P(red and red) with replacement | = (5/8)×(5/8) = **25/64** |
+| P(red and red) with replacement | = (5/8)·(5/8) = **25/64** |
 
 Why draw 2 = draw 1: the marble was replaced, restoring the bag to its original composition. The condition that makes this true is **replacement** (or "with replacement").
 
@@ -148,8 +148,8 @@ Why draw 2 = draw 1: the marble was replaced, restoring the bag to its original 
 | Question | Answer |
 |---|---|
 | 1. Die + spinner — independent? | **Yes** — rolling a die cannot affect spinning a spinner; they're physically separate events. |
-| 2. P(A)=0.4, P(B)=0.3 — P(A and B) | 0.4 × 0.3 = **0.12** |
-| 3. Bag 4G, 6Y. P(green both, with replacement) | (4/10) × (4/10) = **16/100 = 4/25** |
+| 2. P(A)=0.4, P(B)=0.3 — P(A and B) | 0.4 · 0.3 = **0.12** |
+| 3. Bag 4G, 6Y. P(green both, with replacement) | (4/10) · (4/10) = **16/100 = 4/25** |
 | 4. Gambler's Fallacy | Believing past independent outcomes affect future probability. Example: "I've lost 6 lottery draws, so I'm due to win." |
 | 5. (Stretch) Three events P=1/3 each | P(all three) = (1/3)³ = **1/27**. P(at least one doesn't occur) = 1−1/27 = **26/27** |
 
@@ -171,7 +171,7 @@ Why draw 2 = draw 1: the marble was replaced, restoring the bag to its original 
 | Blank | Answer |
 |---|---|
 | Sample space for second event is ___ because one removed | **smaller** |
-| Rule: P(A then B) = P(A) × ___ | **P(B\|A)** |
+| Rule: P(A then B) = P(A) · ___ | **P(B\|A)** |
 
 **WE1 — Two aces from 52-card deck:**
 
@@ -180,7 +180,7 @@ Why draw 2 = draw 1: the marble was replaced, restoring the bag to its original 
 | P(Ace draw 1) = 4/52 | = **1/13** |
 | After drawing ace: aces remain | **3** | cards remain | **51** |
 | P(Ace draw 2 \| draw 1 ace) | **3/51** |
-| P(both aces) = (4/52)×(3/51) | = **12/2652 = 1/221 ≈ 0.0045** |
+| P(both aces) = (4/52)·(3/51) | = **12/2652 = 1/221 ≈ 0.0045** |
 
 Why 3/51: one ace was removed — only 3 of the remaining 51 cards are aces.
 
@@ -219,11 +219,11 @@ Different because without replacement changes the **sample space** (denominator 
 
 | Question | Answer |
 |---|---|
-| 1. Class 12G, 8B — P(both girls, no replacement) | (12/20)×(11/19) = 132/380 = **33/95** |
-| 2. Bag 6R, 4G — P(red then green, no replacement) | (6/10)×(4/9) = 24/90 = **4/15** |
+| 1. Class 12G, 8B — P(both girls, no replacement) | (12/20)·(11/19) = 132/380 = **33/95** |
+| 2. Bag 6R, 4G — P(red then green, no replacement) | (6/10)·(4/9) = 24/90 = **4/15** |
 | 3. Why "without replacement" creates dependence | Removing one item reduces the pool. The fraction of remaining items changes, so the probability for the second draw is different from the first. |
 | 4. P(ace, ace) with vs. without replacement | With: (4/52)²=16/2704=**1/169**. Without: (4/52)(3/51)=12/2652=**1/221**. Without replacement gives lower probability. |
-| 5. (Stretch) 3Y,4B,5G — P(Y,B,G) | (3/12)×(4/11)×(5/10)=60/1320=**1/22** |
+| 5. (Stretch) 3Y,4B,5G — P(Y,B,G) | (3/12)·(4/11)·(5/10)=60/1320=**1/22** |
 
 ---
 
@@ -234,7 +234,7 @@ Different because without replacement changes the **sample space** (denominator 
 | Question | Answer |
 |---|---|
 | 1. Theoretical probability formula | P(event) = **number of favourable outcomes / total outcomes** |
-| 2. Multiplication rules | Independent: **P(A and B) = P(A)×P(B)**. Dependent: **P(A then B) = P(A)×P(B\|A)** |
+| 2. Multiplication rules | Independent: **P(A and B) = P(A)·P(B)**. Dependent: **P(A then B) = P(A)·P(B\|A)** |
 | 3. Gambler's Fallacy | Believing past independent events affect future probability. Example: "I've been dealt bad cards — I must be due for a good hand." |
 | 4. Dependent vs. independent | Key question: does the first outcome change what's available for the second? Without replacement → dependent. With replacement or separate events → independent. |
 
@@ -243,8 +243,8 @@ Different because without replacement changes the **sample space** (denominator 
 | Part | Work | Answer |
 |---|---|---|
 | (a) P(not red) | (3+2)/9 | **5/9** |
-| (b) With replacement — P(R then B) | (4/9)×(3/9) | **12/81 = 4/27** |
-| (c) Without replacement — P(R then B) | (4/9)×(3/8) | **12/72 = 1/6** |
+| (b) With replacement — P(R then B) | (4/9)·(3/9) | **12/81 = 4/27** |
+| (c) Without replacement — P(R then B) | (4/9)·(3/8) | **12/72 = 1/6** |
 
 (b) is independent — replacement restores composition. (c) is dependent — removal changes denominator.
 

@@ -112,9 +112,9 @@ A bag has 4 red and 6 blue marbles. One marble is drawn and replaced before draw
 
 (b) P(blue on draw 2) = ___/___ ← same as before because the marble was _______________
 
-(c) P(red on draw 1 AND blue on draw 2) = ___ × ___ = ___
+(c) P(red on draw 1 AND blue on draw 2) = ___ · ___ = ___
 
-(d) P(blue on BOTH draws) = ___ × ___ = ___
+(d) P(blue on BOTH draws) = ___ · ___ = ___
 
 ---
 
@@ -227,9 +227,9 @@ A bag has 5 green and 3 yellow cubes (8 total). Two cubes are drawn without repl
 
 P(green on draw 2 | green on draw 1) = ___/___
 
-(c) P(green then green) = (___/8) × (___/7) = ___
+(c) P(green then green) = (___/8) · (___/7) = ___
 
-(d) Compare to the WITH-replacement scenario: P(green then green) = (5/8) × (5/8) = ___.
+(d) Compare to the WITH-replacement scenario: P(green then green) = (5/8) · (5/8) = ___.
 
 Which is larger? ___ Why does replacing the cube give a higher probability?
 
@@ -295,7 +295,7 @@ _______________________________________________
 
 An Alberta farmer records fertilizer applied (kg/ha) and canola yield (tonnes/ha). The line of best fit is:
 
-Yield = 0.012 × fertilizer + 1.5
+Yield = 0.012 · fertilizer + 1.5
 
 (a) What does the slope represent in context?
 
@@ -323,7 +323,7 @@ A class has 12 girls and 8 boys (20 students). Three students are chosen without
 
 P(G₁) = 12/20 &nbsp;&nbsp; P(G₂|G₁) = ___/___ &nbsp;&nbsp; P(G₃|G₁G₂) = ___/___
 
-P(all girls) = ___ × ___ × ___ = ___
+P(all girls) = ___ · ___ · ___ = ___
 
 (b) P(first is a boy, then two girls):
 
@@ -383,7 +383,7 @@ A cafeteria offers soup (chicken or vegetable), a sandwich (ham, cheese, or vegg
 
 (a) Total combinations using the Fundamental Counting Principle:
 
-___ × ___ × ___ = ___
+___ · ___ · ___ = ___
 
 (b) If each item is equally likely to be chosen, P(chicken soup AND cheese sandwich AND fruit) = ___
 
@@ -424,11 +424,11 @@ A game requires drawing two marbles from a bag containing 6 red, 4 blue, and 2 g
 
 You win if both marbles are the same colour.
 
-(a) P(both red) = (6/12) × (5/11) = ___
+(a) P(both red) = (6/12) · (5/11) = ___
 
-(b) P(both blue) = (4/12) × (3/11) = ___
+(b) P(both blue) = (4/12) · (3/11) = ___
 
-(c) P(both green) = (2/12) × (1/11) = ___
+(c) P(both green) = (2/12) · (1/11) = ___
 
 (d) P(winning) = P(both red) + P(both blue) + P(both green) = ___
 
@@ -521,9 +521,9 @@ From a group of 15 students (10 girls, 5 boys), 2 are chosen for a prize without
 
 (b) P(one of each — girl then boy OR boy then girl):
 
-P(GB) = (10/15) × (5/14) = ___
+P(GB) = (10/15) · (5/14) = ___
 
-P(BG) = (5/15) × (10/14) = ___
+P(BG) = (5/15) · (10/14) = ___
 
 P(one of each) = ___  +  ___  = ___
 

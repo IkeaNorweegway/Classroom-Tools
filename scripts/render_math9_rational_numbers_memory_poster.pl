@@ -28,7 +28,7 @@ my @CARDS = (
     icon => '&#10006;', # multiply X
     phrase => 'STRAIGHT<br>ACROSS',
     example => q{
-      <p class="ex-line">(&minus;3/4) &times; (2/5)</p>
+      <p class="ex-line">(&minus;3/4) &middot; (2/5)</p>
       <p class="ex-arrow">&darr;</p>
       <p class="ex-line">&minus;6/20</p>
       <p class="ex-arrow">&darr;</p>
@@ -41,7 +41,7 @@ my @CARDS = (
     example => q{
       <p class="ex-line">(3/4) &divide; (2/5)</p>
       <p class="ex-arrow">&darr; flip the 2nd fraction</p>
-      <p class="ex-line">(3/4) &times; (5/2)</p>
+      <p class="ex-line">(3/4) &middot; (5/2)</p>
       <p class="ex-arrow">&darr;</p>
       <p class="ex-result">15/8</p>
     },
@@ -50,8 +50,8 @@ my @CARDS = (
     icon => '&plusmn;',
     phrase => 'SAME SIGNS<br>= POSITIVE',
     example => q{
-      <p class="ex-line">(&minus;) &times; (&minus;) = <strong>(+)</strong></p>
-      <p class="ex-line">(&minus;) &times; (+) = <strong>(&minus;)</strong></p>
+      <p class="ex-line">(&minus;) &middot; (&minus;) = <strong>(+)</strong></p>
+      <p class="ex-line">(&minus;) &middot; (+) = <strong>(&minus;)</strong></p>
       <p class="ex-arrow">&darr; example</p>
       <p class="ex-result">(&minus;2/3)&sup2; = 4/9</p>
     },

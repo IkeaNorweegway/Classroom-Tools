@@ -77,7 +77,7 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 **(d) Paint cost at $12/m²:**
 
-> **Cost = 432π × 12 = 5184π ≈ $16,286**
+> **Cost = 432π · 12 = 5184π ≈ $16,286**
 
 ---
 
@@ -112,7 +112,7 @@ Cone slant: l = √(4+9) = √13 ≈ 3.61 cm
 
 **(a) Algebraic proof:**
 
-> 3 × V_cone = 3 × (1/3)πr²h = πr²h = V_cylinder ✓
+> 3 · V_cone = 3 · (1/3)πr²h = πr²h = V_cylinder ✓
 >
 > Three identical cones with the same base and height as the cylinder fill it exactly.
 

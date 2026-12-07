@@ -9,7 +9,7 @@ Name: _____________________________ Date: _______________
 
 | Power | Expanded form | Value |
 |---|---|---|
-| 2⁵ | 2×2×2×2×2 | |
+| 2⁵ | 2·2·2·2·2 | |
 | (−3)³ | | |
 | (−2)⁴ | | |
 | −2⁴ | | |
@@ -30,16 +30,16 @@ Name: _____________________________ Date: _______________
 
 | Expression | Rule | Simplified |
 |---|---|---|
-| 3⁵ × 3⁴ | | |
+| 3⁵ · 3⁴ | | |
 | (x²)⁵ | | |
 | a⁸ ÷ a³ | | |
 | (4y)² | | |
-| 6⁰ × 6³ | | |
+| 6⁰ · 6³ | | |
 | m⁻² (write with positive exponent) | | |
 
 **4.** Simplify. Show each step.
 
-(a) (2x²)³ = 2³ × (x²)³ = ___ × ___ = ___
+(a) (2x²)³ = 2³ · (x²)³ = ___ · ___ = ___
 
 (b) (a³b²)⁴ = ___
 
@@ -49,7 +49,7 @@ Name: _____________________________ Date: _______________
 
 **5.** Identify the error in each. Write the correction.
 
-(a) 4³ × 4⁵ = 4¹⁵
+(a) 4³ · 4⁵ = 4¹⁵
 
 Error: ___  Correct: ___
 
@@ -67,15 +67,15 @@ Error: ___  Correct: ___
 
 **6.** Mixed practice — decide the rule first, then simplify.
 
-(a) x⁴ × x² × x³ = x^(___ + ___ + ___) = ___
+(a) x⁴ · x² · x³ = x^(___ + ___ + ___) = ___
 
-(b) (m⁵)² ÷ m⁴ = m^(___ × ___) ÷ m^___ = m^___ ÷ m^___ = ___
+(b) (m⁵)² ÷ m⁴ = m^(___ · ___) ÷ m^___ = m^___ ÷ m^___ = ___
 
-(c) (2a³)² × a⁴ = ___ × a^___ = ___
+(c) (2a³)² · a⁴ = ___ · a^___ = ___
 
 (d) (3x⁻²)⁴ — simplify and write with positive exponents only:
 
-3⁴ × x^(___ × ___) = ___ × x^___ = ___/x^___
+3⁴ · x^(___ · ___) = ___ · x^___ = ___/x^___
 
 **7.** Sign and magnitude — predict then verify.
 
@@ -100,9 +100,9 @@ Time = distance ÷ speed = (3 × 10⁵) ÷ (3 × 10⁸) = (3/3) × 10^(___ − _
 
 **9.** Evaluate using exponent rules — no calculator.
 
-(a) (2⁴ × 2⁻²)³ = (2^___)³ = 2^___ = ___
+(a) (2⁴ · 2⁻²)³ = (2^___)³ = 2^___ = ___
 
-(b) (3² ÷ 3⁴) × 3³ = 3^(___ − ___) × 3³ = 3^___ × 3^___ = 3^___ = ___
+(b) (3² ÷ 3⁴) · 3³ = 3^(___ − ___) · 3³ = 3^___ · 3^___ = 3^___ = ___
 
 (c) (−1)²⁰² = ___ (use pattern reasoning)
 
@@ -110,7 +110,7 @@ Time = distance ÷ speed = (3 × 10⁵) ÷ (3 × 10⁸) = (3/3) × 10^(___ − _
 
 | Law | Symbol form |
 |---|---|
-| Product of powers | aᵐ × aⁿ = |
+| Product of powers | aᵐ · aⁿ = |
 | Quotient of powers | aᵐ ÷ aⁿ = |
 | Power of a power | (aᵐ)ⁿ = |
 | Zero exponent | a⁰ = |

@@ -18,7 +18,7 @@ sections: s4
 **A person 1.6 m tall casts a 2 m shadow. A flagpole casts a 15 m shadow at the same time. How tall is the flagpole?**
 
 1. Same sun angle, so the triangles are similar: h/15 = 1.6/2
-2. Multiply both sides by 15: h = 15 × 0.8
+2. Multiply both sides by 15: h = 15 · 0.8
 3. h = 12 m
 :::
 

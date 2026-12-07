@@ -36,7 +36,7 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 **3.** Coin + 4-section spinner {1,2,3,4}
 
-**(a)** Total outcomes: 2 × 4 = **8**
+**(a)** Total outcomes: 2 · 4 = **8**
 
 **(b) Tree (all outcomes):** (H,1), (H,2), (H,3), (H,4), (T,1), (T,2), (T,3), (T,4)
 

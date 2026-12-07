@@ -9,7 +9,7 @@ sections: s3, s4
 ---
 
 ::: tip
-**For the adult:** Formulas: cylinder V = πr²h, cone V = ⅓πr²h, pyramid V = ⅓ × base area × h, sphere V = 4/3πr³. Check that your child uses the radius, not the diameter.
+**For the adult:** Formulas: cylinder V = πr²h, cone V = ⅓πr²h, pyramid V = ⅓ · base area · h, sphere V = 4/3πr³. Check that your child uses the radius, not the diameter.
 :::
 
 ## Worked example
@@ -18,17 +18,17 @@ sections: s3, s4
 **Find the volume of a ball (sphere) with radius 6 cm.**
 
 1. Formula: V = 4/3πr³
-2. Substitute: V = 4/3 × π × 6³ = 4/3 × π × 216
+2. Substitute: V = 4/3 · π · 6³ = 4/3 · π · 216
 3. V = 288π ≈ 904.8 cm³
 :::
 
 ## Your turn
 
 **1.** Cylinder, radius 2 cm, height 5 cm.
-V = π × ___² × ___ = ___π ≈ ___ cm³
+V = π · ___² · ___ = ___π ≈ ___ cm³
 
 **2.** Cone, radius 3 cm, height 7 cm.
-V = ⅓ × π × ___² × ___ = ___π ≈ ___ cm³
+V = ⅓ · π · ___² · ___ = ___π ≈ ___ cm³
 
 **3.** Cylinder, diameter 10 cm, height 12 cm.
 

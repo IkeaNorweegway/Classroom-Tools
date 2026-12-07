@@ -26,7 +26,7 @@ SI1–SI4 are the four learning targets from the notes package, one per section.
 | 5 | A | 6 ÷ 2 = 3 and 15 ÷ 5 = 3, the same scale factor | B, D: added the same amount to each side. C: ratios 1.5 and 1.2 |
 | 6 | D | Two pairs of equal angles is enough (the third must match too) | |
 | 7 | B | 6/3 = 8/4 = 10/5 = 2 | A: different sizes, so not congruent |
-| 8 | C | 4 × 50 000 = 200 000 cm = 2000 m = 2 km | B, A: unit conversion slips |
+| 8 | C | 4 · 50 000 = 200 000 cm = 2000 m = 2 km | B, A: unit conversion slips |
 
 ## Part B — Short Answer
 
@@ -39,7 +39,7 @@ SI1–SI4 are the four learning targets from the notes package, one per section.
 - 1 mark: solves it
 - 1 mark: 22.5 L
 
-**11.** (a) 10/6 = **5/3** (about 1.67) (b) FG = 9 × 5/3 = **15 cm** (c) ∠F = **110°** (corresponding angles are equal)
+**11.** (a) 10/6 = **5/3** (about 1.67) (b) FG = 9 · 5/3 = **15 cm** (c) ∠F = **110°** (corresponding angles are equal)
 - 1 mark each
 
 **12.** **No.** 6/4 = 1.5 but 8/6 ≈ 1.33. The sides are not in the same ratio, so the rectangles are not similar (even though all their angles are 90°).
@@ -61,17 +61,17 @@ SI1–SI4 are the four learning targets from the notes package, one per section.
 - 1 mark: notes the angle is between the two sides
 - 1 mark: SAS
 
-**16.** DE ∥ BC, so △ADE ~ △ABC (AA). AB = 4 + 6 = 10. BC/DE = AB/AD, so BC = 6 × 10/4 = **15 cm**.
+**16.** DE ∥ BC, so △ADE ~ △ABC (AA). AB = 4 + 6 = 10. BC/DE = AB/AD, so BC = 6 · 10/4 = **15 cm**.
 - 1 mark: uses AB = 10 (not DB = 6)
 - 1 mark: correct proportion
 - 1 mark: 15 cm
 
-**17.** 2.4 × 250 = 600 cm = **6 m**. 3.2 × 250 = 800 cm = **8 m**. The room is 6 m by 8 m.
+**17.** 2.4 · 250 = 600 cm = **6 m**. 3.2 · 250 = 800 cm = **8 m**. The room is 6 m by 8 m.
 - 1 mark: multiplies by 250
 - 1 mark: converts to metres
 - 1 mark: both dimensions
 
-**18.** The sun's rays hit both at the same angle, so the triangles are similar. h/15 = 1.6/2.4, so h = 15 × 1.6 ÷ 2.4 = **10 m**.
+**18.** The sun's rays hit both at the same angle, so the triangles are similar. h/15 = 1.6/2.4, so h = 15 · 1.6 ÷ 2.4 = **10 m**.
 - 1 mark: proportion with heights and shadows matched
 - 1 mark: solves it
 - 1 mark: 10 m
@@ -84,7 +84,7 @@ SI1–SI4 are the four learning targets from the notes package, one per section.
 - 1 mark: converts to cm and divides by 120
 - 1 mark: all three dimensions
 
-(b) 1.75 × 120 = 210 cm = **2.1 m**
+(b) 1.75 · 120 = 210 cm = **2.1 m**
 - 1 mark: multiplies by 120
 - 1 mark: 2.1 m
 

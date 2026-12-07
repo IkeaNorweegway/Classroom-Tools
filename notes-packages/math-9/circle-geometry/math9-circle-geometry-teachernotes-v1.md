@@ -93,7 +93,7 @@ Flags appear in callout blocks:
 - "Diameter — the longest chord. Special because it passes through the centre."
 - "How does the diameter relate to the radius?" Pause 3 seconds. "d = 2r. Radius = d divided by 2."
 - "Every diameter is a chord. Not every chord is a diameter."
-**CUE:** ★ Write: "Centre is **[equidistant]** from all points on the circle. Radius goes from the **[centre]** to any point. Diameter is the **[longest]** chord — passes through the **[centre]**. d = **[2]** × r and r = d / **[2]**."
+**CUE:** ★ Write: "Centre is **[equidistant]** from all points on the circle. Radius goes from the **[centre]** to any point. Diameter is the **[longest]** chord — passes through the **[centre]**. d = **[2]** · r and r = d / **[2]**."
 
 ---
 
@@ -310,10 +310,10 @@ Flags appear in callout blocks:
 **SHOW:** Board: Draw the diagram — circle with centre O, points A and B on the circle (at the bottom), point P on the circle (at the top). Draw inscribed angle APB. Draw central angle AOB. Both open toward arc AB at the bottom.
 **SAY:**
 - "The inscribed angle is half the central angle when both subtend the same arc."
-- "Inscribed angle = (1/2) × central angle."
-- "Or equivalently: central angle = 2 × inscribed angle."
-- "In this diagram: central angle AOB = 2 × inscribed angle APB."
-**CUE:** ★ Write: "Inscribed angle = **[(1/2)]** × central angle. Central angle = **[2]** × inscribed angle."
+- "Inscribed angle = (1/2) · central angle."
+- "Or equivalently: central angle = 2 · inscribed angle."
+- "In this diagram: central angle AOB = 2 · inscribed angle APB."
+**CUE:** ★ Write: "Inscribed angle = **[(1/2)]** · central angle. Central angle = **[2]** · inscribed angle."
 
 ---
 
@@ -337,9 +337,9 @@ Flags appear in callout blocks:
 **SHOW:** Board: New diagram. Label inscribed angle APB = 35°. Ask: find central angle AOB.
 **SAY:**
 - "Worked Example 2. Inscribed angle APB is 35°. Find central angle AOB."
-- "Reverse the theorem: central = 2 × inscribed."
-- "AOB = 2 × 35° = **[70]**°."
-**CUE:** ★ Write: "AOB = 2 × 35° = **[70]**°."
+- "Reverse the theorem: central = 2 · inscribed."
+- "AOB = 2 · 35° = **[70]**°."
+**CUE:** ★ Write: "AOB = 2 · 35° = **[70]**°."
 
 ---
 
@@ -347,9 +347,9 @@ Flags appear in callout blocks:
 **SHOW:** Board: Draw a circle with arc AB at the bottom. Draw two different inscribed angles from points P and Q on the top arc — both opening toward arc AB. Label angles APB and AQB.
 **SAY:**
 - "Corollary to the theorem. If two inscribed angles both subtend the same arc, they are equal."
-- "Why? Because both equal (1/2) × the same central angle."
+- "Why? Because both equal (1/2) · the same central angle."
 - "It doesn't matter where P and Q are on the major arc. The inscribed angle is always the same size."
-**CUE:** ★ Write: "APB = AQB = **[(1/2) × central angle AOB]**. No matter where P and Q are on the major arc, the angle stays the **[same]** size."
+**CUE:** ★ Write: "APB = AQB = **[(1/2) · central angle AOB]**. No matter where P and Q are on the major arc, the angle stays the **[same]** size."
 
 > **FLAG — Misconception:** "All inscribed angles in a circle equal 90°." This is the most common error in this section. Address it directly now, before students practice. SAY: "Here's a mistake I see on tests: students write that any inscribed angle in a circle is 90°. Let's check that. In the diagram on your notes, the central angle AOB = 80°. So the inscribed angle = 40°. Is that 90°?" Pause. "No. 90° is a special case — it only happens when the chord AB is a diameter. When AB is a diameter, the central angle is 180° (a straight line). Inscribed angle = 180° ÷ 2 = **[90]**°. That's why angles in a semicircle are 90°. Not because they're in a circle — because the chord is a diameter." Write on the board: *90° inscribed angle → only when AB is a diameter.*
 
@@ -389,8 +389,8 @@ Flags appear in callout blocks:
 **Answer guide:**
 1. The inscribed angle is half the central angle when both subtend the same arc. (Or equivalently: the central angle is twice the inscribed angle subtending the same arc.)
 2. Inscribed angle = 144° ÷ 2 = 72°.
-3. Central angle = 2 × 23° = 46°.
-4. Because all inscribed angles subtending the same arc equal (1/2) × the same central angle — so they must all be equal to each other.
+3. Central angle = 2 · 23° = 46°.
+4. Because all inscribed angles subtending the same arc equal (1/2) · the same central angle — so they must all be equal to each other.
 5. *(Stretch)* Angle APB = 40° (given, consistent with central angle 80°). Angle CPD = 130° ÷ 2 = 65°. *(Students must apply the theorem to the second arc independently. Common error: using 80° again. Redirect: "What is the central angle for arc CD?")*
 
 ---
@@ -522,7 +522,7 @@ Flags appear in callout blocks:
 - "Draw a diagram. Label what you know. Then work."
 **CUE:** ↩ Check: "Notes closed. Work through both parts. Show your steps."
 
-*Expected answers: (a) half-chord = 8, right triangle: OM² = 10² − 8² = 36, OM = 6 cm. (b) central angle AOB = 2 × 38° = 76°.*
+*Expected answers: (a) half-chord = 8, right triangle: OM² = 10² − 8² = 36, OM = 6 cm. (b) central angle AOB = 2 · 38° = 76°.*
 
 *Allow 5 minutes. If students are stuck: "What do you need to draw first?" Don't give the setup — let them recall that the perpendicular from O bisects AB.*
 
@@ -552,7 +552,7 @@ Quick reference — all fill-in blank answers in section order.
 | Radius goes from the ___ to any point on the circle | centre |
 | Diameter is the ___ chord | longest |
 | Diameter passes through the ___ | centre |
-| d = ___ × r | 2 |
+| d = ___ · r | 2 |
 | r = d / ___ | 2 |
 | Chord has both endpoints on the ___ | circle |
 | Arc is the ___ of the circle between two points | curved part |
@@ -590,12 +590,12 @@ Quick reference — all fill-in blank answers in section order.
 ### Section 3 — Central Angle and Inscribed Angle Theorem
 | Blank | Answer |
 |---|---|
-| Inscribed angle = ___ × central angle | 1/2 |
-| Central angle = ___ × inscribed angle | 2 |
+| Inscribed angle = ___ · central angle | 1/2 |
+| Central angle = ___ · inscribed angle | 2 |
 | WE1: APB = 80° ÷ ___ = ___° | 2 / 40 |
-| WE2: AOB = 2 × 35° = ___° | 70 |
+| WE2: AOB = 2 · 35° = ___° | 70 |
 | Inscribed angles subtending same arc are always the ___ size | same |
-| APB = AQB = ___ | (1/2) × central angle AOB |
+| APB = AQB = ___ | (1/2) · central angle AOB |
 | Special case: when AB is diameter, inscribed angle = ___° | 90 |
 | Central angle for a diameter = ___ (a straight line) | 180° |
 | Inscribed angle = 180°/2 = ___ | 90° |

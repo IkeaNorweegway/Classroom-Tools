@@ -674,6 +674,989 @@ const MODEL = (() => {
     };
   }
 
+  /* ============ 7-3 · Heat and Temperature ============ */
+  const neg = v => String(v).replace('-', '−');
+  function heBridge() {
+    const w = rnd(42, 55), s = w - rnd(20, 28);
+    return {
+      p: [S('A steel bridge crosses the North Saskatchewan River in Edmonton.', '*'),
+        S('At each end, a gap called an expansion joint lets the deck change length.', 'ab'),
+        S('The bridge opened to traffic in 1962.'),
+        TB(['Expansion joint', 'Air temperature', 'Gap width'], [[['January', '−30 °C', w + ' mm'], 'aB'], [['July', '+30 °C', s + ' mm'], 'aB']]),
+        S('Steel is a solid: its particles stay in place and vibrate.', 'a'),
+        S('The deck is painted grey to slow rust.'),
+        S('One January day, a worker suggests filling the gaps with concrete for a smoother ride.', 'b'),
+        S('Concrete can barely be squeezed.', 'b')],
+      parts: [
+        { lvl: 'ap', code: '7-3-02', sec: 3, idea: 'part', ask: 'Why is the gap narrower in July than in January?', a: 'The warm steel’s particles spread apart',
+          errs: [['The steel’s particles grow bigger', 'Particles spread; they don’t grow', 1], ['Cold air fills the gap in winter', 'Cold isn’t a substance', 0]],
+          steps: [['heat in', 'in July the particles vibrate faster'], ['expansion', 'they spread apart; the gap shrinks ' + w + ' → ' + s + ' mm']],
+          pic: { k: 'chart', cats: ['January (−30 °C)', 'July (+30 °C)'], series: [{ t: 'gap (mm)', k: 'L', v: [w, s], f: v => v + ' mm' }], y: 'gap width (mm)', hl: [1] } },
+        { lvl: 'an', code: '7-3-02', sec: 3, idea: 'part', ask: 'What will happen next July if the gaps are filled in January?', a: 'The deck pushes and cracks or bends',
+          errs: [['Nothing: the concrete holds it', 'Expanding steel pushes very hard', 1], ['The steel shrinks in summer', 'Heating makes it expand', 0]],
+          assume: ['The steel still warms to +30 °C', ['Steel stops expanding when blocked', 'Particles still spread apart'], ['Concrete shrinks to make room', 'The story doesn’t say so']],
+          steps: [['January', 'the steel is short; the gap is ' + w + ' mm wide'], ['July', 'the steel expands and needs that room'], ['result', 'no room, so it pushes and cracks or bends']],
+          explain: ['It gets damaged: in July the steel’s particles speed up and spread apart, so the deck grows longer, and with no gap left it pushes until something cracks.',
+            ['It gets damaged, because filling the gap is a bad idea.', 'Say what the steel does'],
+            ['It gets damaged: in July each of the steel’s particles grows bigger in the heat, so the deck grows longer, and with no gap left it pushes until something cracks.', 'Particles spread; they don’t grow']],
+          pic: { k: 'scene', cards: [cd(0, 0, '☀️', 'July: +30 °C'), cd(1, 0, '🌉', 'steel expands', { s: 1 }), cd(2, 0, '🧱', '?', { q: true, d: 'no gap: cracks or bends' })], arrows: [{ a: 0, b: 1, t: 'heat', k: 'R', s: 1 }, { a: 1, b: 2, t: 'pushes', k: 'R', s: 2 }] } }
+      ]
+    };
+  }
+  function heChinook() {
+    const t0 = -rnd(18, 25), t1 = rnd(4, 10), hrs = rnd(3, 5), d = t1 - t0, k0 = t0 + 273, k1 = t1 + 273;
+    return {
+      p: [S('On a January morning in Calgary, a chinook wind blows warm, dry air down from the Rocky Mountains.', '*'),
+        S('Chinook is often said to mean “snow eater.”'),
+        S('A student reads an alcohol thermometer outside the classroom window.', 'a'),
+        S('As the air warms, the red liquid climbs up the narrow tube.', 'a'),
+        TB(['Outside the window', 'Air temperature'], [[['8:00 a.m.', neg(t0) + ' °C'], 'b'], [[hrs + ' hours later', t1 + ' °C'], 'b']]),
+        S('The school parking lot turns to slush by lunch.'),
+        S('The teacher asks the class to give the change in kelvins for a class graph.', 'b')],
+      parts: [
+        { lvl: 'ap', code: '7-3-01', sec: 1, idea: 'temp', ask: 'Why does the red liquid climb up the tube?', a: 'Its particles speed up and spread out',
+          errs: [['The liquid’s particles grow bigger', 'Particles spread; they don’t grow', 1], ['Warm air pushes the liquid up', 'The liquid itself expands', 0]],
+          steps: [['warmer air', 'heat flows into the thermometer’s liquid'], ['the liquid', 'its particles speed up and spread: it rises']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🌬️', 'chinook: warm air'), cd(1, 0, '🌡️', '?', { q: true, d: 'liquid expands, rises' })], arrows: [{ a: 0, b: 1, t: 'heat', k: 'R', s: 0 }] } },
+        { lvl: 'an', code: '7-3-01', sec: 1, idea: 'temp', ask: 'By how many kelvins did the air warm?', a: d + ' K',
+          errs: [[(d + 273) + ' K', 'Add 273 to readings, not changes', 1], [k1 + ' K', 'That’s the end temperature', 1]],
+          assume: ['Both readings are accurate', ['A kelvin is smaller than a °C step', 'One kelvin equals one °C step'], ['0 K is where water freezes', 'Water freezes at 273 K']],
+          steps: [['convert', neg(t0) + ' °C = ' + k0 + ' K; ' + t1 + ' °C = ' + k1 + ' K'], ['the change', k1 + ' − ' + k0 + ' = ' + d + ' K'], ['so', 'a change in K equals the change in °C']],
+          explain: ['It warmed ' + d + ' K: ' + neg(t0) + ' °C is ' + k0 + ' K and ' + t1 + ' °C is ' + k1 + ' K, so the change is ' + d + ' K. A kelvin is the same size as a degree Celsius.',
+            ['It warmed ' + d + ' K, because that is what the thermometer showed.', 'Show the conversion'],
+            ['It warmed ' + d + ' K: a kelvin reading is always the Celsius reading plus 100, so both readings go up by 100 and the change stays the same.', 'Kelvin is °C + 273']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🌡️', neg(t0) + ' °C = ' + k0 + ' K'), cd(1, 0, '🌡️', t1 + ' °C = ' + k1 + ' K', { s: 0 }), cd(.5, 1, '📈', '?', { q: true, d: '+' + d + ' K' })], arrows: [{ a: 0, b: 1, t: 'chinook', k: 'R', s: 0 }, { a: 1, b: 2, k: 'G', s: 1 }] } }
+      ]
+    };
+  }
+  function heTub() {
+    const n = pick(NAMES), tm = rnd(75, 85), th = rnd(37, 40);
+    return {
+      p: [S('After skiing near Canmore, a family sits in their cabin’s hot tub.', '*'),
+        S(n + ' brings out a mug of tea to drink.', '*'),
+        TB(['Water', 'Amount', 'Temperature'], [[['Mug of tea', '0.3 L', tm + ' °C'], 'ab'], [['Hot tub', nf(1500) + ' L', th + ' °C'], 'ab']]),
+        S('The tea is in a ceramic mug with a moose on it.'),
+        S('The tub’s cover is made of thick foam.'),
+        S('The cabin was built of logs in 1950.'),
+        S('Snow is piled beside the deck, and ' + n + ' wonders which one, poured out, could melt more of it.', 'b')],
+      parts: [
+        { lvl: 'ap', code: '7-3-01', sec: 1, idea: 'temp', ask: 'In which water do the particles move faster on average?', a: 'The tea: it has the higher temperature',
+          errs: [['The hot tub: it has more water', 'Amount doesn’t change average speed', 0], ['The same in both', 'Compare the two temperatures', 1]],
+          steps: [['temperature', 'the average speed of the particles'], ['compare', 'tea ' + tm + ' °C vs tub ' + th + ' °C: tea’s are faster']],
+          pic: { k: 'chart', cats: ['Mug of tea', 'Hot tub'], series: [{ t: '°C', k: 'R', v: [tm, th], f: v => v + ' °C' }], y: 'temperature (°C)', hl: [0] } },
+        { lvl: 'an', code: '7-3-01', sec: 2, idea: 'amount', ask: 'Which could melt more snow?', a: 'The hot tub: far more total energy',
+          errs: [['The tea: it is hotter', 'Heat depends on amount too', 1], ['Neither: snow needs boiling water', 'Snow melts at 0 °C', 0]],
+          assume: ['Both cool down to 0 °C in the snow', ['A hotter thing always holds more heat', 'Amount matters, not just warmth'], ['Snow melts only at 100 °C', 'Snow melts at 0 °C']],
+          steps: [['heat', 'total energy depends on temperature and amount'], ['tea', 'hot, but only 0.3 L'], ['hot tub', nf(1500) + ' L: far more particles, far more energy']],
+          explain: ['The hot tub: its water is cooler, but there is 5000 times as much, so it holds far more total thermal energy to give to the snow as it cools.',
+            ['The hot tub, because it is bigger.', 'Link the amount to energy'],
+            ['The hot tub: warm water melts snow better than hot water, because very hot tea freezes faster when it touches snow and stops melting it.', 'Amount, not warmth, is the key']],
+          pic: { k: 'scene', cards: [cd(0, 0, '☕', '0.3 L, ' + tm + ' °C'), cd(1, 0, '🛁', nf(1500) + ' L, ' + th + ' °C', { s: 2 }), cd(.5, 1, '❄️', '?', { q: true, d: 'the tub melts more' })], arrows: [{ a: 0, b: 2, t: 'a little', k: 'R', dash: true, s: 1 }, { a: 1, b: 2, t: 'a lot', k: 'R', s: 2 }] } }
+      ]
+    };
+  }
+  function heBench() {
+    const n = pick(NAMES), t = -rnd(10, 20);
+    return {
+      p: [S('At an outdoor rink in Edmonton, a bench has metal armrests and a wooden seat.', 'ab'),
+        S('Both have sat outside all night.', 'ab'),
+        S('The rink is flooded every night to keep the ice smooth.'),
+        S(n + ' grabs the armrest and says, “The metal is way colder than the wood!”', 'b'),
+        TB(['Surface thermometer', 'Temperature'], [[['Metal armrest', neg(t) + ' °C'], 'b'], [['Wooden seat', neg(t) + ' °C'], 'b'], [['Skin of a hand', '33 °C'], 'AB']]),
+        S('Metal is a good conductor of heat. Wood is a poor conductor.', 'aB'),
+        S('The rink’s boards are painted white.')],
+      parts: [
+        { lvl: 'ap', code: '7-3-03', sec: 4, idea: 'cond', ask: 'Why does the metal feel colder than the wood?', a: 'It pulls heat from the hand faster',
+          errs: [['Metal stores cold inside it', 'Cold isn’t a substance', 1], ['The wood makes a little heat', 'Wood makes no heat', 1]],
+          steps: [['same place', 'both sat outside all night'], ['conduction', 'metal carries heat away from the hand faster']],
+          pic: { k: 'scene', cards: [cd(0, .5, '✋', 'hand: 33 °C'), cd(1, 0, '🔩', '?', { q: true, d: 'metal: heat leaves fast' }), cd(1, 1, '🪵', 'wood: slow', { s: 1 })], arrows: [{ a: 0, b: 1, t: 'fast', k: 'R', s: 1 }, { a: 0, b: 2, t: 'slow', k: 'R', dash: true, s: 1 }] } },
+        { lvl: 'an', code: '7-3-03', sec: 4, idea: 'cond', ask: 'Is ' + n + ' right that the metal is colder?', a: 'No: both are at ' + neg(t) + ' °C',
+          errs: [['Yes: it feels colder', 'Feeling isn’t measuring', 1], ['Yes: metal is always colder', 'Same place, same temperature', 0]],
+          assume: ['The thermometer reads correctly', ['Metal makes its own cold', 'Nothing makes cold'], ['Wood warms itself up', 'Wood makes no heat']],
+          steps: [['measure', 'both read ' + neg(t) + ' °C'], ['the feeling', 'metal conducts heat from the hand faster'], ['conclusion', 'same temperature, faster heat loss']],
+          explain: ['No: the thermometer reads ' + neg(t) + ' °C for both. The metal only feels colder because it is a good conductor, so it pulls heat from the hand faster than wood.',
+            ['No, the metal only feels colder.', 'Use the thermometer reading'],
+            ['No: the metal and wood are the same temperature, but metal lets the cold flow into the hand faster, which is why the armrest feels colder to touch.', 'Heat leaves; cold doesn’t enter']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🔩', 'metal: ' + neg(t) + ' °C'), cd(1, 0, '🪵', 'wood: ' + neg(t) + ' °C'), cd(.5, 1, '🌡️', '?', { q: true, d: 'same temperature' })], arrows: [{ a: 0, b: 2, k: 'L', s: 0 }, { a: 1, b: 2, k: 'L', s: 0 }] } }
+      ]
+    };
+  }
+  function heFurnace() {
+    const b = rnd(16, 18), m = rnd(20, 21), u = rnd(23, 25);
+    return {
+      p: [S('A house in Red Deer has a natural gas furnace in the basement.', '*'),
+        S('It blows warm air out of vents in the floor, one under each window.', 'b'),
+        S('The furnace filter is changed every three months.'),
+        S('Warm air is less dense than cool air.', 'ab'),
+        TB(['Room', 'Air temperature'], [[['Basement', b + ' °C'], 'a'], [['Main floor', m + ' °C'], 'a'], [['Upstairs bedroom', u + ' °C'], 'a']]),
+        S('The house was built in 1985.'),
+        S('Cool air sinks down along the cold window glass.', 'b')],
+      parts: [
+        { lvl: 'ap', code: '7-3-03', sec: 4, idea: 'mode', ask: 'Why is the upstairs bedroom the warmest room?', a: 'Warm air rises: convection',
+          errs: [['Conduction through the floors', 'Moving air carries the heat', 0], ['Radiation from the furnace', 'The heat travels in moving air', 0]],
+          steps: [['convection', 'warm, less dense air rises'], ['the data', 'basement ' + b + ' °C → upstairs ' + u + ' °C']],
+          pic: { k: 'chart', cats: ['Basement', 'Main floor', 'Upstairs'], series: [{ t: '°C', k: 'R', v: [b, m, u], f: v => v + ' °C' }], y: 'air temperature (°C)', hl: [2] } },
+        { lvl: 'an', code: '7-3-03', sec: 4, idea: 'mode', ask: 'Why are the warm-air vents low, under the windows?', a: 'Rising warm air meets the sinking cold',
+          errs: [['Warm air sinks along the floor', 'Warm air is less dense', 1], ['To heat the glass by conduction', 'Moving air carries the heat', 2]],
+          assume: ['Air in the room is free to move', ['Cold is a substance that leaks in', 'Heat leaves; cold doesn’t enter'], ['Warm air is heavier than cool air', 'Warm air is less dense']],
+          steps: [['the window', 'cool air sinks along the cold glass'], ['the vent', 'warm air rises from the floor right there'], ['the result', 'a current circulates and warms the room']],
+          explain: ['Warm air from a low vent rises, because it is less dense, and meets the cool air sinking off the window, so a convection current mixes warm air through the room.',
+            ['The vents go under windows because that is the coldest spot.', 'Say how the air moves'],
+            ['Warm air from a low vent sinks along the floor, because warm air is heavier, and it pushes the cool air from the window up and out through the ceiling.', 'Warm air is less dense']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🪟', 'cold window', { s: 0 }), cd(0, 1, '🔥', 'floor vent'), cd(1, .5, '🔄', '?', { q: true, d: 'convection current' })], arrows: [{ a: 0, b: 2, t: 'cool sinks', k: 'L', s: 0 }, { a: 1, b: 2, t: 'warm rises', k: 'R', s: 1 }] } }
+      ]
+    };
+  }
+  function heSunroom() {
+    const dk = rnd(30, 36), lt = rnd(21, 25), o = -rnd(10, 18);
+    return {
+      p: [S('A house near Okotoks has large windows facing south.', '*'),
+        S('On a sunny winter afternoon, it is ' + neg(o) + ' °C outside.'),
+        S('The Sun’s energy crosses about 150 million km of empty space to reach Earth.', 'a'),
+        S('Sunlight shines through the glass onto the floor. Nothing touches the floor but the light.', 'a'),
+        S('Half the floor is dark slate tile; the other half is light beige tile of the same thickness.', 'b'),
+        TB(['At 2 p.m.', 'Floor temperature'], [[['Dark tile', dk + ' °C'], 'b'], [['Light tile', lt + ' °C'], 'b']]),
+        S('The windows have white wooden frames.')],
+      parts: [
+        { lvl: 'ap', code: '7-3-03', sec: 4, idea: 'mode', ask: 'How does the Sun’s energy reach the floor?', a: 'Radiation: it needs no matter',
+          errs: [['Conduction through the glass', 'Only light touches the floor', 1], ['Convection: warm air carries it', 'Empty space has no air', 0]],
+          steps: [['the path', 'the energy crosses empty space'], ['radiation', 'waves need no particles, so it reaches the floor']],
+          pic: { k: 'scene', cards: [cd(0, 0, '☀️', 'the Sun'), cd(1, 0, '🪟', 'window'), cd(2, 0, '🟫', '?', { q: true, d: 'radiation warms it' })], arrows: [{ a: 0, b: 1, t: 'empty space', k: 'Y', s: 0 }, { a: 1, b: 2, t: 'light', k: 'Y', s: 1 }] } },
+        { lvl: 'an', code: '7-3-03', sec: 4, idea: 'mode', ask: 'Why did the dark tile get warmer?', a: 'Dark surfaces absorb more radiation',
+          errs: [['Dark tile is a better conductor', 'Same tile, different colour', 1], ['More sunlight fell on the dark tile', 'The same sun fell on both', 0]],
+          assume: ['Both halves got the same sunlight', ['Dark tile makes its own heat', 'Tile makes no heat'], ['The light tile was thicker', 'Same thickness, says the story']],
+          steps: [['same light', 'both halves get the same sunlight'], ['dark tile', 'absorbs more radiation; light tile reflects more'], ['the data', dk + ' °C vs ' + lt + ' °C']],
+          explain: ['The same sunlight reached both halves, but the dark tile absorbs more of the radiation while the light tile reflects more, so the dark tile warmed to ' + dk + ' °C.',
+            ['The dark tile got warmer because dark colours are warmer.', 'Say what happens to the light'],
+            ['The dark tile attracts the sunlight toward it, so more of the Sun’s rays bend over to hit the dark half, and it warmed to ' + dk + ' °C.', 'The same light hits both halves']],
+          pic: { k: 'chart', cats: ['Dark tile', 'Light tile'], series: [{ t: '°C', k: 'R', v: [dk, lt], f: v => v + ' °C' }], y: 'floor temperature (°C)', hl: [0] } }
+      ]
+    };
+  }
+  function heBeach() {
+    const sA = rnd(42, 48), wA = rnd(21, 23), sN = rnd(8, 12), wN = rnd(18, 20), tL = rnd(14, 16), tI = rnd(6, 9);
+    return {
+      p: [S('A family spends a sunny July day at the beach at Sylvan Lake.', '*'),
+        S('The sand and the lake get the same sunshine all day.', 'a'),
+        TB(['Temperature', 'Sand', 'Lake water'], [[['3 p.m.', sA + ' °C', wA + ' °C'], 'aB'], [['6 a.m. next day', sN + ' °C', wN + ' °C'], 'Ab']]),
+        S('Lifeguards watch the beach from a tall white chair.'),
+        S('That night, the town by the lake cooled to ' + tL + ' °C, but a farm 30 km from any lake cooled to ' + tI + ' °C.', 'b'),
+        S('Ice cream at the beach shop costs $4 a cone.'),
+        S('The weather was the same at the town and the farm all night: clear and calm.', 'B')],
+      parts: [
+        { lvl: 'ap', code: '7-3-04', sec: 5, idea: 'cap', ask: 'Why does the sand heat up so much more than the water?', a: 'Water needs more energy to warm up',
+          errs: [['The sand got more sunshine', 'They got the same sun', 0], ['Sand is a better insulator', 'Heat capacity is the difference', 1]],
+          steps: [['same energy', 'both got the same sunshine'], ['heat capacity', 'water needs far more energy per degree: ' + wA + ' vs ' + sA + ' °C']],
+          pic: { k: 'chart', cats: ['3 p.m.', '6 a.m.'], series: [{ t: 'sand', k: 'G', v: [sA, sN] }, { t: 'lake water', k: 'L', v: [wA, wN] }], y: '°C', hl: [0] } },
+        { lvl: 'an', code: '7-3-04', sec: 5, idea: 'cap', ask: 'Why did the town by the lake stay warmer that night?', a: 'The lake gave off its heat slowly',
+          errs: [['The lake water makes its own heat', 'Water stores heat; makes none', 1], ['The warm sand kept the town warm', 'The sand cooled fast at night', 0]],
+          assume: ['Both places had the same weather', ['Water cools as fast as sand', 'The 6 a.m. data says no'], ['The farm had no sunshine that day', 'The story doesn’t say so']],
+          steps: [['the lake', 'high heat capacity: still ' + wN + ' °C at 6 a.m.'], ['at night', 'it gives off heat slowly, warming the air nearby'], ['the data', 'town ' + tL + ' °C vs farm ' + tI + ' °C']],
+          explain: ['Water has a high heat capacity, so the lake cools slowly at night and gives heat to the air nearby: by 6 a.m. the sand was ' + sN + ' °C, but the lake was still ' + wN + ' °C.',
+            ['The town stayed warmer because it is by a lake.', 'Say what the water does'],
+            ['The town stayed warmer because lake water keeps making its own new heat after dark, and that heat drifts over the town all night long, while the farm gets none.', 'Water stores heat; makes none']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🌊', 'lake: ' + wN + ' °C at 6 a.m.'), cd(1, 0, '🏘️', '?', { q: true, d: 'town: ' + tL + ' °C' }), cd(2, 0, '🚜', 'farm: ' + tI + ' °C', { s: 2 })], arrows: [{ a: 0, b: 1, t: 'heat, slowly', k: 'R', s: 1 }] } }
+      ]
+    };
+  }
+  function hePlant() {
+    const up = rnd(14, 17), dn = up + rnd(7, 10), oU = rnd(85, 95) / 10, oD = rnd(50, 60) / 10, fU = rnd(30, 45), fD = rnd(5, 12);
+    return {
+      p: [S('A power plant beside a river in central Alberta burns natural gas to make electricity.', '*'),
+        S('It pumps river water through pipes to soak up its waste heat, then returns the water to the river.', 'abc'),
+        S('The plant’s smokestack is 60 m tall.'),
+        TB(['July survey', 'Water', 'Oxygen (mg/L)', 'Young fish per net'], [[['Upstream', up + ' °C', oU, fU], 'b'], [['Downstream', dn + ' °C', oD, fD], 'bC']]),
+        S('Engineers suggest two plans: build a large cooling pond where the water sits for a week before it returns, or pump the water back to the river faster.', 'c'),
+        S('The plant makes power for about ' + nf(200000) + ' homes.')],
+      parts: [
+        { lvl: 'ap', code: '7-3-04', sec: 5, idea: 'cap', ask: 'Why is river water a good choice to cool the plant?', a: 'It soaks up lots of heat per degree',
+          errs: [['Water makes the heat disappear', 'Energy moves; it isn’t destroyed', 1], ['Water warms up very quickly', 'Water warms slowly', 0]],
+          steps: [['heat capacity', 'water takes in lots of heat per degree'], ['so', 'it carries heat away with a small temperature rise']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🏭', 'waste heat'), cd(1, 0, '💧', '?', { q: true, d: 'takes in lots of heat' }), cd(2, 0, '🌊', 'back to the river', { s: 1 })], arrows: [{ a: 0, b: 1, t: 'heat', k: 'R', s: 0 }, { a: 1, b: 2, k: 'L', s: 1 }] } },
+        { lvl: 'an', code: '7-3-05', sec: 6, idea: 'therm', ask: 'Why are there fewer young fish downstream?', a: 'The warm water holds less oxygen',
+          errs: [['The heat poisons the fish', 'Follow the oxygen data', 1], ['Fish swim away from cool water', 'They fell where it’s warm', 2]],
+          assume: ['Only the warm water changed', ['Warm water holds more oxygen', 'The data shows less'], ['The fish died from the pipes', 'The survey is about the water']],
+          steps: [['warmer', up + ' °C upstream → ' + dn + ' °C downstream'], ['oxygen', 'warm water holds less: ' + oU + ' → ' + oD + ' mg/L'], ['fish', 'less oxygen, fewer young fish: ' + fU + ' → ' + fD]],
+          pic: { k: 'chart', cats: ['Upstream', 'Downstream'], series: [{ t: 'oxygen (mg/L)', k: 'L', v: [oU, oD] }, { t: 'young fish', k: 'N', v: [fU, fD] }], y: 'survey', hl: [1] } },
+        { lvl: 'an', code: '7-3-05', sec: 6, idea: 'therm', ask: 'Which plan better protects the fish?', a: 'The cooling pond',
+          errs: [['Pumping the water back faster', 'Same heat still reaches the river', 1], ['Neither: fish adapt quickly', 'Fish can’t adapt in a summer', 0]],
+          steps: [['the cause', 'waste heat warms the river'], ['the pond', 'water cools for a week before it returns'], ['the result', 'a cooler river keeps more oxygen for fish']],
+          explain: ['The cooling pond: the water gives off its waste heat while it sits for a week, so it returns cool, the river keeps more oxygen, and young fish can survive.',
+            ['The cooling pond, because it is better for the river.', 'Say what happens to the heat'],
+            ['The cooling pond: while the water sits there, cold from the air soaks into it, so it returns cool and holds more oxygen for the fish downstream.', 'Heat leaves; cold doesn’t enter']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🏭', 'warm water'), cd(1, 0, '🏞️', '?', { q: true, d: 'cooling pond: a week' }), cd(2, 0, '🐟', 'more oxygen', { s: 2 })], arrows: [{ a: 0, b: 1, k: 'R', s: 1 }, { a: 1, b: 2, t: 'cool water', k: 'L', s: 2 }] } }
+      ]
+    };
+  }
+  function heMelt() {
+    const n = pick(NAMES), t0 = -rnd(8, 12), w8 = rnd(8, 14), w10 = w8 + rnd(10, 16);
+    return {
+      p: [S(n + ' heats a beaker of crushed ice on a hot plate and reads a thermometer every 2 minutes.', '*'),
+        TB(['Time (min)', '0', '2', '4', '6', '8', '10'], [[['Temperature (°C)', neg(t0), 0, 0, 0, w8, w10], 'ab']]),
+        S('By minute 6, the last of the ice has melted.', 'a'),
+        S('The hot plate gives the same heat every minute.', 'ab'),
+        S('The beaker holds 200 mL.'),
+        S('A red light on the hot plate glows while it is on.'),
+        S(n + ' plans to keep heating until the water boils at 100 °C.', 'b')],
+      parts: [
+        { lvl: 'ap', code: '7-3-02', sec: 3, idea: 'state', ask: 'Why does the temperature stay at 0 °C from minute 2 to 6?', a: 'The heat is melting the ice',
+          errs: [['The hot plate stopped heating', 'Its heat stays the same', 0], ['Particles stop moving at 0 °C', 'Particles move at every temperature', 1]],
+          steps: [['the flat part', '0 °C from minute 2 to 6, while ice melts'], ['the energy', 'it pulls particles apart instead of speeding them up']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🔥', 'same heat'), cd(1, 0, '🧊', '?', { q: true, d: 'melting at 0 °C' }), cd(2, 0, '💧', 'water', { s: 1 })], arrows: [{ a: 0, b: 1, t: 'heat', k: 'R', s: 0 }, { a: 1, b: 2, t: 'melts', k: 'L', s: 1 }] } },
+        { lvl: 'an', code: '7-3-02', sec: 3, idea: 'state', ask: 'What will the thermometer show while the water boils?', a: 'It stays near 100 °C as it boils',
+          errs: [['It keeps rising past 100 °C', 'Energy goes into boiling', 1], ['It drops as steam escapes', 'The plate keeps adding heat', 0]],
+          assume: ['The hot plate keeps the same heat', ['Particles stop moving at 100 °C', 'Particles break free, still moving'], ['Water and ice behave differently', 'The pattern repeats at 100 °C']],
+          steps: [['at 0 °C', 'energy went into melting, so it stayed flat'], ['at 100 °C', 'energy goes into freeing particles as gas'], ['prediction', 'it stays near 100 °C while it boils']],
+          explain: ['It stays near 100 °C: like the melting at 0 °C, the hot plate’s energy goes into pulling particles apart into a gas instead of making them move faster.',
+            ['It stays at 100 °C, because that is where water boils.', 'Say where the energy goes'],
+            ['It stays near 100 °C: while water boils, the bubbles block the hot plate’s heat, so no energy gets into the water until all the bubbles are gone.', 'The energy frees particles instead']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🔥', 'same heat'), cd(1, 0, '🫧', '?', { q: true, d: 'stays near 100 °C' }), cd(2, 0, '💨', 'particles break free', { s: 1 })], arrows: [{ a: 0, b: 1, t: 'heat', k: 'R', s: 0 }, { a: 1, b: 2, t: 'boils', k: 'M', s: 1 }] } }
+      ]
+    };
+  }
+  function heCooler() {
+    const [n, m] = shuffle(NAMES.slice()), fo = rnd(55, 70), pl = rnd(5, 15);
+    return {
+      p: [S(n + ' and ' + m + ' go camping in Kananaskis in August.', '*'),
+        S('Each packs 2 kg of ice in a cooler: one has thick foam walls, the other is a thin plastic bin.', 'a'),
+        S('Both coolers sit in the same shady spot.', 'a'),
+        TB(['After 24 hours', 'Ice left'], [[['Foam cooler', fo + '%'], 'a'], [['Plastic bin', pl + '%'], 'a']]),
+        S('Kananaskis Country has many hiking trails.'),
+        S('The plastic bin is bright blue.'),
+        S('On the drive home, ' + n + ' wants to put hot takeout pizza in the empty foam cooler.', 'b'),
+        S(m + ' says, “That will make the pizza go cold, because foam keeps things cold.”', 'b')],
+      parts: [
+        { lvl: 'ap', code: '7-3-05', sec: 6, idea: 'insul', ask: 'Why did more ice last in the foam cooler?', a: 'Foam slowed the heat flowing in',
+          errs: [['Foam makes cold', 'Insulation makes no cold', 1], ['The foam cooler sat in the shade', 'Both sat in the same shade', 0]],
+          steps: [['fair test', 'same ice, same shady spot'], ['foam', 'an insulator: heat leaks in slowly: ' + fo + '% vs ' + pl + '% left']],
+          pic: { k: 'chart', cats: ['Foam cooler', 'Plastic bin'], series: [{ t: '% ice left', k: 'L', v: [fo, pl], f: v => v + '%' }], y: 'ice left (%)', hl: [0] } },
+        { lvl: 'an', code: '7-3-05', sec: 6, idea: 'insul', ask: 'Is ' + m + ' right about the pizza?', a: 'No: foam keeps the pizza hot too',
+          errs: [['Yes: foam is made to keep things cold', 'Insulation slows heat both ways', 1], ['Yes: the foam is still cold inside', 'Foam stores no cold', 0]],
+          assume: ['The pizza is hotter than the air', ['Foam holds cold from the ice', 'Foam stores no cold'], ['Heat flows from cold to hot', 'Heat flows hot to cold']],
+          steps: [['the pizza', 'hotter than the air, so heat flows out'], ['the foam', 'slows heat moving either way'], ['conclusion', 'the pizza stays hot longer']],
+          explain: ['No: foam is an insulator that slows heat moving either way. The pizza is hotter than the air, so its heat flows out, and the foam slows that, keeping it hot longer.',
+            ['No, coolers can keep food hot too.', 'Say what foam does to heat'],
+            ['No: the foam soaks up heat from the pizza and stores it in its walls, then gives the heat back later, so the pizza warms up even more on the drive.', 'Foam slows heat; it stores none']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🍕', '?', { q: true, d: 'stays hot longer' }), cd(1, 0, '📦', 'foam walls', { s: 1 }), cd(2, 0, '🌬️', 'cooler air', { s: 0 })], arrows: [{ a: 0, b: 2, t: 'heat, slowed', k: 'R', dash: true, s: 1 }] } }
+      ]
+    };
+  }
+  function heHouse() {
+    const g0 = rnd(120, 140), g1 = g0 - rnd(25, 35), w = rnd(34, 38), wl = rnd(22, 26), at = rnd(14, 18), lk = 100 - w - wl - at;
+    return {
+      p: [S('A family in Grande Prairie heats their house with a natural gas furnace.', '*'),
+        S('Last summer they added thick insulation to the attic.', 'a'),
+        S('Their gas use fell from ' + g0 + ' GJ the year before to ' + g1 + ' GJ the year after.', 'a'),
+        S('Both winters were about equally cold.', 'a'),
+        S('The house has three bedrooms.'),
+        TB(['Where heat escapes now (energy advisor)', 'Share'], [[['Old windows', w + '%'], 'b'], [['Walls', wl + '%'], 'B'], [['Attic', at + '%'], 'B'], [['Air leaks', lk + '%'], 'B']]),
+        S('Their dog sleeps by the front door.')],
+      parts: [
+        { lvl: 'ap', code: '7-3-05', sec: 6, idea: 'insul', ask: 'Why did the family use less gas?', a: 'Less heat escaped through the attic',
+          errs: [['The insulation made heat', 'Insulation makes no heat', 0], ['The winter was warmer', 'Both winters were equally cold', 0]],
+          steps: [['the change', 'attic insulation slows heat flowing out'], ['the data', 'gas use fell ' + g0 + ' → ' + g1 + ' GJ']],
+          pic: { k: 'chart', cats: ['The year before', 'The year after'], series: [{ t: 'GJ', k: 'G', v: [g0, g1], f: v => v + ' GJ' }], y: 'gas (GJ per year)', hl: [1] } },
+        { lvl: 'an', code: '7-3-05', sec: 6, idea: 'insul', ask: 'Which upgrade would cut heat loss the most next?', a: 'Replace the old windows',
+          errs: [['More attic insulation', 'The attic loses little now', 1], ['A bigger furnace', 'That burns more gas', 1]],
+          assume: ['Each upgrade costs about the same', ['Heat escapes only through the roof', 'Heat escapes many ways'], ['A bigger furnace saves gas', 'It burns more gas']],
+          steps: [['the table', 'old windows lose the biggest share: ' + w + '%'], ['the fix', 'better windows slow the most heat loss'], ['bonus', 'less gas burned, so less CO₂']],
+          explain: ['Replace the old windows: they now lose the biggest share of the heat, ' + w + '%, so better windows slow the most heat loss, and the family burns less gas and makes less CO₂.',
+            ['Replace the windows, because new windows are better.', 'Use the heat-loss table'],
+            ['Replace the old windows: they let the most cold air flow into the house, so new windows would keep the cold outside and the furnace would run less.', 'Heat leaves; cold doesn’t enter']],
+          pic: { k: 'chart', cats: ['Windows', 'Walls', 'Attic', 'Air leaks'], series: [{ t: '%', k: 'R', v: [w, wl, at, lk], f: v => v + '%' }], y: 'share of heat lost (%)', hl: [0] } }
+      ]
+    };
+  }
+  function heDoor() {
+    const n = pick(NAMES), out = -rnd(22, 30), after = rnd(12, 15), mins = rnd(3, 5);
+    return {
+      p: [S('On a winter evening in Fort McMurray, it is ' + neg(out) + ' °C outside and 21 °C in the kitchen.', 'ab'),
+        S(n + ' holds the back door wide open for ' + mins + ' minutes while carrying in groceries.', '*'),
+        S('The groceries include milk, bread and a frozen pizza.'),
+        S('A thermometer by the door drops from 21 °C to ' + after + ' °C.', 'b'),
+        S('Fort McMurray sits where the Athabasca and Clearwater rivers meet.'),
+        S(n + '’s dad calls out, “Close the door! You’re letting the cold in!”', 'b'),
+        S('The kitchen floor is made of oak boards.')],
+      parts: [
+        { lvl: 'ap', code: '7-3-01', sec: 2, idea: 'flow', ask: 'Which way does heat move through the open door?', a: 'Out, from the warm kitchen to the cold',
+          errs: [['In, with the cold air', 'Heat flows from hot to cold', 1], ['Both ways equally', 'Heat flows only hot to cold', 1]],
+          steps: [['compare', 'kitchen 21 °C, outside ' + neg(out) + ' °C'], ['direction', 'heat always flows from hot to cold: out']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🏠', 'kitchen: 21 °C'), cd(1, 0, '🚪', '?', { q: true, d: 'heat flows out' }), cd(2, 0, '❄️', 'outside: ' + neg(out) + ' °C')], arrows: [{ a: 0, b: 1, t: 'heat', k: 'R', s: 1 }, { a: 1, b: 2, t: 'heat', k: 'R', s: 1 }] } },
+        { lvl: 'an', code: '7-3-01', sec: 2, idea: 'flow', ask: 'Is the dad’s reason correct?', a: 'No: heat leaves; cold isn’t a thing',
+          errs: [['Yes: cold air carries cold inside', 'Cold isn’t a substance', 1], ['Yes: the thermometer dropped', 'A drop means heat left', 0]],
+          assume: ['Only the door is open', ['Cold is a substance that moves', 'Cold isn’t a substance'], ['The thermometer is broken', 'It dropped as heat left']],
+          steps: [['the drop', '21 °C → ' + after + ' °C by the door'], ['the reason', 'heat flowed out to the colder air'], ['so', 'cold doesn’t enter; heat leaves']],
+          explain: ['Not quite: cold is not a substance that moves. Heat flows from hot to cold, so heat left the 21 °C kitchen for the ' + neg(out) + ' °C air, and the kitchen cooled to ' + after + ' °C.',
+            ['Not quite, because cold doesn’t really move.', 'Say what does move'],
+            ['Not quite: the cold air and the warm air just traded places evenly, so the same amount of cold came in as heat went out, and the kitchen cooled down.', 'Heat flows only hot to cold']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🌡️', '21 °C → ' + after + ' °C'), cd(1, 0, '🚪', '?', { q: true, d: 'heat leaves' }), cd(2, 0, '❄️', neg(out) + ' °C', { s: 1 })], arrows: [{ a: 0, b: 1, t: 'heat', k: 'R', s: 1 }, { a: 1, b: 2, t: 'heat', k: 'R', s: 1 }] } }
+      ]
+    };
+  }
+
+  /* ============ 7-4 · Structures and Forces ============ */
+  function stCamp() {
+    const big = rnd(12, 18) * 10, small = rnd(15, 30);
+    return {
+      p: [S('At a winter camp at Elk Island, two teams build shelters from the same snow blocks.', '*'),
+        S('Team 1 builds an igloo: a thin, curved dome that is hollow inside.', 'ab'),
+        S('Team 2 builds a fort with straight walls and a flat roof of snow blocks.', 'b'),
+        S('Both teams use blocks 20 cm thick, cut from the same snowbank.', 'b'),
+        S('Elk Island is home to herds of plains bison.'),
+        S('Then they pile fresh snow on each roof until it caves in.', 'b'),
+        TB(['Fresh snow held before caving in', 'Mass'], [[['Igloo dome', big + ' kg'], 'b'], [['Flat-roofed fort', small + ' kg'], 'b']]),
+        S('Team 1 wears matching red toques.')],
+      parts: [
+        { lvl: 'ap', code: '7-4-01', sec: 1, idea: 'type', ask: 'What type of structure is the igloo?', a: 'A shell: a thin, curved surface',
+          errs: [['A solid: it is made of snow', 'It is hollow inside', 0], ['A frame: it has a skeleton', 'There are no members inside', 1]],
+          steps: [['how it’s built', 'a thin, curved dome, hollow inside'], ['the type', 'a thin curved surface carries the load: a shell']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🧱', '20 cm snow blocks'), cd(1, 0, '❄️', '?', { q: true, d: 'shell: thin curved dome' })], arrows: [{ a: 0, b: 1, t: 'curved', k: 'L', s: 1 }] } },
+        { lvl: 'an', code: '7-4-01', sec: 1, idea: 'type', ask: 'Why did the igloo hold so much more snow than the fort?', a: 'Its curve spreads the load around it',
+          errs: [['Its snow was stronger', 'Same blocks, same thickness', 0], ['Fresh snow slid off the dome', 'It held until it caved in', 2]],
+          assume: ['Both teams packed their blocks the same way', ['The igloo used thicker blocks', 'Both used 20 cm blocks'], ['A heavier structure is always stronger', 'Shape matters, not just mass']],
+          steps: [['same material', 'both used the same 20 cm snow blocks'], ['the shape', 'the curved dome spreads the load along its surface'], ['the data', 'dome ' + big + ' kg vs flat roof ' + small + ' kg']],
+          explain: ['Both used the same 20 cm blocks, but the dome’s curve spreads the load around its whole surface, so it held ' + big + ' kg while the flat roof held ' + small + ' kg.',
+            ['The igloo held more, because igloos are strong.', 'Say what the shape does'],
+            ['The igloo held more because Team 1 packed harder, stronger snow, so the material, not the shape, carried the extra weight of the ' + big + ' kg.', 'Same blocks; shape made the difference']],
+          pic: { k: 'chart', cats: ['Igloo dome', 'Flat-roofed fort'], series: [{ t: 'kg', k: 'L', v: [big, small], f: v => v + ' kg' }], y: 'fresh snow held (kg)', hl: [0] } }
+      ]
+    };
+  }
+  function stLoads() {
+    const dead = rnd(8, 11) * 100, crowd = rnd(10, 18) * 10, gust = rnd(7, 9) * 10 + 5;
+    return {
+      p: [S('A footbridge for walkers and cyclists crosses the Bow River in Calgary.', '*'),
+        TB(['Load on the bridge', 'Size', 'How it acts'], [[['Steel and glass', dead + ' t', 'always, straight down'], 'B'], [['Canada Day crowd', crowd + ' t', 'a few hours, down'], 'aB'], [['Chinook gusts', 'up to ' + gust + ' km/h', 'sideways, changing'], 'b']]),
+        S('People come and go, so the crowd’s weight changes through the day.', 'a'),
+        S('The bridge is painted bright red.'),
+        S('Each chinook gust pushes on the side of the bridge, and the gusts change direction every few seconds.', 'b'),
+        S('Its deck has a lane for bikes and a lane for walkers.'),
+        S('The engineers must plan for every load the bridge will ever face.', '*')],
+      parts: [
+        { lvl: 'ap', code: '7-4-02', sec: 2, idea: 'load', ask: 'What kind of load is the Canada Day crowd?', a: 'A live load: it comes and goes',
+          errs: [['A dead load: it is very heavy', 'Dead load is the bridge itself', 1], ['A dynamic load: it is large', 'Size doesn’t make it dynamic', 1]],
+          steps: [['the crowd', 'people come and go through the day'], ['the load', 'the weight the bridge carries: a live load']],
+          pic: { k: 'scene', cards: [cd(0, 0, '👥', 'crowd: ' + crowd + ' t'), cd(1, 0, '🌉', '?', { q: true, d: 'live load' })], arrows: [{ a: 0, b: 1, t: 'comes and goes', k: 'G', s: 0 }] } },
+        { lvl: 'an', code: '7-4-02', sec: 2, idea: 'load', ask: 'Which load is hardest for the engineers to design for?', a: 'The gusts: they change direction',
+          errs: [['The crowd: it can be ' + crowd + ' t', 'Size isn’t the danger here', 1], ['The steel: it weighs the most', 'It never changes; easy to plan', 0]],
+          assume: ['The bridge must stand for many years', ['The heaviest load is always the worst', 'Changing loads are harder'], ['Wind only pushes straight down', 'Gusts push sideways']],
+          steps: [['dead load', 'the same ' + dead + ' t, always down: easy to plan'], ['live load', 'the crowd changes in size but pushes down'], ['dynamic load', 'gusts push sideways and keep changing']],
+          explain: ['The chinook gusts: the steel and the crowd only push down in ways engineers can plan for, but gusts push sideways and change direction every few seconds.',
+            ['The chinook gusts, because wind is dangerous.', 'Say how the gusts act'],
+            ['The chinook gusts: a dynamic load is just a heavier live load, so the gusts add more weight pressing down than the crowd, and the bridge needs more steel.', 'Dynamic loads change direction']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🔩', 'steel: ' + dead + ' t', { s: 0 }), cd(1, 0, '👥', 'crowd: ' + crowd + ' t', { s: 1 }), cd(2, 0, '💨', '?', { q: true, d: 'gusts: sideways, changing' }), cd(1, 1, '🌉', 'the bridge')],
+            arrows: [{ a: 0, b: 3, t: 'down', k: 'M', s: 0 }, { a: 1, b: 3, t: 'down', k: 'G', s: 1 }, { a: 2, b: 3, t: 'sideways', k: 'R', s: 2 }] } }
+      ]
+    };
+  }
+  function stMarch() {
+    const w1 = rnd(1, 2), w2 = rnd(9, 15);
+    return {
+      p: [S('A school band crosses a long wooden footbridge in Fish Creek Park in Calgary.', '*'),
+        S('Pushed once, the bridge sways back and forth about twice a second: its natural rhythm.', 'b'),
+        S('The band members wear green jackets.'),
+        S('Marching in step, every player pushes the deck sideways a little at the same moment, again and again.', 'ab'),
+        TB(['Sway at the middle', 'Side to side'], [[['People walking out of step', w1 + ' cm'], 'B'], [['Band marching in step, 2 steps a second', w2 + ' cm'], 'b']]),
+        S('The park has many bike trails.'),
+        S('The band leader decides that next time everyone will walk out of step.', '*')],
+      parts: [
+        { lvl: 'ap', code: '7-4-02', sec: 2, idea: 'load', ask: 'What kind of load do the marching steps make?', a: 'Dynamic: a repeated, changing push',
+          errs: [['Dead: the band’s own weight', 'Dead load is the bridge itself', 1], ['Live: it is just people standing', 'The pushes keep changing', 0]],
+          steps: [['the steps', 'each step pushes the deck sideways'], ['the load', 'a push that changes, again and again: dynamic']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🥁', 'band in step'), cd(1, 0, '🌉', '?', { q: true, d: 'dynamic load' })], arrows: [{ a: 0, b: 1, t: 'push, push, push', k: 'R', s: 0 }] } },
+        { lvl: 'an', code: '7-4-02', sec: 2, ask: 'Why did the bridge sway so much more when the band marched?', a: 'The pushes matched its natural rhythm',
+          errs: [['The band is heavier than walkers', 'Timing, not weight, built it up', 1], ['The bridge was weak that day', 'Same bridge, different timing', 2]],
+          assume: ['It was the same bridge both times', ['Each step pushes harder in a band', 'Steps push about the same'], ['Sway comes only from the wind', 'The steps caused it']],
+          steps: [['natural rhythm', 'the bridge sways about twice a second'], ['in step', '2 pushes a second, timed with that rhythm'], ['resonance', 'small pushes add up: ' + w1 + ' → ' + w2 + ' cm']],
+          explain: ['The steps came twice a second, the bridge’s own rhythm, so each small push added to the last sway, like pushing a swing, and the sway grew to ' + w2 + ' cm.',
+            ['It swayed more, because marching is bad for bridges.', 'Say how the timing matters'],
+            ['It swayed more because a marching band is much heavier than people out for a walk, so its weight bent the wooden deck farther to each side.', 'Timing, not weight, built the sway']],
+          pic: { k: 'chart', cats: ['Walking out of step', 'Marching in step'], series: [{ t: 'cm', k: 'R', v: [w1, w2], f: v => v + ' cm' }], y: 'sway (cm)', hl: [1] } }
+      ]
+    };
+  }
+  function stBeam() {
+    const plain = rnd(40, 60), top = plain + rnd(5, 15), bot = rnd(25, 35) * 10;
+    return {
+      p: [S('A Grade 7 class in Medicine Hat tests small concrete beams resting on two bricks.', '*'),
+        S('They hang a bucket from the middle of each beam and add sand until it cracks.', 'a'),
+        S('When a beam bends, its top is squeezed and its bottom is stretched.', 'ab'),
+        S('Concrete is strong when squeezed but weak when stretched.', 'ab'),
+        S('The beams are painted different colours to tell them apart.'),
+        TB(['Beam (all the same size)', 'Load before cracking'], [[['Plain concrete', plain + ' kg'], 'B'], [['Steel rod near the top', top + ' kg'], 'b'], [['Steel rod near the bottom', bot + ' kg'], 'b']]),
+        S('Steel is strong when stretched.', 'b'),
+        S('The concrete took a week to harden.')],
+      parts: [
+        { lvl: 'ap', code: '7-4-02', sec: 3, idea: 'beam', ask: 'Where will the plain beam crack first?', a: 'On the bottom, where it is stretched',
+          errs: [['On the top, where it is squeezed', 'Concrete is strong when squeezed', 1], ['At the bricks, where it rests', 'It bends most in the middle', 0]],
+          steps: [['bending', 'the top is squeezed; the bottom is stretched'], ['weak spot', 'concrete fails when stretched: the bottom']],
+          pic: { k: 'scene', cards: [cd(0, .5, '🪣', 'sand in the middle'), cd(1, 0, '🔽', 'top: squeezed', { s: 0 }), cd(1, 1, '💥', '?', { q: true, d: 'bottom: stretched, cracks' })], arrows: [{ a: 0, b: 1, t: 'compression', k: 'L', s: 0 }, { a: 0, b: 2, t: 'tension', k: 'R', s: 1 }] } },
+        { lvl: 'an', code: '7-4-02', sec: 3, ask: 'Why did the rod near the bottom help so much more?', a: 'Steel carries the stretch on the bottom',
+          errs: [['Any steel rod makes concrete strong', 'The top rod barely helped', 2], ['The rod squeezes the top together', 'It sits on the stretched side', 0]],
+          assume: ['The beams are the same size and concrete', ['Top and bottom feel the same force', 'Top squeezes; bottom stretches'], ['Steel is weak when stretched', 'Steel is strong in tension']],
+          steps: [['the weak side', 'the bottom is stretched, where concrete is weak'], ['steel', 'strong when stretched, so it carries the tension'], ['the data', 'rod at top ' + top + ' kg; rod at bottom ' + bot + ' kg']],
+          explain: ['The bottom of a bent beam is stretched, and concrete is weak there. Steel is strong in tension, so a rod at the bottom carries the stretch: ' + bot + ' kg vs ' + top + ' kg.',
+            ['The bottom rod helped more, because steel makes concrete stronger.', 'Say why the bottom matters'],
+            ['The bottom rod helped more because the bottom of a bent beam is squeezed the hardest, and steel is the best material for being squeezed.', 'The bottom is stretched, not squeezed']],
+          pic: { k: 'chart', cats: ['Plain', 'Rod at the top', 'Rod at the bottom'], series: [{ t: 'kg', k: 'G', v: [plain, top, bot], f: v => v + ' kg' }], y: 'load before cracking (kg)', hl: [2] } }
+      ]
+    };
+  }
+  function stLift() {
+    const r = rnd(20, 30) * 10, t = rnd(4, 8) * 10;
+    return {
+      p: [S('A chairlift at Marmot Basin near Jasper carries skiers up the mountain.', '*'),
+        S('A steel haul rope loops from the bottom to the top, pulled tight by a heavy weight.', 'B'),
+        S('Tall steel towers hold the rope up, and the rope presses straight down on top of each one.', 'ab'),
+        S('The lift runs from December to May.'),
+        TB(['Part', 'Load on it', 'Made of'], [[['Haul rope', 'pulled at both ends: ' + r + ' kN', 'steel cable'], 'B'], [['Each tower', 'pressed down from above: ' + t + ' kN', 'steel posts'], 'ab']]),
+        S('A visitor asks, “Cable is so strong. Why not hold the rope up with steel cables instead of towers?”', 'b'),
+        S('Cable resists being pulled, but it goes slack when it is pushed.', 'b'),
+        S('Each chair seats four riders.')],
+      parts: [
+        { lvl: 'ap', code: '7-4-02', sec: 3, idea: 'force', ask: 'What internal force acts in each tower?', a: 'Compression: it is squeezed',
+          errs: [['Tension: it is pulled apart', 'The rope presses down on it', 0], ['Torsion: it is twisted', 'Nothing twists the tower', 1]],
+          steps: [['the load', 'the rope presses down on top of the tower'], ['the force', 'the ground pushes back up: it is squeezed']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🚡', 'haul rope'), cd(1, .5, '🗼', '?', { q: true, d: 'compression: squeezed' }), cd(0, 1, '⛰️', 'ground', { s: 1 })], arrows: [{ a: 0, b: 1, t: 'presses down', k: 'R', s: 0 }, { a: 2, b: 1, t: 'pushes up', k: 'R', s: 1 }] } },
+        { lvl: 'an', code: '7-4-05', sec: 6, ask: 'Could steel cables do the towers’ job?', a: 'No: cable can’t resist being squeezed',
+          errs: [['Yes: cable is very strong', 'Strong when pulled only', 1], ['Yes: cables weigh less', 'Weight isn’t the problem', 2]],
+          assume: ['The towers must hold the rope up from below', ['Strong when pulled means strong when pushed', 'Each material has its strengths'], ['The towers are being stretched', 'The rope presses down']],
+          steps: [['the tower', 'each tower is squeezed: compression'], ['cable', 'strong when pulled, but goes slack when pushed'], ['conclusion', 'a tower needs a material that resists squeezing']],
+          explain: ['No: each tower is squeezed by the rope pressing down, so it is in compression. Cable is strong in tension but goes slack when pushed, so it can’t hold the rope up.',
+            ['No, towers are better than cables for this.', 'Name the force in the tower'],
+            ['No: each tower is being stretched by the rope pulling on it, and steel cable stretches too easily, so the cables would sag under the rope.', 'The towers are squeezed, not stretched']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🗼', 'tower: squeezed', { s: 0 }), cd(1, 0, '➰', 'cable: pulled only', { s: 1 }), cd(2, 0, '❌', '?', { q: true, d: 'cable goes slack' })], arrows: [{ a: 1, b: 2, t: 'pushed', k: 'R', s: 1 }] } }
+      ]
+    };
+  }
+  function stCrane() {
+    const cw = rnd(14, 20), L10 = rnd(10, 12), L30 = rnd(30, 40) / 10, L50 = rnd(15, 22) / 10;
+    return {
+      p: [S('A tower crane lifts steel beams for a new apartment building in downtown Edmonton.', '*'),
+        S('Its long arm reaches out on one side. A short arm on the other side holds ' + cw + ' t of concrete blocks.', 'a'),
+        S('The crane operator climbs a ladder to the cab each morning.'),
+        S('If the centre of gravity of the crane and its load moves past the edge of its base, the crane tips.', 'ab'),
+        TB(['Load chart', 'Heaviest safe load'], [[['10 m out on the arm', L10 + ' t'], 'b'], [['30 m out', L30 + ' t'], 'B'], [['50 m out (the end)', L50 + ' t'], 'b']]),
+        S('The crane is painted bright yellow.'),
+        S('Its base is bolted to a concrete pad.', '*')],
+      parts: [
+        { lvl: 'ap', code: '7-4-03', sec: 4, idea: 'stab', ask: 'Why does the short arm hold heavy concrete blocks?', a: 'To keep the CoG over the base',
+          errs: [['To lift loads on that side too', 'Loads hang from the long arm', 0], ['To make the crane heavier overall', 'Where the weight sits matters', 1]],
+          steps: [['the load', 'a beam on the long arm pulls the CoG out'], ['counterweight', 'blocks on the short arm pull it back over the base']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🧱', 'blocks: ' + cw + ' t', { s: 1 }), cd(1, 0, '🏗️', '?', { q: true, d: 'CoG stays over the base' }), cd(2, 0, '🔩', 'steel beam')], arrows: [{ a: 2, b: 1, t: 'pulls out', k: 'R', s: 0 }, { a: 0, b: 1, t: 'pulls back', k: 'L', s: 1 }] } },
+        { lvl: 'an', code: '7-4-03', sec: 4, ask: 'Why can the crane lift less at the end of its arm?', a: 'A far load moves the CoG farther out',
+          errs: [['The arm is weaker at the end', 'Follow the centre of gravity', 1], ['The cable is too short there', 'Same cable all along the arm', 0]],
+          assume: ['The counterweight stays the same', ['A crane this heavy can’t tip over', 'The CoG can leave the base'], ['A load weighs more far out', 'Same load, a longer reach']],
+          steps: [['far out', 'the same load pulls the CoG farther out'], ['the limit', 'past the base edge, the crane tips'], ['the chart', '10 m: ' + L10 + ' t; 50 m: only ' + L50 + ' t']],
+          explain: ['A load far out on the arm pulls the centre of gravity farther toward the edge of the base, so only ' + L50 + ' t is safe at 50 m, but ' + L10 + ' t is safe at 10 m.',
+            ['It lifts less at the end because the end is far away.', 'Use the centre of gravity'],
+            ['It lifts less at the end because the arm bends there, but the ' + cw + ' t of blocks make the crane bottom-heavy, and a bottom-heavy crane can never tip.', 'Where the CoG sits decides it']],
+          pic: { k: 'chart', cats: ['10 m out', '30 m out', '50 m out'], series: [{ t: 't', k: 'G', v: [L10, L30, L50], f: v => v + ' t' }], y: 'heaviest safe load (t)', hl: [2] } }
+      ]
+    };
+  }
+  function stShelf() {
+    const n = pick(NAMES), e = rnd(10, 13), lo = e + rnd(5, 8), hi = rnd(4, 6), hp = hi + rnd(2, 3);
+    return {
+      p: [S('A class in Grande Prairie tests how far a tall bookshelf can tilt before it tips over.', '*'),
+        S('They tilt the same shelf slowly forward each time, with heavy books in different places.', 'ab'),
+        TB(['Same bookshelf', 'Tilt before tipping'], [[['Empty', e + '°'], 'bC'], [['Heavy books on the bottom shelf', lo + '°'], 'aC'], [['Heavy books on the top shelf', hi + '°'], 'bC'], [['Books on top + a 10 kg plate on the bottom', hp + '°'], 'bc']]),
+        S('The shelf is made of pine boards.'),
+        S(n + ' says, “A heavy plate on the bottom means it can’t tip, whatever is on top.”', 'b'),
+        S('The class has 28 students.'),
+        S('Next, the class must pick the safest way to set up the loaded shelf.', 'c')],
+      parts: [
+        { lvl: 'ap', code: '7-4-03', sec: 4, idea: 'stab', ask: 'Why is the shelf steadiest with heavy books on the bottom?', a: 'Its centre of gravity is lowest',
+          errs: [['The books grip the floor', 'Follow the centre of gravity', 1], ['Its base is wider then', 'Same shelf, same base', 0]],
+          steps: [['books low', 'the heavy mass sits near the floor'], ['low CoG', 'it must tilt farther to leave the base: ' + lo + '°']],
+          pic: { k: 'chart', cats: ['Empty', 'Books low', 'Books high', 'High + plate'], series: [{ t: '°', k: 'L', v: [e, lo, hi, hp], f: v => v + '°' }], y: 'tilt before tipping (°)', hl: [1] } },
+        { lvl: 'an', code: '7-4-03', sec: 4, ask: 'Is ' + n + ' right about the heavy plate?', a: 'No: it still tipped at ' + hp + '°',
+          errs: [['Yes: a heavy bottom is always stable', 'The data says it tipped', 2], ['Yes: the plate widens the base', 'It sits inside the base', 0]],
+          assume: ['The shelf was tilted the same way each time', ['Weight at the bottom beats weight on top', 'Where the CoG sits decides'], ['The plate made the base wider', 'It sits inside the base']],
+          steps: [['the plate', 'it lowers the CoG a little: tilt ' + hi + '° → ' + hp + '°'], ['still high', 'the books on top keep the CoG high'], ['so', 'it still tips sooner than the empty shelf (' + e + '°)']],
+          pic: { k: 'chart', cats: ['Empty', 'Books low', 'Books high', 'High + plate'], series: [{ t: '°', k: 'L', v: [e, lo, hi, hp], f: v => v + '°' }], y: 'tilt before tipping (°)', hl: [3] } },
+        { lvl: 'an', code: '7-4-05', sec: 4, ask: 'Which change makes the loaded shelf safest?', a: 'Heavy books low, and wider feet',
+          errs: [['A taller shelf with more room', 'Taller raises the CoG', 0], ['The plate, with books kept on top', 'That one tipped at ' + hp + '°', 2]],
+          steps: [['lower', 'move the heavy books to the bottom'], ['wider', 'wider feet make a bigger base'], ['result', 'the CoG stays over the base much longer']],
+          explain: ['Heavy books low and wider feet: a lower centre of gravity and a wider base mean the shelf must tilt much farther before its CoG moves outside the base.',
+            ['Heavy books low and wider feet, because that is safer.', 'Use the centre of gravity'],
+            ['Heavy books low and wider feet: the heavier the bottom of a shelf is, the more stable it always gets, no matter where its centre of gravity ends up.', 'Where the CoG sits decides']],
+          pic: { k: 'scene', cards: [cd(0, 0, '📚', 'books low', { s: 0 }), cd(2, 0, '🦶', 'wider feet', { s: 1 }), cd(1, 1, '🗄️', '?', { q: true, d: 'CoG stays over the base' })], arrows: [{ a: 0, b: 2, t: 'lower CoG', k: 'L', s: 0 }, { a: 1, b: 2, t: 'bigger base', k: 'N', s: 1 }] } }
+      ]
+    };
+  }
+  function stTruss() {
+    const sq = rnd(2, 3), tr = rnd(9, 12), so = rnd(13, 16), pg = v => Math.round(v * 1000 / 40), pb = Math.round(so * 1000 / 120);
+    return {
+      p: [S('A Grade 7 class in Lethbridge builds model bridges from craft sticks and glue.', '*'),
+        S('Each bridge spans the same 30 cm gap, and sand is added until it fails.', 'b'),
+        TB(['Bridge', 'Mass of sticks', 'Load held'], [[['Square panels', '40 g', sq + ' kg'], 'aB'], [['Triangle truss', '40 g', tr + ' kg'], 'b'], [['Solid block of glued sticks', '120 g', so + ' kg'], 'b']]),
+        S('Under the load, the squares in the first bridge leaned into diamond shapes and it folded.', 'a'),
+        S('The glue dries clear overnight.'),
+        S('A box of 1000 sticks costs $4.'),
+        S('The class wants the design that holds the most for the least material.', 'b')],
+      parts: [
+        { lvl: 'ap', code: '7-4-03', sec: 4, idea: 'tri', ask: 'Why did the bridge with square panels fold?', a: 'A square can be pushed out of shape',
+          errs: [['Its sticks were too weak', 'The truss used the same sticks', 1], ['It was too heavy', 'Same mass as the truss', 0]],
+          steps: [['the failure', 'the squares leaned into diamonds'], ['triangles', 'a triangle can’t change shape; a square can']],
+          pic: { k: 'scene', cards: [cd(0, 0, '⬜', 'square: folds', { s: 0 }), cd(1, 0, '🔺', '?', { q: true, d: 'triangle: keeps its shape' })], arrows: [{ a: 0, b: 1, t: 'compare', k: 'M', dash: true, s: 1 }] } },
+        { lvl: 'an', code: '7-4-05', sec: 6, ask: 'Which bridge is the best design for the class’s goal?', a: 'The truss: the most load per gram',
+          errs: [['The solid block: it held the most', 'Compare the load per gram', 2], ['The square panels: they’re simple', 'It held the least', 1]],
+          assume: ['Each bridge was tested the same way', ['More material always means stronger', 'Shape matters as much'], ['Only the biggest load counts', 'The goal is less material']],
+          steps: [['the goal', 'the most load for the least material'], ['per gram', 'truss ' + pg(tr) + ' g per g; block ' + pb + ' g per g'], ['result', 'the truss does far more with its sticks']],
+          explain: ['The truss: it held ' + tr + ' kg with only 40 g of sticks, about ' + pg(tr) + ' g per gram, while the solid block used three times the sticks to hold ' + so + ' kg.',
+            ['The truss, because triangles are the best shape.', 'Use the load per gram'],
+            ['The truss: the triangles make each stick itself stronger, so a stick in the truss can hold much more than the same stick glued into the solid block.', 'Shape helps; sticks stay the same']],
+          pic: { k: 'chart', cats: ['Square panels', 'Triangle truss', 'Solid block'], series: [{ t: 'g per g', k: 'N', v: [pg(sq), pg(tr), pb] }], y: 'g held per g of sticks', hl: [1] } }
+      ]
+    };
+  }
+  function stBarrow() {
+    const MA = pick([3, 4]), E = pick([150, 160, 180, 200]), L = E * MA, lr = rnd(15, 20), hr = lr * MA;
+    return {
+      p: [S('At a community garden in Lethbridge, a student moves soil in a wheelbarrow.', '*'),
+        S('The wheel is the fulcrum, the soil sits in the middle, and the student lifts the handles.', 'a'),
+        TB(['Wheelbarrow test', 'Force', 'How far it moves'], [[['Soil (load)', L + ' N', 'up ' + lr + ' cm'], 'ab'], [['Lift at the handles (effort)', E + ' N', 'up ' + hr + ' cm'], 'ab']]),
+        S('The wheelbarrow’s tray is green plastic.'),
+        S('Tomatoes and beans grow in the garden beds.'),
+        S('A friend says, “The wheelbarrow gives you free energy: you lift ' + L + ' N with only ' + E + ' N!”', 'b')],
+      parts: [
+        { lvl: 'ap', code: '7-4-04', sec: 5, idea: 'mach', ask: 'What is the wheelbarrow’s mechanical advantage?', a: 'MA = ' + MA,
+          errs: [['MA = 1/' + MA, 'Divide load by effort', 1], ['MA = ' + (L - E), 'Divide; don’t subtract', 1]],
+          steps: [['the rule', 'MA = load force ÷ effort force'], ['calculate', L + ' N ÷ ' + E + ' N = ' + MA]],
+          pic: { k: 'scene', cards: [cd(0, 0, '💪', 'effort: ' + E + ' N'), cd(1, 0, '🪨', 'load: ' + L + ' N'), cd(.5, 1, '✖️', '?', { q: true, d: 'MA = ' + MA })], arrows: [{ a: 0, b: 2, k: 'R', s: 1 }, { a: 1, b: 2, k: 'G', s: 1 }] } },
+        { lvl: 'an', code: '7-4-04', sec: 5, ask: 'Is the friend right about free energy?', a: 'No: the hands move ' + MA + '× as far',
+          errs: [['Yes: more force comes out', 'Force, not energy, is multiplied', 2], ['Yes: the wheel adds energy', 'The wheel is just the fulcrum', 0]],
+          assume: ['Friction is small enough to ignore', ['Machines can create energy', 'Energy is conserved'], ['Effort and load move the same distance', 'Check the distances']],
+          steps: [['force', 'the effort is ' + MA + '× smaller: ' + E + ' N'], ['distance', 'the hands move ' + MA + '× as far: ' + hr + ' cm vs ' + lr + ' cm'], ['energy', 'force × distance is the same: no free energy']],
+          explain: ['No: the effort is ' + MA + ' times smaller, but the hands move ' + MA + ' times as far (' + hr + ' cm vs ' + lr + ' cm), so force × distance, the energy, is the same.',
+            ['No, because nothing can give you free energy.', 'Use the distances in the table'],
+            ['No: the wheelbarrow does make extra energy, but friction in the wheel uses all of it up, so in the end you get out what you put in.', 'Machines never create energy']],
+          pic: { k: 'chart', cats: ['Hands (effort)', 'Soil (load)'], series: [{ t: 'cm', k: 'L', v: [hr, lr], f: v => v + ' cm' }], y: 'distance moved (cm)', hl: [0] } }
+      ]
+    };
+  }
+  function stRamp() {
+    const W = pick([840, 960, 1080]);
+    return {
+      p: [S('A community hall in Red Deer needs a ramp up to its front door, 0.5 m above the sidewalk.', 'ab'),
+        S('A wheelchair and its rider weigh ' + W + ' N together.', 'b'),
+        TB(['Plan', 'Ramp length', 'Rise'], [[['Ramp A', '3 m', '0.5 m'], 'B'], [['Ramp B', '6 m', '0.5 m'], 'ab']]),
+        S('Ramp B needs a turn halfway up to fit beside the steps.'),
+        S('The hall hosts a pancake breakfast every Sunday.'),
+        S('The town wants to know how hard a helper must push a wheelchair up each ramp.', '*')],
+      parts: [
+        { lvl: 'ap', code: '7-4-04', sec: 5, idea: 'mach', ask: 'What is the mechanical advantage of ramp B?', a: 'MA = 12',
+          errs: [['MA = 6', 'That is ramp A’s MA', 1], ['MA = 3', 'Divide length by height', 0]],
+          steps: [['the rule', 'MA = ramp length ÷ height'], ['ramp B', '6 m ÷ 0.5 m = 12']],
+          pic: { k: 'scene', cards: [cd(0, 0, '📏', 'length: 6 m'), cd(1, 0, '📐', 'rise: 0.5 m'), cd(.5, 1, '✖️', '?', { q: true, d: 'MA = 12' })], arrows: [{ a: 0, b: 2, t: '÷', k: 'G', s: 1 }, { a: 1, b: 2, k: 'G', s: 1 }] } },
+        { lvl: 'an', code: '7-4-04', sec: 5, ask: 'About how hard must a helper push up ramp B?', a: 'About ' + W / 12 + ' N, but for 6 m',
+          errs: [['About ' + W / 6 + ' N', 'That is ramp A’s push', 1], ['About ' + W + ' N', 'The ramp cuts the force', 1]],
+          assume: ['Friction is small enough to ignore', ['A longer ramp needs a bigger push', 'Longer means a smaller push'], ['The push is the same on both ramps', 'Their MAs are different']],
+          steps: [['MA', 'ramp B has an MA of 12'], ['the push', W + ' N ÷ 12 = ' + W / 12 + ' N'], ['trade-off', 'a smaller push, but for 6 m to rise 0.5 m']],
+          explain: ['About ' + W / 12 + ' N: ramp B has an MA of 12, so the push is ' + W + ' N ÷ 12. The trade-off is distance: the helper pushes for 6 m to rise only 0.5 m.',
+            ['About ' + W / 12 + ' N, because a longer ramp is easier.', 'Use the mechanical advantage'],
+            ['About ' + W / 12 + ' N: the long ramp makes the job take less energy overall, because the gentle slope does part of the work for the helper.', 'Same energy, spread over more distance']],
+          pic: { k: 'chart', cats: ['Lift straight up', 'Ramp A', 'Ramp B'], series: [{ t: 'N', k: 'R', v: [W, W / 6, W / 12], f: v => v + ' N' }], y: 'push needed (N)', hl: [2] } }
+      ]
+    };
+  }
+  function stPulley() {
+    const W = pick([400, 480, 560, 640]), H = pick([3, 4]);
+    return {
+      p: [S('On a farm near Camrose, hay bales are lifted into a barn loft ' + H + ' m above the floor.', 'b'),
+        S('Each bale weighs ' + W + ' N.', 'ab'),
+        TB(['Pulley', 'Rope segments holding the bale'], [[['A: one fixed pulley at the top of the door', '1'], 'a'], [['B: a block and tackle', '4'], 'b']]),
+        S('With pulley A, the farmer pulls the rope down to lift the bale up.', 'a'),
+        S('The barn is painted red with white trim.'),
+        S('The farm grows barley and canola.'),
+        S('The farmer’s grandson wants to try pulley B.', '*')],
+      parts: [
+        { lvl: 'ap', code: '7-4-04', sec: 5, idea: 'mach', ask: 'Pulley A has an MA of 1. Why use it at all?', a: 'It changes the direction of the pull',
+          errs: [['It halves the force needed', 'A fixed pulley’s MA is 1', 0], ['It adds energy to the lift', 'Machines never create energy', 1]],
+          steps: [['MA = 1', 'the farmer still pulls with ' + W + ' N'], ['direction', 'pulling down, with body weight, beats lifting up']],
+          pic: { k: 'scene', cards: [cd(0, 0, '💪', 'pull down: ' + W + ' N'), cd(1, 0, '⚙️', 'fixed pulley'), cd(2, 0, '🌾', '?', { q: true, d: 'the bale goes up' })], arrows: [{ a: 0, b: 1, t: 'down', k: 'L', s: 0 }, { a: 1, b: 2, t: 'up', k: 'N', s: 1 }] } },
+        { lvl: 'an', code: '7-4-04', sec: 5, ask: 'With pulley B, what pull lifts a bale, and how much rope?', a: W / 4 + ' N, pulling ' + 4 * H + ' m of rope',
+          errs: [[W / 4 + ' N, pulling ' + H + ' m of rope', '4 segments: pull 4× as far', 2], [W / 2 + ' N, pulling ' + 2 * H + ' m of rope', 'Count all 4 segments', 0]],
+          assume: ['The pulleys and rope weigh very little', ['A bigger MA saves energy', 'Same energy, more rope'], ['Every pulley has an MA of 2', 'Count the rope segments']],
+          steps: [['count', '4 rope segments hold the bale: MA = 4'], ['force', W + ' N ÷ 4 = ' + W / 4 + ' N'], ['distance', 'pull 4 × ' + H + ' m = ' + 4 * H + ' m of rope']],
+          explain: [W / 4 + ' N and ' + 4 * H + ' m of rope: 4 segments share the bale, so the MA is 4 and the pull is ' + W + ' ÷ 4, but each segment shortens, so you pull 4 times as far.',
+            [W / 4 + ' N and ' + 4 * H + ' m of rope, because a block and tackle is easier.', 'Count the rope segments'],
+            [W / 4 + ' N and ' + 4 * H + ' m of rope: the pulleys store energy as the rope runs through them and add it back, so the bale needs a quarter of the pull.', 'Pulleys store no energy']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🌾', 'bale: ' + W + ' N'), cd(1, 0, '⚙️', 'MA = 4', { s: 0 }), cd(2, 0, '💪', '?', { q: true, d: W / 4 + ' N, ' + 4 * H + ' m of rope' })], arrows: [{ a: 0, b: 1, k: 'G', s: 0 }, { a: 1, b: 2, t: '÷ 4', k: 'R', s: 1 }] } }
+      ]
+    };
+  }
+  function stPier() {
+    const cc = rnd(7, 10) * 1000, cs = rnd(28, 35) * 1000, cw = rnd(4, 6) * 1000;
+    return {
+      p: [S('The town of Hinton is building a footbridge over a creek.', '*'),
+        S('Two piers will stand in the creek bed, and the deck will press straight down on each one.', 'ab'),
+        TB(['Material', 'Strong when…', 'Cost per pier'], [[['Concrete', 'squeezed (weak when stretched)', '$' + nf(cc)], 'b'], [['Steel', 'squeezed or stretched', '$' + nf(cs)], 'b'], [['Wood', 'both, along the grain; rots when wet', '$' + nf(cw)], 'b']]),
+        S('The creek floods every spring, so the piers are often wet.', 'b'),
+        S('Hinton is on the Yellowhead Highway.'),
+        S('The deck will be painted green.'),
+        S('The town has a small budget.', 'b')],
+      parts: [
+        { lvl: 'ap', code: '7-4-05', sec: 6, idea: 'mat', ask: 'Which property matters most for a pier?', a: 'Strength when squeezed',
+          errs: [['Hardness: resisting scratches', 'Scratches won’t bring it down', 1], ['Flexibility: bending easily', 'A pier must not bend', 1]],
+          steps: [['the load', 'the deck presses straight down on each pier'], ['the property', 'it must resist squeezing: compressive strength']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🌉', 'the deck'), cd(1, 0, '🏛️', '?', { q: true, d: 'resists squeezing' })], arrows: [{ a: 0, b: 1, t: 'presses down', k: 'R', s: 0 }] } },
+        { lvl: 'an', code: '7-4-05', sec: 6, ask: 'Which material is the best choice for the piers?', a: 'Concrete',
+          errs: [['Steel: it is the strongest', 'Concrete is strong enough, cheaper', 2], ['Wood: it is the cheapest', 'It rots in the wet creek', 1]],
+          assume: ['The piers are only ever squeezed', ['The strongest material is always best', 'Cost and water matter too'], ['The piers will stay dry', 'The creek floods every spring']],
+          steps: [['the force', 'piers are squeezed: concrete is strong there'], ['the site', 'wet every spring: wood would rot'], ['the cost', 'concrete $' + nf(cc) + ' vs steel $' + nf(cs)]],
+          explain: ['Concrete: a pier is squeezed, and concrete is strong in compression. It costs far less than steel, and unlike wood it won’t rot in the wet creek bed.',
+            ['Concrete, because bridges are usually made of concrete.', 'Match the material to the force'],
+            ['Concrete: it is strong under every kind of force, squeezing and stretching alike, so it is the best material for any part of a bridge.', 'Concrete is weak when stretched']],
+          pic: { k: 'chart', cats: ['Concrete', 'Steel', 'Wood'], series: [{ t: '$', k: 'G', v: [cc, cs, cw], f: v => '$' + nf(v) }], y: 'cost per pier ($)', hl: [0] } }
+      ]
+    };
+  }
+
+  /* ============ 7-5 · Planet Earth ============ */
+  function earDrill() {
+    const well = rnd(4, 6), cr = rnd(38, 45);
+    return {
+      p: [S('An oil company near Grande Prairie drills a well ' + well + ' km straight down.', 'a'),
+        S('No one can see deeper, so scientists study earthquake waves that pass through Earth.', '*'),
+        TB(['Layer', 'Starts at', 'Made of'], [[['Crust', '0 km', 'rock'], 'A'], [['Mantle', cr + ' km', 'rock that flows very slowly'], 'a'], [['Outer core', '2900 km', 'iron and nickel'], 'bc'], [['Inner core', '5100 km', 'iron and nickel'], 'c']]),
+        S('S-waves can travel through solids but not through liquids.', 'b'),
+        S('S-waves from big earthquakes stop when they reach 2900 km down.', 'b'),
+        S('The drill bit is about 20 cm across.'),
+        S('The inner core is hotter than the outer core, but the weight of all the layers above presses on it.', 'c'),
+        S('The well took two months to drill.')],
+      parts: [
+        { lvl: 'ap', code: '7-5-01', sec: 1, idea: 'layer', ask: 'Which layer did the ' + well + ' km well reach?', a: 'Only the crust',
+          errs: [['The mantle: it went very deep', 'The mantle starts at ' + cr + ' km', 1], ['The outer core', 'That starts at 2900 km', 1]],
+          steps: [['the well', well + ' km straight down'], ['the layers', 'the crust goes down to ' + cr + ' km, so it stays there']],
+          pic: { k: 'layers', bands: [{ i: '🛢️', t: 'crust', q: true, d: 'crust: well ends at ' + well + ' km', k: 'Y' }, { t: 'mantle: from ' + cr + ' km', k: 'R' }, { t: 'outer core: from 2900 km', k: 'G' }, { t: 'inner core: from 5100 km', k: 'Y' }] } },
+        { lvl: 'an', code: '7-5-01', sec: 1, ask: 'How do scientists know the outer core is liquid?', a: 'S-waves can’t pass through it',
+          errs: [['Drills have reached it', 'No well gets past the crust', 1], ['It is the hottest layer', 'The inner core is hotter', 2]],
+          assume: ['Nothing else blocks S-waves at 2900 km', ['Scientists have seen the core', 'No one has been there'], ['Liquids carry S-waves well', 'S-waves can’t cross liquids']],
+          steps: [['the wave', 'S-waves cross solids, not liquids'], ['the data', 'they stop at 2900 km, the top of the outer core'], ['conclusion', 'so the outer core must be liquid']],
+          pic: { k: 'layers', bands: [{ t: 'crust and mantle: S-waves pass', k: 'N' }, { t: 'outer core', q: true, d: 'outer core: S-waves stop, liquid', k: 'Y' }, { t: 'inner core', k: 'M' }] } },
+        { lvl: 'an', code: '7-5-01', sec: 1, ask: 'Why is the inner core solid if it is hotter than the outer core?', a: 'Huge pressure packs it solid',
+          errs: [['It is made of rock, not metal', 'Both cores are iron and nickel', 0], ['It is cooler than the outer core', 'The passage says it is hotter', 0]],
+          steps: [['temperature', 'the inner core is hotter than the outer core'], ['pressure', 'the weight of every layer above squeezes it'], ['result', 'the pressure keeps its iron and nickel solid']],
+          explain: ['It is hotter, but the weight of every layer above presses on it so hard that its iron and nickel are packed into a solid.',
+            ['It is solid, because the inner core is the centre of Earth.', 'Say what makes it solid'],
+            ['It is solid because the inner core is made of rock, and rock stays solid at any temperature, while the outer core is metal that melts.', 'Both cores are iron and nickel']],
+          pic: { k: 'scene', cards: [cd(1, 0, '⬇️', 'weight of layers above', { s: 1 }), cd(0, 1, '🔥', 'hotter than outer core', { s: 0 }), cd(1, 1, '⚪', '?', { q: true, d: 'pressure: solid' })], arrows: [{ a: 0, b: 2, t: 'squeezes', k: 'R', s: 1 }] } }
+      ]
+    };
+  }
+  function earRocks() {
+    const g = rnd(4, 9);
+    return {
+      p: [S('On a field trip near Drumheller, a class collects three rocks.', '*'),
+        TB(['Rock', 'What it looks like'], [[['A', 'sand grains cemented in layers, with a clam shell'], 'a'], [['B (granite)', 'pink and grey crystals, about ' + g + ' mm'], 'bC'], [['C (basalt)', 'dark, crystals too small to see'], 'b']]),
+        S('Granite and basalt both form when melted rock cools.', 'b'),
+        S('The trip took about two hours by bus.'),
+        S('Rain and frost slowly break granite into sand grains.', 'c'),
+        S('Rivers carry sand to lakes and seas, where it settles in layers and gets buried.', 'c'),
+        S('Rock C weighs about 300 g.')],
+      parts: [
+        { lvl: 'ap', code: '7-5-02', sec: 2, idea: 'rock', ask: 'What type of rock is Rock A?', a: 'Sedimentary',
+          errs: [['Igneous', 'It isn’t cooled melted rock', 1], ['Metamorphic', 'No heat or pressure changed it', 1]],
+          steps: [['the clues', 'sand grains cemented in layers, with a shell'], ['the type', 'layers of rock bits: sedimentary']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🐚', 'sand in layers, a shell'), cd(1, 0, '🪨', '?', { q: true, d: 'sedimentary' })], arrows: [{ a: 0, b: 1, t: 'cemented', k: 'G', s: 1 }] } },
+        { lvl: 'an', code: '7-5-02', sec: 2, idea: 'crys', ask: 'Which rock cooled faster, B or C?', a: 'C: its crystals are too small to see',
+          errs: [['B: its crystals are bigger', 'Big crystals need slow cooling', 0], ['They cooled at the same speed', 'Their crystal sizes differ', 1]],
+          assume: ['Nothing broke the crystals after cooling', ['Big crystals mean fast cooling', 'Slow cooling grows big crystals'], ['Basalt has no crystals at all', 'They are just very small']],
+          steps: [['Rock B', g + ' mm crystals: it cooled slowly'], ['Rock C', 'tiny crystals: it cooled fast'], ['compare', 'C cooled faster']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🐢', 'B: ' + g + ' mm crystals, slow', { s: 0 }), cd(1, 0, '⚡', '?', { q: true, d: 'C: tiny crystals, fast' })] } },
+        { lvl: 'an', code: '7-5-02', sec: 2, idea: 'cycle', ask: 'Could Rock B ever become a rock like Rock A?', a: 'Yes: broken down, moved, buried',
+          errs: [['No: igneous rock stays igneous', 'Any rock can change type', 0], ['Yes, but only by melting', 'Melting makes igneous rock', 1]],
+          steps: [['weathering', 'rain and frost break granite into sand'], ['erosion', 'rivers carry the sand to a lake or sea'], ['new rock', 'buried layers are cemented into sandstone']],
+          explain: ['Yes: rain and frost break the granite into sand, rivers carry the sand to a sea, and the buried layers get cemented into sedimentary rock like A.',
+            ['Yes, because rocks can change in the rock cycle.', 'Name each step of the change'],
+            ['Yes: the granite has to melt first, and when the melted rock cools in flat layers on the sea floor, it turns into sedimentary rock like A.', 'Melting makes igneous, not sedimentary']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🪨', 'granite (B)'), cd(1, 0, '⏳', 'sand grains', { s: 0 }), cd(2, 0, '🌊', 'layers in a sea', { s: 1 }), cd(3, 0, '🧱', '?', { q: true, d: 'sandstone, like A' })],
+            arrows: [{ a: 0, b: 1, t: 'weathered', k: 'L', s: 0 }, { a: 1, b: 2, t: 'carried', k: 'L', s: 1 }, { a: 2, b: 3, t: 'cemented', k: 'G', s: 2 }] } }
+      ]
+    };
+  }
+  function earVolc() {
+    const sa = rnd(4, 8), sb = rnd(25, 35), d = rnd(12, 20);
+    return {
+      p: [S('A geology club compares two volcanoes.', '*'),
+        TB(['Volcano', 'Slope', 'Lava', 'Eruptions'], [[['A, on Hawaiʻi', 'gentle, ' + sa + '°', 'runny, flows far', 'lava pours out quietly'], 'a'], [['B, in Washington State', 'steep, ' + sb + '°', 'thick and sticky', 'blasts of ash and rock'], 'bA']]),
+        S('Thick lava traps gas inside until the pressure bursts out.', 'b'),
+        S('Both volcanoes are popular with hikers.'),
+        S('Each volcano has a town ' + d + ' km away.', 'b'),
+        S('People can usually walk away from a slow, runny lava flow.', 'b'),
+        S('The club meets every Thursday after school.')],
+      parts: [
+        { lvl: 'ap', code: '7-5-04', sec: 4, idea: 'volc', ask: 'What type of volcano is A?', a: 'A shield volcano',
+          errs: [['A composite volcano', 'Its lava is runny, not thick', 0], ['Not a volcano: it erupts quietly', 'Lava still pours out of it', 0]],
+          steps: [['the clues', 'gentle ' + sa + '° slopes, runny lava that flows far'], ['the type', 'wide and gentle: a shield volcano']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🫗', 'runny lava, ' + sa + '° slopes'), cd(1, 0, '🌋', '?', { q: true, d: 'shield volcano' })], arrows: [{ a: 0, b: 1, t: 'builds', k: 'G', s: 1 }] } },
+        { lvl: 'an', code: '7-5-04', sec: 4, ask: 'Which volcano is the bigger danger to its town?', a: 'B: its thick lava blasts out',
+          errs: [['A: its lava flows farther', 'Its eruptions are quiet, not blasts', 1], ['Neither: volcanoes are all alike', 'Their eruptions differ a lot', 0]],
+          assume: ['Both are as likely to erupt', ['All lava is equally runny', 'Thickness changes the eruption'], ['Ash stays at the volcano', 'Blasts throw ash and rock far']],
+          steps: [['volcano A', 'runny lava pours out quietly'], ['volcano B', 'thick lava traps gas until it blasts'], ['danger', 'blasts throw ash and rock ' + d + ' km']],
+          explain: ['B: its thick, sticky lava traps gas until it blasts out ash and rock, while A’s runny lava pours out quietly and people can walk away.',
+            ['B, because it is the more dangerous kind of volcano.', 'Say what makes it dangerous'],
+            ['B: its lava is hotter and runnier than A’s, so it races down the steep slopes and burns everything in its path all the way to the town.', 'Thick lava traps gas; it blasts']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🌋', 'A: pours out quietly', { s: 0 }), cd(2, 0, '💥', 'B: blasts ash and rock', { s: 1 }), cd(1, 1, '🏘️', '?', { q: true, d: 'B’s town is in danger' })],
+            arrows: [{ a: 0, b: 2, k: 'M', dash: true, x: true, s: 0 }, { a: 1, b: 2, t: d + ' km', k: 'R', s: 2 }] } }
+      ]
+    };
+  }
+  function earQuake() {
+    const m = pick([3, 4]), d1 = rnd(25, 40) * 10, d2 = rnd(5, 15);
+    return {
+      p: [S('A seismograph near Hinton records two earthquakes in the Rocky Mountain foothills.', '*'),
+        S('On the Richter scale, each step up means about 10 times more energy.', 'a'),
+        S('The Mercalli scale rates what people feel and see in one place.', 'b'),
+        TB(['Quake', 'Richter', 'Distance from Hinton', 'What people in Hinton noticed'], [[['Quake 1', m + 1, d1 + ' km', 'a few people felt it'], 'ab'], [['Quake 2', m, d2 + ' km', 'dishes fell, walls cracked'], 'ab']]),
+        S('The seismograph sits in a quiet basement.'),
+        S('Both quakes happened at night.')],
+      parts: [
+        { lvl: 'ap', code: '7-5-04', sec: 4, idea: 'scale', ask: 'How much more energy did Quake 1 release than Quake 2?', a: 'About 10 times more',
+          errs: [['About twice as much', 'Each step is about ×10', 1], ['Less: it did less damage', 'Damage isn’t the energy scale', 0]],
+          steps: [['Richter', 'Quake 1: ' + (m + 1) + '; Quake 2: ' + m], ['energy', 'one step up is about 10 times more energy']],
+          pic: { k: 'chart', cats: ['Quake 1 (' + (m + 1) + ')', 'Quake 2 (' + m + ')'], series: [{ t: 'energy', k: 'G', v: [10, 1], f: v => v + '×' }], y: 'energy released', hl: [0] } },
+        { lvl: 'an', code: '7-5-04', sec: 4, ask: 'Why did the weaker quake do more damage in Hinton?', a: 'It was much closer to Hinton',
+          errs: [['Its Richter number was higher', 'Quake 2 had the lower number', 0], ['Hinton’s walls got weaker', 'Same town, same walls', 1]],
+          assume: ['Both quakes shook the same kind of ground', ['Higher Richter always means more damage', 'Distance changes the damage'], ['The quakes were in the same spot', 'The distances differ a lot']],
+          steps: [['energy', 'Quake 2 released less: ' + m + ' vs ' + (m + 1)], ['distance', d2 + ' km away vs ' + d1 + ' km'], ['effects', 'shaking fades with distance: more damage close by']],
+          explain: ['Quake 2 had less energy, but it was only ' + d2 + ' km away instead of ' + d1 + ' km, and shaking fades with distance, so Hinton felt it more.',
+            ['It did more damage, because it was a worse earthquake.', 'Use the distances in the table'],
+            ['It did more damage because the Mercalli scale measures the energy a quake gives off, and Quake 2 had the higher Mercalli rating in Hinton.', 'Mercalli rates effects, not energy']],
+          pic: { k: 'scene', cards: [cd(0, 0, '📍', 'Quake 1: ' + (m + 1) + ', ' + d1 + ' km', { s: 1 }), cd(2, 0, '📍', 'Quake 2: ' + m + ', ' + d2 + ' km', { s: 1 }), cd(1, 0, '🏘️', '?', { q: true, d: 'Hinton: Quake 2 shook harder' })],
+            arrows: [{ a: 0, b: 2, t: 'far: faint', k: 'M', dash: true, s: 2 }, { a: 1, b: 2, t: 'close: strong', k: 'R', s: 2 }] } }
+      ]
+    };
+  }
+  function earBound() {
+    const off = rnd(2, 6), r = rnd(2, 5);
+    return {
+      p: [S('A student maps three sites where plates meet.', '*'),
+        TB(['Site', 'How the plates move', 'What is found there'], [[['P', 'apart, about ' + r + ' cm a year', 'a ridge of new ocean floor'], 'a'], [['Q', 'an ocean plate sinks under a continent', 'a deep trench, volcanoes, mountains'], 'c'], [['R', '?', 'many earthquakes; no volcanoes, no new crust'], 'b']]),
+        S('After one quake at Site R, straight fences were split and shifted ' + off + ' m sideways.', 'b'),
+        S('Site P is about 3 km under the ocean.', 'C'),
+        S('The student’s map is 1 m wide.'),
+        S('A friend says plates are just the continents bumping into each other.', 'c'),
+        S('Site R was mapped in the summer.')],
+      parts: [
+        { lvl: 'ap', code: '7-5-03', sec: 3, idea: 'bound', ask: 'What type of boundary is Site P?', a: 'Divergent: plates move apart',
+          errs: [['Convergent: plates collide', 'At P the plates separate', 0], ['Transform: plates slide past', 'New ocean floor forms at P', 1]],
+          steps: [['the motion', 'the plates move apart, ' + r + ' cm a year'], ['the type', 'new crust fills the gap: divergent']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🧱', 'plate'), cd(1, 0, '🌋', '?', { q: true, d: 'divergent: new ocean floor' }), cd(2, 0, '🧱', 'plate')],
+            arrows: [{ a: 1, b: 0, t: 'apart', k: 'L', s: 0 }, { a: 1, b: 2, t: 'apart', k: 'L', s: 0 }] } },
+        { lvl: 'an', code: '7-5-03', sec: 3, idea: 'bound', ask: 'What type of boundary is Site R?', a: 'Transform: plates slide past',
+          errs: [['Divergent: plates move apart', 'No new crust forms at R', 0], ['Convergent: plates collide', 'No volcanoes or mountains at R', 1]],
+          assume: ['The fences were built in straight lines', ['Every boundary has volcanoes', 'Transform boundaries have none'], ['Plates only meet on land', 'Most boundaries are underwater']],
+          steps: [['rule out', 'no new crust: not divergent'], ['rule out', 'no volcanoes or mountains: not convergent'], ['the clue', 'fences shifted ' + off + ' m sideways: sliding past']],
+          pic: { k: 'scene', cards: [cd(0, 0, '⬆️', 'plate'), cd(1, 0, '〰️', '?', { q: true, d: 'transform: sliding past' }), cd(2, 0, '⬇️', 'plate')] } },
+        { lvl: 'an', code: '7-5-03', sec: 3, ask: 'Is the friend right that plates are just continents?', a: 'No: an ocean plate sinks at Q',
+          errs: [['Yes: plates are the land we see', 'Q’s sinking plate is ocean floor', 0], ['Yes: oceans have no plates', 'Plates carry ocean floor too', 1]],
+          steps: [['Site Q', 'an ocean plate sinks under a continent'], ['plates', 'plates carry ocean floor as well as land'], ['conclusion', 'the friend is wrong']],
+          explain: ['No: at Site Q an ocean plate sinks under a continent, so plates carry ocean floor too, and boundaries like P lie deep under the sea.',
+            ['No, because the friend has not studied plates.', 'Use Site Q as evidence'],
+            ['No: plates are the continents, but they float on top of the ocean water, so at Q one continent is just sliding over the edge of another.', 'Plates include ocean floor']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🌊', 'ocean plate'), cd(1, 0, '🏔️', 'continent plate'), cd(.5, 1, '❓', '?', { q: true, d: 'plates carry ocean floor too' })],
+            arrows: [{ a: 0, b: 1, t: 'sinks under', k: 'R', s: 0 }] } }
+      ]
+    };
+  }
+  function earDrift() {
+    const r = rnd(2, 4), T = pick([100, 120, 150]), km = r * T * 10;
+    return {
+      p: [S('Mesosaurus was a small reptile, about 1 m long, that lived only in fresh water.', 'a'),
+        S('Its fossils are found in southern Africa and in South America, and nowhere else.', 'a'),
+        S('The coastlines of the two continents fit together like puzzle pieces.', 'A'),
+        S('Mesosaurus had long, thin teeth.'),
+        S('The two continents began to split about ' + T + ' million years ago.', 'b'),
+        S('Since then the gap between them has widened about ' + r + ' cm a year.', 'b'),
+        S('1 km is 100 000 cm.', 'b'),
+        S('Its fossils are kept in museums in many countries.')],
+      parts: [
+        { lvl: 'ap', code: '7-5-03', sec: 3, idea: 'drift', ask: 'Why are Mesosaurus fossils found on both continents?', a: 'The continents were once joined',
+          errs: [['It swam across the ocean', 'It lived in fresh water only', 0], ['It evolved twice, once on each', 'One species, one home range', 1]],
+          steps: [['the fossil', 'a freshwater reptile on two continents'], ['the clue', 'it couldn’t cross salt water: the land was joined']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🌎', 'South America: fossils'), cd(1, 0, '🦎', '?', { q: true, d: 'once one landmass' }), cd(2, 0, '🌍', 'Africa: fossils')],
+            arrows: [{ a: 1, b: 0, t: 'split', k: 'G', s: 1 }, { a: 1, b: 2, t: 'split', k: 'G', s: 1 }] } },
+        { lvl: 'an', code: '7-5-03', sec: 3, ask: 'About how wide has the gap grown in ' + T + ' million years?', a: 'About ' + nf(km) + ' km',
+          errs: [['About ' + nf(r * T) + ' km', 'Convert cm to km', 2], ['About ' + nf(km * 100) + ' km', 'That’s wider than all of Earth', 1]],
+          assume: ['The plates moved at about the same rate', ['The continents split in one big quake', 'Plates creep a few cm yearly'], ['Plates move as fast as cars', 'About as fast as fingernails grow']],
+          steps: [['the rate', r + ' cm a year, for ' + T + ' million years'], ['multiply', r + ' × ' + T + ' million = ' + r * T + ' million cm'], ['convert', '÷ 100 000 cm per km: about ' + nf(km) + ' km']],
+          explain: ['About ' + nf(km) + ' km: ' + r + ' cm a year is tiny, but over ' + T + ' million years it adds up to ' + r * T + ' million cm, which is about ' + nf(km) + ' km.',
+            ['About ' + nf(km) + ' km, because the continents have moved a long way.', 'Show how the numbers multiply'],
+            ['About ' + nf(km) + ' km, but most of it must have opened in a few huge earthquakes, since a few cm a year could never make an ocean.', 'Slow motion adds up over time']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🐌', r + ' cm a year'), cd(1, 0, '⏳', T + ' million years', { s: 0 }), cd(2, 0, '🌊', '?', { q: true, d: 'about ' + nf(km) + ' km' })],
+            arrows: [{ a: 0, b: 1, t: '×', k: 'G', s: 1 }, { a: 1, b: 2, t: '÷ 100 000', k: 'G', s: 2 }] } }
+      ]
+    };
+  }
+  function earRockies() {
+    const H = rnd(24, 30) * 100, t = rnd(30, 60);
+    return {
+      p: [S('Near Banff, hikers find fossil sea shells in grey limestone ' + nf(H) + ' m above sea level.', 'a'),
+        S('Limestone forms from shells and mud that pile up in flat layers on a sea floor.', 'ab'),
+        S('The trail to the fossils takes about three hours.'),
+        S('The Rockies rose when plates collided, pushing slabs of rock up and east over millions of years.', 'ab'),
+        S('In the cliffs, the limestone layers tilt at about ' + t + '°, and some are folded like a rug.', 'b'),
+        S('Mountain goats graze on the slopes.')],
+      parts: [
+        { lvl: 'ap', code: '7-5-03', sec: 3, idea: 'uplift', ask: 'How did sea shells end up ' + nf(H) + ' m up a mountain?', a: 'Plates pushed the sea floor up',
+          errs: [['A huge flood left them there', 'They are inside sea-floor rock', 0], ['Birds dropped them there', 'They’re inside the limestone layers', 0]],
+          steps: [['the rock', 'limestone forms on a flat sea floor'], ['the uplift', 'a plate collision pushed it up to ' + nf(H) + ' m']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🐚', 'shells on a sea floor'), cd(1, 0, '🧱', 'plates collide', { s: 1 }), cd(2, 0, '🏔️', '?', { q: true, d: 'shells at ' + nf(H) + ' m' })],
+            arrows: [{ a: 0, b: 1, t: 'buried', k: 'L', s: 0 }, { a: 1, b: 2, t: 'pushed up', k: 'R', s: 1 }] } },
+        { lvl: 'an', code: '7-5-03', sec: 3, ask: 'Why are the limestone layers tilted and folded?', a: 'They were squeezed after they formed',
+          errs: [['They formed tilted, on a slope', 'Sea-floor layers settle flat', 0], ['Erosion tilted them', 'Erosion wears rock; it can’t fold', 1]],
+          assume: ['The layers were flat when they formed', ['Mountains rise in a few days', 'Uplift takes millions of years'], ['Layers can be laid down sideways', 'Sediment settles in flat layers']],
+          steps: [['laid flat', 'sea-floor layers settle flat'], ['squeezed', 'the collision pushed and folded them'], ['result', 'layers tilted ' + t + '° and folded']],
+          explain: ['They were laid down flat on a sea floor, then the plate collision squeezed them sideways, tilting them ' + t + '° and folding some as the mountains rose.',
+            ['They are tilted, because mountains are steep.', 'Say what tilted the layers'],
+            ['They were laid down tilted, because mud and shells settle on the steep slopes of mountains, so the layers already slanted when they formed.', 'Sea-floor layers start out flat']],
+          pic: { k: 'scene', cards: [cd(0, 0, '➖', 'flat layers', { s: 0 }), cd(1, 0, '🧱', 'squeezed', { s: 1 }), cd(2, 0, '📐', '?', { q: true, d: 'tilted ' + t + '°, folded' })],
+            arrows: [{ a: 0, b: 1, t: 'collision', k: 'R', s: 1 }, { a: 1, b: 2, t: 'pushed up', k: 'R', s: 2 }] } }
+      ]
+    };
+  }
+  function earHoodoo() {
+    const h0 = rnd(45, 60) * 10, hb = rnd(40, 50) * 10, da = rnd(1, 3), db = rnd(20, 40);
+    return {
+      p: [S('Near Drumheller, hoodoos are pillars of soft sandstone with a hard, flat cap rock on top.', 'b'),
+        S('Rain and spring meltwater wash loose grains off the soft sandstone and carry them down the slope.', 'ab'),
+        S('The grains pile up at the bottom of the hill.', 'A'),
+        S('Tourists walk on a boardwalk around the hoodoos.'),
+        S('Two hoodoos stand 10 m apart. Hoodoo B’s cap fell off in 2005.', 'b'),
+        TB(['Height (cm)', '2005', '2025'], [[['Hoodoo A', h0, h0 - da], 'b'], [['Hoodoo B', hb, hb - db], 'b']]),
+        S('A fence keeps visitors off the hoodoos.')],
+      parts: [
+        { lvl: 'ap', code: '7-5-05', sec: 5, idea: 'surf', ask: 'Which process is the water doing as it carries grains away?', a: 'Erosion',
+          errs: [['Deposition', 'Deposition is dropping, not carrying', 1], ['Weathering', 'Weathering breaks; it doesn’t carry', 1]],
+          steps: [['the action', 'water carries grains down the slope'], ['the process', 'moving broken rock away: erosion']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🌧️', 'rain, meltwater'), cd(1, 0, '🏜️', 'soft sandstone'), cd(2, 0, '⬇️', '?', { q: true, d: 'erosion: grains carried off' })],
+            arrows: [{ a: 0, b: 1, t: 'washes', k: 'L', s: 0 }, { a: 1, b: 2, t: 'carried', k: 'L', s: 1 }] } },
+        { lvl: 'an', code: '7-5-05', sec: 5, ask: 'Why did Hoodoo B shrink faster than Hoodoo A?', a: 'No cap: rain hits its soft rock',
+          errs: [['B gets more rain', 'They stand side by side', 1], ['B is made of harder rock', 'Harder rock would wear slower', 0]],
+          assume: ['Both hoodoos get about the same rain', ['Hard rock wears faster than soft', 'Soft rock wears away faster'], ['The cap makes a hoodoo grow', 'Nothing adds rock to a hoodoo']],
+          steps: [['the cap', 'hard cap rock shields the soft sandstone'], ['no cap', 'rain hits B’s soft top directly'], ['the data', 'A lost ' + da + ' cm; B lost ' + db + ' cm']],
+          explain: ['Its hard cap fell off, so rain and meltwater now hit the soft sandstone and wash it away: B lost ' + db + ' cm while capped A lost only ' + da + ' cm.',
+            ['B shrank faster, because hoodoos wear away over time.', 'Use the cap and the data'],
+            ['B shrank faster because once its cap fell off, the heavy cap rock rolled down and knocked big pieces off the pillar every year after.', 'The cap shields the soft rock']],
+          pic: { k: 'chart', cats: ['Hoodoo A (cap)', 'Hoodoo B (no cap)'], series: [{ t: 'cm', k: 'R', v: [da, db], f: v => v + ' cm' }], y: 'height lost, 2005–2025 (cm)', hl: [1] } }
+      ]
+    };
+  }
+  function earFrost() {
+    const fc = rnd(80, 110), fb = rnd(30, 50), rc = rnd(12, 20), rb = rnd(3, 6);
+    return {
+      p: [S('Road crews clear fallen rock from two highway rock cuts each spring.', '*'),
+        S('Water seeps into cracks in the rock, and when it freezes it expands by about 9%.', 'ab'),
+        S('Both cuts are the same kind of sandstone.', 'b'),
+        TB(['Rock cut', 'Freeze-thaw days a year', 'Truckloads of fallen rock a year'], [[['Near Canmore', fc, rc], 'b'], [['Near Brooks', fb, rb], 'b']]),
+        S('A crew of four does the clean-up.'),
+        S('The Brooks cut is beside a canola field.')],
+      parts: [
+        { lvl: 'ap', code: '7-5-05', sec: 5, idea: 'surf', ask: 'What breaks the rock at the cuts?', a: 'Ice expanding in cracks',
+          errs: [['Wind blowing on the rock', 'The water in cracks matters', 0], ['Acid dissolving the rock', 'Ice pries it; nothing dissolves', 1]],
+          steps: [['water', 'water seeps into cracks'], ['ice', 'it freezes, expands and pries the rock apart']],
+          pic: { k: 'scene', cards: [cd(0, 0, '💧', 'water in cracks'), cd(1, 0, '🧊', 'freezes: +9%', { s: 1 }), cd(2, 0, '🪨', '?', { q: true, d: 'rock pried apart' })],
+            arrows: [{ a: 0, b: 1, t: 'freezes', k: 'L', s: 1 }, { a: 1, b: 2, t: 'expands', k: 'R', s: 1 }] } },
+        { lvl: 'an', code: '7-5-05', sec: 5, ask: 'Why does the Canmore cut lose more rock than the Brooks cut?', a: 'More freeze-thaw days there',
+          errs: [['Its rock is softer', 'Both are the same sandstone', 0], ['Bigger trucks shake it loose', 'The data is about freezing', 1]],
+          assume: ['Both cuts get water in their cracks', ['Water shrinks when it freezes', 'Water expands as it freezes'], ['One freeze breaks a whole cliff', 'Each freeze widens cracks a little']],
+          steps: [['same rock', 'both cuts are the same sandstone'], ['the difference', fc + ' vs ' + fb + ' freeze-thaw days'], ['result', 'more freezing in cracks: ' + rc + ' vs ' + rb + ' loads']],
+          explain: ['Each freeze widens the cracks a little, and Canmore has ' + fc + ' freeze-thaw days to Brooks’ ' + fb + ', so more rock breaks loose from the same sandstone.',
+            ['Canmore loses more, because it is in the mountains.', 'Use the freeze-thaw data'],
+            ['Canmore loses more because ice is colder than water, and the cold makes the sandstone itself shrink and crumble on more days of the year.', 'Ice expands and pries cracks']],
+          pic: { k: 'chart', cats: ['Canmore (' + fc + ' days)', 'Brooks (' + fb + ' days)'], series: [{ t: 'loads', k: 'L', v: [rc, rb], f: v => v + ' loads' }], y: 'truckloads of fallen rock a year', hl: [0] } }
+      ]
+    };
+  }
+  function earErratic() {
+    const n = rnd(2, 4);
+    return {
+      p: [S('Big Rock, near Okotoks, is a boulder the size of a house, alone on the flat prairie.', 'a'),
+        S('It is quartzite, unlike the soft sandstone under the prairie around it.', 'a'),
+        S('Matching quartzite is found in the mountains near Jasper, hundreds of km away.', 'a'),
+        S('About 20 000 years ago, thick sheets of ice covered most of Alberta.', 'ab'),
+        S('Visitors often stop there for photos.'),
+        S('A farmer near Red Deer digs ' + n + ' m down in two spots.', '*'),
+        TB(['Pit', 'What is in it'], [[['Pit 1', 'clay, sand, pebbles and boulders all mixed'], 'b'], [['Pit 2', 'layers sorted by size: gravel, sand, silt'], 'b']]),
+        S('Rivers drop big stones first as they slow down, and fine grains last.', 'b'),
+        S('The farmer grows barley.')],
+      parts: [
+        { lvl: 'ap', code: '7-5-05', sec: 5, idea: 'form', ask: 'How did Big Rock get to the prairie?', a: 'A glacier carried it there',
+          errs: [['A river rolled it there', 'Too big for a river', 2], ['It formed right where it is', 'It doesn’t match the rock below', 0]],
+          steps: [['the clue', 'quartzite, not the local sandstone'], ['the source', 'matching rock in the mountains near Jasper'], ['the carrier', 'ice carried it and left it as it melted']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🏔️', 'quartzite near Jasper', { s: 1 }), cd(1, 0, '🧊', '?', { q: true, d: 'a glacier carried it' }), cd(2, 0, '🪨', 'Big Rock, Okotoks')],
+            arrows: [{ a: 0, b: 1, t: 'picked up', k: 'L', s: 2 }, { a: 1, b: 2, t: 'dropped', k: 'L', s: 2 }] } },
+        { lvl: 'an', code: '7-5-05', sec: 5, ask: 'Which pit shows what a glacier left behind?', a: 'Pit 1: every size mixed together',
+          errs: [['Pit 2: sorted into layers', 'Rivers sort; ice dumps all sizes', 1], ['Neither: glaciers leave nothing', 'Melting ice drops its load', 0]],
+          assume: ['Nothing mixed the pits after they formed', ['Ice sorts stones by size', 'Ice drops every size at once'], ['Glaciers never reached Red Deer', 'Ice covered most of Alberta']],
+          steps: [['glacier', 'ice carries every size and drops it all at once'], ['river', 'water slows and sorts grains by size'], ['match', 'mixed Pit 1: glacier; sorted Pit 2: river']],
+          explain: ['Pit 1: ice carries clay, sand and boulders together and drops them all at once as it melts, while rivers slow down and sort grains by size, like Pit 2.',
+            ['Pit 1, because glaciers are messy.', 'Say how ice drops its load'],
+            ['Pit 1, because glaciers grind every rock into fine clay, so the pebbles and boulders in it must have rolled in later from the hills nearby.', 'Ice carries boulders and clay alike']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🧊', '?', { q: true, d: 'Pit 1: all sizes mixed' }), cd(1, 0, '🏞️', 'Pit 2: sorted layers', { s: 1 })] } }
+      ]
+    };
+  }
+  function earLayers() {
+    const t = [rnd(2, 4), rnd(8, 14), rnd(1, 3), rnd(10, 20)];
+    return {
+      p: [S('A cliff in the badlands near Drumheller shows four rock layers, numbered from the top.', '*'),
+        S('The layers lie flat; nothing has flipped or folded them.', 'a'),
+        TB(['Layer', 'Thickness', 'Rock', 'Fossils'], [[['1 (top)', t[0] + ' m', 'glacial till', 'none'], '*'], [['2', t[1] + ' m', 'sandstone', 'Edmontosaurus bones, ferns'], 'cA'], [['3', t[2] + ' m', 'coal', 'tree stumps'], 'A'], [['4 (bottom)', t[3] + ' m', 'shale', 'ammonites'], 'abc']]),
+        S('Ammonites were animals with coiled shells that lived only in the sea.', 'b'),
+        S('Edmontosaurus was a duck-billed dinosaur.'),
+        S('The Red Deer River flows past the foot of the cliff.')],
+      parts: [
+        { lvl: 'ap', code: '7-5-06', sec: 6, idea: 'foss', ask: 'Which layer is the oldest?', a: 'Layer 4, at the bottom',
+          errs: [['Layer 1, at the top', 'Top layers formed last', 0], ['Layer 2: it has dinosaurs', 'Lower layers are older', 1]],
+          steps: [['superposition', 'each layer settles on top of older ones'], ['oldest', 'Layer 4, at the bottom']],
+          pic: { k: 'layers', side: { t: 'older', s: 0 }, bands: [{ t: '1: glacial till', k: 'M' }, { i: '🦕', t: '2: sandstone', k: 'G' }, { i: '🌳', t: '3: coal', k: 'M' }, { i: '🐚', t: '4', q: true, d: '4: shale, the oldest', k: 'Y' }] } },
+        { lvl: 'an', code: '7-5-06', sec: 6, ask: 'What was this place like when Layer 4 formed?', a: 'It was under a sea',
+          errs: [['A dry desert', 'Ammonites lived in the sea', 1], ['A swampy forest', 'That fits the coal layer', 0]],
+          assume: ['The ammonites were buried where they lived', ['Rock layers form in any order', 'Lower layers formed first'], ['Sea animals could live on land', 'Ammonites lived only in water']],
+          steps: [['the fossils', 'Layer 4 holds ammonites'], ['the clue', 'ammonites lived only in the sea'], ['the setting', 'a sea covered this place then']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🐚', 'ammonites in Layer 4'), cd(1, 0, '🌊', '?', { q: true, d: 'under a sea' })], arrows: [{ a: 0, b: 1, t: 'sea animals', k: 'L', s: 1 }] } },
+        { lvl: 'an', code: '7-5-06', sec: 6, ask: 'Did Edmontosaurus live here before or after the sea?', a: 'After: its layer is above the sea layer',
+          errs: [['Before: dinosaurs are older', 'Lower layers are older', 1], ['At the same time', 'They are in different layers', 0]],
+          steps: [['the order', 'Layer 2 lies above Layer 4'], ['superposition', 'upper layers are younger'], ['conclusion', 'Edmontosaurus came after the sea']],
+          explain: ['After: Edmontosaurus bones are in Layer 2, which lies above the ammonites in Layer 4, and upper layers formed later, so the sea came first.',
+            ['After, because the dinosaur layer is a different layer.', 'Use the order of the layers'],
+            ['After, because dinosaurs could only appear once the sea dried up into land, so every dinosaur in Alberta lived after every sea animal.', 'The layer order is the evidence']],
+          pic: { k: 'layers', side: { t: 'older', s: 1 }, bands: [{ t: '1: glacial till', k: 'M' }, { i: '🦕', t: '2', q: true, d: '2: Edmontosaurus, later', k: 'Y' }, { i: '🌳', t: '3: coal', k: 'M' }, { i: '🐚', t: '4: ammonites, the sea', hl: true }] } }
+      ]
+    };
+  }
+  function earOil() {
+    const d1 = rnd(20, 50), d2 = d1 + rnd(30, 60);
+    return {
+      p: [S('A core sample is drilled near Fort McMurray, in northeastern Alberta.', '*'),
+        TB(['Depth', 'Rock', 'What is in it'], [[['0–' + d1 + ' m', 'glacial till', 'clay and stones'], ''], [[d1 + '–' + d2 + ' m', 'sandstone', 'sand grains coated in black bitumen'], 'ab'], [['below ' + d2 + ' m', 'limestone', 'fossil sea shells'], 'B']]),
+        S('Sandstone is made of sand grains pressed and cemented together.', 'a'),
+        S('Bitumen is a thick oil made over millions of years from tiny sea organisms buried in sediment.', 'b'),
+        S('About 100 million years ago, a shallow inland sea covered much of Alberta.', 'b'),
+        S('The core is 10 cm across.'),
+        S('Fort McMurray is on the Athabasca River.')],
+      parts: [
+        { lvl: 'ap', code: '7-5-02', sec: 2, idea: 'rock', ask: 'What type of rock holds the bitumen?', a: 'Sedimentary: sandstone',
+          errs: [['Igneous: it was once melted', 'Sand grains, not cooled melt', 0], ['Metamorphic: oil changed it', 'Cemented grains: sedimentary', 1]],
+          steps: [['the rock', 'sand grains pressed and cemented'], ['the type', 'bits of rock in layers: sedimentary']],
+          pic: { k: 'layers', bands: [{ t: 'glacial till', k: 'M' }, { i: '🛢️', t: 'sandstone + bitumen', q: true, d: 'sandstone: sedimentary', k: 'Y' }, { i: '🐚', t: 'limestone', k: 'L' }] } },
+        { lvl: 'an', code: '7-5-06', sec: 6, ask: 'Why is there oil in Alberta, so far from any sea?', a: 'A sea covered it long ago',
+          errs: [['It came from dinosaur bodies', 'It came from tiny sea organisms', 1], ['Oil forms in sand anywhere', 'It needs buried sea life', 1]],
+          assume: ['The oil formed near where it is found', ['Oil forms in a few years', 'It takes millions of years'], ['Alberta always looked as it does now', 'Alberta was once under a sea']],
+          steps: [['the past', 'a shallow sea covered Alberta'], ['the source', 'tiny sea organisms were buried in sediment'], ['over time', 'millions of years turned them into bitumen']],
+          explain: ['A shallow sea covered Alberta about 100 million years ago, and tiny sea organisms buried in its sediment slowly turned into the bitumen in the sand.',
+            ['A sea covered it long ago, so Alberta has lots of oil now.', 'Say how the oil formed'],
+            ['A sea covered it, and the dinosaurs that lived along its shores died and were buried, and over time their bodies turned into the bitumen.', 'From tiny sea organisms, not dinosaurs']],
+          pic: { k: 'scene', cards: [cd(0, 0, '🌊', 'inland sea', { s: 0 }), cd(1, 0, '🦠', 'tiny sea life buried', { s: 1 }), cd(2, 0, '🛢️', '?', { q: true, d: 'bitumen in sandstone' })],
+            arrows: [{ a: 0, b: 1, t: 'settles', k: 'L', s: 1 }, { a: 1, b: 2, t: 'millions of years', k: 'G', s: 2 }] } }
+      ]
+    };
+  }
+
   /* ============ the unit's ideas (from v2): label (the choice) and hint (the cue when another is picked) ============ */
   const IDEAS = {
     eco: { bio: ['Biotic and abiotic factors', 'Sort living from non-living'], role: ['Producer, consumer, decomposer', 'How does it get food?'], flow: ['Energy flow in a food chain', 'Follow the energy from food'],
@@ -683,15 +1666,32 @@ const MODEL = (() => {
     pla: { cell: ['Parts of a plant cell', 'Match the part to its look'], vessel: ['Xylem and phloem', 'What moves, and which way?'], repro: ['Sexual or asexual reproduction', 'One parent or two?'],
       photo: ['What photosynthesis needs', 'Light, water and CO₂ make glucose'], mass: ['Where a plant’s mass comes from', 'Plants build mass from air'], poll: ['Pollination and seeds', 'Pollen must reach the stigma'],
       breed: ['Selective breeding or GMO', 'How were the traits changed?'], chain: ['Producers start food chains', 'Every chain starts with light'], farm: ['Crop practices and pests', 'Starve the pest of its host'],
-      germ: ['What a seed needs to sprout', 'Water and warmth wake a seed'], root: ['What roots take in', 'Water and minerals, not food'], use: ['Food and fibre from plant parts', 'Which part gives which product?'] }
+      germ: ['What a seed needs to sprout', 'Water and warmth wake a seed'], root: ['What roots take in', 'Water and minerals, not food'], use: ['Food and fibre from plant parts', 'Which part gives which product?'] },
+    // v2's nine, plus temp (temperature as average particle speed; thermometers and kelvins)
+    hea: { mode: ['Three ways heat moves', 'Touch, fluid, or waves?'], flow: ['Heat flows from hot to cold', 'Compare the two temperatures'], part: ['Particles and expansion', 'Heat spreads particles apart'],
+      amount: ['Heat vs temperature', 'Total energy depends on amount'], cond: ['Conductors and insulators', 'How fast is heat pulled?'], cap: ['Heat capacity', 'Water warms and cools slowly'],
+      insul: ['Insulation slows heat flow', 'Insulation slows heat; makes none'], state: ['Changes of state', 'Particles speed up or slow'], therm: ['Thermal pollution', 'Warm water holds less oxygen'],
+      temp: ['Temperature and its scales', 'Temperature: average particle speed'] },
+    // v2's eight, plus tri (triangles keep a frame rigid)
+    str: { type: ['Solid, frame or shell', 'How is it built?'], load: ['Dead, live and dynamic loads', 'What kind of load acts?'], force: ['Internal forces', 'Push, pull, slide or twist?'],
+      beam: ['Bending: tension and compression', 'One side squeezes, one stretches'], stab: ['Centre of gravity and stability', 'High CoG or narrow base tips'], mach: ['Levers and mechanical advantage', 'Force is traded for distance'],
+      design: ['Improving a design', 'Match the fix to the failure'], mat: ['Choosing materials', 'Match the material to the force'], tri: ['Triangles make frames rigid', 'A triangle can’t change shape'] },
+    // v2's ten, plus volc (shield or composite), scale (Richter and Mercalli) and drift (evidence that continents moved)
+    ear: { rock: ['Rock types and how they form', 'Melted, layered, or changed?'], bound: ['Plate boundaries', 'Which way do plates move?'], surf: ['Weathering, erosion, deposition', 'Break, carry, or drop?'],
+      layer: ['Earth’s layers', 'Match the layer to its property'], foss: ['Rock layers and fossil age', 'Lower layers are older'], quake: ['Earthquakes at plate boundaries', 'Quakes happen where plates meet'],
+      crys: ['Cooling and crystal size', 'Slow cooling grows big crystals'], uplift: ['Mountain building', 'Plates push rock up slowly'], cycle: ['The rock cycle', 'Follow each change in order'], form: ['Ice and water shape Alberta', 'Glaciers and meltwater shaped it'],
+      volc: ['Shield and composite volcanoes', 'Runny lava or thick lava?'], scale: ['Richter and Mercalli scales', 'Energy, or what people felt?'], drift: ['Evidence that continents moved', 'Matching fossils, coasts and rock'] }
   };
   // Ideas too close to offer as wrong choices for each other.
-  const NEAR = [['flow', 'ten'], ['web', 'change'], ['div', 'recover'], ['chain', 'photo'], ['photo', 'mass'], ['poll', 'repro'], ['cond', 'mode'], ['cond', 'flow'], ['cond', 'insul'], ['flow', 'insul'], ['amount', 'cap'], ['stab', 'design'], ['design', 'mat'], ['design', 'beam'], ['beam', 'force'], ['mat', 'force'], ['cycle', 'rock'], ['cycle', 'surf'], ['crys', 'rock'], ['uplift', 'bound'], ['form', 'surf'], ['quake', 'bound'], ['web', 'flow'], ['change', 'steward'], ['recover', 'change'], ['germ', 'poll'], ['germ', 'repro'], ['root', 'vessel'], ['root', 'mass'], ['use', 'farm']];
+  const NEAR = [['flow', 'ten'], ['web', 'change'], ['div', 'recover'], ['chain', 'photo'], ['photo', 'mass'], ['poll', 'repro'], ['cond', 'mode'], ['cond', 'flow'], ['cond', 'insul'], ['flow', 'insul'], ['amount', 'cap'], ['stab', 'design'], ['design', 'mat'], ['design', 'beam'], ['beam', 'force'], ['mat', 'force'], ['cycle', 'rock'], ['cycle', 'surf'], ['crys', 'rock'], ['uplift', 'bound'], ['form', 'surf'], ['quake', 'bound'], ['web', 'flow'], ['change', 'steward'], ['recover', 'change'], ['germ', 'poll'], ['germ', 'repro'], ['root', 'vessel'], ['root', 'mass'], ['use', 'farm'], ['temp', 'amount'], ['temp', 'part'], ['temp', 'state'], ['temp', 'flow'], ['part', 'state'], ['cap', 'therm'], ['mode', 'flow'], ['flow', 'amount'], ['tri', 'stab'], ['tri', 'design'], ['tri', 'type'], ['load', 'force'], ['type', 'mat'], ['volc', 'quake'], ['volc', 'bound'], ['volc', 'crys'], ['scale', 'quake'], ['drift', 'bound'], ['drift', 'foss'], ['drift', 'uplift'], ['layer', 'quake']];
   const near = (a, b) => NEAR.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
 
   /* ============ building a scenario's parts ============ */
   const UNITS = { eco: [ecoBeaver, ecoSlough, ecoLake, ecoFire, ecoBeetle, ecoOwl, ecoElk, ecoMussel, ecoLitter, ecoDrought, ecoCaribou, ecoQuadrat],
-    pla: [plCells, plCelery, plMass, plGreenhouse, plBerries, plPotato, plSprout, plClubroot, plCanola, plFlax, plFeedlot, plLettuce] };
+    pla: [plCells, plCelery, plMass, plGreenhouse, plBerries, plPotato, plSprout, plClubroot, plCanola, plFlax, plFeedlot, plLettuce],
+    hea: [heBridge, heChinook, heTub, heBench, heFurnace, heSunroom, heBeach, hePlant, heMelt, heCooler, heHouse, heDoor],
+    str: [stCamp, stLoads, stMarch, stBeam, stLift, stCrane, stShelf, stTruss, stBarrow, stRamp, stPulley, stPier],
+    ear: [earDrill, earRocks, earVolc, earQuake, earBound, earDrift, earRockies, earHoodoo, earFrost, earErratic, earLayers, earOil] };
   const choose = (a, ws) => { const errs = ws.map(([t, cue, s]) => ({ t, cue, s })); return { a, errs, opts: shuffle([{ v: 'a', t: a }].concat(errs.map((e, k) => ({ v: 'e' + k, t: e.t })))) }; };
   // A chunk's kind for part L: must (L in the tag), opt (setup, or a fact for another part), no (a detail to skip).
   const kindOf = (tag, L) => tag === '*' ? 'opt' : tag.includes(L) ? 'must' : tag ? 'opt' : 'no';

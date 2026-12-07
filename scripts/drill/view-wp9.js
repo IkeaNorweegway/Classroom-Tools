@@ -1,16 +1,16 @@
 /* ===================== PAGE: tabs (pictures and the step chain are in wp.js) ===================== */
 const NOTES9 = {
-  rn: { notes: '../notes/rational-numbers/math9-rational-numbers-notes-v1.html' },
-  sr: { notes: '../notes/square-roots/math9-square-roots-notes-v1.html' },
-  pe: { notes: '../notes/powers-exponents/math9-powers-notes-v1.html', sep: '·' },
-  lr: { notes: '../notes/linear-relations/math9-linear-relations-notes-v1.html' },
-  le: { notes: '../notes/linear-equations/math9-linear-equations-notes-v1.html' },
-  po: { notes: '../notes/polynomials/math9-polynomials-notes-v1.html' },
-  cg: { notes: '../notes/circle-geometry/math9-circle-geometry-notes-v1.html' },
-  me: { notes: '../notes/measurement/math9-measurement-notes-v1.html' },
-  si: { notes: '../notes/similarity/math9-similarity-notes-v1.html' },
-  st: { notes: '../notes/statistics/math9-statistics-notes-v1.html' },
-  pr: { notes: '../notes/probability/math9-probability-notes-v1.html' }
+  rn: { notes: '../notes/rational-numbers/math9-rational-numbers-notes-answers-v1.html' },
+  sr: { notes: '../notes/square-roots/math9-square-roots-notes-answers-v1.html' },
+  pe: { notes: '../notes/powers-exponents/math9-powers-notes-answers-v1.html', sep: '·' },
+  lr: { notes: '../notes/linear-relations/math9-linear-relations-notes-answers-v1.html' },
+  le: { notes: '../notes/linear-equations/math9-linear-equations-notes-answers-v1.html' },
+  po: { notes: '../notes/polynomials/math9-polynomials-notes-answers-v1.html' },
+  cg: { notes: '../notes/circle-geometry/math9-circle-geometry-notes-answers-v1.html' },
+  me: { notes: '../notes/measurement/math9-measurement-notes-answers-v1.html' },
+  si: { notes: '../notes/similarity/math9-similarity-notes-answers-v1.html' },
+  st: { notes: '../notes/statistics/math9-statistics-notes-answers-v1.html' },
+  pr: { notes: '../notes/probability/math9-probability-notes-answers-v1.html' }
 };
 // Each item opens the notes at its own section (RN2, LR3, PO6 ...).
 const link9 = topic => it => Object.assign({ sec: +it.code.replace(/\D/g, '') }, NOTES9[it.topic || topic]);

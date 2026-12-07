@@ -54,7 +54,7 @@ integer, fraction, numerator, denominator, equivalent, absolute value, decimal (
 ### Pre-knowledge skills
 - Know perfect squares from 1² to 12² by recall
 - Evaluate simple exponents (e.g., 5² = 25)
-- Multiply two-digit numbers (e.g., 11 × 11)
+- Multiply two-digit numbers (e.g., 11 · 11)
 - Find the area of a square given a side length
 - Identify the hypotenuse of a right triangle
 - Apply Pythagorean theorem: a² + b² = c²
@@ -81,7 +81,7 @@ perfect square, exponent, base, power, right angle, hypotenuse, legs
 ## 3. Powers & Exponents
 
 ### Pre-knowledge skills
-- Write repeated multiplication in exponent form (3 × 3 × 3 × 3 = 3⁴)
+- Write repeated multiplication in exponent form (3 · 3 · 3 · 3 = 3⁴)
 - Evaluate simple powers (2⁵, 10³)
 - Multiply and divide whole numbers
 - Apply order of operations (BEDMAS)
@@ -92,10 +92,10 @@ perfect square, exponent, base, power, right angle, hypotenuse, legs
 base, exponent, power, product, factor, repeated multiplication
 
 ### Common gaps
-- Confuses exponent with multiplication: thinks 3⁴ = 3 × 4 = 12
+- Confuses exponent with multiplication: thinks 3⁴ = 3 · 4 = 12
 - Miscounts factors: thinks 2⁴ = 8 (only three 2s)
 - Inconsistent with negative bases: (−2)³ vs −2³
-- Applies exponent rules incorrectly: 2³ × 2⁴ = 2¹²
+- Applies exponent rules incorrectly: 2³ · 2⁴ = 2¹²
 
 ### Problem types for the app
 1. Write repeated multiplication as a power
@@ -167,12 +167,12 @@ equation, variable, solution, inverse operation, balance, isolate
 ## 6. Polynomials
 
 ### Pre-knowledge skills
-- Understand variable notation: 3x means 3 × x
+- Understand variable notation: 3x means 3 · x
 - Identify like terms (3x and 5x are like; 3x and 3x² are not)
-- Apply exponent rules: x² × x³ = x⁵
+- Apply exponent rules: x² · x³ = x⁵
 - Apply distributive property: a(b + c) = ab + ac
 - Add and subtract positive and negative integers
-- Multiply monomials: 3x × 2x = 6x²
+- Multiply monomials: 3x · 2x = 6x²
 
 ### Vocabulary assumed
 term, variable, coefficient, constant, exponent, degree, like terms, simplify
@@ -180,17 +180,17 @@ term, variable, coefficient, constant, exponent, degree, like terms, simplify
 ### Common gaps
 - Combines unlike terms: 3x + 4x² = 7x²
 - Confuses coefficient with degree: "2x³ has degree 2"
-- Thinks x × x = 2x (confuses multiplication with addition)
+- Thinks x · x = 2x (confuses multiplication with addition)
 - Doesn't distribute the negative: −(x² − 2x) = −x² − 2x instead of −x² + 2x
 - Misses middle terms in FOIL: (x + 2)(x + 3) = x² + 6
 
 ### Problem types for the app
 1. Identify the coefficient, variable, and degree of a term
 2. Sort terms into like/unlike groups
-3. Multiply monomials (e.g., 4x × 3x²)
+3. Multiply monomials (e.g., 4x · 3x²)
 4. Apply the distributive property
 5. Add and subtract integers (fluency with negatives)
-6. Evaluate x × x vs x + x
+6. Evaluate x · x vs x + x
 
 ---
 
@@ -198,7 +198,7 @@ term, variable, coefficient, constant, exponent, degree, like terms, simplify
 
 ### Pre-knowledge skills
 - Name parts of a circle: center, radius, diameter, chord
-- Know that diameter = 2 × radius
+- Know that diameter = 2 · radius
 - Measure line segments with a ruler
 - Measure angles with a protractor
 - Know angle sum in a triangle = 180°
@@ -227,7 +227,7 @@ circle, center, radius, diameter, chord, arc, perpendicular, right angle, degree
 ## 8. Surface Area & Volume (Measurement)
 
 ### Pre-knowledge skills
-- Calculate area of a rectangle: A = l × w
+- Calculate area of a rectangle: A = l · w
 - Calculate area of a triangle: A = ½bh
 - Calculate area of a circle: A = πr²
 - Calculate circumference: C = 2πr

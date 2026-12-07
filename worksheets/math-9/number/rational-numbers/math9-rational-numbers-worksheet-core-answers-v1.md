@@ -40,21 +40,21 @@ Number line: −2/3 is just past −0.5 to the left; −1/2 at midpoint; 0 at ce
 
 **3.** Multiplying
 
-**(a) (−2/3) × (3/5)**
+**(a) (−2/3) · (3/5)**
 
-> Sign: neg × pos = **negative**
-> (2 × 3)/(3 × 5) = 6/15 = **−2/5**
+> Sign: neg · pos = **negative**
+> (2 · 3)/(3 · 5) = 6/15 = **−2/5**
 
-**(b) (−7/10) × (−5/14) — cross-cancel**
+**(b) (−7/10) · (−5/14) — cross-cancel**
 
-> Sign: neg × neg = **positive**
+> Sign: neg · neg = **positive**
 > Cancel 7 ↔ 14 (÷7): 1 and 2 · Cancel 5 ↔ 10 (÷5): 1 and 2
-> (1/2) × (1/2) = **1/4**
+> (1/2) · (1/2) = **1/4**
 
 **(c) (−1/4)²**
 
-> = (−1/4) × (−1/4)
-> neg × neg = positive
+> = (−1/4) · (−1/4)
+> neg · neg = positive
 > = **1/16**
 
 *Common mistake:* (−1/4)² ≠ −1/16. The negative base squared always gives a positive result.
@@ -65,22 +65,22 @@ Number line: −2/3 is just past −0.5 to the left; −1/2 at midpoint; 0 at ce
 
 **(a) (3/4) ÷ (1/2)**
 
-> = (3/4) × (2/1)
+> = (3/4) · (2/1)
 > = 6/4 = **3/2**
 
 **(b) (−5/6) ÷ (5/3)**
 
-> = (−5/6) × (3/5)
-> Cancel 5 ↔ 5 and 3 ↔ 6 (÷3): (−1/2) × (1/1)
+> = (−5/6) · (3/5)
+> Cancel 5 ↔ 5 and 3 ↔ 6 (÷3): (−1/2) · (1/1)
 > = **−1/2**
 
 **(c) (−3) ÷ (−3/4)**
 
-> = (−3/1) × (−4/3)
-> neg × neg = positive
+> = (−3/1) · (−4/3)
+> neg · neg = positive
 > = 12/3 = **4**
 
-*Common mistake:* Forgetting to flip the divisor. (−3) ÷ (−3/4) ≠ (−3) × (−3/4).
+*Common mistake:* Forgetting to flip the divisor. (−3) ÷ (−3/4) ≠ (−3) · (−3/4).
 
 ---
 
@@ -102,16 +102,16 @@ Starting: −5.5°C | Day 1: +4.5 | Day 2: −6.25 | Day 3: +2.75 | Day 4: −3
 
 **6.** Order of operations
 
-**(a) 2/3 × (−3/4) + 1/2**
+**(a) 2/3 · (−3/4) + 1/2**
 
-> Step 1 (×): 2/3 × (−3/4) = −6/12 = **−1/2**
+> Step 1 (·): 2/3 · (−3/4) = −6/12 = **−1/2**
 > Step 2 (+): −1/2 + 1/2 = **0**
 
 **(b) (1/2 − 3/4)² ÷ (1/4)**
 
 > Bracket first: 1/2 − 3/4 = 2/4 − 3/4 = **−1/4**
 > Exponent: (−1/4)² = **1/16**
-> Divide: (1/16) ÷ (1/4) = (1/16) × 4 = 4/16 = **1/4**
+> Divide: (1/16) ÷ (1/4) = (1/16) · 4 = 4/16 = **1/4**
 
 ---
 
@@ -135,7 +135,7 @@ Starting: −5.5°C | Day 1: +4.5 | Day 2: −6.25 | Day 3: +2.75 | Day 4: −3
 
 **8.** Pipe shortfall
 
-> (−3/8) × 2½ = (−3/8) × (5/2)
+> (−3/8) · 2½ = (−3/8) · (5/2)
 > = −15/16
 
 **Total shortfall = −15/16 m³**
@@ -148,8 +148,8 @@ Starting: −5.5°C | Day 1: +4.5 | Day 2: −6.25 | Day 3: +2.75 | Day 4: −3
 
 **(a) (−1/2)³**
 
-> = (−1/2) × (−1/2) × (−1/2)
-> = (1/4) × (−1/2)
+> = (−1/2) · (−1/2) · (−1/2)
+> = (1/4) · (−1/2)
 > = **−1/8**
 > *(odd power of a negative → negative)*
 
@@ -172,11 +172,11 @@ Starting: −5.5°C | Day 1: +4.5 | Day 2: −6.25 | Day 3: +2.75 | Day 4: −3
 **(a) 5⅝ ÷ 3/4**
 
 > 5⅝ = 45/8
-> (45/8) × (4/3) = 180/24 = 7.5
+> (45/8) · (4/3) = 180/24 = 7.5
 > **Full batches = 7**
 
 **(b) Fraction of a batch with what's left**
 
-> Used: 7 × 3/4 = 21/4 = 42/8
+> Used: 7 · 3/4 = 21/4 = 42/8
 > Remaining: 45/8 − 42/8 = 3/8 cup
-> As a fraction of a batch: (3/8) ÷ (3/4) = (3/8) × (4/3) = 12/24 = **1/2 of a batch**
+> As a fraction of a batch: (3/8) ÷ (3/4) = (3/8) · (4/3) = 12/24 = **1/2 of a batch**

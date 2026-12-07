@@ -15,26 +15,26 @@ sections: s3, s4
 ## Worked example
 
 ::: example
-**Simplify (3⁴ × 3²) ÷ 3³, then find its value.**
+**Simplify (3⁴ · 3²) ÷ 3³, then find its value.**
 
-1. Multiplying, same base: add the exponents. 3⁴ × 3² = 3⁶
+1. Multiplying, same base: add the exponents. 3⁴ · 3² = 3⁶
 2. Dividing, same base: subtract the exponents. 3⁶ ÷ 3³ = 3³
-3. Value: 3³ = 3 × 3 × 3 = 27
+3. Value: 3³ = 3 · 3 · 3 = 27
 :::
 
 ## Your turn
 
-**1.** 4² × 4³
+**1.** 4² · 4³
 Same base, multiplying, so add: 2 + 3 = ___ As a power: ___ As a number: ___
 
 **2.** 7⁶ ÷ 7⁴
 Same base, dividing, so subtract: 6 − 4 = ___ As a power: ___ As a number: ___
 
-**3.** (2³)² *(Hint: this is 2³ × 2³.)*
+**3.** (2³)² *(Hint: this is 2³ · 2³.)*
 
 (work 3)
 
-**4.** (5⁴ × 5) ÷ 5³ *(5 is the same as 5¹.)*
+**4.** (5⁴ · 5) ÷ 5³ *(5 is the same as 5¹.)*
 
 (work 3)
 

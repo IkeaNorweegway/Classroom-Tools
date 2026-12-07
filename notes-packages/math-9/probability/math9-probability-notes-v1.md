@@ -178,7 +178,7 @@ Flip a coin AND spin a 3-section spinner (R, G, B).
                            ── B ────────── (T, B)
 ```
 
-Total outcomes = ___ × ___ = ___ (Fundamental Counting Principle)
+Total outcomes = ___ · ___ = ___ (Fundamental Counting Principle)
 
 P(Heads and Green) = ___/___
 
@@ -188,13 +188,13 @@ P(Tails and NOT Red) = ___/___
 
 **Fundamental Counting Principle:**
 
-If event A has m outcomes and event B has n outcomes, the total number of outcomes for both events = ___ × ___
+If event A has m outcomes and event B has n outcomes, the total number of outcomes for both events = ___ · ___
 
 **Worked Example:**
 
 A restaurant has 4 types of soup, 3 types of sandwich, and 2 types of dessert. How many different 3-course meals?
 
-Total = ___ × ___ × ___ = ___
+Total = ___ · ___ · ___ = ___
 
 ---
 
@@ -293,7 +293,7 @@ Examples of DEPENDENT events (these come in Section 4):
 
 **The Multiplication Rule for Independent Events:**
 
-P(A and B) = P(A) × P(B)
+P(A and B) = P(A) · P(B)
 
 *This works because the two probabilities are independent — one does not reduce or alter the other.*
 
@@ -305,7 +305,7 @@ Flip a coin and roll a die. Find P(Heads and 3).
 
 > P(H) = 1/2 &nbsp;&nbsp; P(3) = 1/6
 >
-> P(H and 3) = (1/2) × (1/6) = ___/___
+> P(H and 3) = (1/2) · (1/6) = ___/___
 
 **Verify using the sample space:** The sample space has 12 outcomes. How many show (H, 3)? ___
 P(H and 3) from sample space = ___/___. Same? ___
@@ -319,7 +319,7 @@ A bag has 5 red marbles and 3 blue marbles. Draw one marble, record the colour, 
 > P(red, draw 1) = 5/8
 > P(red, draw 2) = 5/8 ← same, because the marble was replaced
 >
-> P(red and red) = (5/8) × (5/8) = ___
+> P(red and red) = (5/8) · (5/8) = ___
 
 **Explain:** Why is the probability on the second draw the same as the first draw? What condition makes this true?
 
@@ -393,7 +393,7 @@ This most commonly happens when items are selected **without replacement** — o
 
 **The Multiplication Rule for Dependent Events:**
 
-P(A then B) = P(A) × P(B | A)
+P(A then B) = P(A) · P(B | A)
 
 P(B | A) = "the probability of B *given that* A already happened"
 
@@ -413,7 +413,7 @@ Find P(Ace on draw 1 AND Ace on draw 2).
 >
 > P(Ace on draw 2 | Ace on draw 1) = ___/51
 >
-> P(both aces) = (4/52) × (___/51) = ___/2652 ≈ ___
+> P(both aces) = (4/52) · (___/51) = ___/2652 ≈ ___
 
 **Explain:** Why does the second probability change to ___/51 instead of 4/52?
 
@@ -434,7 +434,7 @@ Find P(red first, blue second).
 >
 > P(blue second | red first) = 3/___
 >
-> P(red then blue) = (5/8) × (3/7) = ___/56 ≈ ___
+> P(red then blue) = (5/8) · (3/7) = ___/56 ≈ ___
 
 ---
 
@@ -465,7 +465,7 @@ The probabilities are different because without replacement changes the ________
 
 Three marbles are drawn without replacement from a bag with 4 red and 6 blue (10 total).
 
-P(red, red, blue) = P(R₁) × P(R₂|R₁) × P(B₃|R₁ and R₂)
+P(red, red, blue) = P(R₁) · P(R₂|R₁) · P(B₃|R₁ and R₂)
 
 > P(R₁) = 4/10
 >
@@ -475,7 +475,7 @@ P(red, red, blue) = P(R₁) × P(R₂|R₁) × P(B₃|R₁ and R₂)
 > After 2nd red drawn: ___ red, ___ blue, ___ total remain.
 > P(B₃|R₁R₂) = ___/8
 >
-> P(R, R, B) = (4/10) × (___/9) × (___/8) = ___ ≈ ___
+> P(R, R, B) = (4/10) · (___/9) · (___/8) = ___ ≈ ___
 
 ### Retrieval Check — Section 4 *(Close your notes)*
 

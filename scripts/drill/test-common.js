@@ -117,6 +117,45 @@
       const btns = [...document.querySelectorAll('#rank .lvb')];
       ok(btns.length === D.PAGE.levels && btns[1].disabled && btns[2].disabled, 'levels: locked star buttons are disabled');
     }
+    // 5. Mixed review: every picked tab comes up, at every level, and nothing is saved
+    if (D.PAGE.tabs.length > 1) {
+      D.putSave({ v: 2 }); D.setTab(D.PAGE.tabs[0].id);
+      const snap = JSON.stringify(D.getSave()), ids = D.PAGE.tabs.map(t => t.id);
+      D.mixPicker();
+      ok(D.picking() && !document.getElementById('done').hidden && document.querySelectorAll('.mixgrid button').length === ids.length, 'mix: the picker lists every tab');
+      document.querySelectorAll('.mixgrid button').forEach((b, i) => { if (i > 0) b.click(); });
+      ok(document.getElementById('mixGo').disabled, 'mix: one topic cannot start');
+      document.getElementById('mixAll').click();
+      ok(!document.getElementById('mixGo').disabled, 'mix: All picks every topic');
+      let errs = 0, msg = '';
+      LV.forEach(lv => {
+        D.mixStart(ids, lv || null);
+        const seen = new Set();
+        for (let i = 0; i < 10; i++) {
+          try {
+            const st = D.state(), t = D.PAGE.tabs.find(x => x.id === st.tab), it = st.item;
+            seen.add(t.id);
+            if (lv && D.level() !== lv) { errs++; msg = 'level ' + D.level() + ' want ' + lv; }
+            if (!document.getElementById('q').textContent.startsWith(t.code)) { errs++; msg = 'label has no code'; }
+            const r = t.check(it, (() => { const a = t.answer(it), o = {}; for (const k in a) o[k] = typeof a[k] === 'string' && DRILL.kindOf(t, it) === 'slots' ? Q.parse(a[k]) : a[k]; return o; })());
+            if (!r.ok) { errs++; msg = t.id + ' answer fails ' + JSON.stringify(it); }
+            if (i % 3 === 0) D.show(); else if (DRILL.kindOf(t, it) === 'choice') D.pickChoice(t.answer(it).v); else { D.setResp(t.answer(it)); if (DRILL.kindOf(t, it) === 'slots') { const v = {}, a = t.answer(it); for (const k in a) v[k] = typeof a[k] === 'string' ? a[k] : Q.str(a[k]).replace('−', '-'); D.fill(v); } D.check(); }
+            if (!D.state().resolved) { errs++; msg = t.id + ' not resolved'; }
+            D.check();
+          } catch (e) { errs++; msg = e.message + ' ' + (e.stack || '').split('\n')[1]; }
+        }
+        if (seen.size < Math.min(ids.length, 10)) { errs++; msg = 'only ' + seen.size + ' tabs in a round'; }
+        if (document.getElementById('done').hidden || !document.getElementById('bMixPick')) { errs++; msg = 'no mixed score screen'; }
+        if (!Object.keys(D.mixState().miss).length || !document.querySelector('#done a.notes')) { errs++; msg = 'missed tabs not linked'; }
+      });
+      ok(errs === 0, 'mix: a round at each level deals every tab and ends with a score ' + msg.slice(0, 300));
+      ok(JSON.stringify(D.getSave()) === snap, 'mix: nothing is saved (stars, bests, streaks, weights)');
+      document.getElementById('bMixPick').click();
+      ok(D.picking(), 'mix: Change topics opens the picker');
+      D.setTab(ids[0]);
+      ok(!D.picking() && !D.mixState() && D.state().tab === ids[0], 'mix: a skill tab leaves mixed review');
+    }
+    ok((window.__errs||[]).length === 0, 'no runtime errors after mix ' + (window.__errs||[]).join(' | '));
     if (window.EXTRA) EXTRA(ok);
   } catch (e) { ok(false, 'harness crashed: ' + e.message + ' ' + e.stack); }
   document.getElementById('results').textContent = out.join('\n');

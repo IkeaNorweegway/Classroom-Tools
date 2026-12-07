@@ -23,8 +23,8 @@ Grade 9 Mathematics · Alberta Curriculum · Algebra · PRACTICE — posted for 
 | PO2 — Like terms | Q4, Q10, Q11 | 7 |
 | PO3 — Adding polynomials | Q5, Q12, Q19a | 6 |
 | PO4 — Subtracting polynomials | Q6, Q13, Q14, Q19c | 9 |
-| PO5 — Monomial × polynomial | Q7, Q15, Q16, Q19d | 9 |
-| PO6 — Binomial × binomial (area model) | Q8, Q17, Q18, Q19b, Q20 | 13 |
+| PO5 — Monomial · polynomial | Q7, Q15, Q16, Q19d | 9 |
+| PO6 — Binomial · binomial (area model) | Q8, Q17, Q18, Q19b, Q20 | 13 |
 | | **Total** | **50** |
 
 ---

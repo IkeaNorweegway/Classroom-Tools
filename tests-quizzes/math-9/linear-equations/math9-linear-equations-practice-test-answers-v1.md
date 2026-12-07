@@ -22,7 +22,7 @@ LE1–LE5 are the five learning targets from the notes package, one per section.
 |---|---|---|---|
 | 1 | C | Add 3: x/4 = 5. Multiply by 4: x = 20 | A: subtracted 3 and divided. B: divided by 4 instead of multiplying. D: subtracted 3 from 5 |
 | 2 | A | −2x = 6, so x = −3 | B: lost the negative. C, D: added 7 and 13 |
-| 3 | D | −2 × x = −2x and −2 × (−5) = +10 | A: forgot that negative × negative is positive. B: only multiplied the first term. C: sign errors on both |
+| 3 | D | −2 · x = −2x and −2 · (−5) = +10 | A: forgot that negative · negative is positive. B: only multiplied the first term. C: sign errors on both |
 | 4 | B | Gets the x-terms on one side: 4x − 4 = 8 | A, D: doing something to one side only breaks the balance. C: gives 8x on the left, which still leaves x on both sides |
 | 5 | D | 12 is the lowest common denominator of 3, 4 and 6 | A, B: only clear one fraction. C: works, but it isn't the lowest and makes big numbers |
 | 6 | B | Divide by −4 and flip: x < −3 | A: forgot to flip. C, D: sign of the answer wrong |
@@ -98,7 +98,7 @@ LE1–LE5 are the five learning targets from the notes package, one per section.
 - 1 mark: the inequality
 - 1 mark: c ≥ 160
 
-(d) **No.** They need to sell at least 160 cups, and they only have supplies for 150. (150 cups give a profit of 1.5 × 150 − 90 = $135.)
+(d) **No.** They need to sell at least 160 cups, and they only have supplies for 150. (150 cups give a profit of 1.5 · 150 − 90 = $135.)
 - 1 mark: no
 - 1 mark: compares 160 with 150, or finds the $135 profit
 

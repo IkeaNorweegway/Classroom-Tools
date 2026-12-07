@@ -214,9 +214,9 @@ Vertical: 4x² | −3x | +3
 | a(b+c) = ___ + ___ | **ab + ac** |
 | Multiply monomial by ___ term inside | **every** |
 | 3x(2x²−4x+1) | **6x³−12x²+3x** |
-| x^m × x^n = x^___ | **m+n** |
-| x×x = x^___ (not 2x) | **x²** |
-| x²×x³ = x^___ | **x⁵** |
+| x^m · x^n = x^___ | **m+n** |
+| x·x = x^___ (not 2x) | **x²** |
+| x²·x³ = x^___ | **x⁵** |
 
 **4x(3x²−2x+5):**
 = 4x(3x²) + 4x(−2x) + 4x(5) = **12x³ − 8x² + 20x**
@@ -227,7 +227,7 @@ Vertical: 4x² | −3x | +3
 
 | Question | Answer |
 |---|---|
-| 1. x²×x³ | **x⁵** |
+| 1. x²·x³ | **x⁵** |
 | 2. 2x(x+5) | **2x²+10x** |
 | 3. −3x(2x²−x+4) | **−6x³+3x²−12x** |
 | 4. x(4x−3) | **4x²−3x** m² |
@@ -243,7 +243,7 @@ Vertical: 4x² | −3x | +3
 |---|---|---|
 | Binomial product | Result of multiplying two binomials | (x+2)(x+3) = x²+5x+6 |
 | Area model | Grid showing four partial products | 2×2 table |
-| Partial product | One cell of the multiplication grid | x×x = x² |
+| Partial product | One cell of the multiplication grid | x·x = x² |
 
 ### Guided Notes
 
@@ -280,7 +280,7 @@ Simplified: **2x²+11x+5**
 
 | Question | Answer |
 |---|---|
-| 1. How many partial products? | **4** (each of 2 terms in first × each of 2 terms in second) |
+| 1. How many partial products? | **4** (each of 2 terms in first · each of 2 terms in second) |
 | 2. (x+2)(x+7) | **x²+9x+14** |
 | 3. (2x−1)(x+3) | 2x²+6x−x−3 = **2x²+5x−3** |
 | 4. (x+4)(x+2): got x²+8. Error? | Only multiplied "outer" terms — missed the 4x and 2x cross terms. Correct: **x²+6x+8** |
@@ -297,8 +297,8 @@ Simplified: **2x²+11x+5**
 | 1. Degree and how to find it | The degree of the highest-exponent term. Find by inspecting each term's exponent and taking the largest. |
 | 2. Why can't you add 3x² and 2x? | They have different exponents (2 vs 1) — unlike terms. Like adding apples to oranges; the variable parts don't match. |
 | 3. Most important step in subtraction | Distribute the negative sign to **every term** in the subtracted polynomial — not just the first. |
-| 4. Exponent rule for multiplying same-base powers | x^m × x^n = x^(m+n). Example: x²×x³ = x⁵. |
-| 5. How many partial products for (ax+b)(cx+d)? | Always **4** — every term in first (2) times every term in second (2) = 2×2 = 4. |
+| 4. Exponent rule for multiplying same-base powers | x^m · x^n = x^(m+n). Example: x²·x³ = x⁵. |
+| 5. How many partial products for (ax+b)(cx+d)? | Always **4** — every term in first (2) times every term in second (2) = 2·2 = 4. |
 
 ### Part B — Simplify (3x²+x−2)−(x²−4x+1)+2x(x+3)
 

@@ -1,0 +1,19 @@
+---
+// Secondary destination (Practice, Before the test, Problem of the Day…).
+interface Props {
+  href: string;
+  title: string;
+  description: string;
+  cta: string;
+  index?: number;
+  lang?: string;
+  tone?: 'cream' | 'yellow' | 'pink' | 'mint';
+}
+const { href, title, description, cta, lang, tone = 'cream' } = Astro.props;
+---
+
+<a href={href} lang={lang} class:list={['ed-action', `ed-action--${tone}`]}>
+  <span class="ed-action-title">{title}</span>
+  <span class="ed-action-desc">{description}</span>
+  <span class="ed-action-cta">{cta} <span aria-hidden="true">→</span></span>
+</a>

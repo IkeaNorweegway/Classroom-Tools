@@ -1,0 +1,30 @@
+---
+// Course landing page links (Problem of the Day, Word Problems, Unit Review…)
+// as a column of course-tinted pills. The long description is kept only as a
+// tooltip. Laid out by .ed-landing (a column beside the cards on desktop, a
+// wrapping row below 1024 px).
+export interface LinkPill {
+  href: string;
+  title: string;
+  description?: string;
+  lang?: string;
+}
+interface Props { links: LinkPill[]; heading?: string; id?: string }
+const { links, heading = 'Links', id = 'links' } = Astro.props;
+---
+
+<nav class="ed-landing-links" aria-labelledby={`${id}-title`} data-no-define>
+  <div class="ed-section-head">
+    <h2 class="ed-h2" id={`${id}-title`}>{heading}</h2>
+  </div>
+  <ul class="ed-pills">
+    {links.map((l) => (
+      <li>
+        <a class="ed-pill" href={l.href} lang={l.lang} title={l.description}>
+          <span class="ed-pill-label">{l.title}</span>
+          <span class="ed-pill-arrow" aria-hidden="true">→</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>

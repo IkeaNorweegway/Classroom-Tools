@@ -11,7 +11,7 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 **(a) "Any inscribed angle = 90°":**
 
-> **What the student misremembered:** The inscribed angle theorem states inscribed angle = ½ × central angle (for the same arc). The 90° result is a *special case* only.
+> **What the student misremembered:** The inscribed angle theorem states inscribed angle = ½ · central angle (for the same arc). The 90° result is a *special case* only.
 >
 > **Correct theorem:** An inscribed angle equals half the central angle subtending the same arc.
 >
@@ -44,7 +44,7 @@ Grade 9 Mathematics · Teacher Copy — Not for Students
 
 **(c) Maximum possible chord:**
 
-> The maximum chord is the **diameter = 34 cm** (= 2 × 17). Distance from centre = **0** (it passes through the centre).
+> The maximum chord is the **diameter = 34 cm** (= 2 · 17). Distance from centre = **0** (it passes through the centre).
 
 ---
 
@@ -54,7 +54,7 @@ Central AOB = 4x+20°; Inscribed APB = x+20°
 
 **(a) Find x:**
 
-> **Setup:** Inscribed = ½ × central: x+20 = ½(4x+20) = 2x+10
+> **Setup:** Inscribed = ½ · central: x+20 = ½(4x+20) = 2x+10
 > x+20 = 2x+10 → 10 = x
 > **x = 10**
 
@@ -143,7 +143,7 @@ Central AOB = 4x+20°; Inscribed APB = x+20°
 
 > By the inscribed angle theorem, every inscribed angle equals exactly **half the central angle** subtending the same arc.
 >
-> Since P and Q are both on the same arc (the arc NOT between A and B), both angles APB and AQB subtend the **same arc AB**. Both are equal to ½ × the central angle AOB — the same central angle, so the same value.
+> Since P and Q are both on the same arc (the arc NOT between A and B), both angles APB and AQB subtend the **same arc AB**. Both are equal to ½ · the central angle AOB — the same central angle, so the same value.
 >
 > The position of P or Q on the arc doesn't matter — the central angle is fixed by the arc AB alone, and both inscribed angles are half of that same value.
 

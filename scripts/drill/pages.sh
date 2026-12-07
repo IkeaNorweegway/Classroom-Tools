@@ -16,5 +16,7 @@ esac; }
 # Science 7 and Social 9 pages go flat in public/materials and add the science kit (icon cards, arrows, sorting bins).
 dir() { case $1 in wp7|sc7|eco|pla|hea|str|ear|urb|ind|ww2|pwc|mec|gov|cit) echo ../../public/materials;; *) echo ../../public/materials/math-9/practice;; esac; }
 libs() { case $1 in pe|le|po|lr|cg|me|si) echo rows.js;; wp9) echo wp.js;; wp7) echo sci.js sw.js;; sc7) echo sci.js sw.js sws.js;; eco|pla|hea|str|ear) echo sci.js;; urb|ind|ww2|pwc|mec|gov|cit) echo sci.js soc.js;; esac; }
+# The unit review page a trainer links to (Units button), if its course has one.
+review() { case $1 in lr|le|po|pe|rn|sr|cg|me|si|st|pr) echo math9-unit-review-trainer-v1.html;; eco|pla|hea|str|ear) echo sci7-unit-review-trainer-v1.html;; esac; }
 # Extra test parts (Social 9 adds its shared checks).
 tlibs() { case $1 in pe|le|po|lr|cg|me|si) echo test-rows.js;; urb|ind|ww2|pwc|mec|gov|cit) echo test-soc.js;; esac; }

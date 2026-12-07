@@ -48,7 +48,7 @@ tips:
 **Calculate −3/4 ÷ 1/2.**
 
 1. **Decide the sign first.** A negative divided by a positive is negative.
-2. **Multiply by the flipped second fraction.** 3/4 × 2/1 = 6/4 = 3/2.
+2. **Multiply by the flipped second fraction.** 3/4 · 2/1 = 6/4 = 3/2.
 3. **Answer:** −3/2, or −1½.
    *Say:* "How many halves fit into three-quarters?" (One and a half.)
 
@@ -56,10 +56,10 @@ tips:
 
 ### Example 3: Order of operations
 
-**Calculate −2 + 3 × (−1/2)².**
+**Calculate −2 + 3 · (−1/2)².**
 
-1. **Exponent first.** (−1/2)² = (−1/2) × (−1/2) = 1/4. Negative times negative is positive.
-2. **Then multiply.** 3 × 1/4 = 3/4.
+1. **Exponent first.** (−1/2)² = (−1/2) · (−1/2) = 1/4. Negative times negative is positive.
+2. **Then multiply.** 3 · 1/4 = 3/4.
 3. **Then add.** −2 + 3/4 = −8/4 + 3/4 = −5/4, or −1¼.
 
 **Common slip:** getting −1/4 for (−1/2)².

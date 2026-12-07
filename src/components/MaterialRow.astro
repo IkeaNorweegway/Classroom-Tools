@@ -1,6 +1,9 @@
 ---
 // One openable document, drawn as a raised card in its material type's colour.
 import { materialTypes, inferType, type MaterialType } from '../data/materialTypes';
+import EditorialMaterialCard from './editorial/EditorialMaterialCard.astro';
+import { useEditorial, type Design } from '../data/design';
+import type { Audience, CourseKey } from '../data/courses';
 
 interface Props {
   label: string;
@@ -10,13 +13,18 @@ interface Props {
   type?: MaterialType;
   index?: number;
   compact?: boolean;
+  course?: CourseKey;
+  audience?: Audience;
+  design?: Design;
 }
 
-const { label, href, badge, heading, type, index = 0, compact = false } = Astro.props;
+const { label, href, badge, heading, type, index = 0, compact = false, course, audience, design } = Astro.props;
+const editorial = useEditorial(design, course, audience);
 const kind = type ?? inferType(label, heading);
 const t = materialTypes[kind];
 ---
 
+{editorial ? <EditorialMaterialCard label={label} href={href} badge={badge} heading={heading} type={type} compact={compact} index={index} /> : (
 <a
   href={href}
   class={`mcard ${compact ? 'mcard--compact' : ''} rise`}
@@ -33,3 +41,4 @@ const t = materialTypes[kind];
   {badge && <span class="mcard-badge">{badge}</span>}
   <span class="mcard-open">Open <span class="mcard-arrow" aria-hidden="true">→</span></span>
 </a>
+)}

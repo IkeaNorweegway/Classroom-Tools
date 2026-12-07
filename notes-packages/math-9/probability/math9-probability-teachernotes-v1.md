@@ -282,27 +282,27 @@ Then work through:
 - "Second branch: for each coin outcome, the spinner branches three ways — R, G, B. Each 1/3."
 - "End of each path = one complete outcome. How many paths? Count the tips."
 - "Six outcomes: (H,R), (H,G), (H,B), (T,R), (T,G), (T,B)."
-- "Probability of each path: multiply along the branches. (1/2) × (1/3) = 1/6 for each."
-- "Total probability of all six outcomes: 6 × 1/6 = 1. Correct — must sum to 1."
-**CUE:** ✎ Draw: "Your notes already have this tree diagram. Complete the blanks: Total outcomes = **[2]** × **[3]** = **[6]**. P(H and G) = **[1]**/**[6]**. P(T and not R) = **[2]**/**[6]**."
+- "Probability of each path: multiply along the branches. (1/2) · (1/3) = 1/6 for each."
+- "Total probability of all six outcomes: 6 · 1/6 = 1. Correct — must sum to 1."
+**CUE:** ✎ Draw: "Your notes already have this tree diagram. Complete the blanks: Total outcomes = **[2]** · **[3]** = **[6]**. P(H and G) = **[1]**/**[6]**. P(T and not R) = **[2]**/**[6]**."
 
 > **FLAG — Pacing:** Students often want to count the branches rather than multiply. This is fine for now — make sure they see that both give the same answer. The multiplication shortcut (Fundamental Counting Principle) is the main payoff. Don't move on until the tree structure is clear.
 
 ---
 
 **Beat 3 — Fundamental Counting Principle**
-**SHOW:** Board: *Fundamental Counting Principle: if Event A has m outcomes and Event B has n outcomes, total outcomes = m × n*
+**SHOW:** Board: *Fundamental Counting Principle: if Event A has m outcomes and Event B has n outcomes, total outcomes = m · n*
 
 Examples:
-- Coin (2) × Spinner (3) = 6
-- Soup (4) × Sandwich (3) × Dessert (2) = 24
+- Coin (2) · Spinner (3) = 6
+- Soup (4) · Sandwich (3) · Dessert (2) = 24
 **SAY:**
 - "Fundamental Counting Principle: multiply the number of outcomes at each step."
 - "Two events: multiply. Three events: multiply all three. The rule extends."
 - "Restaurant: 4 soups, 3 sandwiches, 2 desserts. How many different 3-course meals?"
 - Pause 3 seconds.
-- "4 × 3 × 2 = 24. Don't list them — multiply."
-**CUE:** ★ Write: "FCP: m × n total outcomes. Restaurant: **[4]** × **[3]** × **[2]** = **[24]** meals."
+- "4 · 3 · 2 = 24. Don't list them — multiply."
+**CUE:** ★ Write: "FCP: m · n total outcomes. Restaurant: **[4]** · **[3]** · **[2]** = **[24]** meals."
 
 ---
 
@@ -310,7 +310,7 @@ Examples:
 **SAY:** "Before moving on — explain in your own words: why does each path in the tree diagram have a probability of 1/6? What calculation produced that number and why?"
 **CUE:** ★ Write: "Each path has probability 1/6 because ___"
 
-*Allow 60 seconds. Target: (1/2) × (1/3) = 1/6 — multiply the branch probabilities. Students who write "because there are 6 paths" are describing the result, not the reasoning. Redirect: "What were the probabilities on each branch, and what did you do with them?"*
+*Allow 60 seconds. Target: (1/2) · (1/3) = 1/6 — multiply the branch probabilities. Students who write "because there are 6 paths" are describing the result, not the reasoning. Redirect: "What were the probabilities on each branch, and what did you do with them?"*
 
 ---
 
@@ -320,7 +320,7 @@ Examples:
 - "Second method: table or grid. Especially useful when two events have the same type of outcome."
 - "Roll two dice. Die 1 labels the rows. Die 2 labels the columns."
 - "Each cell is one outcome: (Die 1 result, Die 2 result)."
-- "Total outcomes: 6 × 6 = 36. The table confirms it."
+- "Total outcomes: 6 · 6 = 36. The table confirms it."
 - "Now — from the table — find P(sum = 7). Which cells give a sum of 7?"
 - "(1,6), (2,5), (3,4), (4,3), (5,2), (6,1) — six cells."
 - "P(sum = 7) = 6/36 = 1/6."
@@ -370,9 +370,9 @@ Note: HT and TH are different outcomes.
 **CUE:** ★ Write: "Open notes. Check and correct — different colour."
 
 **Answer guide:**
-1. Total outcomes: 4 × 6 = 24. Tree diagram (partial): from root, two branches for A and B, each branching to 6 die faces. *(Accept any correct partial tree with accurate labelling for A and B branches.)*
+1. Total outcomes: 4 · 6 = 24. Tree diagram (partial): from root, two branches for A and B, each branching to 6 die faces. *(Accept any correct partial tree with accurate labelling for A and B branches.)*
 2. P(sum ≥ 10): outcomes are (4,6), (5,5), (5,6), (6,4), (6,5), (6,6) = 6 outcomes. P = 6/36 = 1/6.
-3. FCP: 10 × 10 × 10 = 1000 possible codes.
+3. FCP: 10 · 10 · 10 = 1000 possible codes.
 4. Two coins: {HH, HT, TH, TT}. P(at least one tail): outcomes are HT, TH, TT = 3 outcomes. P = 3/4.
 5. *(Stretch)* Two dice, 36 total outcomes. Primes: 2, 3, 5, 7, 11. Sum=2: (1,1)=1; Sum=3: (1,2),(2,1)=2; Sum=5: (1,4),(2,3),(3,2),(4,1)=4; Sum=7: (1,6),(2,5),(3,4),(4,3),(5,2),(6,1)=6; Sum=11: (5,6),(6,5)=2. Total = 1+2+4+6+2 = 15. P(sum is prime) = 15/36 = 5/12.
 
@@ -407,13 +407,13 @@ Note: HT and TH are different outcomes.
 ---
 
 **Beat 3 — Multiplication rule**
-**SHOW:** Board: *P(A and B) = P(A) × P(B)* [for independent events]
+**SHOW:** Board: *P(A and B) = P(A) · P(B)* [for independent events]
 **SAY:**
 - "When two events are independent, you multiply their probabilities."
-- "P(Heads and rolling a 3) = P(H) × P(3) = (1/2) × (1/6) = 1/12."
+- "P(Heads and rolling a 3) = P(H) · P(3) = (1/2) · (1/6) = 1/12."
 - "Verify it with the sample space: 12 total outcomes, exactly 1 is (H,3). P = 1/12. Same answer."
 - "Multiplication works because independence means the probabilities don't influence each other."
-**CUE:** ★ Write: "P(A and B) = **[P(A) × P(B)]**. P(H and 3) = (1/2) × (1/6) = **[1/12]**. Verified from sample space: **[1]**/**[12]**. Same? **[Yes]**."
+**CUE:** ★ Write: "P(A and B) = **[P(A) · P(B)]**. P(H and 3) = (1/2) · (1/6) = **[1/12]**. Verified from sample space: **[1]**/**[12]**. Same? **[Yes]**."
 
 ---
 
@@ -421,7 +421,7 @@ Note: HT and TH are different outcomes.
 **SHOW:** Board: *Bag: 5 red, 3 blue (8 total). Draw, record colour, PUT BACK, draw again.*
 - P(red, draw 1) = 5/8
 - P(red, draw 2) = 5/8 ← same, marble was replaced
-- P(red and red) = (5/8) × (5/8) = 25/64
+- P(red and red) = (5/8) · (5/8) = 25/64
 **SAY:**
 - "Key word: PUT IT BACK. That's what makes these independent."
 - "After the first draw, the bag is identical to before — 8 marbles, 5 red."
@@ -499,10 +499,10 @@ Then complete the identification table:
 
 **Answer guide:**
 1. Yes — independent. Rolling a die and spinning a spinner: neither outcome affects the other. There is no mechanism for the die to influence the spinner.
-2. P(A and B) = 0.4 × 0.3 = 0.12.
-3. P(green) = 4/10. Draw with replacement: P(green, draw 2) = 4/10. P(green and green) = (4/10) × (4/10) = 16/100 = 4/25.
+2. P(A and B) = 0.4 · 0.3 = 0.12.
+3. P(green) = 4/10. Draw with replacement: P(green, draw 2) = 4/10. P(green and green) = (4/10) · (4/10) = 16/100 = 4/25.
 4. Gambler's Fallacy: the mistaken belief that past results in an independent probability situation influence future outcomes. Real-life example: "Slot machine hasn't paid out in a while, so it must be about to" or "roulette wheel has hit red five times — black must be coming." *(Accept any genuine independent probability situation.)*
-5. *(Stretch)* P(all three) = (1/3) × (1/3) × (1/3) = 1/27. P(at least one does NOT occur) = 1 − P(all three occur) = 1 − 1/27 = 26/27.
+5. *(Stretch)* P(all three) = (1/3) · (1/3) · (1/3) = 1/27. P(at least one does NOT occur) = 1 − P(all three occur) = 1 − 1/27 = 26/27.
 
 ---
 
@@ -538,7 +538,7 @@ Then complete the identification table:
 ---
 
 **Beat 3 — Conditional multiplication rule**
-**SHOW:** Board: *P(A then B) = P(A) × P(B | A)*
+**SHOW:** Board: *P(A then B) = P(A) · P(B | A)*
 
 P(B | A) = "probability of B given that A already happened"
 **SAY:**
@@ -546,7 +546,7 @@ P(B | A) = "probability of B given that A already happened"
 - "Given A already happened — what are the probabilities now, with A removed from the pool?"
 - "You multiply, but the second fraction uses the updated sample space."
 - "The first event didn't just produce an outcome — it changed the conditions for the second event."
-**CUE:** ★ Write: "P(A then B) = **[P(A) × P(B | A)]**. The second probability uses the **[updated]** sample space."
+**CUE:** ★ Write: "P(A then B) = **[P(A) · P(B | A)]**. The second probability uses the **[updated]** sample space."
 
 ---
 
@@ -557,12 +557,12 @@ Work through:
 - P(Ace, draw 1) = 4/52 = 1/13
 - After removing one ace: 3 aces remain, 51 cards remain
 - P(Ace, draw 2 | Ace on draw 1) = 3/51
-- P(both aces) = (4/52) × (3/51) = 12/2652 ≈ 0.0045
+- P(both aces) = (4/52) · (3/51) = 12/2652 ≈ 0.0045
 **SAY:**
 - "P(Ace, draw 1) = 4/52."
 - "An ace was drawn and kept. How many aces now? 3. How many total cards? 51."
 - "P(Ace, draw 2 | Ace drawn first) = 3/51. The sample space changed."
-- "Multiply: (4/52) × (3/51) = 12/2652. Small probability — makes sense."
+- "Multiply: (4/52) · (3/51) = 12/2652. Small probability — makes sense."
 **CUE:** ★ Write: "After removing one ace: **[3]** aces remain, **[51]** cards remain. P(Ace, draw 2 | Ace, draw 1) = **[3]**/51. P(both aces) = **[12]**/**[2652]** ≈ **[0.0045]**."
 
 ---
@@ -582,12 +582,12 @@ Work through:
 - P(red first) = 5/8
 - After removing one red: 4 red remain, 3 blue remain, 7 total
 - P(blue second | red first) = 3/7
-- P(red then blue) = (5/8) × (3/7) = 15/56 ≈ 0.268
+- P(red then blue) = (5/8) · (3/7) = 15/56 ≈ 0.268
 **SAY:**
 - "Draw red first: 5/8."
 - "Red drawn, not replaced. Now: 4 red, 3 blue, 7 total."
 - "P(blue second | red was first) = 3/7. Three blue marbles, seven remaining."
-- "Multiply: (5/8) × (3/7) = 15/56."
+- "Multiply: (5/8) · (3/7) = 15/56."
 **CUE:** ★ Write: "After removing one red: **[4]** red remain, **[3]** blue remain, **[7]** total remain. P(blue | red first) = 3/**[7]**. P(red then blue) = **[15]**/**[56]** ≈ **[0.268]**."
 
 ---
@@ -632,7 +632,7 @@ Work through step by step:
 - P(R₁) = 4/10
 - After draw 1: 3 red, 6 blue, 9 total → P(R₂ | R₁) = 3/9
 - After draw 2: 2 red, 6 blue, 8 total → P(B₃ | R₁R₂) = 6/8
-- P(R, R, B) = (4/10) × (3/9) × (6/8) = 72/720 = 1/10
+- P(R, R, B) = (4/10) · (3/9) · (6/8) = 72/720 = 1/10
 **SAY:**
 - "Three events, dependent all the way through."
 - "Each draw, update your count — red remaining, blue remaining, total remaining."
@@ -671,11 +671,11 @@ Work through step by step:
 **CUE:** ★ Write: "Open notes. Check and correct — different colour."
 
 **Answer guide:**
-1. P(first is a girl) = 12/20. After removing one girl: 11 girls remain, 19 total. P(second is a girl | first was a girl) = 11/19. P(both girls) = (12/20) × (11/19) = 132/380 = 33/95 ≈ 0.347.
-2. P(red first) = 6/10. After removing one red: 5 red, 4 green, 9 total. P(green second | red first) = 4/9. P(red then green) = (6/10) × (4/9) = 24/90 = 4/15 ≈ 0.267.
+1. P(first is a girl) = 12/20. After removing one girl: 11 girls remain, 19 total. P(second is a girl | first was a girl) = 11/19. P(both girls) = (12/20) · (11/19) = 132/380 = 33/95 ≈ 0.347.
+2. P(red first) = 6/10. After removing one red: 5 red, 4 green, 9 total. P(green second | red first) = 4/9. P(red then green) = (6/10) · (4/9) = 24/90 = 4/15 ≈ 0.267.
 3. "Without replacement" means the first item drawn is removed from the pool permanently. The second draw is now from a smaller pool with a different composition, so its probabilities are different from the first. The two events are linked — they're dependent.
 4. *(This question refers to a card scenario students specify — accept any valid comparison that correctly applies both rules with the numbers they chose. Key: with replacement uses the same fractions both times; without replacement uses updated denominators.)*
-5. *(Stretch)* Bag: 3 yellow, 4 blue, 5 green (12 total). P(yellow) = 3/12. After: 2 yellow, 4 blue, 5 green, 11 total. P(blue | yellow) = 4/11. After: 2 yellow, 3 blue, 5 green, 10 total. P(green | yellow, blue) = 5/10. P(yellow, blue, green) = (3/12) × (4/11) × (5/10) = 60/1320 = 1/22 ≈ 0.045.
+5. *(Stretch)* Bag: 3 yellow, 4 blue, 5 green (12 total). P(yellow) = 3/12. After: 2 yellow, 4 blue, 5 green, 11 total. P(blue | yellow) = 4/11. After: 2 yellow, 3 blue, 5 green, 10 total. P(green | yellow, blue) = 5/10. P(yellow, blue, green) = (3/12) · (4/11) · (5/10) = 60/1320 = 1/22 ≈ 0.045.
 
 ---
 
@@ -774,11 +774,11 @@ Quick reference — all fill-in blank answers, in section order.
 |---|---|
 | A compound event involves ___ separate events | two or more |
 | Listing the ___ is the foundation | sample space |
-| Total outcomes = ___ × ___ = ___ (coin + spinner) | 2 × 3 = 6 |
+| Total outcomes = ___ · ___ = ___ (coin + spinner) | 2 · 3 = 6 |
 | P(H and G) = ___/___ | 1/6 |
 | P(T and not R) = ___/___ | 2/6 |
-| FCP: m × n. Restaurant: ___ × ___ × ___ = ___ | 4 × 3 × 2 = 24 |
-| Each path probability = 1/6 because (1/2) × ___ = ___ | (1/3) = 1/6 |
+| FCP: m · n. Restaurant: ___ · ___ · ___ = ___ | 4 · 3 · 2 = 24 |
+| Each path probability = 1/6 because (1/2) · ___ = ___ | (1/3) = 1/6 |
 | Two dice total outcomes = ___ | 36 |
 | P(sum = 7) = ___/___ | 6/36 |
 | P(both same) = ___/___ | 6/36 |
@@ -791,7 +791,7 @@ Quick reference — all fill-in blank answers, in section order.
 | Blank | Answer |
 |---|---|
 | Two events independent if outcome of one does NOT affect the ___ of the other | probability |
-| P(A and B) = ___ | P(A) × P(B) |
+| P(A and B) = ___ | P(A) · P(B) |
 | P(H and 3) = ___ | 1/12 |
 | Verified from sample space: ___/___. Same? ___ | 1/12. Yes |
 | P(red, draw 2) = ___ ← same, because marble was ___ | 5/8 / replaced |
@@ -806,7 +806,7 @@ Quick reference — all fill-in blank answers, in section order.
 |---|---|
 | Events dependent if first changes the ___ of the second | probability |
 | Most common cause: selected ___ — sample space ___ | without replacement / shrinks |
-| P(A then B) = ___ | P(A) × P(B | A) |
+| P(A then B) = ___ | P(A) · P(B | A) |
 | Second probability uses the ___ sample space | updated |
 | After removing one ace: ___ aces remain, ___ cards remain | 3 / 51 |
 | P(Ace, draw 2 | Ace, draw 1) = ___/51 | 3 |

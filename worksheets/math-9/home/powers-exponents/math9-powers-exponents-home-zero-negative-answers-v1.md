@@ -16,12 +16,12 @@ sections: s1, s2, s7
 
 **2.** −4² = **−16**
 
-**3.** (−2)³ = (−2)(−2)(−2) = **−8**, and −2³ = −(2 × 2 × 2) = **−8**
+**3.** (−2)³ = (−2)(−2)(−2) = **−8**, and −2³ = −(2 · 2 · 2) = **−8**
 - They happen to match because there are three negatives (an odd number), which makes the answer negative anyway. With an even exponent they would be different.
 
 **4.** **7⁰ = 1** and **(−5)⁰ = 1**
 
-**5.** 2 + 3 × 8 = 2 + 24 = **26**
+**5.** 2 + 3 · 8 = 2 + 24 = **26**
 
 **6.** −1 + 16 ÷ 8 = −1 + 2 = **1**
 

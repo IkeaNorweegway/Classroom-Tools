@@ -6,28 +6,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import CourseHero from './CourseHero.astro';
 import MaterialRow from './MaterialRow.astro';
 import ActionCard from './ActionCard.astro';
+import EditorialStudentUnit from './editorial/EditorialStudentUnit.astro';
 import { courseByKey } from '../data/courses';
+import { useEditorial } from '../data/design';
 import type { CourseManifest, CourseUnit, Doc } from '../data/manifest';
+import type { StudentUnitProps } from './editorial/types';
 
-interface Props {
-  manifest: CourseManifest;
-  unit: CourseUnit;
-  title: string;
-  eyebrow: string;
-  back: { href: string; label: string };
-  /** Student intro from the unit's content entry; absent for review units. */
-  intro?: { hook: string; realWorld: { title: string; blurb: string }[]; iCan: string[] };
-  Content?: any;
-  /** Used as the hero text when there is no intro. */
-  description?: string;
-  /** Whether this unit has a parent guide; otherwise Parent goes to the overview. */
-  hasParentGuide?: boolean;
-  actions?: { href: string; title: string; description: string; cta: string }[];
-  prev?: CourseUnit;
-  next?: CourseUnit;
-}
+interface Props extends StudentUnitProps {}
 
-const { manifest: m, unit: u, title, eyebrow, back, intro, Content, description, hasParentGuide = true, actions = [], prev, next } = Astro.props;
+const { manifest: m, unit: u, title, eyebrow, back, intro, Content, description, hasParentGuide = true, actions = [], prev, next, design } = Astro.props;
+const editorial = useEditorial(design, m.course);
 const base = import.meta.env.BASE_URL;
 const course = courseByKey(m.course)!;
 const href = (d: Doc) => `${base}${d.href ?? m.viewHref(u.slug, d.doc)}`;
@@ -39,6 +27,7 @@ const audienceLinks = {
 const noun = m.noun;
 ---
 
+{editorial ? <EditorialStudentUnit {...Astro.props} /> : (
 <BaseLayout course={m.course} title={title} description={intro?.hook ?? description} audienceLinks={audienceLinks}>
   <CourseHero back={back} eyebrow={eyebrow} title={u.label} description={intro?.hook ?? description} />
 
@@ -141,6 +130,7 @@ const noun = m.noun;
     )}
   </nav>
 </BaseLayout>
+)}
 
 <style>
   /* Narrow screens: drop the badges to give the title room. The step number

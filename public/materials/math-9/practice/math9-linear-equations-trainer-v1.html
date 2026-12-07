@@ -348,7 +348,7 @@ const MODEL = (() => {
   }
   const RELS = { '<': '<', '>': '>', '<=': '≤', '>=': '≥', '=': '=' };
   const lineStr = (l, rel, r, v) => lstr(l, v) + ' ' + RELS[rel] + ' ' + lstr(r, v);
-  const pretty = s => norm(s).replace(/\*/g, '×').replace(/-/g, '−').replace(/<=/g, ' ≤ ').replace(/>=/g, ' ≥ ').replace(/([^≤≥])([<>=])/g, '$1 $2 ').replace(/\+/g, ' + ').replace(/(\S)−/g, '$1 − ').replace(/\(\s?−\s/g, '(−').replace(/^ − /, '−').replace(/\s+/g, ' ').replace(/([=<>≤≥]) − /g, '$1 −').trim();
+  const pretty = s => norm(s).replace(/\*/g, '·').replace(/-/g, '−').replace(/<=/g, ' ≤ ').replace(/>=/g, ' ≥ ').replace(/([^≤≥])([<>=])/g, '$1 $2 ').replace(/\+/g, ' + ').replace(/(\S)−/g, '$1 − ').replace(/\(\s?−\s/g, '(−').replace(/^ − /, '−').replace(/\s+/g, ' ').replace(/([=<>≤≥]) − /g, '$1 −').trim();
 
   // One sensible next line, for "Show me".
   function nextStep(P, v) {
@@ -461,7 +461,7 @@ const STEPS = [
     hints: ['Multiply the number outside by each term inside.', 'Watch the signs: a negative outside changes the sign of every term inside.'],
     problems: () => [P_('3(x + 4) = 21', { traps: [{ eq: '3x + 4 = 21', msg: M.FIRST, code: 'first' }] }),
       P_('2(3x − 1) = 16', { traps: [{ eq: '6x − 1 = 16', msg: M.FIRST, code: 'first' }] }),
-      P_('−2(x − 5) = 14', { traps: [{ eq: '−2x − 5 = 14', msg: M.FIRST, code: 'first' }, { eq: '−2x − 10 = 14', msg: '−2 × −5 = <b>+10</b>. A negative outside changes the sign of every term: −2(x − 5) = −2x + 10.', code: 'negdist' }] })],
+      P_('−2(x − 5) = 14', { traps: [{ eq: '−2x − 5 = 14', msg: M.FIRST, code: 'first' }, { eq: '−2x − 10 = 14', msg: '−2 · −5 = <b>+10</b>. A negative outside changes the sign of every term: −2(x − 5) = −2x + 10.', code: 'negdist' }] })],
     paperTask: '<p>A student solves 2(x + 5) = 20 by writing x + 5 = 10 first. Explain why this works. When might this shortcut be harder than distributing?</p>' },
   { id: 'both', sec: 'LE2', title: 'Variables on both sides', paper: 'Notes · Section 2', goal: 'Solve 3 equations with x on both sides. Move the x terms to one side.',
     task: '<div class="box example"><div class="label">Worked example</div><div class="wl">5x − 3 = 2x + 9</div><div class="wl">3x − 3 = 9 <span style="font-family:Segoe UI;font-size:14px;color:#a7b4c8">subtract 2x from both sides</span></div><div class="wl">3x = 12</div><div class="wl">x = 4</div></div><p>It doesn’t matter which side you move the x terms to. Moving the smaller one keeps the numbers positive.</p>',
@@ -472,15 +472,15 @@ const STEPS = [
     paperTask: '<p>Solve 5x − 3 = 2x + 9 twice: once moving 2x to the left, once moving 5x to the right. Show both. Why do you get the same answer?</p>' },
   { id: 'all', sec: 'LE2', title: 'Put it together', paper: 'Notes · Section 2', goal: 'Solve 3 equations with brackets and x on both sides.',
     task: '<div class="box example"><div class="label">Worked example</div><div class="wl">4(x − 2) = 2x + 6</div><div class="wl">4x − 8 = 2x + 6</div><div class="wl">2x = 14</div><div class="wl">x = 7</div><p>Verify: 4(7 − 2) = 20 and 2(7) + 6 = 20 ✓</p></div>',
-    hints: ['Distribute first.', 'Then move the x terms to one side and the numbers to the other.', '−(x − 9) means −1 × every term: −x + 9.'],
+    hints: ['Distribute first.', 'Then move the x terms to one side and the numbers to the other.', '−(x − 9) means −1 · every term: −x + 9.'],
     problems: () => [P_('4(x − 2) = 2x + 6', { traps: [{ eq: '4x − 2 = 2x + 6', msg: M.FIRST, code: 'first' }] }),
-      P_('−4(x + 2) = 2x − 8', { traps: [{ eq: '−4x + 2 = 2x − 8', msg: M.FIRST, code: 'first' }, { eq: '−4x + 8 = 2x − 8', msg: '−4 × 2 = <b>−8</b>. A negative outside changes the sign of every term.', code: 'negdist' }] }),
+      P_('−4(x + 2) = 2x − 8', { traps: [{ eq: '−4x + 2 = 2x − 8', msg: M.FIRST, code: 'first' }, { eq: '−4x + 8 = 2x − 8', msg: '−4 · 2 = <b>−8</b>. A negative outside changes the sign of every term.', code: 'negdist' }] }),
       P_('2(x + 3) = −(x − 9)', { traps: [{ eq: '2x + 3 = −x + 9', msg: M.FIRST, code: 'first' }, { eq: '2x + 6 = −x − 9', msg: '−(x − 9) means −1 times every term: −x <b>+ 9</b>.', code: 'negdist' }] })],
     paperTask: '<p>Solve 3(x + 2) − 2(x − 1) = 5(x − 1) + 3. Verify your answer. Which step was easiest to get wrong, and why?</p>' },
   { id: 'frac', sec: 'LE3', title: 'Clear the fractions', paper: 'Notes · Section 3', goal: 'Solve 3 equations with fractions. Multiply every term by the LCD first.',
     task: '<div class="box example"><div class="label">Worked example</div><div class="wl">x/3 + 1/2 = 5/6</div><div class="wl">6(x/3) + 6(1/2) = 6(5/6) <span style="font-family:Segoe UI;font-size:14px;color:#a7b4c8">LCD of 3, 2, 6 is 6</span></div><div class="wl">2x + 3 = 5</div><div class="wl">x = 1</div></div><div class="box watch"><div class="label">Watch out</div><p>' + 'Multiply <b>every</b> term on <b>both</b> sides, including whole numbers.' + '</p></div>',
     hints: ['Find the LCD of all the denominators.', 'Multiply every term on both sides by it. The fractions disappear.'],
-    predict: { q: 'Multiply every term of x/3 + 1/2 = 5/6 by 6. What happens?', options: ['The fractions disappear: 2x + 3 = 5', 'The numbers get bigger, so it is harder', 'Only x/3 changes'], answer: 0, explain: '6 is a multiple of every denominator, so each fraction becomes a whole number: 6 × x/3 = 2x, 6 × 1/2 = 3, 6 × 5/6 = 5.' },
+    predict: { q: 'Multiply every term of x/3 + 1/2 = 5/6 by 6. What happens?', options: ['The fractions disappear: 2x + 3 = 5', 'The numbers get bigger, so it is harder', 'Only x/3 changes'], answer: 0, explain: '6 is a multiple of every denominator, so each fraction becomes a whole number: 6 · x/3 = 2x, 6 · 1/2 = 3, 6 · 5/6 = 5.' },
     problems: () => [P_('x/3 + 1/2 = 5/6', { traps: [{ eq: '2x + 3 = 5/6', msg: 'You multiplied the left side only. ' + M.LCDALL, code: 'lcd' }] }),
       P_('x/2 − x/3 = 1/6', { traps: [{ eq: '3x − 2x = 1/6', msg: 'You multiplied the left side only. ' + M.LCDALL, code: 'lcd' }] }),
       P_('(3/4)x + 2 = (1/2)x + 5', { traps: [{ eq: '3x + 2 = 2x + 5', msg: 'You multiplied the fractions by 4 but not the 2 and the 5. ' + M.LCDALL, code: 'lcd' }] })],
@@ -599,7 +599,7 @@ function renderSide() {
 }
 function renderKeys() {
   const v = W.prob.v || 'x', ineq = W.prob.kind === 'ineq';
-  const list = ineq ? [v, '(', ')', '/', '.', '+', '−', '<', '>', '≤', '≥', '⌫', 'Clear'] : [v, '(', ')', '/', '.', '+', '−', '×', '=', '⌫', 'Clear'];
+  const list = ineq ? [v, '(', ')', '/', '.', '+', '−', '<', '>', '≤', '≥', '⌫', 'Clear'] : [v, '(', ')', '/', '.', '+', '−', '·', '=', '⌫', 'Clear'];
   $('keys').innerHTML = list.map(k => '<button type="button" class="key' + (k === v ? ' x' : '') + '" data-k="' + k + '"' + (k === 'Clear' ? ' style="font-family:Segoe UI;font-size:14px"' : '') + '>' + k + '</button>').join('');
 }
 function renderDone() {
@@ -786,7 +786,7 @@ $('keys').addEventListener('click', e => {
   const s0 = inp.selectionStart == null ? inp.value.length : inp.selectionStart, s1 = inp.selectionEnd == null ? s0 : inp.selectionEnd;
   if (k === 'Clear') inp.value = '';
   else if (k === '⌫') { const a = s0 === s1 ? Math.max(0, s0 - 1) : s0; inp.value = inp.value.slice(0, a) + inp.value.slice(s1); inp.setSelectionRange(a, a); }
-  else { const ins = ['=', '<', '>', '≤', '≥', '+', '−', '×'].includes(k) ? ' ' + k + ' ' : k; inp.value = inp.value.slice(0, s0) + ins + inp.value.slice(s1); const c = s0 + ins.length; inp.setSelectionRange(c, c); }
+  else { const ins = ['=', '<', '>', '≤', '≥', '+', '−', '·'].includes(k) ? ' ' + k + ' ' : k; inp.value = inp.value.slice(0, s0) + ins + inp.value.slice(s1); const c = s0 + ins.length; inp.setSelectionRange(c, c); }
   inp.focus(); inp.dispatchEvent(new Event('input'));
 });
 $('bShow').addEventListener('click', () => {

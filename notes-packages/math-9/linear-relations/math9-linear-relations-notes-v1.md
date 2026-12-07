@@ -438,7 +438,7 @@ Equation: y = −2x + 6
 |---|---|---|
 | Equation | y = kx | y = kx + b, b ≠ 0 |
 | Graph passes through | ___ | ___ |
-| Example context | Cost = price × quantity | Cost = monthly fee + price × quantity |
+| Example context | Cost = price · quantity | Cost = monthly fee + price · quantity |
 
 ---
 

@@ -28,19 +28,19 @@ Least → greatest: ______, ______, ______, ______, ______
 
 **3.** Multiply. Decide the sign before calculating.
 
-(a) (−2/3) × (3/5) &nbsp;&nbsp; Sign: ___ &nbsp;&nbsp; Answer = ___
+(a) (−2/3) · (3/5) &nbsp;&nbsp; Sign: ___ &nbsp;&nbsp; Answer = ___
 
-(b) (−7/10) × (−5/14) Use cross-cancellation. &nbsp;&nbsp; Answer = ___
+(b) (−7/10) · (−5/14) Use cross-cancellation. &nbsp;&nbsp; Answer = ___
 
-(c) (−1/4)² = (−1/4) × (−1/4) = ___
+(c) (−1/4)² = (−1/4) · (−1/4) = ___
 
 **4.** Divide. Rewrite each as multiplication first.
 
-(a) (3/4) ÷ (1/2) = (3/4) × ___ = ___
+(a) (3/4) ÷ (1/2) = (3/4) · ___ = ___
 
 (b) (−5/6) ÷ (5/3) = ___
 
-(c) (−3) ÷ (−3/4) = (−3/1) × ___ = ___
+(c) (−3) ÷ (−3/4) = (−3/1) · ___ = ___
 
 **5.** Alberta context — temperature.
 
@@ -55,9 +55,9 @@ Starting temperature was −5.5°C.
 
 **6.** Order of operations. Show every step and name it.
 
-(a) 2/3 × (−3/4) + 1/2
+(a) 2/3 · (−3/4) + 1/2
 
-Step 1 (×): ___ &nbsp;&nbsp; Step 2 (+): ___ &nbsp;&nbsp; Answer: ___
+Step 1 (·): ___ &nbsp;&nbsp; Step 2 (+): ___ &nbsp;&nbsp; Answer: ___
 
 (b) (1/2 − 3/4)² ÷ (1/4)
 
@@ -79,7 +79,7 @@ Correct: ___
 
 **8.** A pipe delivers −3/8 m³ of water per minute (negative = below target flow). Over 2½ minutes, what is the total shortfall?
 
-(−3/8) × 2½ = (−3/8) × (___ /2) = _______________________________________________
+(−3/8) · 2½ = (−3/8) · (___ /2) = _______________________________________________
 
 Total shortfall = ___ m³
 
@@ -95,7 +95,7 @@ Total shortfall = ___ m³
 
 (a) How many full batches can you make?
 
-5⅝ ÷ 3/4 = (___/8) × (4/3) = _______________________________________________
+5⅝ ÷ 3/4 = (___/8) · (4/3) = _______________________________________________
 
 Full batches = ___
 

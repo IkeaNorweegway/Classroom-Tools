@@ -150,9 +150,9 @@ const MODEL = (() => {
     const K = it.a * it.p, C0 = it.a * it.c;
     if (eq(r.k, K) && eq(r.c0, C0)) return { ok: true };
     if (eq(r.k, K) && eq(r.c0, it.c)) return { code: 'first', cue: 'Multiply every term inside' };
-    if ((eq(r.k, K) && eq(r.c0, -C0)) || (eq(r.k, -K) && eq(r.c0, C0)) || (eq(r.k, -K) && eq(r.c0, -C0))) return { code: 'sign', cue: it.a < 0 ? 'Negative × negative = positive' : 'Check the signs' };
+    if ((eq(r.k, K) && eq(r.c0, -C0)) || (eq(r.k, -K) && eq(r.c0, C0)) || (eq(r.k, -K) && eq(r.c0, -C0))) return { code: 'sign', cue: it.a < 0 ? 'Negative · negative = positive' : 'Check the signs' };
     if (eq(r.c0, C0) && eq(r.k, it.p)) return { code: 'xterm', cue: 'Multiply the x term too' };
-    return { code: 'other', cue: (it.a < 0 ? '(' + sg(it.a) + ')' : it.a) + ' × each term inside' };
+    return { code: 'other', cue: (it.a < 0 ? '(' + sg(it.a) + ')' : it.a) + ' · each term inside' };
   }
   function checkBr3(it, r) {
     const { k: K, c0: C0 } = brKey(it), cm = (k, c) => eq(r.k, k) && eq(r.c0, c);
@@ -339,9 +339,9 @@ const MODEL = (() => {
     if (same && got.every(isInt) && val(k) !== 0) return { ok: true, cue: eq(k, it.L) ? null : 'Works. Smallest is × ' + it.L };
     for (let i = 0; i < 3; i++) {
       const [j, m] = [0, 1, 2].filter(n => n !== i), kj = div(got[j], orig[j]);
-      if (eq(got[i], orig[i]) && eq(got[m], mul(orig[m], kj)) && !eq(kj, 1)) return { code: 'lcd', miss: i, cue: 'Every term × ' + it.L };
+      if (eq(got[i], orig[i]) && eq(got[m], mul(orig[m], kj)) && !eq(kj, 1)) return { code: 'lcd', miss: i, cue: 'Every term · ' + it.L };
     }
-    if (same) return { code: 'notint', cue: 'Use × ' + it.L + ' to clear them' };
+    if (same) return { code: 'notint', cue: 'Use · ' + it.L + ' to clear them' };
     return { code: 'other', cue: 'Multiply every term by ' + it.L };
   }
   function checkFrac3(it, r) {
@@ -352,9 +352,9 @@ const MODEL = (() => {
       if (same && got.every(isInt) && val(k) !== 0) return { ok: true, cue: eq(k, L) ? null : 'Works. Smallest is × ' + L };
       for (let i = 0; i < 4; i++) {
         const others = [0, 1, 2, 3].filter(n => n !== i), j = others[0], kj = div(got[j], orig[j]);
-        if (eq(got[i], orig[i]) && others.every(m => eq(got[m], mul(orig[m], kj))) && !eq(kj, 1)) return { code: 'lcd', miss: i, cue: 'Every term × ' + L };
+        if (eq(got[i], orig[i]) && others.every(m => eq(got[m], mul(orig[m], kj))) && !eq(kj, 1)) return { code: 'lcd', miss: i, cue: 'Every term · ' + L };
       }
-      if (same) return { code: 'notint', cue: 'Use × ' + L + ' to clear them' };
+      if (same) return { code: 'notint', cue: 'Use · ' + L + ' to clear them' };
       return { code: 'other', cue: 'Multiply every term by ' + L };
     }
     if (form === 'xx') {
@@ -362,7 +362,7 @@ const MODEL = (() => {
       const same = isInt(k) && val(k) !== 0 && isInt(r.A) && isInt(r.R) && eq(r.R, mul(it.R, k));
       if (same) return { ok: true, cue: eq(k, L) ? null : 'Works. Smallest is × ' + L };
       const Aa = mul(base, L), Rr = mul(it.R, L);
-      if (eq(r.A, Aa) && !eq(r.R, Rr)) return { code: 'rmul', cue: 'Every term × ' + L };
+      if (eq(r.A, Aa) && !eq(r.R, Rr)) return { code: 'rmul', cue: 'Every term · ' + L };
       if (eq(r.A, mul(it.A, L)) && eq(r.R, Rr)) return { code: 'collect', cue: 'Collect both x terms' };
       if (eq(r.A, add(it.A.n, it.B.n))) return { code: 'tops', cue: 'Multiply by ' + L + ' before adding' };
       return { code: 'other', cue: 'Multiply every term by ' + L };
@@ -372,8 +372,8 @@ const MODEL = (() => {
     const sameT = isInt(r.A) && isInt(r.K) && isInt(r.R) && isInt(kk) && val(kk) !== 0 && eq(r.K, add(div(mul(kk, it.c), it.p), mul(kk, it.K))) && eq(r.R, mul(it.R, kk));
     if (sameT) return { ok: true, cue: eq(kk, L) ? null : 'Works. Smallest is × ' + L };
     if (!eq(Lp, 1) && eq(r.A, Lp) && eq(r.K, add(it.c, mul(it.K, L))) && eq(r.R, Rb)) return { code: 'topmul', cue: 'Multiply the whole top' };
-    if (eq(r.A, Lp) && eq(r.K, add(div(mul(L, it.c), it.p), it.K)) && eq(r.R, Rb)) return { code: 'klost', cue: 'Every term × ' + L };
-    if (eq(r.A, Lp) && eq(r.K, Kb) && eq(r.R, it.R)) return { code: 'rmul', cue: 'Every term × ' + L };
+    if (eq(r.A, Lp) && eq(r.K, add(div(mul(L, it.c), it.p), it.K)) && eq(r.R, Rb)) return { code: 'klost', cue: 'Every term · ' + L };
+    if (eq(r.A, Lp) && eq(r.K, Kb) && eq(r.R, it.R)) return { code: 'rmul', cue: 'Every term · ' + L };
     if (eq(r.A, Lp) && eq(r.K, div(mul(L, it.c), it.p)) && eq(r.R, Rb)) return { code: 'collect', cue: 'Collect the numbers' };
     return { code: 'other', cue: 'Multiply every term by ' + L };
   }
@@ -383,8 +383,8 @@ const MODEL = (() => {
   function flipBuild(kind, rel) {
     let start, op, v, flip;
     if (kind === 'divneg') { const a = -rnd(2, 6); v = nz(-6, 6); start = { lhs: sg(a).replace('+', '') + 'x', rhs: a * v }; op = '÷ (' + sg(a) + ')'; flip = true; }
-    else if (kind === 'mulneg') { const a = rnd(2, 5), w = nz(-5, 5); start = { lhs: '−x/' + a, rhs: w }; op = '× (−' + a + ')'; v = -a * w; flip = true; }
-    else if (kind === 'negone') { const w = nz(-9, 9); start = { lhs: '−x', rhs: w }; op = pick(['× (−1)', '÷ (−1)']); v = -w; flip = true; }
+    else if (kind === 'mulneg') { const a = rnd(2, 5), w = nz(-5, 5); start = { lhs: '−x/' + a, rhs: w }; op = '· (−' + a + ')'; v = -a * w; flip = true; }
+    else if (kind === 'negone') { const w = nz(-9, 9); start = { lhs: '−x', rhs: w }; op = pick(['· (−1)', '÷ (−1)']); v = -w; flip = true; }
     else if (kind === 'divpos') { const a = rnd(2, 6); v = -rnd(1, 6) * (chance(.8) ? 1 : -1); start = { lhs: a + 'x', rhs: a * v }; op = '÷ ' + a; flip = false; }
     else { const n = nz(-9, 9), k = nz(-9, 9); start = { lhs: 'x ' + (n < 0 ? '− ' : '+ ') + Math.abs(n), rhs: k }; op = n < 0 ? '+ ' + (-n) : '− ' + n; v = k - n; flip = false; }
     const ans = flip ? FLIP[rel] : rel;
@@ -437,7 +437,7 @@ const MODEL = (() => {
   function checkFlip(it, r) {
     if (it.form) return checkFlip3(it, r);
     if (r.v === it.ans) return { ok: true };
-    if (it.flip) return { code: 'noflip', cue: (it.kind === 'mulneg' || /×/.test(it.op) ? '× by a negative: flip it' : '÷ by a negative: flip it') };
+    if (it.flip) return { code: 'noflip', cue: (it.kind === 'mulneg' || /×/.test(it.op) ? '· by a negative: flip it' : '÷ by a negative: flip it') };
     return { code: 'flipped', cue: it.kind === 'divpos' ? '÷ by a positive: no flip' : 'Adding or subtracting never flips' };
   }
   function checkFlip3(it, r) {
@@ -445,7 +445,7 @@ const MODEL = (() => {
     if (it.form === 'right') return { code: 'read', cue: it.a < 0 ? 'Flip it, then read from x' : 'Read it from x' };
     let neg = false;
     if (it.form === 'both') neg = it.a - it.b < 0; else if (it.form === 'over') neg = val(it.a) < 0; else neg = it.a < 0;
-    return neg ? { code: 'noflip', cue: (it.form === 'over' ? '× by a negative: flip it' : '÷ by a negative: flip it') } : { code: 'flipped', cue: (it.form === 'over' ? '× by a positive: no flip' : '÷ by a positive: no flip') };
+    return neg ? { code: 'noflip', cue: (it.form === 'over' ? '· by a negative: flip it' : '÷ by a negative: flip it') } : { code: 'flipped', cue: (it.form === 'over' ? '· by a positive: no flip' : '÷ by a positive: no flip') };
   }
   // Values of both sides of a Level 3 start line at x = t.
   function startSides(it, t) {
