@@ -16,7 +16,7 @@ subtitle: 7 sessions × 60 minutes · project-based
 | **Outcome** | 7-MM: Students explain how spending, saving, and budgeting decisions affect financial security. |
 | **Understanding** | Individuals aspire to achieve financial security. |
 | **Driving question** | How can I reach a money goal without losing control of my spending? |
-| **Student materials** | Mini-workbook `cefl7-money-management-workbook-v1` · project brief `cefl7-money-management-project-v1` |
+| **Student materials** | Mini-workbook · project brief |
 | **Teams** | 4–5 students. Each student makes their own budget; the team checks math and gives feedback. |
 | **Audience** | A family member or trusted adult at home (family feedback card), then a short class share in Session 7 |
 | **Game** | *Saving Up* (CEFL Town), on the unit page, optional: one chapter after each of Sessions 1–4. See "The Saving Up game" below. |

@@ -5,9 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Grade 7 Science — Plant Systems: Two-Track Access Example</title>
 <style>
+  /* ── Fonts (site faces, shared from /fonts/; system fallbacks print fine offline) ── */
+  @font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: normal; font-weight: 200 800; font-display: swap; src: url('../fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2-variations'); }
+  @font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: italic; font-weight: 200 800; font-display: swap; src: url('../fonts/atkinson-hyperlegible-next-latin-wght-italic.woff2') format('woff2-variations'); }
+  @font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../fonts/fraunces-latin-wght-normal.woff2') format('woff2-variations'); }
   :root {
-    --green:       #16A34A;
-    --green-mid:   #22C55E;
+    --font-body:    'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --font-mono:    Consolas, 'Courier New', monospace;
+  }
+  body { font-kerning: normal; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+
+  :root {
+    --green:       #15803d;
+    --green-mid:   #16a34a;
     --green-light: #DCFCE7;
     --green-bg:    #F0FDF4;
     --green-pale:  #F7FEF9;
@@ -28,10 +41,10 @@
     --check-bg:     #F5F3FF;
     --check-border: #C4B5FD;
 
-    --line-color:   #9CA3AF;
-    --border:       #E5E7EB;
-    --text:         #111827;
-    --muted:        #6B7280;
+    --line-color:   #6b665d;
+    --border:       #c9c4b9;
+    --text:         #1f1d1a;
+    --muted:        #544f47;
     --surface:      #FFFFFF;
     --page-bg:      #F8F8F6;
   }
@@ -39,7 +52,7 @@
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   html { font-size: 15px; }
   body {
-    font-family: Georgia, 'Times New Roman', serif;
+    font-family: var(--font-body);
     color: var(--text);
     background: var(--page-bg);
     line-height: 1.65;
@@ -51,9 +64,9 @@
   /* ── Cover ── */
   .cover { background: var(--green); color: white; padding: 2rem 2rem 1.5rem; margin-bottom: 2rem; }
   .cover-grid { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; }
-  .cover h1 { font-family: system-ui, sans-serif; font-size: 0.9rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.85; margin-bottom: 0.2rem; }
-  .cover h2 { font-size: 1.7rem; font-weight: 700; margin-bottom: 0.2rem; }
-  .cover .sub { font-family: system-ui, sans-serif; font-size: 0.82rem; opacity: 0.8; font-style: italic; }
+  .cover h1 { font-family: var(--font-body); font-size: 0.9rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.85; margin-bottom: 0.2rem; }
+  .cover h2 { font-family: var(--font-display); font-size: 1.7rem; font-weight: 600; margin-bottom: 0.2rem; }
+  .cover .sub { font-family: var(--font-body); font-size: 0.82rem; opacity: 0.8; font-style: italic; }
 
   /* ── Teacher callout ── */
   .teacher-note {
@@ -65,7 +78,7 @@
     font-size: 0.88rem;
     color: var(--note-text);
   }
-  .teacher-note h3 { font-family: system-ui, sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 0.55rem; }
+  .teacher-note h3 { font-family: var(--font-body); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 0.55rem; }
   .teacher-note p { margin-bottom: 0.55rem; }
   .teacher-note p:last-child { margin-bottom: 0; }
   .teacher-note ul { margin: 0.3rem 0 0.55rem 1.2rem; }
@@ -80,7 +93,7 @@
     margin-bottom: 2.5rem;
     text-align: center;
   }
-  .shared-diagram .diagram-caption { font-family: system-ui, sans-serif; font-size: 0.78rem; color: var(--muted); margin-top: 0.5rem; font-style: italic; }
+  .shared-diagram .diagram-caption { font-family: var(--font-body); font-size: 0.78rem; color: var(--muted); margin-top: 0.5rem; font-style: italic; }
 
   /* ── Track section headers ── */
   .track-header {
@@ -94,7 +107,7 @@
   .track-header.a { background: var(--green-bg); border: 1px solid var(--green-light); }
   .track-header.b { background: var(--teal-bg); border: 1px solid var(--teal-border); }
   .track-badge {
-    font-family: system-ui, sans-serif;
+    font-family: var(--font-body);
     font-weight: 800;
     font-size: 0.75rem;
     letter-spacing: 0.06em;
@@ -106,11 +119,11 @@
   }
   .track-badge.a { background: var(--green); }
   .track-badge.b { background: var(--teal); }
-  .track-header h3 { font-family: system-ui, sans-serif; font-size: 1rem; font-weight: 700; }
-  .track-header .track-sub { font-family: system-ui, sans-serif; font-size: 0.8rem; color: var(--muted); display: block; margin-top: 0.15rem; }
+  .track-header h3 { font-family: var(--font-body); font-size: 1rem; font-weight: 700; }
+  .track-header .track-sub { font-family: var(--font-body); font-size: 0.8rem; color: var(--muted); display: block; margin-top: 0.15rem; }
 
   .track-meta {
-    font-family: system-ui, sans-serif;
+    font-family: var(--font-body);
     font-size: 0.82rem;
     color: var(--muted);
     margin: -0.5rem 0 1.25rem;
@@ -139,10 +152,10 @@
   }
   .question.b .q-header { background: var(--teal-bg); border-color: var(--teal-border); }
 
-  .q-num { font-family: system-ui, sans-serif; font-weight: 800; font-size: 0.82rem; color: var(--green); min-width: 1.4rem; }
+  .q-num { font-family: var(--font-body); font-weight: 800; font-size: 0.82rem; color: var(--green); min-width: 1.4rem; }
   .question.b .q-num { color: var(--teal); }
-  .q-title { font-family: system-ui, sans-serif; font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
-  .q-star { font-family: system-ui, sans-serif; font-weight: 800; font-size: 0.72rem; letter-spacing: 0.04em; padding: 0.15em 0.5em; border-radius: 3px; text-transform: uppercase; background: #FEF2F2; color: #DC2626; margin-left: auto; }
+  .q-title { font-family: var(--font-body); font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+  .q-star { font-family: var(--font-body); font-weight: 800; font-size: 0.72rem; letter-spacing: 0.04em; padding: 0.15em 0.5em; border-radius: 3px; text-transform: uppercase; background: #FEF2F2; color: #b91c1c; margin-left: auto; }
 
   .q-body { padding: 0.85rem 1.1rem 1rem; }
   .q-body p { margin-bottom: 0.6rem; font-size: 0.92rem; }
@@ -150,23 +163,23 @@
 
   /* ── Hint / word bank ── */
   .hint { background: var(--hint-bg); border: 1px solid var(--hint-border); border-radius: 4px; padding: 0.45rem 0.75rem; margin: 0.5rem 0 0.6rem; font-size: 0.82rem; color: var(--hint-text); }
-  .hint-label { font-family: system-ui, sans-serif; font-weight: 700; font-size: 0.7rem; letter-spacing: 0.05em; text-transform: uppercase; margin-right: 0.4em; }
+  .hint-label { font-family: var(--font-body); font-weight: 700; font-size: 0.7rem; letter-spacing: 0.05em; text-transform: uppercase; margin-right: 0.4em; }
 
-  .word-bank { background: #F9FAFB; border: 1px solid var(--border); border-radius: 4px; padding: 0.45rem 0.75rem; margin: 0.5rem 0 0.6rem; font-family: system-ui, sans-serif; font-size: 0.82rem; }
+  .word-bank { background: #faf9f6; border: 1px solid var(--border); border-radius: 4px; padding: 0.45rem 0.75rem; margin: 0.5rem 0 0.6rem; font-family: var(--font-body); font-size: 0.82rem; }
   .word-bank-label { font-weight: 700; font-size: 0.7rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin-right: 0.4em; }
   .word-bank-terms { color: var(--green); font-weight: 600; }
 
   /* ── Diagram ── */
   .diagram { margin: 0.75rem 0; text-align: center; }
   .diagram svg { display: block; max-width: 100%; margin: 0 auto; }
-  .diagram-caption { font-family: system-ui, sans-serif; font-size: 0.75rem; color: var(--muted); margin-top: 0.35rem; font-style: italic; }
+  .diagram-caption { font-family: var(--font-body); font-size: 0.75rem; color: var(--muted); margin-top: 0.35rem; font-style: italic; }
 
   .fill-line { border-bottom: 1px solid var(--line-color); display: inline-block; }
 
   /* ── Match table ── */
   .match-table { width: 100%; border-collapse: collapse; margin: 0.6rem 0 0.75rem; font-size: 0.9rem; }
   .match-table td { padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--border); }
-  .match-table td.mid { text-align: center; color: var(--muted); font-family: system-ui, sans-serif; width: 2rem; }
+  .match-table td.mid { text-align: center; color: var(--muted); font-family: var(--font-body); width: 2rem; }
   .match-table tr:last-child td { border-bottom: none; }
 
   /* ── Circle choice ── */
@@ -174,32 +187,32 @@
   .choice .opt { padding: 0.05em 0.4em; border: 1px solid var(--line-color); border-radius: 3px; margin: 0 0.15em; }
 
   /* ── Self-check ── */
-  .self-check { background: var(--check-bg); border: 1px solid var(--check-border); border-radius: 4px; padding: 0.7rem 1rem; margin-top: 1.25rem; font-family: system-ui, sans-serif; font-size: 0.85rem; }
+  .self-check { background: var(--check-bg); border: 1px solid var(--check-border); border-radius: 4px; padding: 0.7rem 1rem; margin-top: 1.25rem; font-family: var(--font-body); font-size: 0.85rem; }
   .self-check .sc-label { font-weight: 700; font-size: 0.7rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 0.35rem; }
 
   /* ── Task analysis table (Track B) ── */
   .task-table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.85rem; }
-  .task-table th { background: var(--teal); color: white; font-family: system-ui, sans-serif; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.55rem 0.75rem; text-align: left; }
+  .task-table th { background: var(--teal); color: white; font-family: var(--font-body); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.55rem 0.75rem; text-align: left; }
   .task-table td { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
   .task-table tr:nth-child(even) td { background: #FAFFFE; }
-  .task-table .step-num { font-family: system-ui, sans-serif; font-weight: 800; color: var(--teal); }
+  .task-table .step-num { font-family: var(--font-body); font-weight: 800; color: var(--teal); }
 
   /* ── Sorting mat (Track B) ── */
   .sort-mats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9rem; margin: 0.9rem 0 1.1rem; }
   .mat { background: var(--teal-bg); border: 2px dashed var(--teal-border); border-radius: 8px; padding: 0.9rem 0.6rem; text-align: center; }
   .mat .mat-icon { font-size: 1.8rem; display: block; margin-bottom: 0.35rem; }
-  .mat .mat-label { font-family: system-ui, sans-serif; font-size: 0.78rem; font-weight: 700; color: var(--teal); }
+  .mat .mat-label { font-family: var(--font-body); font-size: 0.78rem; font-weight: 700; color: var(--teal); }
   .cards-row { display: flex; justify-content: center; gap: 1rem; margin: 0.6rem 0 1.1rem; flex-wrap: wrap; }
-  .picture-card { background: white; border: 1px solid var(--border); border-radius: 6px; padding: 0.6rem 1rem; text-align: center; font-family: system-ui, sans-serif; font-size: 0.8rem; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+  .picture-card { background: white; border: 1px solid var(--border); border-radius: 6px; padding: 0.6rem 1rem; text-align: center; font-family: var(--font-body); font-size: 0.8rem; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
   .picture-card .pc-icon { font-size: 1.7rem; display: block; }
 
   /* ── Bonus exposure box ── */
   .exposure-box { background: #FDFBF4; border: 1px dashed #D4C88A; border-radius: 4px; padding: 0.7rem 1rem; margin: 1rem 0; font-size: 0.85rem; font-style: italic; color: #6B5B20; }
-  .exposure-box .exp-label { font-family: system-ui, sans-serif; font-weight: 700; font-size: 0.7rem; letter-spacing: 0.05em; text-transform: uppercase; font-style: normal; margin-right: 0.4em; }
+  .exposure-box .exp-label { font-family: var(--font-body); font-weight: 700; font-size: 0.7rem; letter-spacing: 0.05em; text-transform: uppercase; font-style: normal; margin-right: 0.4em; }
 
   /* ── Closing note ── */
   .closing-note { background: var(--surface); border-left: 4px solid var(--green); border-radius: 0 6px 6px 0; padding: 1rem 1.25rem; margin: 2.5rem 0 1rem; font-size: 0.9rem; }
-  .closing-note h4 { font-family: system-ui, sans-serif; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--green); margin-bottom: 0.5rem; }
+  .closing-note h4 { font-family: var(--font-body); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--green); margin-bottom: 0.5rem; }
 
   @media print {
     html { font-size: 11pt; }
@@ -209,6 +222,28 @@
     .track-header.b { page-break-before: always; }
     * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   }
+</style>
+<style data-ux="phone">
+@media screen and (max-width: 640px) {
+  body { overflow-wrap: break-word; }
+  img, svg[viewBox] { max-width: 100% !important; }
+  img[width], svg[viewBox][width] { height: auto !important; }
+  table { max-width: 100% !important; min-width: 0 !important; font-size: .85em; }
+  th, td { width: auto !important; min-width: 0 !important; padding-left: 4px !important; padding-right: 4px !important; overflow-wrap: anywhere; white-space: normal !important; }
+  pre { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+  .name-row, .name-line { flex-wrap: wrap !important; row-gap: 10px; }
+  .name-row .b, .b, .blank, [class*="blank"] { max-width: 100% !important; }
+  th .b, td .b, td [class*="blank"] { width: 2.5em !important; min-width: 0 !important; }
+  th > .b:only-child, td > .b:only-child { width: 100% !important; }
+  .blank[style] { min-width: 4em !important; }
+  table[style*="margin-left"] { margin-left: 0 !important; }
+  .ch, .ch > :not(.ch-l) { min-width: 0 !important; overflow-wrap: anywhere; }
+  .q-body, .question > *, .t-main { min-width: 0 !important; }
+  .student-line, .name-date-row { flex-wrap: wrap !important; }
+  .student-line span, .name-date-row label { white-space: normal !important; max-width: 100%; }
+  .choices { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; flex-wrap: wrap !important; }
+  .choices > *, .qgrid > * { min-width: 0 !important; }
+}
 </style>
 </head>
 <body>

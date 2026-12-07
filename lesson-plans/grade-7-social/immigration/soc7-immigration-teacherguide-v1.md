@@ -6,7 +6,7 @@ colour: teal
 ---
 
 ::: overview
-**Suggested length:** ~17 classes (5–6 weeks, 3 classes a week) &nbsp;&nbsp; **Tier:** 1 &nbsp;&nbsp; **Unit colour:** Teal (Citizenship)
+**Suggested length:** ~17 classes (5–6 weeks, 3 classes a week) &nbsp;&nbsp; **Tier:** 1
 
 **Guiding question:** Did post-Confederation immigration shape the development of the Canadian state?
 

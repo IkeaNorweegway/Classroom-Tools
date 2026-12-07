@@ -2002,6 +2002,9 @@ def key_preamble(kold):
         if el.name == 'table' and any(NUMRE.match(tr.find('td').get_text(' ', strip=True)) for tr in el.find_all('tr') if tr.find('td')) \
                 and not re.search(r'\bLO\b|outcome', el.get_text(' ', strip=True)[:60]):
             break
+        # the key already shows the course line and guiding question: do not repeat them
+        if re.search(r'Practice Workbook\s*\W\s*Answer Key|^Guiding Question', txt):
+            continue
         if re.search(r'not for students|^name\s*:|teacher copy|answer key\s*$', txt, re.I) or not txt:
             # cover lines from the old key; keep any real note inside
             if el.find(['table']) is None and len(txt) < 160:
@@ -2044,6 +2047,8 @@ def build_numbered_key(student, keyp, name, rev, dry, preamble=True):
         s.select_one('.answer-key-header').insert_after(teacher_box(s, pre, 'For the teacher'))
     print(f'   {len(done)} of {len(cards)} questions answered')
     apply_overrides(s, name, report)
+    for x in s.select('.cover .name-line'):  # no student name lines on a key
+        x.decompose()
     print('\n'.join(report))
     save(s, keyp, dry)
 

@@ -8,6 +8,8 @@ export interface LinkPill {
   title: string;
   description?: string;
   lang?: string;
+  /** Opens in a new tab and shows ↗ instead of →. */
+  newTab?: boolean;
 }
 interface Props { links: LinkPill[]; heading?: string; id?: string }
 const { links, heading = 'Links', id = 'links' } = Astro.props;
@@ -20,9 +22,9 @@ const { links, heading = 'Links', id = 'links' } = Astro.props;
   <ul class="ed-pills">
     {links.map((l) => (
       <li>
-        <a class="ed-pill" href={l.href} lang={l.lang} title={l.description}>
+        <a class="ed-pill" href={l.href} lang={l.lang} title={l.description} target={l.newTab ? '_blank' : undefined} rel={l.newTab ? 'noopener' : undefined}>
           <span class="ed-pill-label">{l.title}</span>
-          <span class="ed-pill-arrow" aria-hidden="true">→</span>
+          <span class="ed-pill-arrow" aria-hidden="true">{l.newTab ? '↗' : '→'}</span>
         </a>
       </li>
     ))}

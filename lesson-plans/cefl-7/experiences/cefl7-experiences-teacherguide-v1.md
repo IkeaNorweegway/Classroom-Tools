@@ -16,10 +16,10 @@ subtitle: 7 sessions × 60 minutes · project-based
 | **Outcome** | 7-EX: Students examine the influence of experiences on employment preferences. |
 | **Understanding** | Experiences can inform career choices. |
 | **Driving question** | What do my experiences tell me about the work I'd like? |
-| **Student materials** | Mini-workbook `cefl7-experiences-workbook-v1` · project brief `cefl7-experiences-project-v1` |
+| **Student materials** | Mini-workbook · project brief |
 | **Teams** | 4–5 students. Each student makes their own Experience Plan; each team makes one Welcome and Safety checklist. |
 | **Audience** | A Grade 6 class or the school's leadership group, Session 7 |
-| **Game** | *The Garden Crew* (CEFL Town), on the unit page, optional: one chapter after each of Sessions 1–4. See "The The Garden Crew game" below. |
+| **Game** | *The Garden Crew* (CEFL Town), on the unit page, optional: one chapter after each of Sessions 1–4. See "The Garden Crew game" below. |
 | **Assessment** | Single-point rubric ("How you will be marked") on the report-card scale (4 Excellent · 3 Proficient · 2 Meets · 1 Has yet to meet), scored on Steps 1–4 and the final products. No unit test. |
 
 ::: teacher
@@ -117,7 +117,7 @@ Plans are **specific** (what, where, when, who gives OK) and **realistic** for a
 **Follow-up:** encourage students to actually do their planned experience. A short check-in a few weeks later ("How did it go?") strengthens the link between experience and reflection.
 :::
 
-## The The Garden Crew game (CEFL Town)
+## The Garden Crew game (CEFL Town)
 
 A companion game on the unit page, one mission in **CEFL Town**, the top-down town every CEFL unit shares. Each student makes a character once (style, skin tone, hair, shirt, first name). Mr. Osei, the volunteer coordinator at the Community Centre, helps them plan a volunteer experience and help the Community Garden.
 

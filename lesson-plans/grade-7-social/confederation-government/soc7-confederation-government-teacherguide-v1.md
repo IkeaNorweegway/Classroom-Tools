@@ -6,7 +6,7 @@ colour: indigo
 ---
 
 ::: overview
-**Suggested length:** ~17 classes (5–6 weeks, 3 classes a week) &nbsp;&nbsp; **Tier:** 1 &nbsp;&nbsp; **Unit colour:** Indigo (Systems)
+**Suggested length:** ~17 classes (5–6 weeks, 3 classes a week) &nbsp;&nbsp; **Tier:** 1
 
 **Guiding question:** How was Canada's system of government created at Confederation?
 

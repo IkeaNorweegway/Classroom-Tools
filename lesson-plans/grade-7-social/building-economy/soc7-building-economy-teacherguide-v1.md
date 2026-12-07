@@ -6,7 +6,7 @@ colour: blue
 ---
 
 ::: overview
-**Suggested length:** ~17 classes (5–6 weeks, 3 classes a week) &nbsp;&nbsp; **Tier:** 2 &nbsp;&nbsp; **Unit colour:** Blue (Systems)
+**Suggested length:** ~17 classes (5–6 weeks, 3 classes a week) &nbsp;&nbsp; **Tier:** 2
 
 **Guiding question:** How did the Canadian government help shape the economy after Confederation?
 

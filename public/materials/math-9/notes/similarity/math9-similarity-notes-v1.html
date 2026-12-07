@@ -52,6 +52,10 @@
     .name-row { display: flex; gap: 24px; margin: 16px 0 24px; font-size: 10.5pt; align-items: baseline; }
     .name-row span { color: #544f47; white-space: nowrap; }
     .name-row .b { flex: 1; }
+@media screen and (max-width: 640px) {   /* phones: each label sits beside its blank, one pair per line */
+  .name-row { display: grid; grid-template-columns: auto 1fr; gap: 10px 12px; align-items: end; }
+  .name-row .b { min-width: 0 !important; width: auto !important; }
+}
     .question { margin: 14px 0; padding: 10px 0; border-bottom: 1px solid #f4f2ed; }
     .question:last-of-type { border-bottom: none; }
     .answer-key-header { background: #1f1d1a; color: #fff; padding: 8px 14px; border-radius: 6px; margin: 20px 0 16px; font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
@@ -592,6 +596,28 @@ svg .dg-suit { font: 700 10px/1 Georgia, "Times New Roman", serif; fill: #24211d
   .self-check { margin: 8px 0; padding: 6px 14px; }
   .self-check .label { margin-bottom: 2px; }
   .self-check p { margin: 0; }
+}
+</style>
+<style data-ux="phone">
+@media screen and (max-width: 640px) {
+  body { overflow-wrap: break-word; }
+  img, svg[viewBox] { max-width: 100% !important; }
+  img[width], svg[viewBox][width] { height: auto !important; }
+  table { max-width: 100% !important; min-width: 0 !important; font-size: .85em; }
+  th, td { width: auto !important; min-width: 0 !important; padding-left: 4px !important; padding-right: 4px !important; overflow-wrap: anywhere; white-space: normal !important; }
+  pre { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+  .name-row, .name-line { flex-wrap: wrap !important; row-gap: 10px; }
+  .name-row .b, .b, .blank, [class*="blank"] { max-width: 100% !important; }
+  th .b, td .b, td [class*="blank"] { width: 2.5em !important; min-width: 0 !important; }
+  th > .b:only-child, td > .b:only-child { width: 100% !important; }
+  .blank[style] { min-width: 4em !important; }
+  table[style*="margin-left"] { margin-left: 0 !important; }
+  .ch, .ch > :not(.ch-l) { min-width: 0 !important; overflow-wrap: anywhere; }
+  .q-body, .question > *, .t-main { min-width: 0 !important; }
+  .student-line, .name-date-row { flex-wrap: wrap !important; }
+  .student-line span, .name-date-row label { white-space: normal !important; max-width: 100%; }
+  .choices { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; flex-wrap: wrap !important; }
+  .choices > *, .qgrid > * { min-width: 0 !important; }
 }
 </style>
 </head>

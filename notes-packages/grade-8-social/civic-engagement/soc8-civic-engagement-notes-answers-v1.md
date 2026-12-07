@@ -1,5 +1,5 @@
 # Civic Engagement — Notes Fill-In Answer Key
-Grade 8 Social Studies · Teacher Copy — Not for Students
+Grade 8 Social Studies · Teacher Copy
 
 ## Section 1 — Engaged Citizenship
 

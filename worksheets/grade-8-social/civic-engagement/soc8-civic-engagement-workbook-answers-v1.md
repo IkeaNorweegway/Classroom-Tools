@@ -1,5 +1,5 @@
 # Civic Engagement — Workbook Answer Key
-Grade 8 Social Studies · Teacher Copy — Not for Students
+Grade 8 Social Studies · Teacher Copy
 Model answers, marking guidance, and lesson-release markers for all 12 core questions and 3 stretch questions.
 
 **Lesson-release schedule (adjust to your own pacing):**

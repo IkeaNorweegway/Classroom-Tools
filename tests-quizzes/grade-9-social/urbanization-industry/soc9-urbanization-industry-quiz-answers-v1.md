@@ -1,5 +1,5 @@
 # Urbanization and the Growth of Industry — Mid-Unit Quiz — Answer Key
-Teacher use only · Keep off student copies
+Teacher Copy
 
 1. **War in a person's home country.** (1 mark)
 2. A push factor pushes a person out of their home country (war, poverty); a pull factor draws them to a new country (jobs, safety). (2 marks: one each)

@@ -1,8 +1,6 @@
 ---
-import Analytics from '../../../../components/Analytics.astro';
-import Nav from '../../../../components/Nav.astro';
-import PrintSupport from '../../../../components/PrintSupport.astro';
-import DictionarySupport from '../../../../components/DictionarySupport.astro';
+import ViewerShell from '../../../../components/ViewerShell.astro';
+import { unitViewer } from '../../../../data/viewer';
 import { ela5 as manifest, ela5Folder } from '../../../../data/ela5';
 import { unitDocs } from '../../../../data/manifest';
 import { existsSync } from 'node:fs';
@@ -24,98 +22,8 @@ export function getStaticPaths() {
 
 const { unit, doc } = Astro.params;
 const label = manifest.units.find((u) => u.slug === unit)?.label ?? 'English Language Arts 5';
-
-// Home sheets go back to the parent guide, the teacher guide to the hub, everything else to the unit page.
-const isHome = doc!.includes('-home-');
-const isGuide = doc!.includes('-teacherguide-') || unit === 'course';
-const backHref = isHome ? `${base}${manifest.parentHref(unit!)}` : isGuide ? `${base}ela5/teacher#${unit}` : `${base}${manifest.studentHref(unit!)}`;
-const backLabel = isHome ? '← Parent guide' : isGuide ? '← Teacher hub' : `← ${label}`;
+const nav = unitViewer(manifest, unit!, doc!, { path: manifest.studentHref(unit!), label }, 'ela5/teacher');
 const fileUrl = `${base}materials/${ela5Folder}/${doc}.html`;
 ---
 
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{label} — {doc} | English Language Arts 5</title>
-  <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
-  <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      height: 100%;
-      overflow: hidden;
-    }
-    .viewer-shell {
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-    }
-    .back-bar {
-      background: #f6f4ef;
-      border-bottom: 1px solid rgb(31 29 26 / 0.07);
-      padding: 0.6rem 1.25rem;
-      flex-shrink: 0;
-    }
-    .back-bar a {
-      font-family: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
-      font-weight: 600;
-      font-size: 0.875rem;
-      color: #6b665d;
-      text-decoration: none;
-    }
-    .back-bar a:hover { color: #1f1d1a; }
-    .doc-frame {
-      flex: 1;
-      border: none;
-      width: 100%;
-      display: block;
-    }
-    @media print {
-      .viewer-nav, .back-bar { display: none !important; }
-      .doc-frame { height: 100vh; }
-    }
-  </style>
-  <Analytics />
-</head>
-<body>
-  <div class="viewer-shell">
-    <div class="viewer-nav">
-      <Nav course="ela5" />
-    </div>
-    <div class="back-bar">
-      <a href={backHref}>{backLabel}</a>
-    </div>
-    <iframe
-      src={fileUrl}
-      class="doc-frame"
-      title={doc}
-    />
-  </div>
-  <DictionarySupport />
-  <PrintSupport />
-  <script is:inline>
-    // Pass a section id (#s3) on to the document, so a link can open one notes section.
-    (function () {
-      var f = document.querySelector('.doc-frame');
-      function go() { if (f && location.hash) f.src = f.src.split('#')[0] + location.hash; }
-      go();
-      window.addEventListener('hashchange', go);
-      // Answer-key links in a notes file (.key-link, from scripts/add_key_links.pl) point at
-      // the key file beside it. Open the key in this viewer instead, in the whole window.
-      function keyLinks() {
-        var d; try { d = f.contentDocument; } catch (e) { return; }
-        if (!d) return;
-        var here = location.pathname.replace(/[^/]*\/?$/, '');
-        d.querySelectorAll('.key-link a').forEach(function (a) {
-          var u = new URL(a.getAttribute('href'), d.baseURI);
-          a.href = here + u.pathname.split('/').pop().replace(/\.html$/, '') + u.hash;
-          a.target = '_top';
-        });
-      }
-      if (f) { f.addEventListener('load', keyLinks); keyLinks(); }
-    })();
-  </script>
-</body>
-</html>
+<ViewerShell course="ela5" doc={doc!} fileUrl={fileUrl} nav={nav} />

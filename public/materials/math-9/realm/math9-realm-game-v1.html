@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>CEFL Town v2</title>
+		<title>The Measure of the Realm · Mr. Bremness</title>
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -91,6 +91,48 @@ body {
 }
 		</style>
 		<style>body{background:#f6f4ef}</style>
+<link rel='icon' type='image/svg+xml' href='../../../favicon.svg'>
+<style>
+#status{background-color:#f6f4ef;color:#1f1d1a;font-family:system-ui,Arial,sans-serif;text-align:center}
+#status-splash{display:none}
+#realm-loading{padding:0 24px}
+#realm-loading b{display:block;font-size:28px;margin-bottom:12px}
+#realm-loading span{font-size:18px;color:#6b665d}
+#status:has(#status-notice[style*='block']) #realm-loading{display:none}
+#realm-narrow{position:fixed;top:0;right:0;bottom:0;left:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px;background:#f6f4ef;color:#1f1d1a;font-family:system-ui,Arial,sans-serif;overflow:auto}
+#realm-narrow div{max-width:340px;margin:auto;padding:24px;background:#fffdf8;border:2px solid #e6e0d4;border-radius:12px;text-align:center;font-size:17px;line-height:1.45}
+#realm-narrow h1{font-size:22px;margin:0 0 10px}
+#realm-narrow a,#realm-narrow button{display:block;box-sizing:border-box;width:100%;margin-top:12px;padding:13px;border-radius:9px;font:bold 17px system-ui,Arial,sans-serif;text-decoration:none;cursor:pointer}
+#realm-narrow a{background:#94631a;border:2px solid #6b4510;color:#fff}
+#realm-narrow button{background:#fff;border:2px solid #d9d2c4;color:#1f1d1a}
+</style>
+<script>
+(function () {
+	var name = 'The Measure of the Realm · Mr. Bremness';
+	function pin() { if (document.title !== name) { document.title = name; } }
+	new MutationObserver(pin).observe(document.head, {childList: true, subtree: true, characterData: true});
+	document.addEventListener('DOMContentLoaded', function () {
+		pin();
+		var status = document.getElementById('status');
+		if (status) {
+			var load = document.createElement('div');
+			load.id = 'realm-loading';
+			load.innerHTML = '<b>The Measure of the Realm</b><span>Loading… the first time takes a minute.</span>';
+			status.insertBefore(load, status.firstChild);
+		}
+		if (window.innerWidth < 700 || window.innerHeight < 450) {
+			var card = document.createElement('div');
+			card.id = 'realm-narrow';
+			card.innerHTML = '<div><h1>The Measure of the Realm</h1>This game needs a laptop or Chromebook. The words are too small to read on this screen.<a href=../../../math9/>Back to Math 9</a><button type=button>Play anyway</button></div>';
+			card.querySelector('button').addEventListener('click', function () {
+				card.remove();
+				document.getElementById('canvas').focus();
+			});
+			document.body.appendChild(card);
+		}
+	});
+}());
+</script>
 	</head>
 	<body>
 		<canvas id="canvas">

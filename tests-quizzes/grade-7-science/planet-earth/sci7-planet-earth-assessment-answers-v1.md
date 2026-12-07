@@ -5,17 +5,53 @@
 
 ## Exit Ticket Answer Keys
 
-### ET1: 1. Crust → Mantle → Outer core → Inner core   2. Extreme pressure at inner core prevents atoms from escaping liquid state despite high temperature   3. Seismic waves travel at different speeds and reflect/bend at layer boundaries; scientists analyze wave paths from many stations to map interior
+### ET1
 
-### ET2: 1. Granite = I; Sandstone = S; Marble = M   2. Intrusive cools slowly underground → time for large crystals to grow; extrusive cools quickly at surface → atoms frozen before crystals form   3. Sedimentary rock — organisms rapidly buried in sediment before decay; hard parts replaced by minerals over time; igneous and metamorphic conditions would destroy organic material
+1. Crust → Mantle → Outer core → Inner core
 
-### ET3: 1. Tectonic plates = rigid sections of Earth's lithosphere; driven by mantle convection currents   2. Convergent boundary — oceanic plate subducted under North America; continental collision crumpled rock layers upward   3. Any 2: continental fit (Africa/South America coastlines match); matching fossils on separated continents; paleomagnetic striping; earthquake/volcano distribution along plate boundaries
+2. Extreme pressure at inner core prevents atoms from escaping liquid state despite high temperature
 
-### ET4: 1. Focus = underground rupture point (where rock breaks); Epicenter = surface point directly above focus   2. Shield: low-viscosity lava allows gas to escape gradually → gentle flows; Composite: high-viscosity lava traps gas → pressure → explosive eruption   3. Mercalli (observational); Richter (energy measurement)
+3. Seismic waves travel at different speeds and reflect/bend at layer boundaries; scientists analyze wave paths from many stations to map interior
 
-### ET5: 1. Weathering = rock breaking in place; Erosion = transport of broken material   2. Mechanical: freeze-thaw (water expands in cracks); Chemical: oxidation (iron rusts in rock) — difference: mechanical = shape changes only; chemical = composition changes   3. Glaciation — glaciers transported boulders frozen into ice; deposited when ice melted
+### ET2
 
-### ET6: 1. Older rock layers are deeper; younger layers are on top (in undisturbed sequence)   2. Sedimentary rock — only environment where organisms can be buried rapidly before decay; igneous/metamorphic processes destroy organic material   3. Alberta's Badlands expose Cretaceous sedimentary rock (75 million years ago); river erosion removed overlying layers; dinosaur and marine fossils from the Cretaceous Western Interior Seaway are preserved here
+1. Granite = I; Sandstone = S; Marble = M
+
+2. Intrusive cools slowly underground → time for large crystals to grow; extrusive cools quickly at surface → atoms frozen before crystals form
+
+3. Sedimentary rock — organisms rapidly buried in sediment before decay; hard parts replaced by minerals over time; igneous and metamorphic conditions would destroy organic material
+
+### ET3
+
+1. Tectonic plates = rigid sections of Earth's lithosphere; driven by mantle convection currents
+
+2. Convergent boundary — oceanic plate subducted under North America; continental collision crumpled rock layers upward
+
+3. Any 2: continental fit (Africa/South America coastlines match); matching fossils on separated continents; paleomagnetic striping; earthquake/volcano distribution along plate boundaries
+
+### ET4
+
+1. Focus = underground rupture point (where rock breaks); Epicenter = surface point directly above focus
+
+2. Shield: low-viscosity lava allows gas to escape gradually → gentle flows; Composite: high-viscosity lava traps gas → pressure → explosive eruption
+
+3. Mercalli (observational); Richter (energy measurement)
+
+### ET5
+
+1. Weathering = rock breaking in place; Erosion = transport of broken material
+
+2. Mechanical: freeze-thaw (water expands in cracks); Chemical: oxidation (iron rusts in rock) — difference: mechanical = shape changes only; chemical = composition changes
+
+3. Glaciation — glaciers transported boulders frozen into ice; deposited when ice melted
+
+### ET6
+
+1. Older rock layers are deeper; younger layers are on top (in undisturbed sequence)
+
+2. Sedimentary rock — only environment where organisms can be buried rapidly before decay; igneous/metamorphic processes destroy organic material
+
+3. Alberta's Badlands expose Cretaceous sedimentary rock (75 million years ago); river erosion removed overlying layers; dinosaur and marine fossils from the Cretaceous Western Interior Seaway are preserved here
 
 ---
 

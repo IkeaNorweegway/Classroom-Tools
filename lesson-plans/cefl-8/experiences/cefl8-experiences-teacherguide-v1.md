@@ -16,7 +16,7 @@ subtitle: 7 sessions × 60 minutes · project-based
 | **Outcome** | 8-EX: Students investigate the role of experiences in the evaluation of career possibilities. |
 | **Understanding** | Experiences can reveal opportunities and challenges related to career possibilities. |
 | **Driving question** | Why do some people think a career is "not for them," and how can we open the door? |
-| **Student materials** | Mini-workbook `cefl8-experiences-workbook-v1` · project brief `cefl8-experiences-project-v1` |
+| **Student materials** | Mini-workbook · project brief |
 | **Teams** | 4–5. One campaign per team; one skill plan per student. |
 | **Audience** | Grade 6 and 7 classes, or a school display, Session 7 |
 | **Game** | *Open Doors* (CEFL Town), on the unit page, optional: one chapter after each of Sessions 1–4. See "The Open Doors game" below. |

@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import CourseHero from '../../components/CourseHero.astro';
 import { writingPrompts, mathQuestions } from '../../data/morning-routine';
 const base = import.meta.env.BASE_URL;
 
@@ -31,27 +30,27 @@ const days = writingPrompts.length;
   title="Morning routine"
   description="A new photo to write about, a new open-middle math question, and CNN 10 to watch and think about. Something new every school day."
 >
-  <CourseHero
-    eyebrow="Start of class"
-    title="Morning routine"
-    description="Watch, write, and solve something new every school day. Explain your reasoning, not just what you remember."
-  />
+  <div class="mx-auto max-w-3xl">
+  <header class="-mt-8 sm:-mt-12 mb-4">
+    <h1 class="font-display text-[2rem] leading-tight font-medium tracking-[-0.02em] text-slate-900">Morning routine</h1>
+    <p class="text-[0.9375rem] text-slate-600">Watch, write, and solve something new every school day. Explain your reasoning, not just what you remember.</p>
+  </header>
 
-  <div class="print:hidden mb-8 flex flex-wrap items-center justify-between gap-3">
+  <div class="print:hidden mb-4 flex flex-wrap items-center justify-between gap-3">
     <p class="text-[0.9375rem] text-slate-600">
       Today's set: <span id="day-label" class="font-semibold text-slate-800">1 of {days}</span>
     </p>
     <div class="flex gap-2">
-      <button type="button" id="prev-btn" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">Previous</button>
-      <button type="button" id="random-btn" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">Random</button>
-      <button type="button" id="next-btn" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">Next</button>
+      <button type="button" id="prev-btn" class="rounded-full border border-slate-300 bg-white px-4 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">Previous</button>
+      <button type="button" id="random-btn" class="rounded-full border border-slate-300 bg-white px-4 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">Random</button>
+      <button type="button" id="next-btn" class="rounded-full border border-slate-300 bg-white px-4 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">Next</button>
     </div>
   </div>
 
   <section aria-labelledby="watch-heading" class="mb-14">
-    <h2 id="watch-heading" class="mb-4 text-xl font-semibold text-slate-800">1. Watch and think</h2>
+    <h2 id="watch-heading" class="mb-3 text-xl font-semibold text-slate-800">1. Watch and think</h2>
 
-    <div class="print:hidden mb-6 aspect-video w-full overflow-hidden rounded-2xl bg-slate-900 shadow-sm">
+    <div class="print:hidden mx-auto mb-4 aspect-video w-full max-w-[max(20rem,calc((100vh-19rem)*16/9))] overflow-hidden rounded-2xl bg-slate-900 shadow-sm">
       <iframe
         class="h-full w-full"
         src={`https://www.youtube-nocookie.com/embed/videoseries?list=${playlist}`}
@@ -138,6 +137,7 @@ const days = writingPrompts.length;
       </article>
     ))}
   </section>
+  </div>
 
   <script>
     // Picks today's item from the date (one item per school day, weekends show Friday's),

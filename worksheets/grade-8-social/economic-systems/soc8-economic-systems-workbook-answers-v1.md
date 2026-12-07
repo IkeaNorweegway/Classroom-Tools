@@ -1,5 +1,5 @@
 # Economic Systems — Workbook Answer Key
-Grade 8 Social Studies · Teacher Copy — Not for Students
+Grade 8 Social Studies · Teacher Copy
 
 Model answers, marking guidance, lesson-release markers, and misconception target labels for all 12 core questions and 3 stretch questions. Lesson-release markers assume roughly 2 lessons per knowledge cluster (this is a 6–7 week unit, 3 classes/week) — adjust to your actual pacing.
 

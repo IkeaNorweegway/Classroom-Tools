@@ -1,5 +1,5 @@
 # Building a Modern Economy — Mid-Unit Quiz — Answer Key
-Teacher use only · Keep off student copies
+Teacher Copy
 
 1. **1930s** (the crash was 1929; the Depression deepened through the 1930s). (1 mark)
 2. Any two: stock market crash, falling prices, bank failures, unemployment, drought in the Prairies. (2 marks: one each)

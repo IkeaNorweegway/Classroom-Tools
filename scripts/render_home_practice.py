@@ -24,6 +24,9 @@ header linking to those sections of the class notes. On a key, point `notes:`
 at the notes answer key and the line says "filled-in class notes". The notes
 HTML must be in public/materials and have those ids, or the render stops.
 """
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from apply_material_ux import PHONE
 import html
 import re
 import sys
@@ -35,17 +38,17 @@ SOURCES = ['worksheets/math-9/home/*/*.md', 'worksheets/math-8/home/*/*.md', 'wo
 
 # Same accents as the topic worksheets in public/materials/math-9/worksheets/.
 STRAND = {
-    'number':                 ('Number',                   '#1d4ed8', '#eff6ff', '#3b82f6'),
-    'algebra':                ('Algebra',                  '#7c3aed', '#f5f3ff', '#8b5cf6'),
-    'measurement-geometry':   ('Measurement & Geometry',   '#16a34a', '#f0fdf4', '#22c55e'),
-    'statistics-probability': ('Statistics & Probability', '#0d9488', '#f0fdfa', '#14b8a6'),
+    'number':                 ('Number',                   '#1d4ed8', '#eff6ff', '#2563eb'),
+    'algebra':                ('Algebra',                  '#6d28d9', '#f5f3ff', '#7c3aed'),
+    'measurement-geometry':   ('Measurement & Geometry',   '#15803d', '#f0fdf4', '#16a34a'),
+    'statistics-probability': ('Statistics & Probability', '#0f766e', '#f0fdfa', '#0d9488'),
 }
 
 # Other courses: (header label, accent, light, mid). Accents match the site's
 # course colours in src/styles/global.css.
 COURSE = {
     'science':  ('Grade 6 Science',        '#1d7486', '#e8f2f4', '#4f9aa8'),
-    'science7': ('Grade 7 Science',        '#2e7d55', '#e9f3ed', '#5fa37f'),
+    'science7': ('Grade 7 Science',        '#2a744e', '#e9f3ed', '#5fa37f'),
     'social7':  ('Grade 7 Social Studies', '#4a6680', '#ecf1f5', '#7f97ad'),
     'social8':  ('Grade 8 Social Studies', '#8a4a78', '#f4eaf1', '#b07aa2'),
     'social9':  ('Grade 9 Social Studies', '#a6452f', '#f7ebe7', '#c97a66'),
@@ -59,24 +62,24 @@ BOX_LABEL = {'example': 'Worked example', 'tip': '', 'check': 'Check yourself', 
 
 CSS = """
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 11pt; line-height: 1.55; color: #1e293b; background: #fff; max-width: 780px; margin: 0 auto; padding: 28px 32px 48px; }
-    h1 { font-size: 20pt; font-weight: 700; color: #1e293b; margin-bottom: 2px; }
-    h2 { font-size: 13pt; font-weight: 700; color: var(--accent); margin: 18px 0 8px; border-bottom: 2px solid var(--accent-light); padding-bottom: 3px; }
+    body { font-family: var(--font-body); font-size: 11pt; line-height: 1.55; color: #1f1d1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 28px 32px 48px; }
+    h1 { font-family: var(--font-display); font-size: 20pt; font-weight: 600; color: #1f1d1a; margin-bottom: 2px; }
+    h2 { font-family: var(--font-display); font-size: 13pt; font-weight: 600; color: var(--accent); margin: 18px 0 8px; border-bottom: 2px solid var(--accent-light); padding-bottom: 3px; }
     p { margin-bottom: 6px; }
     ul, ol { margin: 4px 0 8px 22px; }
     li { margin-bottom: 3px; }
     strong { font-weight: 700; }
-    em { font-style: italic; color: #475569; }
-    .b { display: inline-block; border-bottom: 1.5px solid #334155; width: 90px; vertical-align: bottom; }
-    .al { display: block; border-bottom: 1px solid #cbd5e1; height: 1.7rem; }
+    em { font-style: italic; color: #3f3b35; }
+    .b { display: inline-block; border-bottom: 1.5px solid #3f3b35; width: 90px; vertical-align: bottom; }
+    .al { display: block; border-bottom: 1.25px solid #6b665d; height: 1.7rem; }
     .work { margin: 4px 0 2px; }
     .header-strip { border-left: 5px solid var(--accent); padding: 10px 16px; margin-bottom: 14px; background: var(--accent-light); border-radius: 0 8px 8px 0; }
     .header-strip .course-label { font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin-bottom: 4px; }
-    .header-strip .meta { font-size: 9.5pt; color: #64748b; }
-    .header-strip .notes-link { font-size: 9.5pt; color: #64748b; margin: 2px 0 0; }
+    .header-strip .meta { font-size: 9.5pt; color: #544f47; }
+    .header-strip .notes-link { font-size: 9.5pt; color: #544f47; margin: 2px 0 0; }
     .notes-link a { color: var(--accent); font-weight: 600; }
     .name-row { display: flex; gap: 24px; margin: 8px 0 14px; font-size: 10.5pt; align-items: baseline; }
-    .name-row span { color: #64748b; white-space: nowrap; }
+    .name-row span { color: #544f47; white-space: nowrap; }
     .name-row .b { flex: 1; width: auto; }
     .qgrid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
     .question { padding: 6px 0 4px; break-inside: avoid; }
@@ -89,13 +92,13 @@ CSS = """
     .box-example .label { color: var(--accent); }
     .box-tip { background: #fffbeb; border: 1px solid #fde68a; font-size: 10pt; }
     .box-check { background: #f0fdf4; border: 1px solid #bbf7d0; }
-    .box-check .label { color: #16a34a; }
-    .box-answer { background: #f8fafc; border: 1px solid #e2e8f0; }
+    .box-check .label { color: #15803d; }
+    .box-answer { background: #faf9f6; border: 1px solid #c9c4b9; }
     @page { size: letter; margin: 11mm 13mm; }
     @media print {
       body { padding: 0; font-size: 10pt; line-height: 1.45; }
       .header-strip { padding: 7px 14px; margin-bottom: 8px; }
-      h1 { font-size: 17pt; }
+      h1 { font-family: var(--font-display); font-size: 17pt; }
       h2 { margin: 10px 0 5px; }
       .name-row { margin: 4px 0 8px; }
       .box { padding: 7px 12px; margin: 5px 0 7px; }
@@ -131,7 +134,7 @@ def notes_line(meta, md_path):
     if len(found) != 1:
         raise SystemExit(f'{md_path.name}: notes {name}.html found {len(found)} times in public/materials')
     text = found[0].read_text(encoding='utf-8')
-    heads = dict(re.findall(r'<h2 id="([su]\d+)"[^>]*>(.*?)</h2>', text, re.S))
+    heads = dict(re.findall(r'<h2\b[^>]*?\sid="([su]\d+)"[^>]*>(.*?)</h2>', text, re.S))
     ids = re.findall(r'[su]\d+', meta.get('sections', ''))
     if not ids:
         raise SystemExit(f'{md_path.name}: notes given but no sections')
@@ -255,6 +258,12 @@ def body_html(text):
     return '\n'.join(out)
 
 
+def font_header(out):
+    from apply_site_fonts import HEADER
+    fonts = os.path.relpath(str(MATERIALS.parent / 'fonts'), str(out.parent)).replace(os.sep, '/')
+    return HEADER.format(p=fonts + '/')
+
+
 def render(md_path):
     meta, body = front_matter(md_path.read_text(encoding='utf-8'))
     course = meta.get('course', 'math9')
@@ -281,8 +290,8 @@ def render(md_path):
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{html.escape(title)} — Home Practice | {html.escape(doc_suffix)}</title>
   <style>
-    :root {{ --accent: {accent}; --accent-light: {light}; --accent-mid: {mid}; }}{CSS}  </style>
-</head>
+{font_header(out)}    :root {{ --accent: {accent}; --accent-light: {light}; --accent-mid: {mid}; }}{CSS}  </style>
+{PHONE}</head>
 <body>
   <div class="header-strip">
     <p class="course-label">{html.escape(course_label)} · Home practice</p>

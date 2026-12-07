@@ -1,5 +1,5 @@
 # Grade 6 Science — Climate: Mid-Unit Quiz — Answer Key
-Teacher use only · Keep off student copies
+Teacher Copy
 
 1. **The average weather in a place over many years.** (1 mark)
 2. Weather is what the atmosphere is doing at a place over a short time (hours or days). Climate is the average weather in a place over a long period (at least 30 years). (2 marks: one each)

@@ -1,5 +1,5 @@
 # Evolving Citizenship and Rights — Mid-Unit Quiz — Answer Key
-Teacher use only · Keep off student copies
+Teacher Copy
 
 1. **A person granted the right to live in Canada permanently but not a citizen.** (1 mark)
 2. A temporary resident has permission to stay for a set time (e.g. a student or worker); a refugee is someone who cannot safely return home and seeks protection. (2 marks: one each)

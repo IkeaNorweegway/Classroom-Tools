@@ -119,7 +119,7 @@ Line of best fit ___ &nbsp;&nbsp; Slope as a rate ___ &nbsp;&nbsp; Interpolation
 ---
 ---
 
-# Teacher run sheet and key *(not for students)*
+# Teacher run sheet and key
 
 **Data.** Statistics Canada, Census of Population counts, in millions.
 

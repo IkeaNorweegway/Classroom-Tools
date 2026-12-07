@@ -135,7 +135,7 @@ MIS_CSS = """
 CSS = """
 /* ── Key flags (scripts/add_key_flags.py) ── */
 .method-check { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px 16px; margin: 20px 0 16px; break-inside: avoid; }
-.method-check .label { font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #16a34a; margin-bottom: 4px; }
+.method-check .label { font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #15803d; margin-bottom: 4px; }
 .method-check .mc-lead { margin: 0 0 6px; font-size: 10pt; color: #475569; }
 .method-check ol { margin: 0 0 0 20px; padding: 0; }
 .method-check li { margin: 0 0 5px; }

@@ -1,5 +1,5 @@
 # Forces — Workbook Answer Key
-Grade 6 Science · Teacher Copy — Not for Students
+Grade 6 Science · Teacher Copy
 Model answers and marking guidance for all 25 core questions and 4 stretch questions.
 
 ## Core Questions — Q1 to Q25

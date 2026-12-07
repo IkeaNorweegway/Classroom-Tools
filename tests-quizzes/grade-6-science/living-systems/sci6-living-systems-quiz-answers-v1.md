@@ -1,5 +1,5 @@
 # Grade 6 Science — Living Systems: Mid-Unit Quiz — Answer Key
-Teacher use only · Keep off student copies
+Teacher Copy
 
 1. **A rock.** (1 mark)
 2. Biotic: any living thing (e.g. a tree, a deer). Abiotic: any non-living part (e.g. soil, water, sunlight, air). (2 marks: one each)

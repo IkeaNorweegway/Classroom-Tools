@@ -1,5 +1,5 @@
 # Linear Relations — Core Worksheet Answer Key ★
-Grade 9 Mathematics · Teacher Copy — Not for Students
+Grade 9 Mathematics · Teacher Copy
 
 *Cover the answer. Try the question. Then check.*
 

@@ -1,5 +1,5 @@
 # Foundations and Influences of Ideologies — Notes Fill-In Answer Key
-Grade 8 Social Studies · Teacher Copy — Not for Students
+Grade 8 Social Studies · Teacher Copy
 
 ## Section 1 — What Is an Ideology? Individualism vs. Collectivism
 

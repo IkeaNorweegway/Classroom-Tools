@@ -16,7 +16,7 @@ subtitle: 7 sessions × 60 minutes · project-based
 | **Outcome** | 9-IT: Students recognize how registered accounts and government benefits shape personal finances. |
 | **Understandings** | Understanding how income is taxed and deducted is essential to accurate financial plans. The value of employment depends on taxation, deductions, benefits and conditions. |
 | **Driving question** | How can understanding taxes put more money in my pocket? |
-| **Student materials** | Mini-workbook `cefl9-income-tax-workbook-v1` · project brief `cefl9-income-tax-project-v1` |
+| **Student materials** | Mini-workbook · project brief |
 | **Teams** | 4–5; one client per team; individual calculations first |
 | **Audience** | Volunteers playing clients at a mock "tax clinic night", Session 7 |
 | **Game** | *Tax Clinic* (CEFL Town), on the unit page, optional: one chapter after each of Sessions 1–4. See "The Tax Clinic game" below. |

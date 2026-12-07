@@ -5,17 +5,53 @@
 
 ## Exit Ticket Answer Keys
 
-### ET1: 1. (1) All living things made of cells (2) Cells are basic unit of life (3) All cells from pre-existing cells   2. Cell wall, central vacuole, chloroplasts   3. Site of photosynthesis (converts light energy to glucose)
+### ET1
 
-### ET2: 1. Xylem: water and minerals, upward from roots to leaves   2. Phloem: sugars (glucose), downward from leaves to rest of plant   3. Vascular tissue acts like pipes carrying water up; non-vascular plants must stay small and near water because they have no transport system
+1. (1) All living things made of cells (2) Cells are basic unit of life (3) All cells from pre-existing cells
 
-### ET3: 1. CO₂ + water + light energy → glucose + oxygen   2. Chloroplasts (in green cells/leaves)   3. Plants make their own food via photosynthesis using light, CO₂, and water; van Helmont's experiment showed soil mass barely decreased while plant gained 74 kg
+2. Cell wall, central vacuole, chloroplasts
 
-### ET4: 1. Flower = reproductive structure; attracts pollinators to transfer pollen   2. Any 2: runners, bulbs, tubers, cuttings   3. Sexual advantage: genetic variation; Asexual advantage: fast, no pollinator needed
+3. Site of photosynthesis (converts light energy to glucose)
 
-### ET5: 1. Food: wheat and canola; Fibre: flax (or hemp)   2. Monoculture = one crop species over large area; risk: single disease/pest can destroy entire crop   3. Bees pollinate flowering crops; without bees, crops cannot set seed/fruit = crop failure
+### ET2
 
-### ET6: 1. Selective breeding: choosing desired-trait plants and breeding only those, over generations; used ~10,000 years   2. Selective breeding: many generations, less precise; GMO: lab technique, specific genes, much faster   3. Benefit: e.g., herbicide resistance reduces spraying; Concern: e.g., unintended ecological effects, reduced biodiversity
+1. Xylem: water and minerals, upward from roots to leaves
+
+2. Phloem: sugars (glucose), downward from leaves to rest of plant
+
+3. Vascular tissue acts like pipes carrying water up; non-vascular plants must stay small and near water because they have no transport system
+
+### ET3
+
+1. CO₂ + water + light energy → glucose + oxygen
+
+2. Chloroplasts (in green cells/leaves)
+
+3. Plants make their own food via photosynthesis using light, CO₂, and water; van Helmont's experiment showed soil mass barely decreased while plant gained 74 kg
+
+### ET4
+
+1. Flower = reproductive structure; attracts pollinators to transfer pollen
+
+2. Any 2: runners, bulbs, tubers, cuttings
+
+3. Sexual advantage: genetic variation; Asexual advantage: fast, no pollinator needed
+
+### ET5
+
+1. Food: wheat and canola; Fibre: flax (or hemp)
+
+2. Monoculture = one crop species over large area; risk: single disease/pest can destroy entire crop
+
+3. Bees pollinate flowering crops; without bees, crops cannot set seed/fruit = crop failure
+
+### ET6
+
+1. Selective breeding: choosing desired-trait plants and breeding only those, over generations; used ~10,000 years
+
+2. Selective breeding: many generations, less precise; GMO: lab technique, specific genes, much faster
+
+3. Benefit: e.g., herbicide resistance reduces spraying; Concern: e.g., unintended ecological effects, reduced biodiversity
 
 ---
 

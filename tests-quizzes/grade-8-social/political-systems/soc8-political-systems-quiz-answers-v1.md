@@ -1,5 +1,5 @@
 # Political Systems — Mid-Unit Quiz — Answer Key
-Teacher use only · Keep off student copies
+Teacher Copy
 
 1. **Dictatorship.** (1 mark)
 2. In a democracy, citizens elect their leaders in free elections; in an oligarchy, a small group holds the power, usually without free elections. (2 marks: one each)

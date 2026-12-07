@@ -6,7 +6,7 @@
 import { materialTypes, type MaterialType } from '../../data/materialTypes';
 import { unitArt } from '../../data/unitArt';
 
-interface Tool { label: string; href: string; type: MaterialType; hint?: string }
+interface Tool { label: string; href: string; type: MaterialType; hint?: string; icon?: string }
 interface Props {
   title: string;
   eyebrow?: string;
@@ -74,7 +74,7 @@ const picture = art ? unitArt[art] : undefined;
             <li>
               <a class="ed-tool" href={t.href} title={t.hint} style={`--t: ${materialTypes[t.type].rgb}`}>
                 <span class="ed-tool-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" set:html={materialTypes[t.type].icon} />
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" set:html={t.icon ?? materialTypes[t.type].icon} />
                 </span>
                 {t.label}
               </a>

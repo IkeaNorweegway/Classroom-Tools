@@ -6,7 +6,7 @@ style: teacher
 <!-- Render: python3 scripts/render_math9_projects.py → public/materials/math-9/worksheets/measurement-geometry/math9-measurement-geometry-project-teacherguide-v1.html -->
 
 ::: {.teacher-banner}
-Teacher Copy — Not for Students
+Teacher Copy
 :::
 
 # Math 9 — Measurement & Geometry Inquiry Project

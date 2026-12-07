@@ -11,6 +11,7 @@ import { courseByKey } from '../data/courses';
 import type { CollectionEntry } from 'astro:content';
 import { prereqPractice, type CourseManifest, type CourseUnit, type Doc } from '../data/manifest';
 import { notesSections } from '../data/notesSections';
+import { unitArt } from '../data/unitArt';
 
 interface Props {
   manifest: CourseManifest;
@@ -19,6 +20,8 @@ interface Props {
   eyebrow: string;
   /** The current year's stage on the progression strip, e.g. "Grade 9". */
   thisYear: string;
+  /** Art key used when the unit has no picture of its own (Math: the strand). */
+  art?: string;
   /** What this year's stage says; defaults to the unit name. */
   thisYearIdea?: string;
   prev?: CourseUnit;
@@ -36,6 +39,9 @@ const view = (doc: string) => `${base}${m.viewHref(u.slug, doc)}`;
 // Online practice of the skills listed under "What your child should already know".
 const practice = prereqPractice(u);
 const noun = m.noun;
+// Hero art: the unit's own picture, else the strand's (as on the student page).
+const bare = u.slug.replace(/^(grade-)?\d+-/, '');
+const art = [u.slug, bare, `steam-${bare}`, Astro.props.art].find((k) => k && unitArt[k]);
 
 const stages = [
   ...d.comesFrom.map((c) => ({ label: c.grade, idea: c.idea })),
@@ -62,7 +68,7 @@ const sections = notesDoc ? notesSections(notesDoc.doc) : [];
       chip="Parent"
       eyebrow={eyebrow}
       title={u.label}
-      art={u.slug}
+      art={art}
       numeral={course.numeral}
       cta={{ label: 'How to help', href: '#how-to-help' }}
       ghost={u.home.length > 0 ? { label: 'Practice at home', href: '#at-home' } : undefined}

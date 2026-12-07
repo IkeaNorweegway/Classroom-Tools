@@ -59,7 +59,7 @@ my %PALETTE = (
     amber  => ['#92400e', '#78350f', '#fffbeb', '#fde68a'],
     indigo => ['#4338ca', '#3730a3', '#eef2ff', '#c7d2fe'],
     blue   => ['#1d4ed8', '#1e40af', '#eff6ff', '#bfdbfe'],
-    teal   => ['#0f766e', '#115e59', '#f0fdfa', '#99f6e4'],
+    teal   => ['#115e59', '#115e59', '#f0fdfa', '#99f6e4'],
     rose   => ['#9f1239', '#881337', '#fff1f2', '#fecdd3'],
 );
 
@@ -70,6 +70,14 @@ my $EXTRA_CSS = <<'CSS';
   .ak-list li { margin-bottom: 0.35rem; }
   .q-parts { margin: 0.3rem 0 0.5rem 1.4rem; }
 CSS
+
+# Phone layout rule, shared with apply_material_ux.py
+sub phone_css {
+    open my $fh, '<:raw', dirname(abs_path(__FILE__)) . '/apply_material_ux.py' or die "apply_material_ux.py: $!";
+    local $/; my $py = <$fh>; close $fh; $py =~ /PHONE = """(.*?)"""/s or die "no PHONE rule
+";
+    (my $css = $1) =~ s/\r//g; return $css;
+}
 
 sub slurp { my ($p) = @_; open my $fh, '<', $p or die "$p: $!"; local $/; my $s = <$fh>; close $fh; return $s; }
 # Student notes written this run. At the end, add_key_links.pl links each one
@@ -227,14 +235,14 @@ sub css_for {
 
 sub page {
     my ($title, $css, $body) = @_;
-    return qq{<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>} . esc($title) . qq{</title>\n<style>\n$css</style>\n</head>\n<body>\n\n$body\n\n</body>\n</html>\n};
+    return qq{<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>} . esc($title) . qq{</title>\n<style>\n$css</style>\n} . phone_css() . qq{</head>\n<body>\n\n$body\n\n</body>\n</html>\n};
 }
 
 my $NAME_LINE = qq{  <div class="name-line">\n    <span>Name:</span>\n    <span>Date started:</span>\n    <span>Block:</span>\n  </div>};
 
 sub key_cover {
     my ($m, $what) = @_;
-    return qq{<div class="cover">\n  <h1>} . esc($m->{title}) . qq{</h1>\n  <p>} . esc($m->{course}) . qq{ &nbsp;·&nbsp; $what &nbsp;·&nbsp; Alberta Draft Curriculum 2026</p>\n  <p><strong>Teacher Copy — Not for Students</strong></p>\n</div>\n\n<p class="guiding-q"><strong>Learning Outcome:</strong> } . esc($m->{lo}) . qq{</p>\n<p class="guiding-q">Guiding Question: } . esc($m->{gq}) . "</p>\n";
+    return qq{<div class="cover">\n  <h1>} . esc($m->{title}) . qq{</h1>\n  <p>} . esc($m->{course}) . qq{ &nbsp;·&nbsp; $what &nbsp;·&nbsp; Alberta Draft Curriculum 2026</p>\n  <p><strong>Teacher Copy</strong></p>\n</div>\n\n<p class="guiding-q"><strong>Learning Outcome:</strong> } . esc($m->{lo}) . qq{</p>\n<p class="guiding-q">Guiding Question: } . esc($m->{gq}) . "</p>\n";
 }
 
 # Split "## " headings into [heading, [lines]].

@@ -637,7 +637,7 @@ def add_teacher_banner(soup):
     if existing:
         return
     banner = soup.new_tag('div', attrs={'class': 'teacher-banner'})
-    banner.string = 'Teacher Copy — Not for Students'
+    banner.string = 'Teacher Copy'
     h1.insert_before(banner)
 
 

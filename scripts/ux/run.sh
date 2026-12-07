@@ -14,7 +14,7 @@ CH="/c/Program Files/Google/Chrome/Application/chrome.exe"
 [ -n "$CH" ] || { echo "no Chrome found"; exit 1; }
 PY=python3; $PY --version >/dev/null 2>&1 || PY=python   # Windows has a python3 stub that does nothing
 win() { command -v cygpath >/dev/null && cygpath -w "$1" || echo "$1"; }
-PORT=${UX_PORT:-4399}
+PORT=${UX_PORT:-$((4400 + $$ % 500))}   # own port per run, so parallel runs do not stop each other's server
 SRV=""
 if ! curl -s -o /dev/null "http://127.0.0.1:$PORT/Classroom-Tools/"; then
   "$PY" scripts/ux/serve.py $PORT >/dev/null 2>&1 & SRV=$!

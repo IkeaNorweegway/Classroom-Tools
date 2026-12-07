@@ -1,5 +1,5 @@
 # Statistics and Scatter Plots — Mid-Unit Quiz — Answer Key
-Teacher use only · Keep off student copies
+Teacher Copy
 
 1. **Positive** trend: as x increases, y increases. (2 marks)
 2. **Negative** trend: as x increases, y decreases. (2 marks)

@@ -1,5 +1,5 @@
 # Probability — Mid-Unit Quiz — Answer Key
-Teacher use only · Keep off student copies
+Teacher Copy
 
 1. P(4) = **1/6**. (2 marks)
 2. 26 red cards out of 52: P(red) = **1/2**. (2 marks)

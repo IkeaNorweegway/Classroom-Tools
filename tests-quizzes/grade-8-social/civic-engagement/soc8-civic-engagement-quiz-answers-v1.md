@@ -1,5 +1,5 @@
 # Civic Engagement — Mid-Unit Quiz — Answer Key
-Teacher use only · Keep off student copies
+Teacher Copy
 
 1. Any one: volunteering, joining a group, petitioning, contacting a representative, attending a council meeting. (1 mark)
 2. Any reasonable answer, e.g. joining a community clean-up, writing to a city councillor, organizing a school petition. (2 marks)

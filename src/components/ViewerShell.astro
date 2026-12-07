@@ -1,0 +1,105 @@
+---
+// The whole page of a material viewer: banner and site nav (not for sims,
+// trainers and games, which fill the window), the back bar, and the document in
+// an iframe. Every src/pages/*/view/ page renders this.
+import Analytics from './Analytics.astro';
+import Nav from './Nav.astro';
+import PrintSupport from './PrintSupport.astro';
+import ViewerHeading from './ViewerHeading.astro';
+import DictionarySupport from './DictionarySupport.astro';
+import { materialName, viewerTitle } from '../data/viewerTitle';
+import { isAppDoc, type ViewerNav } from '../data/viewer';
+import type { CourseKey } from '../data/courses';
+
+interface Props {
+  course: CourseKey;
+  /** The document's file name or path, without .html. */
+  doc: string;
+  fileUrl: string;
+  nav: ViewerNav;
+}
+const { course, doc, fileUrl, nav } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const name = materialName(fileUrl, base);
+const isApp = isAppDoc(doc);
+const isGame = /-game-v\d+$/.test(doc);
+---
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{viewerTitle(name)}</title>
+  <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+  <style is:global>
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+    .viewer-shell { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+    .back-bar { background: #f6f4ef; border-bottom: 1px solid rgb(31 29 26 / 0.07); padding: 0.6rem 1.25rem; flex-shrink: 0; }
+    .back-bar a { font-family: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+      font-weight: 600; font-size: 0.875rem; color: #6b665d; text-decoration: none; }
+    .back-bar a:hover { color: #1f1d1a; }
+    .back-bar.app { padding: 0.3rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .fs-btn { font: 600 0.8rem 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif; color: #6b665d; background: #fff; border: 1px solid rgb(31 29 26 / 0.15); border-radius: 999px; padding: 0.3rem 0.75rem; cursor: pointer; white-space: nowrap; }
+    .fs-btn:hover { color: #1f1d1a; }
+    .doc-frame { flex: 1; min-height: 0; border: none; width: 100%; display: block; }
+    @media print {
+      .viewer-nav, .back-bar { display: none !important; }
+      .doc-frame { height: 100vh; }
+    }
+  </style>
+  <Analytics />
+</head>
+<body>
+  <div class="viewer-shell">
+    {!isApp && (
+      <div class="viewer-nav">
+        {nav.audience === 'teacher' && (
+          <div class="bg-teacher-500 text-slate-900 text-[0.8125rem] text-center py-1.5 font-semibold">Teacher view · answer keys and delivery notes</div>
+        )}
+        {nav.audience === 'parent' && (
+          <div class="bg-parent-100 text-parent-700 text-[0.8125rem] text-center py-1.5 font-semibold">Parent view · what your child is learning and how to help at home</div>
+        )}
+        <Nav course={course} audience={nav.audience} audienceLinks={nav.audienceLinks} />
+      </div>
+    )}
+    <div class:list={['back-bar', { app: isApp }]} data-no-print={isGame ? '' : undefined}>
+      <a href={`${base}${nav.back}`}>← {nav.backLabel}</a>
+      {isApp && <button type="button" id="fs-btn" class="fs-btn">⛶ Full screen</button>}
+    </div>
+    <ViewerHeading name={name} />
+    <iframe src={fileUrl} class="doc-frame" title={name} allowfullscreen />
+  </div>
+  <DictionarySupport />
+  <PrintSupport />
+  <script is:inline>
+    var fsBtn = document.getElementById('fs-btn');
+    if (fsBtn) fsBtn.addEventListener('click', function () {
+      var f = document.querySelector('.doc-frame'), go = f.requestFullscreen || f.webkitRequestFullscreen;
+      if (go) go.call(f);
+    });
+  </script>
+  <script is:inline>
+    // Pass a section id (#s3) on to the document, so a link can open one notes section.
+    (function () {
+      var f = document.querySelector('.doc-frame');
+      function go() { if (f && location.hash) f.src = f.src.split('#')[0] + location.hash; }
+      go();
+      window.addEventListener('hashchange', go);
+      // Answer-key links in a notes file (.key-link, from scripts/add_key_links.pl) point at
+      // the key file beside it. Open the key in this viewer instead, in the whole window.
+      function keyLinks() {
+        var d; try { d = f.contentDocument; } catch (e) { return; }
+        if (!d) return;
+        var here = location.pathname.replace(/[^/]*\/?$/, '');
+        d.querySelectorAll('.key-link a').forEach(function (a) {
+          var u = new URL(a.getAttribute('href'), d.baseURI);
+          a.href = here + u.pathname.split('/').pop().replace(/\.html$/, '') + u.hash;
+          a.target = '_top';
+        });
+      }
+      if (f) { f.addEventListener('load', keyLinks); keyLinks(); }
+    })();
+  </script>
+</body>
+</html>

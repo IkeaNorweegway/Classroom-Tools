@@ -1,5 +1,5 @@
 # Grade 6 Science — Energy Resources: Mid-Unit Quiz — Answer Key
-Teacher use only · Keep off student copies
+Teacher Copy
 
 1. **Wind.** (1 mark)
 2. Oil forms over millions of years and is used far faster than it is replaced, so it cannot be renewed on a human timescale. (2 marks)

@@ -16,7 +16,7 @@ subtitle: 7 sessions × 60 minutes · project-based
 | **Outcome** | 9-PS: Students evaluate post-secondary options by weighing personal goals, financial costs, and labour market outcomes. |
 | **Understandings** | Choosing a pathway requires balancing values and interests against realistic outcomes and full cost. Financial assistance can improve affordability and access. |
 | **Driving question** | How do I know if a post-secondary pathway is worth the cost? |
-| **Student materials** | Mini-workbook `cefl9-post-secondary-workbook-v1` · project brief `cefl9-post-secondary-project-v1` |
+| **Student materials** | Mini-workbook · project brief |
 | **Teams** | 4–5. Each student builds their own plan; teams research and check math. |
 | **Audience** | A panel (counsellor, teacher, family volunteers) playing a family deciding whether to help pay, Session 7 |
 | **Game** | *Pathway Pitch* (CEFL Town), on the unit page, optional: one chapter after each of Sessions 1–4. See "The Pathway Pitch game" below. |

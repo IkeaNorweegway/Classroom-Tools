@@ -39,8 +39,10 @@ interface Props {
   /** Art key for the hero; defaults to the course numeral. */
   art?: string;
   groups: TeacherGroup[];
+  /** More jump pills, for sections the page adds after the cards. */
+  extraJumps?: { id: string; label: string }[];
 }
-const { course, eyebrow, title, description, art, groups } = Astro.props;
+const { course, eyebrow, title, description, art, groups, extraJumps = [] } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const c = courseByKey(course)!;
 // Grouped hubs jump to the groups; the rest jump to the units.
@@ -51,7 +53,7 @@ const jumps = groups.some((g) => g.label)
 
 <div class="ed-page">
   <EditorialHero
-    back={{ href: `${base}${c.path}`, label: `Back to ${c.grade} ${c.name}` }}
+    back={{ href: `${base}teachers`, label: 'All teacher hubs' }}
     chip="Teacher"
     eyebrow={eyebrow}
     title={title}
@@ -61,7 +63,7 @@ const jumps = groups.some((g) => g.label)
     wide
   >
     <ul class="ed-jump" aria-label="Jump to">
-      {jumps.map((j) => <li><a href={`#${j.id}`}>{j.label}</a></li>)}
+      {[...jumps, ...extraJumps].map((j) => <li><a href={`#${j.id}`}>{j.label}</a></li>)}
     </ul>
   </EditorialHero>
 

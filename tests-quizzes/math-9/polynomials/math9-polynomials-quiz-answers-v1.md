@@ -1,5 +1,5 @@
 # Polynomials — Mid-Unit Quiz — Answer Key
-Teacher use only · Keep off student copies
+Teacher Copy
 
 1. (3x + 2) + (x − 5) = **4x − 3**. (2 marks)
 2. (5x² + 2x) − (2x² + 7x) = **3x² − 5x**. (2 marks)

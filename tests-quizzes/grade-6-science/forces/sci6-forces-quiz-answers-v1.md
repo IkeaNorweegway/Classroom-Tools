@@ -1,5 +1,5 @@
 # Grade 6 Science — Forces: Mid-Unit Quiz — Answer Key
-Teacher use only · Keep off student copies
+Teacher Copy
 
 1. **An arrow whose length shows its size.** (1 mark)
 2. A 10 N arrow pointing left and a 4 N arrow pointing right, drawn to scale (left arrow 2.5 times as long as right). Net force 6 N left. (2 marks: one for both arrows correct, one for net force)

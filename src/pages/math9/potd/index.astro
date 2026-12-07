@@ -1,26 +1,30 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import EditorialHero from '../../../components/editorial/EditorialHero.astro';
 const base = import.meta.env.BASE_URL;
 ---
 
 <BaseLayout course="math9" title="Problem of the Day — Math 9">
 
-  <div class="mb-8">
-    <p class="text-xs font-bold uppercase tracking-widest text-math9-600 mb-2">Math 9</p>
-    <h1 class="text-3xl font-bold text-slate-900 mb-2">Problem of the Day</h1>
-    <p class="text-slate-500">A daily problem to spark curiosity and discussion before the lesson begins.</p>
-  </div>
+  <div class="ed-page">
+  <EditorialHero
+    back={{ href: `${base}math9`, label: 'Grade 9 Mathematics' }}
+    eyebrow="Math 9"
+    title="Problem of the Day"
+    description="A daily problem to spark curiosity and discussion before the lesson begins."
+    numeral="9"
+  />
 
   <!-- Date navigation -->
-  <div class="flex items-center justify-between mb-6 max-w-xl mx-auto">
-    <button id="prev-day" class="text-sm text-slate-400 hover:text-slate-700 transition-colors px-3 py-1.5 rounded-lg hover:bg-slate-100">&larr; Yesterday</button>
-    <button id="date-label" class="text-sm font-semibold text-slate-700 px-3 py-1.5 rounded-lg hover:bg-slate-100 transition-colors" title="Click to return to today"></button>
-    <button id="next-day" class="text-sm text-slate-400 hover:text-slate-700 transition-colors px-3 py-1.5 rounded-lg hover:bg-slate-100">Tomorrow &rarr;</button>
+  <div class="flex flex-wrap items-center justify-center gap-2 mt-8 mb-6 max-w-xl mx-auto">
+    <button id="prev-day" class="text-sm font-semibold text-slate-600 bg-white border border-slate-200 hover:text-slate-900 transition-colors px-4 py-1.5 rounded-full">&larr; Yesterday</button>
+    <button id="date-label" class="order-first w-full text-center font-display text-xl font-medium text-slate-900 py-1" title="Click to return to today"></button>
+    <button id="next-day" class="text-sm font-semibold text-slate-600 bg-white border border-slate-200 hover:text-slate-900 transition-colors px-4 py-1.5 rounded-full">Tomorrow &rarr;</button>
   </div>
 
   <!-- Problem display -->
   <div id="problem-card" class="max-w-xl mx-auto">
-    <div class="bg-white rounded-xl border border-slate-200 p-8 mb-4">
+    <div class="ed-surface rounded-3xl p-6 sm:p-8 mb-4">
       <div class="flex items-center gap-2 mb-4">
         <span id="category-tag" class="text-xs font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-math9-100 text-math9-700"></span>
       </div>
@@ -38,23 +42,24 @@ const base = import.meta.env.BASE_URL;
 
       <!-- Controls -->
       <div class="flex flex-wrap gap-2">
-        <button id="timer-btn" class="text-sm bg-slate-100 text-slate-600 font-semibold px-4 py-2 rounded-lg hover:bg-slate-200 transition-colors">Start Timer (60s)</button>
-        <button id="reveal-btn" class="text-sm bg-math9-600 text-white font-semibold px-5 py-2 rounded-lg hover:bg-math9-700 transition-colors">Reveal Solution</button>
+        <button id="timer-btn" class="text-sm bg-slate-100 text-slate-600 font-semibold px-4 py-2 rounded-full hover:bg-slate-200 transition-colors">Start Timer (60s)</button>
+        <button id="reveal-btn" class="text-sm bg-math9-600 text-white font-semibold px-5 py-2 rounded-full hover:bg-math9-700 transition-colors">Reveal Solution</button>
       </div>
     </div>
 
     <!-- Solution (hidden until revealed) -->
-    <div id="solution-panel" style="display:none;" class="bg-emerald-50 rounded-xl border border-emerald-200 p-6 mb-4">
+    <div id="solution-panel" style="display:none;" class="bg-emerald-50 rounded-3xl border border-emerald-200 p-6 mb-4">
       <p class="text-xs font-bold uppercase tracking-widest text-emerald-700 mb-2">Solution</p>
       <div id="solution-answer" class="text-lg font-bold text-emerald-800 mb-3"></div>
       <pre id="solution-work" class="text-sm leading-relaxed whitespace-pre-wrap font-sans text-emerald-900"></pre>
     </div>
 
     <!-- Discussion prompts (hidden until revealed) -->
-    <div id="discussion-panel" style="display:none;" class="bg-math9-50 rounded-xl border border-math9-200 p-6 mb-4">
+    <div id="discussion-panel" style="display:none;" class="bg-math9-50 rounded-3xl border border-math9-200 p-6 mb-4">
       <p class="text-xs font-bold uppercase tracking-widest text-math9-700 mb-3">Discussion Prompts</p>
       <ul id="discussion-list" class="space-y-2 text-sm text-slate-700 list-disc list-inside"></ul>
     </div>
+  </div>
   </div>
 
 </BaseLayout>

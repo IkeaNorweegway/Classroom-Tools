@@ -1,5 +1,5 @@
 # Matter — Workbook Answer Key
-Grade 6 Science · Teacher Copy — Not for Students
+Grade 6 Science · Teacher Copy
 Model answers and marking guidance for all 30 core questions and 5 stretch questions.
 
 ## Core Questions — Q1 to Q30

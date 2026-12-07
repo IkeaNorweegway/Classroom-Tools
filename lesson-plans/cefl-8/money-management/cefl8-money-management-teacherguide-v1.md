@@ -16,7 +16,7 @@ subtitle: 7 sessions × 60 minutes · project-based
 | **Outcome** | 8-MM: Students investigate strategies to achieve financial security by analyzing how costs, interest, and savings help manage personal finances. |
 | **Understandings** | Financial security depends on managing fixed and variable costs so money is available for saving and investing. Interest works both for and against individuals. |
 | **Driving question** | How can I make my money grow without losing control of my costs? |
-| **Student materials** | Mini-workbook `cefl8-money-management-workbook-v1` · project brief `cefl8-money-management-project-v1` |
+| **Student materials** | Mini-workbook · project brief |
 | **Teams** | 4–5. Each student makes their own plan; teams check math and give feedback. |
 | **Audience** | A Money Fair (families, staff, other classes), Session 7 |
 | **Game** | *Grow It* (CEFL Town), on the unit page, optional: one chapter after each of Sessions 1–4. See "The Grow It game" below. |

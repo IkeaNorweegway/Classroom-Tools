@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Plant Hunt — Outdoor Activity | Grade 7 Science</title>
 <style>
+  /* ── Fonts (site faces, shared from /fonts/; system fallbacks print fine offline) ── */
+  @font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: normal; font-weight: 200 800; font-display: swap; src: url('../fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2-variations'); }
+  @font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: italic; font-weight: 200 800; font-display: swap; src: url('../fonts/atkinson-hyperlegible-next-latin-wght-italic.woff2') format('woff2-variations'); }
+  @font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../fonts/fraunces-latin-wght-normal.woff2') format('woff2-variations'); }
+  :root {
+    --font-body:    'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --font-mono:    Consolas, 'Courier New', monospace;
+  }
+  body { font-kerning: normal; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+
 /* ─────────────────────────────────────────
    PLANT HUNT — OUTDOOR SKETCH ACTIVITY
    Grade 7 Science | Plants for Food and Fibre
@@ -18,12 +31,12 @@
 :root {
   --accent: #15803d;
   --accent-light: #f0fdf4;
-  --accent-mid: #22c55e;
-  --dg-stroke:    #334155;
-  --dg-fill:      #f8fafc;
+  --accent-mid: #16a34a;
+  --dg-stroke:    #3f3b35;
+  --dg-fill:      #faf9f6;
   --dg-accent:    var(--accent);
-  --dg-secondary: #64748b;
-  --dg-muted:     #94a3b8;
+  --dg-secondary: #544f47;
+  --dg-muted:     #6b665d;
   --dg-sw:        1.5px;
   --dg-sw-bold:   2.5px;
   --dg-sw-thin:   1.0px;
@@ -32,9 +45,9 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { font-size: 16px; }
 body {
-  font-family: 'Segoe UI', Arial, sans-serif;
-  background: #f8fafc;
-  color: #1e293b;
+  font-family: var(--font-body);
+  background: #faf9f6;
+  color: #1f1d1a;
   line-height: 1.6;
 }
 
@@ -48,10 +61,10 @@ body {
   font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
   color: var(--accent); margin-bottom: 4px;
 }
-.er-header h1 { font-size: 1.55rem; font-weight: 800; color: #0f172a; line-height: 1.2; margin-bottom: 8px; }
-.student-line { font-size: 0.9rem; color: #64748b; }
+.er-header h1 { font-family: var(--font-display); font-size: 1.55rem; font-weight: 600; color: #1f1d1a; line-height: 1.2; margin-bottom: 8px; }
+.student-line { font-size: 0.9rem; color: #544f47; }
 .uline {
-  display: inline-block; width: 190px; border-bottom: 1.5px solid #94a3b8; vertical-align: bottom; margin-left: 6px;
+  display: inline-block; width: 190px; border-bottom: 1.5px solid #6b665d; vertical-align: bottom; margin-left: 6px;
 }
 
 .i-can {
@@ -59,7 +72,7 @@ body {
   padding: 10px 14px; font-weight: 700; color: #14532d; margin-bottom: 16px; border-radius: 0 6px 6px 0;
 }
 
-.h2 { font-size: 1.08rem; font-weight: 800; color: #0f172a; margin: 18px 0 8px; }
+.h2 { font-size: 1.08rem; font-weight: 800; color: #1f1d1a; margin: 18px 0 8px; }
 .h2 .step {
   display: inline-block; background: var(--accent); color: #fff; border-radius: 999px;
   font-size: 0.75rem; padding: 1px 9px; margin-right: 6px; vertical-align: 2px;
@@ -68,11 +81,11 @@ body {
 /* Field rules */
 .field-rules {
   border: 1.5px dashed var(--dg-muted); border-radius: 8px; padding: 10px 14px 10px 14px;
-  font-size: 0.9rem; color: #334155;
+  font-size: 0.9rem; color: #3f3b35;
 }
 .field-rules ul { margin-left: 1.2rem; }
 .field-rules li { margin: 2px 0; }
-.field-rules strong { color: #0f172a; }
+.field-rules strong { color: #1f1d1a; }
 
 /* Photosynthesis note */
 .note {
@@ -81,22 +94,22 @@ body {
 }
 .note .callout-h { color: #a16207; }
 
-.diagram-frame { border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 8px; background: #fff; margin-top: 10px; }
+.diagram-frame { border: 1.5px solid #c9c4b9; border-radius: 10px; padding: 8px; background: #fff; margin-top: 10px; }
 .diagram-frame svg { display: block; width: 100%; height: auto; }
 
 .equation {
-  text-align: center; font-weight: 700; font-size: 0.98rem; color: #0f172a;
-  margin-top: 8px; padding: 8px; background: #f1f5f9; border-radius: 6px;
+  text-align: center; font-weight: 700; font-size: 0.98rem; color: #1f1d1a;
+  margin-top: 8px; padding: 8px; background: #f4f2ed; border-radius: 6px;
 }
-.equation .arrow { color: #64748b; padding: 0 6px; }
+.equation .arrow { color: #544f47; padding: 0 6px; }
 
 /* SVG classes */
 svg .dg-line        { stroke: var(--dg-stroke);    fill: none; stroke-width: var(--dg-sw); }
 svg .dg-dashed      { stroke: #92702f; fill: none; stroke-width: 2px; stroke-dasharray: 5 4; stroke-linecap: round; }
-svg .dg-label       { font: 600 13px/1.3 'Segoe UI', Arial, sans-serif; fill: var(--dg-stroke); }
-svg .dg-label-lg    { font: 700 15px/1.3 'Segoe UI', Arial, sans-serif; fill: #0f172a; }
-svg .dg-label-sm    { font: 12px/1.3 'Segoe UI', Arial, sans-serif; fill: var(--dg-secondary); }
-svg .dg-label-accent{ font: 700 13px/1.3 'Segoe UI', Arial, sans-serif; fill: var(--accent); letter-spacing: 0.06em; }
+svg .dg-label       { font: 600 13px/1.3 var(--font-body); fill: var(--dg-stroke); }
+svg .dg-label-lg    { font: 700 15px/1.3 var(--font-body); fill: #1f1d1a; }
+svg .dg-label-sm    { font: 12px/1.3 var(--font-body); fill: var(--dg-secondary); }
+svg .dg-label-accent{ font: 700 13px/1.3 var(--font-body); fill: var(--accent); letter-spacing: 0.06em; }
 svg .soil           { fill: #f3ead8; stroke: none; }
 svg .leaf-fill      { fill: #86efac; stroke: #15803d; stroke-width: 1.5px; }
 svg .leaf-big       { fill: #dcfce7; stroke: #15803d; stroke-width: 2.5px; }
@@ -105,35 +118,35 @@ svg .chloro         { fill: #22c55e; stroke: #15803d; stroke-width: 1px; }
 svg .sun            { fill: #facc15; stroke: #ca8a04; stroke-width: 1.5px; }
 svg .ray            { stroke: #ca8a04; stroke-width: 2px; stroke-linecap: round; }
 svg .drop           { fill: #bae6fd; stroke: #0284c7; stroke-width: 1.8px; }
-svg .cloud          { fill: #e2e8f0; stroke: #64748b; stroke-width: 1.5px; }
+svg .cloud          { fill: #e9e6df; stroke: #544f47; stroke-width: 1.5px; }
 svg .sugar          { fill: #fde68a; stroke: #b45309; stroke-width: 1.8px; }
 svg .bubble         { fill: #fff; stroke: #0ea5e9; stroke-width: 1.8px; }
 svg .in-arrow       { stroke: #0284c7; stroke-width: 2.5px; fill: none; }
 svg .out-arrow      { stroke: #b45309; stroke-width: 2.5px; fill: none; }
 svg .light-arrow    { stroke: #ca8a04; stroke-width: 2px; fill: none; stroke-dasharray: 6 4; }
-svg .gas-arrow      { stroke: #64748b; stroke-width: 2px; fill: none; }
+svg .gas-arrow      { stroke: #544f47; stroke-width: 2px; fill: none; }
 svg .water-arrow    { stroke: #0284c7; stroke-width: 2.5px; fill: none; }
 svg .stalk          { stroke: #16a34a; stroke-width: 3px; fill: none; stroke-linecap: round; }
 svg .flower         { fill: #fde047; stroke: #ca8a04; stroke-width: 1.5px; }
-svg .t-blue  { font: 600 12px/1.3 'Segoe UI', Arial, sans-serif; fill: #0284c7; }
-svg .t-gold  { font: 600 12px/1.3 'Segoe UI', Arial, sans-serif; fill: #a16207; }
-svg .t-grey  { font: 600 12px/1.3 'Segoe UI', Arial, sans-serif; fill: #475569; }
+svg .t-blue  { font: 600 12px/1.3 var(--font-body); fill: #0284c7; }
+svg .t-gold  { font: 600 12px/1.3 var(--font-body); fill: #a16207; }
+svg .t-grey  { font: 600 12px/1.3 var(--font-body); fill: #3f3b35; }
 
 /* Word bank */
 .word-bank {
-  background: #f1f5f9; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 8px 12px;
+  background: #f4f2ed; border: 1.5px solid #b8b2a7; border-radius: 8px; padding: 8px 12px;
 }
 .word-bank .label {
-  display: block; font-weight: 700; color: #334155; margin-bottom: 6px;
+  display: block; font-weight: 700; color: #3f3b35; margin-bottom: 6px;
   font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em;
 }
 .wb-items { display: flex; flex-wrap: wrap; gap: 6px 8px; }
 .wb-item {
-  display: inline-block; background: #fff; border: 1.5px solid #94a3b8; border-radius: 8px;
-  padding: 3px 10px; font-size: 0.88rem; font-weight: 600; color: #1e293b; line-height: 1.35;
+  display: inline-block; background: #fff; border: 1.5px solid #6b665d; border-radius: 8px;
+  padding: 3px 10px; font-size: 0.88rem; font-weight: 600; color: #1f1d1a; line-height: 1.35;
 }
 .wb-item.sys { border-color: var(--accent); color: #14532d; background: var(--accent-light); }
-.wb-item small { font-weight: 400; color: #64748b; }
+.wb-item small { font-weight: 400; color: #544f47; }
 
 /* Model + checklist */
 .model-row { display: flex; gap: 16px; align-items: flex-start; margin-top: 10px; }
@@ -141,9 +154,9 @@ svg .t-grey  { font: 600 12px/1.3 'Segoe UI', Arial, sans-serif; fill: #475569; 
 .checklist { flex: 1; font-size: 0.9rem; }
 .checklist ol { margin-left: 1.3rem; }
 .checklist li { margin-bottom: 7px; }
-.checklist li strong { color: #0f172a; }
+.checklist li strong { color: #1f1d1a; }
 
-.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.82rem; color: #334155; margin-top: 8px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.82rem; color: #3f3b35; margin-top: 8px; }
 .legend span { display: inline-flex; align-items: center; gap: 5px; }
 .legend svg { width: 22px; height: 14px; flex: none; }
 
@@ -153,21 +166,21 @@ svg .t-grey  { font: 600 12px/1.3 'Segoe UI', Arial, sans-serif; fill: #475569; 
   background: var(--accent); color: #fff; border-radius: 8px; padding: 6px 14px; margin-bottom: 10px;
 }
 .plant-head svg { width: 38px; height: 38px; flex: none; }
-.plant-head h2 { font-size: 1.25rem; font-weight: 800; line-height: 1.2; }
+.plant-head h2 { font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; line-height: 1.2; }
 .plant-head .sub { font-size: 0.82rem; opacity: 0.9; }
 
-.info-row { display: flex; gap: 20px; font-size: 0.9rem; color: #334155; margin-bottom: 8px; }
+.info-row { display: flex; gap: 20px; font-size: 0.9rem; color: #3f3b35; margin-bottom: 8px; }
 .info-row > div { flex: 1; display: flex; align-items: baseline; gap: 6px; }
-.info-row .bl { flex: 1; border-bottom: 1.5px solid #94a3b8; min-height: 1.1rem; }
+.info-row .bl { flex: 1; border-bottom: 1.5px solid #6b665d; min-height: 1.1rem; }
 
-.ticks { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.82rem; color: #334155; margin-bottom: 8px; }
+.ticks { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.82rem; color: #3f3b35; margin-bottom: 8px; }
 .ticks span::before {
-  content: ""; display: inline-block; width: 11px; height: 11px; border: 1.5px solid #475569;
+  content: ""; display: inline-block; width: 11px; height: 11px; border: 1.5px solid #3f3b35;
   border-radius: 2px; margin-right: 5px; vertical-align: -1px;
 }
 
 .draw-box {
-  position: relative; height: 5.1in; border: 2px solid #334155; border-radius: 8px;
+  position: relative; height: 5.1in; border: 2px solid #3f3b35; border-radius: 8px;
   background: #fff; margin-bottom: 10px; overflow: hidden;
 }
 .draw-box .ground {
@@ -177,21 +190,21 @@ svg .t-grey  { font: 600 12px/1.3 'Segoe UI', Arial, sans-serif; fill: #475569; 
   position: absolute; left: 0; right: 0; top: 64%; bottom: 0; background: #faf6ee;
 }
 .draw-box .tag {
-  position: absolute; left: 10px; font-size: 0.72rem; font-weight: 600; color: #94a3b8;
+  position: absolute; left: 10px; font-size: 0.72rem; font-weight: 600; color: #6b665d;
   text-transform: uppercase; letter-spacing: 0.06em;
 }
 .draw-box .tag.up { top: calc(64% - 22px); }
-.draw-box .tag.down { top: calc(64% + 6px); color: #a8906a; }
+.draw-box .tag.down { top: calc(64% + 6px); color: #7a6642; }
 
 .q { font-size: 0.92rem; margin-top: 10px; }
 .q .qn { font-weight: 800; color: var(--accent); margin-right: 4px; }
 .lines { margin-top: 4px; }
-.lines div { border-bottom: 1.5px solid #cbd5e1; height: 1.75rem; }
+.lines div { border-bottom: 1.5px solid #6b665d; height: 1.75rem; }
 
 /* Compare page */
 .compare { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 6px; }
-.compare th, .compare td { border: 1.5px solid #cbd5e1; padding: 8px 10px; text-align: left; vertical-align: top; }
-.compare th { background: #f1f5f9; font-weight: 700; font-size: 0.85rem; }
+.compare th, .compare td { border: 1.5px solid #b8b2a7; padding: 8px 10px; text-align: left; vertical-align: top; }
+.compare th { background: #f4f2ed; font-weight: 700; font-size: 0.85rem; }
 .compare td { height: 1.05in; }
 .compare td:first-child { font-weight: 700; width: 14%; background: var(--accent-light); color: #14532d; }
 
@@ -202,8 +215,8 @@ svg .t-grey  { font: 600 12px/1.3 'Segoe UI', Arial, sans-serif; fill: #475569; 
 .callout-h { font-weight: 700; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; }
 .er-watchout .callout-h { color: #c2410c; }
 
-.reflect-line { margin-top: 16px; padding-top: 12px; border-top: 1.5px solid #e2e8f0; font-size: 0.92rem; display: flex; gap: 8px; }
-.reflect-line .bl { flex: 1; border-bottom: 1.5px solid #94a3b8; }
+.reflect-line { margin-top: 16px; padding-top: 12px; border-top: 1.5px solid #c9c4b9; font-size: 0.92rem; display: flex; gap: 8px; }
+.reflect-line .bl { flex: 1; border-bottom: 1.5px solid #6b665d; }
 
 .keep-together { break-inside: avoid; page-break-inside: avoid; }
 
@@ -221,6 +234,28 @@ svg .t-grey  { font: 600 12px/1.3 'Segoe UI', Arial, sans-serif; fill: #475569; 
   .page:last-child { break-after: auto; page-break-after: auto; }
   .diagram-frame, .word-bank, .model-row, .draw-box, .compare, .q, .field-rules, .note { break-inside: avoid; page-break-inside: avoid; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+<style data-ux="phone">
+@media screen and (max-width: 640px) {
+  body { overflow-wrap: break-word; }
+  img, svg[viewBox] { max-width: 100% !important; }
+  img[width], svg[viewBox][width] { height: auto !important; }
+  table { max-width: 100% !important; min-width: 0 !important; font-size: .85em; }
+  th, td { width: auto !important; min-width: 0 !important; padding-left: 4px !important; padding-right: 4px !important; overflow-wrap: anywhere; white-space: normal !important; }
+  pre { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+  .name-row, .name-line { flex-wrap: wrap !important; row-gap: 10px; }
+  .name-row .b, .b, .blank, [class*="blank"] { max-width: 100% !important; }
+  th .b, td .b, td [class*="blank"] { width: 2.5em !important; min-width: 0 !important; }
+  th > .b:only-child, td > .b:only-child { width: 100% !important; }
+  .blank[style] { min-width: 4em !important; }
+  table[style*="margin-left"] { margin-left: 0 !important; }
+  .ch, .ch > :not(.ch-l) { min-width: 0 !important; overflow-wrap: anywhere; }
+  .q-body, .question > *, .t-main { min-width: 0 !important; }
+  .student-line, .name-date-row { flex-wrap: wrap !important; }
+  .student-line span, .name-date-row label { white-space: normal !important; max-width: 100%; }
+  .choices { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; flex-wrap: wrap !important; }
+  .choices > *, .qgrid > * { min-width: 0 !important; }
 }
 </style>
 </head>
@@ -433,7 +468,7 @@ svg .t-grey  { font: 600 12px/1.3 'Segoe UI', Arial, sans-serif; fill: #475569; 
     </div>
 
     <div class="checklist">
-      <strong style="display:block;margin-bottom:6px;color:#0f172a">Every sketch needs:</strong>
+      <strong style="display:block;margin-bottom:6px;color:#1f1d1a">Every sketch needs:</strong>
       <ol>
         <li>A <strong>ground line</strong>. It's already printed in each drawing box.</li>
         <li>The <strong>shoot system</strong> above the ground, drawn from what you see.</li>
@@ -454,7 +489,7 @@ svg .t-grey  { font: 600 12px/1.3 'Segoe UI', Arial, sans-serif; fill: #475569; 
     <span><svg viewBox="0 0 22 14"><line x1="1" y1="7" x2="20" y2="7" style="stroke:#92702f;stroke-width:2;stroke-dasharray:4 3"/></svg>predicted roots</span>
     <span><svg viewBox="-12 -12 24 24" style="width:16px;height:16px"><use href="#psun" x="-12" y="-12" width="24" height="24"/></svg>photosynthesis happens here</span>
   </div>
-  <p style="font-size:0.85rem;color:#64748b;margin-top:8px">No coloured pencils? Use a plain pencil and write "light", "CO₂", "O₂", and "water" on your arrows.</p>
+  <p style="font-size:0.85rem;color:#544f47;margin-top:8px">No coloured pencils? Use a plain pencil and write "light", "CO₂", "O₂", and "water" on your arrows.</p>
 
   <h2 class="h2" style="margin-top:22px"><span class="step">Predict</span>Before You Go Outside</h2>
   <div class="q" style="margin-top:0">Which of your three plants (tree, bush, or grass) do you predict has the <strong>biggest root system</strong> compared with the size of its shoot system? Explain what a root system does that makes you think so.

@@ -16,7 +16,7 @@ subtitle: 7 sessions × 60 minutes · project-based
 | **Outcome** | 7-LM: Students explore the foundations of careers. |
 | **Understanding** | Careers are dynamic and are shaped by a variety of factors. |
 | **Driving question** | What path could take me from here to a career I'd want? |
-| **Student materials** | Mini-workbook `cefl7-labour-market-workbook-v1` (4 moments) · project brief `cefl7-labour-market-project-v1` |
+| **Student materials** | Mini-workbook (4 moments) · project brief |
 | **Teams** | 4–5 students. Each student makes their own map; the team researches together and gives feedback. |
 | **Audience** | A Career Café in Session 7: families, another class, or school staff visit and ask questions |
 | **Game** | *Career Day* (CEFL Town), on the unit page, optional: one chapter after each of Sessions 1–4. See "The Career Day game" below. |

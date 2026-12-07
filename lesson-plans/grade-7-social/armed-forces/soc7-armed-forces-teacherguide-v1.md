@@ -6,7 +6,7 @@ colour: rose
 ---
 
 ::: overview
-**Suggested length:** ~17 classes (5–6 weeks, 3 classes a week) &nbsp;&nbsp; **Tier:** 2 &nbsp;&nbsp; **Unit colour:** Rose (Time and Place)
+**Suggested length:** ~17 classes (5–6 weeks, 3 classes a week) &nbsp;&nbsp; **Tier:** 2
 
 **Guiding question:** How can defence of peace and security play a role in the development of a nation?
 

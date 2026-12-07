@@ -1,5 +1,5 @@
 # Economic Systems — Notes Answer Key
-Grade 8 Social Studies · Teacher Copy — Not for Students
+Grade 8 Social Studies · Teacher Copy
 
 This key covers three things for each section: (1) fill-in-blank answers, (2) retrieval check model answers, and (3) misconception target labels. A high-risk vocabulary flag table for the whole unit is at the end.
 

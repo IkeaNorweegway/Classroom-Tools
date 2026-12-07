@@ -59,6 +59,8 @@ const materialTotal = [...u.path.flatMap((s) => s.items), ...allExtras, ...u.key
 const meta = `${steps.length} ${steps.length === 1 ? 'step' : 'steps'} · ${materialTotal} materials`;
 
 // Toolkit: only the entries this unit has; fewer than three means none.
+// Workbook and Practice are both written practice, so Workbook gets a booklet icon.
+const bookletIcon = '<path d="M7 3.5h11v17H7z"/><path d="M4.5 7h5M4.5 12h5M4.5 17h5M12 8.5h3"/>';
 const pathDocs = u.path.flatMap((s) => s.items);
 const findRole = (docs: Doc[], role: string) => docs.find((d) => copyOf(d).role === role);
 const tool = (label: string, d: Doc | undefined, type: MaterialType): ToolItem | undefined =>
@@ -68,7 +70,9 @@ const practiceDoc = findRole(pathDocs, 'core');
 const oneWorkbook = pathDocs.find((d) => kindOf(d) === 'workbook');
 const toolkitAll = [
   tool('Notes', notesDoc, 'notes'),
-  strandWorkbook ? { label: 'Workbook', href: strandWorkbook.href, type: 'workbook' as MaterialType, hint: taglines.strandWorkbook } : tool('Workbook', oneWorkbook, 'workbook'),
+  strandWorkbook
+    ? { label: 'Workbook', href: strandWorkbook.href, type: 'workbook' as MaterialType, hint: taglines.strandWorkbook, icon: bookletIcon }
+    : oneWorkbook && { ...tool(oneWorkbook.doc.includes('-notebook-') ? 'Notebook' : 'Workbook', oneWorkbook, 'workbook')!, icon: bookletIcon },
   strandWorkbook ? tool('Practice', practiceDoc, 'workbook') : undefined,
   tool('Training Gym', findRole(allExtras, 'trainer'), 'interactive'),
   tool('Practice Test', findRole(allExtras, 'practiceTest'), 'assessment'),

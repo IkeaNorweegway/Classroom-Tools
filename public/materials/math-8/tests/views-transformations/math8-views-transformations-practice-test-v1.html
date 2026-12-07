@@ -6,39 +6,56 @@
   <title>3-D Views and Transformations — Practice Test | Grade 8 Mathematics</title>
   <!-- This HTML is the file to edit. tests-quizzes/math-8/views-transformations/math8-views-transformations-practice-test-v1.md is a text copy made from it. -->
   <style>
+  /* ── Fonts (site faces, shared from /fonts/; system fallbacks print fine offline) ── */
+  @font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: normal; font-weight: 200 800; font-display: swap; src: url('../../../../fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2-variations'); }
+  @font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: italic; font-weight: 200 800; font-display: swap; src: url('../../../../fonts/atkinson-hyperlegible-next-latin-wght-italic.woff2') format('woff2-variations'); }
+  @font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../../../../fonts/fraunces-latin-wght-normal.woff2') format('woff2-variations'); }
+  :root {
+    --font-body:    'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --font-mono:    Consolas, 'Courier New', monospace;
+  }
+  body { font-kerning: normal; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root { --accent: #1d4ed8; --accent-light: #eff6ff; --accent-mid: #3b82f6; }
-    body { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 11pt; line-height: 1.6; color: #1e293b; background: #fff; max-width: 780px; margin: 0 auto; padding: 28px 32px 48px; }
-    h1 { font-size: 20pt; font-weight: 700; color: #1e293b; margin-bottom: 4px; }
-    h2 { font-size: 13pt; font-weight: 700; color: var(--accent); margin: 22px 0 8px; border-bottom: 2px solid var(--accent-light); padding-bottom: 4px; }
+    :root { --accent: #1d4ed8; --accent-light: #eff6ff; --accent-mid: #2563eb; }
+    body { font-family: var(--font-body); font-size: 11pt; line-height: 1.6; color: #1f1d1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 28px 32px 48px; }
+    h1 { font-family: var(--font-display); font-size: 20pt; font-weight: 600; color: #1f1d1a; margin-bottom: 4px; }
+    h2 { font-family: var(--font-display); font-size: 13pt; font-weight: 600; color: var(--accent); margin: 22px 0 8px; border-bottom: 2px solid var(--accent-light); padding-bottom: 4px; }
     p { margin-bottom: 8px; }
     strong { font-weight: 700; }
-    .b { display: inline-block; border-bottom: 1.5px solid #334155; vertical-align: bottom; }
+    .b { display: inline-block; border-bottom: 1.5px solid #3f3b35; vertical-align: bottom; }
     .b-sm { width: 60px; } .b-md { width: 110px; } .b-lg { width: 170px; }
-    .al { display: block; border-bottom: 1px solid #94a3b8; height: 1.9rem; margin: 6px 0; }
+    .al { display: block; border-bottom: 1.25px solid #6b665d; height: 1.9rem; margin: 6px 0; }
     table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 10pt; }
-    th { background: var(--accent-light); color: #1e293b; font-weight: 700; text-align: left; padding: 7px 10px; border: 1px solid var(--accent-mid); }
-    td { padding: 7px 10px; border: 1px solid #cbd5e1; vertical-align: top; }
+    th { background: var(--accent-light); color: #1f1d1a; font-weight: 700; text-align: left; padding: 7px 10px; border: 1px solid var(--accent-mid); }
+    td { padding: 7px 10px; border: 1px solid #b8b2a7; vertical-align: top; }
     .header-strip { border-left: 5px solid var(--accent); padding: 10px 16px; margin-bottom: 16px; background: var(--accent-light); border-radius: 0 8px 8px 0; }
     .header-strip .course-label { font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin-bottom: 4px; }
     .practice-tag { display: inline-block; font-size: 8.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #fff; background: var(--accent); border-radius: 4px; padding: 1px 8px; margin-left: 8px; vertical-align: middle; }
     .name-row { display: flex; flex-wrap: wrap; gap: 10px 14px; margin: 10px 0; font-size: 10.5pt; align-items: baseline; }
-    .name-row span { color: #475569; white-space: nowrap; }
+    .name-row span { color: #3f3b35; white-space: nowrap; }
     .name-row .b { flex: 1; }
+@media screen and (max-width: 640px) {   /* phones: each label sits beside its blank, one pair per line */
+  .name-row { display: grid; grid-template-columns: auto 1fr; gap: 10px 12px; align-items: end; }
+  .name-row .b { min-width: 0 !important; width: auto !important; }
+}
     .meta-row { display: flex; flex-wrap: wrap; gap: 6px 28px; font-size: 10.5pt; margin-bottom: 8px; }
-    .instructions { font-size: 10pt; color: #475569; font-style: italic; margin-bottom: 6px; padding: 6px 12px; border-left: 3px solid #cbd5e1; }
-    .part-note { font-size: 10pt; font-style: italic; color: #475569; margin-bottom: 12px; }
+    .instructions { font-size: 10pt; color: #3f3b35; font-style: italic; margin-bottom: 6px; padding: 6px 12px; border-left: 3px solid #b8b2a7; }
+    .part-note { font-size: 10pt; font-style: italic; color: #3f3b35; margin-bottom: 12px; }
     .q { margin: 14px 0; break-inside: avoid; }
     .q > p { line-height: 2.1; margin-bottom: 4px; }
-    .mk { float: right; font-size: 9.5pt; color: #475569; font-weight: 600; margin-left: 12px; }
+    .mk { float: right; font-size: 9.5pt; color: #3f3b35; font-weight: 600; margin-left: 12px; }
     .opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 16px; margin: 2px 0 0 22px; line-height: 2.1; }
     .opts.wide { grid-template-columns: 1fr 1fr; }
-    .ws { border: 1px solid #cbd5e1; border-radius: 6px; height: 118px; margin: 6px 0 4px; }
+    .ws { border: 1px solid #b8b2a7; border-radius: 6px; height: 118px; margin: 6px 0 4px; }
     .ws.sm { height: 84px; }
     .ws.lg { height: 150px; }
     .sub { margin-left: 22px; }
     .quote { margin: 6px 0 8px 22px; padding: 6px 14px; border-left: 3px solid var(--accent-mid); background: var(--accent-light); line-height: 2.1; }
-    .scenario { padding: 8px 14px; border: 1px solid #cbd5e1; border-radius: 6px; margin: 6px 0 10px; }
+    .scenario { padding: 8px 14px; border: 1px solid #b8b2a7; border-radius: 6px; margin: 6px 0 10px; }
     .f { display: inline-flex; flex-direction: column; text-align: center; vertical-align: middle; line-height: 1.15; font-size: .9em; margin: 0 2px; }
     .f b { font-weight: inherit; border-bottom: 1.2px solid currentColor; padding: 0 3px; }
     .f i { font-style: normal; padding: 0 3px; }
@@ -46,11 +63,11 @@
     .r { white-space: nowrap; }
     .r > i { font-style: normal; border-top: 1.3px solid currentColor; padding: 1px 2px 0; margin-left: 1px; }
     .fig { display: block; margin: 6px auto 4px; max-width: 100%; height: auto; }
-    .fig .sh { fill: #eff6ff; stroke: #1e293b; stroke-width: 2; }
-    .fig .ln { stroke: #1e293b; stroke-width: 2; fill: none; }
+    .fig .sh { fill: #eff6ff; stroke: #1f1d1a; stroke-width: 2; }
+    .fig .ln { stroke: #1f1d1a; stroke-width: 2; fill: none; }
     .fig .dash { stroke: #1d4ed8; stroke-width: 2.2; stroke-dasharray: 7 5; fill: none; }
-    .fig .tk { stroke: #334155; stroke-width: 1.5; }
-    .fig text { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 14px; fill: #1e293b; }
+    .fig .tk { stroke: #3f3b35; stroke-width: 1.5; }
+    .fig text { font-family: var(--font-body); font-size: 14px; fill: #1f1d1a; }
     .fig .lab { font-weight: 700; }
     .fig .blue { fill: #1d4ed8; font-weight: 700; }
     .fig-row { display: flex; gap: 16px; align-items: flex-start; }
@@ -78,6 +95,28 @@
       @page { size: letter; margin: 0.6in 0.7in; }
     }
   </style>
+<style data-ux="phone">
+@media screen and (max-width: 640px) {
+  body { overflow-wrap: break-word; }
+  img, svg[viewBox] { max-width: 100% !important; }
+  img[width], svg[viewBox][width] { height: auto !important; }
+  table { max-width: 100% !important; min-width: 0 !important; font-size: .85em; }
+  th, td { width: auto !important; min-width: 0 !important; padding-left: 4px !important; padding-right: 4px !important; overflow-wrap: anywhere; white-space: normal !important; }
+  pre { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+  .name-row, .name-line { flex-wrap: wrap !important; row-gap: 10px; }
+  .name-row .b, .b, .blank, [class*="blank"] { max-width: 100% !important; }
+  th .b, td .b, td [class*="blank"] { width: 2.5em !important; min-width: 0 !important; }
+  th > .b:only-child, td > .b:only-child { width: 100% !important; }
+  .blank[style] { min-width: 4em !important; }
+  table[style*="margin-left"] { margin-left: 0 !important; }
+  .ch, .ch > :not(.ch-l) { min-width: 0 !important; overflow-wrap: anywhere; }
+  .q-body, .question > *, .t-main { min-width: 0 !important; }
+  .student-line, .name-date-row { flex-wrap: wrap !important; }
+  .student-line span, .name-date-row label { white-space: normal !important; max-width: 100%; }
+  .choices { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; flex-wrap: wrap !important; }
+  .choices > *, .qgrid > * { min-width: 0 !important; }
+}
+</style>
 </head>
 <body>
   <div class="header-strip">

@@ -1,5 +1,5 @@
 # Canada in the Second World War — Mid-Unit Quiz — Answer Key
-Teacher use only · Keep off student copies
+Teacher Copy
 
 1. **1939.** (1 mark)
 2. Parliament chose to declare war for itself, a week after Britain, rather than being brought into the war by Britain's declaration. (2 marks)

@@ -22,15 +22,15 @@ Ten courses are live. PhysEd and eSports are in the workspace but not on the sit
 
 | Course | Slug | Accent token | Accent hex | Status |
 |---|---|---|---|---|
-| Grade 6 Science | `/materials/` | `science-*` | `#0891b2` (cyan) | Live |
+| Grade 6 Science | `/materials/` | `science-*` | `#1d7486` (teal) | Live |
 | Math 7 | `/math7/` | `[data-course='math7']` in global.css | `#5c781e` (olive) | Built 2026-10-29 on the June 2026 draft curriculum. Same shape as Math 8; data in `math7.ts`. Materials in `public/materials/math-7/` (rendered by `render_math8.pl`, which handles both grades) |
 | Math 8 | `/math8/` | `[data-course='math8']` in global.css | `#b65426` (burnt orange) | Rebuilt 2026-10-31 on the June 2026 draft curriculum (12 new topic slugs; data in `math8.ts`; workbooks are v2). The 2016-program files stay in `public/materials/math-8/` unlinked |
-| Math 9 | `/math9/` | `math9-*` | `#4f46e5` (indigo) | Live |
-| Grade 7 Science | `/science7/` | inline hex | `#059669` (emerald) | Live |
-| Social Studies 9 | `/social9/` | inline hex | `#b91c1c` (red) | Live |
+| Math 9 | `/math9/` | `math9-*` | `#3f5bb0` (blue) | Live |
+| Grade 7 Science | `/science7/` | inline hex | `#2e7d55` (green) | Live |
+| Social Studies 9 | `/social9/` | inline hex | `#a6452f` (brick) | Live |
 | Social Studies 7 | `/social7/` | inline hex | `#4a6680` (slate blue) | Live (2026-10-19). Five units from the Grade 7 column of the June 2026 draft 7–9 curriculum |
-| Social Studies 8 | `/social8/` | inline hex | `#4338ca` (indigo) | Live |
-| STEAM (Gr. 5–9) | `/steam/` | inline hex | `#7c3aed` (violet) | Live |
+| Social Studies 8 | `/social8/` | inline hex | `#8a4a78` (plum) | Live |
+| STEAM (Gr. 5–9) | `/steam/` | inline hex | `#6650c2` (violet) | Live |
 | CEFL 7–9 (Career Education & Financial Literacy) | `/cefl/` | `[data-course='cefl']` in global.css | `#94631a` (ochre) | Live (Grades 7–9). One course with grade pages (`/cefl/grade-N/`) and unit pages (`/cefl/grade-N/<unit>/`); manifest unit slugs carry the grade (`7-income-tax`). Materials in `public/materials/cefl/`, so its viewer reads that folder. Old `/cefl/materials/<unit>` URLs redirect to Grade 7. One parent overview, no per-unit parent guides. |
 | Grade 5 English Language Arts | `/ela5/` | `[data-course='ela5']` in global.css | `#b4235a` (raspberry) | Live (2026-10-23; all six units 2026-10-26). Six genre units: Tall Tales, Information Report, Opinion and Editorial, Science Fiction, Lyric Poetry, Scripted Drama (`ela5Year` drives the index; a "coming later" list appears only if a planned unit has no materials). Same shape as Social 7 (index, materials/[unit], parents, teacher, view). Materials in `public/materials/grade-5-ela/`, so its viewer reads that folder. Data in `ela5.ts` (`ela5Year` lists the planned units). Own top-nav subject, **ELA** |
 
@@ -159,7 +159,7 @@ Structure:
 | Page `<h1>` | `text-2xl sm:text-3xl font-bold text-slate-900` |
 | Section `<h2>` | `text-xl font-semibold text-slate-800 mt-8 mb-3` |
 | Body text | `text-slate-700 leading-relaxed` |
-| Font family | `system-ui` (Tailwind default sans) for UI; Georgia for long-form prose content (material viewer) |
+| Font family | Atkinson Hyperlegible Next for UI and body; Fraunces for display headings (`tailwind.config`). Materials use the same fonts (`scripts/apply_site_fonts.py`) |
 
 ---
 
@@ -168,11 +168,13 @@ Structure:
 Materials (HTML notes, worksheets, teacher guides) are served as static files from `/public/materials/`. The viewer page at `/materials/view/[unit]/[doc]` embeds them in an `<iframe>`.
 
 **Viewer page rules:**
+- Every viewer renders `src/components/ViewerShell.astro` (shared rules in `src/data/viewer.ts`). Teacher pages use their own subnav (`teacherSubnav` in `src/data/courses.ts`)
 - iFrame takes full remaining height (`calc(100vh - nav height)`)
 - No padding inside the viewer — the material's own CSS handles spacing
 - Print button in the back bar, from `src/components/PrintSupport.astro` (every viewer includes it). It prints the iframe, catches Ctrl+P so that prints the material too, and adds "Page X of Y" (12pt) at the bottom of each page with CSS page margin boxes (Chrome/Edge 131+). It also sets the top page margin to 0 so Chrome has no room for its own header (date + page title), and puts the material's own top margin back as `padding-top` on `html` with `box-decoration-break: clone`, so every page keeps its top whitespace (the margin is read from the material's `@page` rule; no `@page` rule means Chrome's default, 0.4in). Skipped for sims/trainers (back bar class `app`), for games (the Science 7 and CEFL viewers put `data-no-print` on the back bar) and for materials whose `@page` bottom margin is 0 (slides, posters). Nothing prints in the browser header; the browser footer (URL) did not print in tests when our page number is present
 - Teacher note / answer key toggle shows/hides the teacher file link (not the student file)
 - Back link: breadcrumb `Course → Unit → [doc name]`
+- Title and heading: every viewer reads the material HTML's own `<title>` at build time (`materialName()` in `src/data/viewerTitle.ts`) for the tab title (`[name] · Mr. Bremness`), the iframe title and a visually hidden `<h1>` from `src/components/ViewerHeading.astro`. That component also gives the back link a 32 px tap target (negative margins, so the bar does not grow). A new viewer should use both
 - Section links: a viewer URL with a hash (`…/view/forces/sci6-forces-notes-v1#s3`) passes the hash on to the iframe, so it opens at that notes section. Ids come from `scripts/add_section_ids.py`; `src/data/notesSections.ts` reads them at build time, and `ParentUnit.astro` lists them under "Jump to a part of the notes"
 - Answer-key links: notes packages carry relative links to their key (`.key-link`, from `scripts/add_key_links.pl`). Every viewer page rewrites them on load to the key's viewer page in the same folder, opening in the whole window.
 
@@ -314,9 +316,9 @@ Games are the exception: a game is written directly as HTML and has no markdown 
 
 1. **One BaseLayout** — no course gets its own separate layout file. Use the `course` prop.
 2. **No inline styles** — use Tailwind classes or `@apply` in global CSS. Exception: SVG diagram attributes (geometry only).
-3. **One accent per course** — use the hex in the Courses table. New components take the accent from the `course` prop and do not introduce a new colour.
+3. **One accent per course** — use the hex in the Courses table (source of truth: `global.css`). New components take the accent from the `course` prop and do not introduce a new colour.
 4. **Teacher content sits behind the teacher routes** — a page should never show teacher content without the amber banner active.
 5. **Write for the page's audience.** Student pages: short, fun, real-world, next step obvious. Parent pages: plain words, no unexplained jargon. Teacher pages: brief scope notes.
 5. **Every material page has a print button** — materials are designed to be printed; the viewer must expose this.
 6. **Mobile-first nav** — subnav collapses to a horizontal scroll on small screens (already implemented in Nav.astro; carry this pattern forward).
-7. **Footer is consistent** — `[Course] · Alberta Curriculum 2023 · Built for learning`, set by `footerCourse` in `BaseLayout.astro` ("Classroom Materials" on site-level pages).
+7. **Footer is consistent** — `Mr. Bremness · [Course]` and `Alberta curriculum · Built for learning`; the course name is `footerCourse` in `BaseLayout.astro` ("Classroom Materials" on site-level pages).

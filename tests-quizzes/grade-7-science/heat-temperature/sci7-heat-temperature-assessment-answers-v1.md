@@ -5,17 +5,53 @@
 
 ## Exit Ticket Answer Keys
 
-### ET1: 1. 25°C = 298 K; −10°C = 263 K; 0 K = −273°C   2. Temperature where particles have minimum kinetic energy; can't go lower because particles can't "stop more than stopped"   3. Average kinetic energy of particles
+### ET1
 
-### ET2: 1. Heat: total energy transferred between objects; Temperature: average kinetic energy of particles   2. Bathtub — has trillions more particles at same speed; total kinetic energy far greater   3. Correct statement: "The heat is escaping through the door" / "We're letting heat out, not cold in"
+1. 25°C = 298 K; −10°C = 263 K; 0 K = −273°C
 
-### ET3: 1. Particles absorb energy → move faster → spread farther apart → material occupies more space (expands)   2. Steel track expands in summer; without gap, track has nowhere to expand and buckles (compression failure)   3. Heat energy is being used to break bonds between water molecules (change of state); no energy available to speed particles up; temperature stays constant
+2. Temperature where particles have minimum kinetic energy; can't go lower because particles can't "stop more than stopped"
 
-### ET4: 1. (a) conduction (b) radiation (c) convection   2. Radiation is electromagnetic energy; does not need matter to travel; this is how Sun heats Earth through vacuum of space   3. Both at same room temperature; metal conducts heat away from your hand much faster than wood; you lose heat faster when touching metal → brain interprets as "cold"
+3. Average kinetic energy of particles
 
-### ET5: 1. Amount of energy needed to raise 1g of substance by 1°C; water has higher specific heat (requires ~4× more energy per gram than most metals)   2. Water can absorb large amounts of heat with small temperature change → effectively removes heat from engine without overheating   3. Pacific Ocean stores huge amounts of solar energy in summer; releases it slowly in winter → moderate coastal climate; Calgary far from ocean → no thermal reservoir → extreme swings
+### ET2
 
-### ET6: 1. Slows heat transfer in both directions; no, insulation does NOT generate warmth   2. Vacuum blocks conduction and convection because there is no medium for particles to transmit energy or for fluid to circulate   3. Industrial/power plant warm water discharged into rivers raises river temperature; warm water holds less dissolved oxygen; reduced O₂ harms fish, invertebrates, disrupts aquatic food chains
+1. Heat: total energy transferred between objects; Temperature: average kinetic energy of particles
+
+2. Bathtub — has trillions more particles at same speed; total kinetic energy far greater
+
+3. Correct statement: "The heat is escaping through the door" / "We're letting heat out, not cold in"
+
+### ET3
+
+1. Particles absorb energy → move faster → spread farther apart → material occupies more space (expands)
+
+2. Steel track expands in summer; without gap, track has nowhere to expand and buckles (compression failure)
+
+3. Heat energy is being used to break bonds between water molecules (change of state); no energy available to speed particles up; temperature stays constant
+
+### ET4
+
+1. (a) conduction (b) radiation (c) convection
+
+2. Radiation is electromagnetic energy; does not need matter to travel; this is how Sun heats Earth through vacuum of space
+
+3. Both at same room temperature; metal conducts heat away from your hand much faster than wood; you lose heat faster when touching metal → brain interprets as "cold"
+
+### ET5
+
+1. Amount of energy needed to raise 1g of substance by 1°C; water has higher specific heat (requires ~4× more energy per gram than most metals)
+
+2. Water can absorb large amounts of heat with small temperature change → effectively removes heat from engine without overheating
+
+3. Pacific Ocean stores huge amounts of solar energy in summer; releases it slowly in winter → moderate coastal climate; Calgary far from ocean → no thermal reservoir → extreme swings
+
+### ET6
+
+1. Slows heat transfer in both directions; no, insulation does NOT generate warmth
+
+2. Vacuum blocks conduction and convection because there is no medium for particles to transmit energy or for fluid to circulate
+
+3. Industrial/power plant warm water discharged into rivers raises river temperature; warm water holds less dissolved oxygen; reduced O₂ harms fish, invertebrates, disrupts aquatic food chains
 
 ---
 

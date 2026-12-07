@@ -5,10 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Slow Reveal Graph — Statistics | Grade 9 Mathematics</title>
   <style>
+  /* ── Fonts (site faces, shared from /fonts/; system fallbacks print fine offline) ── */
+  @font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: normal; font-weight: 200 800; font-display: swap; src: url('../../../../../fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2-variations'); }
+  @font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: italic; font-weight: 200 800; font-display: swap; src: url('../../../../../fonts/atkinson-hyperlegible-next-latin-wght-italic.woff2') format('woff2-variations'); }
+  @font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../../../../../fonts/fraunces-latin-wght-normal.woff2') format('woff2-variations'); }
+  :root {
+    --font-body:    'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --font-mono:    Consolas, 'Courier New', monospace;
+  }
+  body { font-kerning: normal; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root { --accent: #0d9488; --accent-light: #f0fdfa; --accent-mid: #14b8a6; --ink: #1e293b; --muted: #64748b; }
+    :root { --accent: #0f766e; --accent-light: #f0fdfa; --accent-mid: #0d9488; --ink: #1f1d1a; --muted: #544f47; }
     html, body { height: 100%; }
-    body { font-family: 'Segoe UI', system-ui, sans-serif; color: var(--ink); background: #fff; display: flex; flex-direction: column; }
+    body { font-family: var(--font-body); color: var(--ink); background: #fff; display: flex; flex-direction: column; }
     header { display: flex; justify-content: space-between; align-items: center; padding: 10px 24px; border-bottom: 2px solid var(--accent-light); }
     header .course-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
     header .counter { font-size: 15px; font-weight: 700; color: var(--muted); }
@@ -19,7 +32,7 @@
     .panel .new-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin-bottom: 4px; }
     .panel .new { font-size: 19px; font-weight: 700; }
     .panel .prompt { font-size: 26px; line-height: 1.3; font-weight: 600; }
-    .panel .write { font-size: 17px; line-height: 1.45; color: #334155; background: #fff; border: 1px solid var(--accent-mid); border-radius: 8px; padding: 12px 14px; }
+    .panel .write { font-size: 17px; line-height: 1.45; color: #3f3b35; background: #fff; border: 1px solid var(--accent-mid); border-radius: 8px; padding: 12px 14px; }
     .panel .write strong { color: var(--accent); }
     footer { display: flex; justify-content: space-between; align-items: center; padding: 10px 24px 14px; }
     footer .hint { font-size: 12px; color: var(--muted); }
@@ -27,11 +40,33 @@
     button.next { background: var(--accent); color: #fff; }
     button:disabled { opacity: .35; cursor: default; }
     button:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
-    svg text { font-family: 'Segoe UI', system-ui, sans-serif; fill: var(--ink); }
+    svg text { font-family: var(--font-body); fill: var(--ink); }
     [data-from] { display: none; }
     @media (max-width: 860px) { main { grid-template-columns: 1fr; } .graph svg { max-height: 55vh; } }
     @media print { footer, .panel { display: none; } main { grid-template-columns: 1fr; } [data-from] { display: inline !important; } }
   </style>
+<style data-ux="phone">
+@media screen and (max-width: 640px) {
+  body { overflow-wrap: break-word; }
+  img, svg[viewBox] { max-width: 100% !important; }
+  img[width], svg[viewBox][width] { height: auto !important; }
+  table { max-width: 100% !important; min-width: 0 !important; font-size: .85em; }
+  th, td { width: auto !important; min-width: 0 !important; padding-left: 4px !important; padding-right: 4px !important; overflow-wrap: anywhere; white-space: normal !important; }
+  pre { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+  .name-row, .name-line { flex-wrap: wrap !important; row-gap: 10px; }
+  .name-row .b, .b, .blank, [class*="blank"] { max-width: 100% !important; }
+  th .b, td .b, td [class*="blank"] { width: 2.5em !important; min-width: 0 !important; }
+  th > .b:only-child, td > .b:only-child { width: 100% !important; }
+  .blank[style] { min-width: 4em !important; }
+  table[style*="margin-left"] { margin-left: 0 !important; }
+  .ch, .ch > :not(.ch-l) { min-width: 0 !important; overflow-wrap: anywhere; }
+  .q-body, .question > *, .t-main { min-width: 0 !important; }
+  .student-line, .name-date-row { flex-wrap: wrap !important; }
+  .student-line span, .name-date-row label { white-space: normal !important; max-width: 100%; }
+  .choices { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; flex-wrap: wrap !important; }
+  .choices > *, .qgrid > * { min-width: 0 !important; }
+}
+</style>
 </head>
 <body>
   <header>

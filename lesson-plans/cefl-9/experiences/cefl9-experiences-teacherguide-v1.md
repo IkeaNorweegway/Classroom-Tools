@@ -16,7 +16,7 @@ subtitle: 7 sessions × 60 minutes · project-based
 | **Outcome** | 9-EX: Students relate experiences and employment opportunities to career pathways. |
 | **Understandings** | Experiences can spark interest in career pathways. Employment opportunities can contribute to career pathways. |
 | **Driving question** | How can an experience I create move me toward my career? |
-| **Student materials** | Mini-workbook `cefl9-experiences-workbook-v1` · project brief `cefl9-experiences-project-v1` |
+| **Student materials** | Mini-workbook · project brief |
 | **Teams** | 4–5. One venture per team; one cover letter and digital-identity check per student. |
 | **Audience** | A pitch panel (staff, community members, local business owners), Session 7 |
 | **Game** | *Pitch It* (CEFL Town), on the unit page, optional: one chapter after each of Sessions 1–4. See "The Pitch It game" below. |

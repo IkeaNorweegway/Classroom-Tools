@@ -1,5 +1,5 @@
 # Measurement — Mid-Unit Quiz — Answer Key
-Teacher use only · Keep off student copies
+Teacher Copy
 
 1. V = πr²h = π(4)(5) = **20π cm³**. (2 marks)
 2. SA = 4πr² = 4π(9) = **36π cm²**. (2 marks)

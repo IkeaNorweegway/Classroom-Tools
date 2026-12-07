@@ -1,5 +1,5 @@
 # Political Systems — Workbook Answer Key
-Grade 8 Social Studies · Teacher Copy — Not for Students
+Grade 8 Social Studies · Teacher Copy
 Model answers, marking guidance, lesson-release markers, and misconception target labels for all 19 core questions and 4 stretch questions.
 
 **Lesson-release note:** Release markers assume roughly one notes section is taught every 1–2 lessons across this 8–9 week unit (6 sections total). Adjust to your actual pacing. Student copy shows no release markers or cluster labels — teachers announce which questions are unlocked each session.

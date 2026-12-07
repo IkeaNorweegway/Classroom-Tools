@@ -1,5 +1,5 @@
 # Foundations and Influences of Ideologies — Mid-Unit Quiz — Answer Key
-Teacher use only · Keep off student copies
+Teacher Copy
 
 1. **Putting individual rights and choices first.** (1 mark)
 2. Individualism puts the individual's rights and choices first; collectivism puts the needs of the group first. (2 marks: one each side)

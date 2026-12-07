@@ -1,5 +1,5 @@
 # Similarity and Scale — Mid-Unit Quiz — Answer Key
-Teacher use only · Keep off student copies
+Teacher Copy
 
 1. **Yes.** Each side of B is twice the matching side of A (2 · 2 = 4 and 3 · 2 = 6), so the shapes have the same shape with a scale factor of 2. (2 marks: yes, reason)
 2. Scale factor = 9 ÷ 3 = **3**. (2 marks)

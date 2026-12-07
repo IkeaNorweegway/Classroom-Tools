@@ -33,6 +33,8 @@ export interface ToolItem {
   href: string;
   type: MaterialType;
   hint?: string;
+  /** SVG shapes on a 24 px grid, instead of the type's icon. */
+  icon?: string;
 }
 
 export interface QuickLink {

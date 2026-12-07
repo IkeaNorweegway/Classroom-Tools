@@ -1,5 +1,5 @@
 # Square Roots — Mid-Unit Quiz — Answer Key
-Teacher use only · Keep off student copies
+Teacher Copy
 
 1. **7** (7 · 7 = 49). (1 mark)
 2. **12** (12 · 12 = 144). (1 mark)

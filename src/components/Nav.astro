@@ -34,7 +34,7 @@ const showSwitch = switchItems.length > 1;
 
 // Grade links stay in the reader's view when the other course has one.
 const tabPath = (c: Course) => (audience && audiencePath(c, audience)) || c.path;
-const subnav = (audience === 'parent' && active?.parentSubnav) || active?.subnav || [];
+const subnav = (audience === 'parent' && active?.parentSubnav) || (audience === 'teacher' && active?.teacherSubnav) || active?.subnav || [];
 
 // Subject menus: each lists its courses' grades. A course that spans grades
 // (STEAM) lists its own grade pages instead of one entry.
@@ -49,7 +49,9 @@ const menus = navSubjects.map((s) => {
   });
   const isActive = s.courses.includes(course as CourseKey);
   const currentItem = items.find((i) => i.current && /^Grade /.test(i.label));
-  const badge = isActive && active ? shortGrade(currentItem?.label ?? active.grade) : undefined;
+  // A grade range ("Grades 7–9") is left off: it pushed the top bar onto two rows.
+  const grade = currentItem?.label ?? active?.grade ?? '';
+  const badge = isActive && /^Grade /.test(grade) ? shortGrade(grade) : undefined;
   return { ...s, id: `nav-menu-${s.courses[0]}`, items, isActive, badge };
 });
 
@@ -112,7 +114,7 @@ let n = 0; // entry stagger index
               </button>
               <div
                 id={m.id}
-                class={`nav-menu ${dark ? 'nav-menu--dark' : ''}`}
+                class={`nav-menu nav-menu--parked ${dark ? 'nav-menu--dark' : ''}`}
               >
                 <ul>
                   {m.items.map((item) => (
@@ -242,15 +244,23 @@ let n = 0; // entry stagger index
   // closes it shortly after leaving. Escape, an outside click or focus moving
   // elsewhere closes it.
   const menus = [...document.querySelectorAll<HTMLElement>('[data-menu]')];
+  // A closed panel is parked (display: none) once its fade-out ends, so a hidden
+  // menu near the right edge cannot widen the page on a phone.
+  const parkTimers = new WeakMap<HTMLElement, number>();
   const setOpen = (menu: HTMLElement, open: boolean) => {
+    const panel = menu.querySelector<HTMLElement>('.nav-menu')!;
+    clearTimeout(parkTimers.get(panel));
     if (open) {
       // Open under the button's left edge, or its right edge if that would
-      // run off the screen.
-      const panel = menu.querySelector<HTMLElement>('.nav-menu')!;
+      // run off the screen. Measuring also lays out the unparked panel in its
+      // closed state, so the fade-in still runs.
+      panel.classList.remove('nav-menu--parked');
       panel.classList.remove('nav-menu--end');
       if (panel.getBoundingClientRect().right > document.documentElement.clientWidth - 8) {
         panel.classList.add('nav-menu--end');
       }
+    } else if (menu.hasAttribute('data-open')) {
+      parkTimers.set(panel, window.setTimeout(() => panel.classList.add('nav-menu--parked'), 220));
     }
     menu.toggleAttribute('data-open', open);
     menu.querySelector('button')!.setAttribute('aria-expanded', String(open));
@@ -347,6 +357,7 @@ let n = 0; // entry stagger index
     transition: opacity 160ms var(--ease-out), transform 200ms var(--ease-out), visibility 0s linear 200ms;
   }
   .nav-menu--end { left: auto; right: 0; }
+  .nav-menu--parked { display: none; }
   [data-open] > .nav-menu {
     opacity: 1;
     visibility: visible;

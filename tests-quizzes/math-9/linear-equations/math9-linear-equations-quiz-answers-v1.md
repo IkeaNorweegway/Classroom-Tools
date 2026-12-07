@@ -1,5 +1,5 @@
 # Linear Equations and Inequalities — Mid-Unit Quiz — Answer Key
-Teacher use only · Keep off student copies
+Teacher Copy
 
 1. 2x = 12, so **x = 6**. (2 marks)
 2. x − 2 = 4, so **x = 6**. (2 marks)

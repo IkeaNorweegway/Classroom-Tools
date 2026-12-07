@@ -5,17 +5,53 @@
 
 ## Exit Ticket Answer Keys
 
-### ET1: 1. (a) Sh (b) F (c) F (d) C   2. Most structures need different types for different parts (frame for lateral loads, shell for exterior, solid for foundations); example: any Alberta building, bridge   3. Tube shape distributes compressive forces around circumference; flat sheet buckles under direct compression
+### ET1
 
-### ET2: 1. Dead = structure's own weight (bridge steel); Live = what it carries (cars, people, students)   2. Dynamic loads can be unpredictable in direction and magnitude; can cause resonance (growing oscillations)   3. (a) live (b) dynamic (c) dead
+1. (a) Sh (b) F (c) F (d) C
 
-### ET3: 1. Compression = forces squeezing material together; Tension = forces pulling material apart; difference: compression is inward, tension is outward   2. Cable under tension; column under compression; bolt under shear   3. Plain concrete is strong in compression but weak in tension (cracks); rebar handles tension forces that concrete cannot
+2. Most structures need different types for different parts (frame for lateral loads, shell for exterior, solid for foundations); example: any Alberta building, bridge
 
-### ET4: 1. Widen the base; lower the centre of gravity   2. Triangle cannot deform without changing its side lengths; a square can become a rhombus without length change   3. CoG position determines stability, not weight alone; tall object with mass at top has high CoG; even with heavy bottom, if overall CoG is too high relative to base, it topples
+3. Tube shape distributes compressive forces around circumference; flat sheet buckles under direct compression
 
-### ET5: 1. MA = output/load force ÷ input/effort force; MA of 4 means output force is 4× input force   2. MA = 200 ÷ 50 = 4   3. No — work is conserved; MA of 4 means 1/4 force but 4× distance; same total work (force × distance); machine redirects energy, cannot create it
+### ET2
 
-### ET6: 1. Strength: resists breaking; Hardness: resists surface damage (scratching)   2. Tension; high tensile strength (steel cable)   3. Steel — flexible; doesn't shatter under sudden lateral seismic forces; concrete is brittle → catastrophic failure under lateral loading
+1. Dead = structure's own weight (bridge steel); Live = what it carries (cars, people, students)
+
+2. Dynamic loads can be unpredictable in direction and magnitude; can cause resonance (growing oscillations)
+
+3. (a) live (b) dynamic (c) dead
+
+### ET3
+
+1. Compression = forces squeezing material together; Tension = forces pulling material apart; difference: compression is inward, tension is outward
+
+2. Cable under tension; column under compression; bolt under shear
+
+3. Plain concrete is strong in compression but weak in tension (cracks); rebar handles tension forces that concrete cannot
+
+### ET4
+
+1. Widen the base; lower the centre of gravity
+
+2. Triangle cannot deform without changing its side lengths; a square can become a rhombus without length change
+
+3. CoG position determines stability, not weight alone; tall object with mass at top has high CoG; even with heavy bottom, if overall CoG is too high relative to base, it topples
+
+### ET5
+
+1. MA = output/load force ÷ input/effort force; MA of 4 means output force is 4× input force
+
+2. MA = 200 ÷ 50 = 4
+
+3. No — work is conserved; MA of 4 means 1/4 force but 4× distance; same total work (force × distance); machine redirects energy, cannot create it
+
+### ET6
+
+1. Strength: resists breaking; Hardness: resists surface damage (scratching)
+
+2. Tension; high tensile strength (steel cable)
+
+3. Steel — flexible; doesn't shatter under sudden lateral seismic forces; concrete is brittle → catastrophic failure under lateral loading
 
 ---
 

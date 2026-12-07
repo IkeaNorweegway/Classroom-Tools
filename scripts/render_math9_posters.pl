@@ -8,7 +8,12 @@ use warnings;
 use utf8;
 binmode(STDOUT, ':utf8');
 
-my $BASE = "/d/Classroom tools/worksheets/math-9";
+use FindBin qw($RealBin);
+# --wide : 33x17in landscape poster (3 cols x 2 rows of landscape Letter pages)
+# Topic slugs after the flag limit what is rendered (default: all 11).
+my $WIDE = (grep { $_ eq '--wide' } @ARGV) ? 1 : 0;
+my @ONLY = grep { $_ ne '--wide' } @ARGV;
+my $BASE = $ENV{M9_BASE} // "$RealBin/../worksheets/math-9";
 
 my @UNITS = (
   {
@@ -316,8 +321,55 @@ sub mistakes_html {
   return $out;
 }
 
+sub poster_canvas_wide_html {
+  my ($u) = @_;
+  my $flat = $u->{title};
+  $flat =~ s{<br>}{ }g;
+  return qq{
+    <div class="poster-canvas wide">
+      <div class="header-band">
+        <div class="head-left">
+          <div class="course-label">$u->{course_label}</div>
+          <h1>$flat</h1>
+        </div>
+        <div class="big-idea">
+          <div class="section-tag">THE BIG IDEA</div>
+          <p>$u->{big_idea}</p>
+        </div>
+      </div>
+      <div class="header-rule"></div>
+      <div class="cols">
+        <div class="col">
+          <div class="key-rule">
+            <div class="section-tag">$u->{key_rule_label}</div>
+            $u->{key_rule_html}
+          </div>
+        </div>
+        <div class="col">
+          <div class="worked-example">
+            <div class="section-tag">WORKED EXAMPLE</div>
+            <p class="example-title">$u->{example_title}</p>
+            $u->{example_html}
+          </div>
+        </div>
+        <div class="col">
+          <div class="mistakes-block">
+            <div class="section-tag watch-tag">&#9888; WATCH OUT FOR</div>
+            @{[ mistakes_html($u->{mistakes}) ]}
+          </div>
+          <div class="self-check">
+            <div class="section-tag check-tag">&#9989; SELF-CHECK</div>
+            <p>$u->{self_check}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  };
+}
+
 sub poster_canvas_html {
   my ($u) = @_;
+  return poster_canvas_wide_html($u) if $WIDE;
   return qq{
     <div class="poster-canvas">
       <div class="header-band">
@@ -359,6 +411,22 @@ my @TILES = (
   { key => 'r3c1', left => '0in',    top => '-22in', label => 'row 3, left'  },
   { key => 'r3c2', left => '-8.5in', top => '-22in', label => 'row 3, right' },
 );
+# Wide: landscape pages (11in x 8.5in), 3 columns x 2 rows, canvas = 33in x 17in
+if ($WIDE) {
+  @TILES = ();
+  my @rn = ('top', 'bottom');
+  my @cn = ('left', 'middle', 'right');
+  for my $r (0 .. 1) {
+    for my $c (0 .. 2) {
+      push @TILES, {
+        key => 'r' . ($r + 1) . 'c' . ($c + 1),
+        left => ($c * -11) . 'in', top => ($r * -8.5) . 'in',
+        label => "row " . ($r + 1) . " ($rn[$r]), column " . ($c + 1) . " ($cn[$c])",
+      };
+    }
+  }
+}
+my ($PW, $PH, $CW, $CH) = $WIDE ? ('11in', '8.5in', '33in', '17in') : ('8.5in', '11in', '17in', '33in');
 
 sub render_poster {
   my ($u) = @_;
@@ -398,17 +466,17 @@ sub render_poster {
   html { font-family: 'Segoe UI', system-ui, sans-serif; color: #1e293b; }
   body { background: #fff; }
 
-  \@page { size: 8.5in 11in; margin: 0; }
+  \@page { size: $PW $PH; margin: 0; }
 
   .tile {
-    width: 8.5in; height: 11in; position: relative; overflow: hidden;
+    width: $PW; height: $PH; position: relative; overflow: hidden;
     background: #fff; page-break-after: always;
   }
   .tile:last-child { page-break-after: auto; }
 
-  .canvas-shift { position: absolute; width: 17in; height: 33in; }
+  .canvas-shift { position: absolute; width: $CW; height: $CH; }
 
-  .poster-canvas { width: 17in; height: 33in; padding: 0.7in 0.8in; position: relative; }
+  .poster-canvas { width: $CW; height: $CH; padding: 0.7in 0.8in; position: relative; }
 
   .header-band { margin-bottom: 0.55in; }
   .course-label {
@@ -474,6 +542,30 @@ sub render_poster {
   }
   .self-check p { font-size: 26pt; line-height: 1.5; color: #0f172a; }
 
+  /* Wide (33x17in landscape) layout: title + big idea across the top, three columns below */
+  .poster-canvas.wide { padding: 0.6in 0.8in; display: flex; flex-direction: column; }
+  .wide .header-band { display: flex; gap: 0.8in; align-items: flex-start; margin-bottom: 0; }
+  .wide .head-left { flex: 0 0 15in; }
+  .wide .course-label { font-size: 20pt; }
+  .wide h1 { font-size: 80pt; line-height: 1.05; }
+  .wide .big-idea { flex: 1; margin-bottom: 0; }
+  .wide .big-idea p { font-size: 38pt; line-height: 1.3; }
+  .wide .header-rule { margin: 0.3in 0 0.4in; }
+  .wide .cols { flex: 1; display: flex; gap: 0.45in; align-items: stretch; }
+  .wide .col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.35in; }
+  .wide .key-rule, .wide .worked-example { margin-bottom: 0; flex: 1; padding: 0.35in 0.4in; }
+  .wide .key-rule ol { margin-left: 0.5in; font-size: 33pt; line-height: 1.5; }
+  .wide .key-rule li { margin-bottom: 0.08in; }
+  .wide .key-rule .formula { font-size: 50pt; }
+  .wide .key-rule .rule-note { font-size: 28pt; }
+  .wide .worked-example .example-title, .wide .worked-example p { font-size: 33pt; line-height: 1.5; }
+  .wide .mistakes-block { margin-bottom: 0; padding: 0.3in 0.4in; flex: 1; }
+  .wide .mistake-row { flex-direction: column; gap: 0.08in; padding: 0.15in 0; }
+  .wide .mistake-col, .wide .fix-col { font-size: 27pt; line-height: 1.35; }
+  .wide .self-check { padding: 0.3in 0.4in; }
+  .wide .self-check p { font-size: 28pt; line-height: 1.4; }
+  .wide .section-tag { font-size: 20pt; margin-bottom: 0.2in; }
+
   .assembly-label {
     position: absolute; font-size: 8pt; color: #cbd5e1; line-height: 1.3; width: 2.6in;
     top: 0.08in; left: 0.08in;
@@ -501,7 +593,9 @@ $tiles
 }
 
 for my $u (@UNITS) {
-  my $out_html = "$u->{dir}/math9-$u->{slug}-poster-v1.html";
+  next if @ONLY && !grep { $_ eq $u->{slug} } @ONLY;
+  my $suffix = $WIDE ? 'poster-wide-v1' : 'poster-v1';
+  my $out_html = "$u->{dir}/math9-$u->{slug}-$suffix.html";
   open(my $fh, '>:encoding(UTF-8)', $out_html) or die "Cannot write $out_html: $!";
   print $fh render_poster($u);
   close($fh);

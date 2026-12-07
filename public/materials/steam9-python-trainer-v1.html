@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Python Trainer | STEAM Grade 9</title>
 <style>
+  /* ── Fonts (site faces, shared from /fonts/; system fallbacks print fine offline) ── */
+  @font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: normal; font-weight: 200 800; font-display: swap; src: url('../fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2-variations'); }
+  @font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: italic; font-weight: 200 800; font-display: swap; src: url('../fonts/atkinson-hyperlegible-next-latin-wght-italic.woff2') format('woff2-variations'); }
+  @font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../fonts/fraunces-latin-wght-normal.woff2') format('woff2-variations'); }
+  :root {
+    --font-body:    'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --font-mono:    Consolas, 'Courier New', monospace;
+  }
+  body { font-kerning: normal; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   [hidden] { display: none !important; }
   :root {
@@ -14,13 +27,13 @@
     --ink: #1e293b;
     --muted: #64748b;
     --line: #e2e8f0;
-    --good: #059669;
+    --good: #047857;
     --bad: #dc2626;
     --mono: 'Consolas', 'Cascadia Mono', 'Courier New', monospace;
   }
   html, body { height: 100%; }
   body {
-    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-family: var(--font-body);
     font-size: 15px;
     line-height: 1.55;
     color: var(--ink);
@@ -40,7 +53,7 @@
     background: #fff; border-bottom: 1px solid var(--line);
     border-left: 5px solid var(--accent); padding: 8px 16px;
   }
-  .top .course-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-mid); }
+  .top .course-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
   .top h1 { font-size: 19px; font-weight: 700; line-height: 1.2; }
   .progress { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 120px; }
   .progress .bar { flex: 1; max-width: 280px; height: 8px; border-radius: 4px; background: var(--accent-light); overflow: hidden; }
@@ -86,7 +99,7 @@
   .nav-item .dot.free { border-style: dashed; }
 
   /* ---------- task panel ---------- */
-  .crumb { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--accent-mid); }
+  .crumb { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--accent); }
   #task h2 { font-size: 21px; font-weight: 700; margin: 2px 0 6px; }
   #task p { margin-bottom: 10px; }
   #task ul, #task ol { margin: 4px 0 12px 22px; }
@@ -94,7 +107,7 @@
   .tag { font-size: 11px; font-weight: 700; background: #fef3c7; color: #92400e; border-radius: 999px; padding: 2px 9px; vertical-align: middle; }
   .paperref { display: inline-block; font-size: 12px; font-weight: 600; color: #c2410c; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 999px; padding: 1px 10px; margin-bottom: 12px; }
   .paper { border-left: 4px solid #f97316; background: #fff7ed; padding: 10px 14px; margin: 12px 0; border-radius: 0 6px 6px 0; }
-  .paper .label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #ea580c; margin-bottom: 3px; }
+  .paper .label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #c2410c; margin-bottom: 3px; }
   .paper p:last-child { margin-bottom: 0; }
   .idea { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 14px; margin: 12px 0; }
   .idea p:last-child { margin-bottom: 0; }
@@ -170,7 +183,7 @@
   #conOut .typed { color: #7dd3fc; }
   #conIn { display: inline; }
   #conIn input { font-family: var(--mono); font-size: 14px; background: #1e293b; color: #7dd3fc; border: 1px solid #38bdf8; border-radius: 4px; padding: 1px 6px; width: 180px; outline: none; }
-  .errhelp { margin-top: 10px; padding: 9px 11px; border: 1px solid #475569; border-radius: 6px; background: #0f172a; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 13.5px; color: #cbd5e1; white-space: normal; }
+  .errhelp { margin-top: 10px; padding: 9px 11px; border: 1px solid #475569; border-radius: 6px; background: #0f172a; font-family: var(--font-body); font-size: 13.5px; color: #cbd5e1; white-space: normal; }
   .errhelp .q { font-weight: 600; margin-bottom: 6px; color: #f1f5f9; }
   .errhelp .btn { border-color: #475569; background: #1e293b; color: #e2e8f0; margin-right: 6px; }
   .errhelp .btn:hover:not(:disabled) { background: #334155; }

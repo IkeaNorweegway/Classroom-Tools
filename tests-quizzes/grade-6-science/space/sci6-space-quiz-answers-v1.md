@@ -1,5 +1,5 @@
 # Grade 6 Science — Space: Mid-Unit Quiz — Answer Key
-Teacher use only · Keep off student copies
+Teacher Copy
 
 1. **The Sun.** (1 mark)
 2. Any planet (e.g. Mars, Jupiter) and any non-planet object (e.g. the Moon, an asteroid, a comet). (2 marks: one each)

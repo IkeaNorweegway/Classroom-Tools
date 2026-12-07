@@ -15,6 +15,13 @@ const entry = await getEntry('ela5-units', u.slug);
 if (!entry) throw new Error(`ela5-units/${u.slug}.md is missing`);
 const { Content } = await entry.render();
 const base = import.meta.env.BASE_URL;
+
+// ELA units have no trainer or practice test, so the reader and word work fill the toolkit.
+const docs = [...u.path.flatMap((s) => s.items), ...u.extras.flatMap((g) => g.items)];
+const toolkitExtra = ([['Reader', '-reader-', 'reference'], ['Word Work', '-wordwork-', 'other']] as const).flatMap(([label, key, type]) => {
+  const d = docs.find((x) => x.doc.includes(key));
+  return d ? [{ label, href: `${base}${m.viewHref(u.slug, d.doc)}`, type }] : [];
+});
 ---
 
 <StudentUnit
@@ -27,4 +34,5 @@ const base = import.meta.env.BASE_URL;
   Content={Content}
   prev={m.units[i - 1]}
   next={m.units[i + 1]}
+  toolkitExtra={toolkitExtra}
 />

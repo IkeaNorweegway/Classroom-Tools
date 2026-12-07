@@ -5,23 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>What a Plant Needs and Makes — Circle It | Grade 7 Science</title>
 <style>
-:root { --accent: #15803d; --accent-light: #f0fdf4; --line: #cbd5e1; --muted: #64748b; }
+  /* ── Fonts (site faces, shared from /fonts/; system fallbacks print fine offline) ── */
+  @font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: normal; font-weight: 200 800; font-display: swap; src: url('../fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2-variations'); }
+  @font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: italic; font-weight: 200 800; font-display: swap; src: url('../fonts/atkinson-hyperlegible-next-latin-wght-italic.woff2') format('woff2-variations'); }
+  @font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../fonts/fraunces-latin-wght-normal.woff2') format('woff2-variations'); }
+  :root {
+    --font-body:    'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --font-mono:    Consolas, 'Courier New', monospace;
+  }
+  body { font-kerning: normal; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+
+:root { --accent: #15803d; --accent-light: #f0fdf4; --line: #b8b2a7; --muted: #544f47; }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { font-size: 17px; }
-body { font-family: 'Segoe UI', Arial, sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.5; }
+body { font-family: var(--font-body); background: #faf9f6; color: #1f1d1a; line-height: 1.5; }
 .page { max-width: 900px; margin: 0 auto; background: #fff; padding: 36px 40px 56px; }
 
 .header { border-bottom: 4px solid var(--accent); padding-bottom: 16px; margin-bottom: 18px; }
 .unit-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
-h1 { font-size: 1.55rem; font-weight: 800; color: #0f172a; line-height: 1.25; margin-bottom: 6px; }
-.student-line { font-size: 0.9rem; color: #64748b; }
-.uline { display: inline-block; width: 180px; border-bottom: 1.5px solid #94a3b8; margin-left: 6px; }
+h1 { font-family: var(--font-display); font-size: 1.55rem; font-weight: 600; color: #1f1d1a; line-height: 1.25; margin-bottom: 6px; }
+.student-line { font-size: 0.9rem; color: #544f47; }
+.uline { display: inline-block; width: 180px; border-bottom: 1.5px solid #6b665d; margin-left: 6px; }
 
 .helper-note {
-  background: #f8fafc; border: 1.5px dashed #94a3b8; border-radius: 8px;
-  padding: 12px 16px; font-size: 0.95rem; color: #334155; margin-bottom: 16px;
+  background: #faf9f6; border: 1.5px dashed #6b665d; border-radius: 8px;
+  padding: 12px 16px; font-size: 0.95rem; color: #3f3b35; margin-bottom: 16px;
 }
-.helper-note strong { color: #0f172a; }
+.helper-note strong { color: #1f1d1a; }
 
 .teacher-box {
   background: #fffbeb; border-left: 4px solid #d97706; border-radius: 0 6px 6px 0;
@@ -36,7 +49,7 @@ h1 { font-size: 1.55rem; font-weight: 800; color: #0f172a; line-height: 1.25; ma
 }
 .options { display: flex; flex-wrap: wrap; gap: 18px; }
 .opt {
-  width: 130px; height: 130px; border: 3px solid #334155; border-radius: 50%;
+  width: 130px; height: 130px; border: 3px solid #3f3b35; border-radius: 50%;
   display: flex; align-items: center; justify-content: center; font-size: 3rem; background: #fff;
 }
 
@@ -44,6 +57,28 @@ h1 { font-size: 1.55rem; font-weight: 800; color: #0f172a; line-height: 1.25; ma
   body { background: #fff; }
   .page { padding: 12px; }
   .task { break-inside: avoid; }
+}
+</style>
+<style data-ux="phone">
+@media screen and (max-width: 640px) {
+  body { overflow-wrap: break-word; }
+  img, svg[viewBox] { max-width: 100% !important; }
+  img[width], svg[viewBox][width] { height: auto !important; }
+  table { max-width: 100% !important; min-width: 0 !important; font-size: .85em; }
+  th, td { width: auto !important; min-width: 0 !important; padding-left: 4px !important; padding-right: 4px !important; overflow-wrap: anywhere; white-space: normal !important; }
+  pre { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+  .name-row, .name-line { flex-wrap: wrap !important; row-gap: 10px; }
+  .name-row .b, .b, .blank, [class*="blank"] { max-width: 100% !important; }
+  th .b, td .b, td [class*="blank"] { width: 2.5em !important; min-width: 0 !important; }
+  th > .b:only-child, td > .b:only-child { width: 100% !important; }
+  .blank[style] { min-width: 4em !important; }
+  table[style*="margin-left"] { margin-left: 0 !important; }
+  .ch, .ch > :not(.ch-l) { min-width: 0 !important; overflow-wrap: anywhere; }
+  .q-body, .question > *, .t-main { min-width: 0 !important; }
+  .student-line, .name-date-row { flex-wrap: wrap !important; }
+  .student-line span, .name-date-row label { white-space: normal !important; max-width: 100%; }
+  .choices { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; flex-wrap: wrap !important; }
+  .choices > *, .qgrid > * { min-width: 0 !important; }
 }
 </style>
 </head>

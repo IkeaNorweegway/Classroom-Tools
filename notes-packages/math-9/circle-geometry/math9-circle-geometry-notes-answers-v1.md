@@ -1,5 +1,5 @@
 # Circle Geometry — Notes Answer Key
-Grade 9 Mathematics · Teacher Copy — Not for Students
+Grade 9 Mathematics · Teacher Copy
 
 ---
 

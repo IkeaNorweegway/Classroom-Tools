@@ -20,7 +20,7 @@ The research is clear that implementation quality decides whether PBL works
 | **Outcome** | 7-IT: Students develop an understanding of employment and employment income. |
 | **Understanding** | Employment income is reduced by taxes and deductions, shaping take-home pay and financial choices. |
 | **Driving question** | Where does my paycheque go? |
-| **Student materials** | Mini-workbook `cefl7-income-tax-workbook-v1` (4 moments) · project brief `cefl7-income-tax-project-v1` |
+| **Student materials** | Mini-workbook (4 moments) · project brief |
 | **Teams** | 4–5 students, mixed, set by you. Keep teams for the whole unit. |
 | **Audience** | A Grade 6 class, Session 7 (about 30 minutes) |
 | **Game** | *Payday* (CEFL Town), on the unit page, optional: one 10–15 minute chapter after each of Sessions 1–4. See "The Payday game" below. |

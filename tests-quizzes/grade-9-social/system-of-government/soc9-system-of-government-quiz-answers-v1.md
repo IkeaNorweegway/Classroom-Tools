@@ -1,5 +1,5 @@
 # Canada's System of Government — Mid-Unit Quiz — Answer Key
-Teacher use only · Keep off student copies
+Teacher Copy
 
 1. **The elected House of Commons.** (1 mark)
 2. The government must resign, or call an election; a loss of confidence means the government no longer has the support it needs to govern. (2 marks)

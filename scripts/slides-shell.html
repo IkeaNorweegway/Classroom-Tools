@@ -36,6 +36,14 @@
   }
   .controls button:hover, .controls button:focus-visible { background: rgb(255 255 255 / .14); outline: none; }
   .controls .count { padding: 0 8px; font-variant-numeric: tabular-nums; }
+  /* Touch screens have no hover to bring the controls up, so keep them visible and on one row. */
+  .controls, .controls button, .controls .count { white-space: nowrap; }
+  @media (hover: none) { .controls { opacity: .9; } }
+  @media (max-width: 520px) {
+    .controls { gap: 0; padding: 4px; font-size: 12px; }
+    .controls button { padding: 9px 7px; }
+    .controls .count { padding: 0 3px; }
+  }
   #notes {
     position: fixed; left: 16px; right: 16px; bottom: 72px; max-width: 900px; margin: 0 auto;
     background: #fbfbf8; color: #1b2a3a; font: 17px/1.5 system-ui, sans-serif; padding: 14px 18px;

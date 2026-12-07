@@ -2,10 +2,10 @@
 title: Creating Canada's Government
 plainSummary: "Your child is learning how Canada's government was designed at Confederation. Leaders met at Charlottetown, Quebec and London to plan a new country, and the British North America Act of 1867 made the plan law. Your child learns the three branches of government (the executive, Parliament and the courts), who the prime minister, Cabinet, MPs and senators are, and why power is split between Ottawa and the provinces."
 comesFrom:
-  - grade: "Grade 6"
-    idea: "Democracy in Canada: voting, rights, and local and provincial government."
   - grade: "Grade 5"
     idea: "Rules and laws, and why groups need them."
+  - grade: "Grade 6"
+    idea: "Democracy in Canada: voting, rights, and local and provincial government."
 assumed:
   - "Canada has a prime minister and Alberta has a premier"
   - "In an election, people vote for a candidate"

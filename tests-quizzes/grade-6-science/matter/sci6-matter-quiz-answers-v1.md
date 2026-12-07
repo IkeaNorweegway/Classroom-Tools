@@ -1,5 +1,5 @@
 # Grade 6 Science — Matter: Mid-Unit Quiz — Answer Key
-Teacher use only · Keep off student copies
+Teacher Copy
 
 1. **Liquid.** (1 mark)
 2. A gas has particles far apart, moving quickly and in all directions, colliding with each other and the container. (2 marks: one for spacing, one for movement)

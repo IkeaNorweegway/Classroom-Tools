@@ -1,5 +1,5 @@
 # Post-War Canada: Change, Cooperation, and Conflict — Mid-Unit Quiz — Answer Key
-Teacher use only · Keep off student copies
+Teacher Copy
 
 1. **Universal health care.** (1 mark)
 2. A pension gives income to people who have retired or can no longer work, reducing poverty in old age. (2 marks)

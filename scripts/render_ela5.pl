@@ -97,6 +97,14 @@ my $OUT  = File::Spec->catdir($ROOT, 'public', 'materials', 'grade-5-ela');
 my $COURSE = 'Grade 5 English Language Arts';
 my ($ACC, $ACC_DARK, $ACC_SOFT, $ACC_MID) = ('#b4235a', '#901c48', '#fbeaf0', '#e9a7bf');
 
+# Phone layout rule, shared with apply_material_ux.py
+sub phone_css {
+    open my $fh, '<:raw', dirname(abs_path(__FILE__)) . '/apply_material_ux.py' or die "apply_material_ux.py: $!";
+    local $/; my $py = <$fh>; close $fh; $py =~ /PHONE = """(.*?)"""/s or die "no PHONE rule
+";
+    (my $css = $1) =~ s/\r//g; return $css;
+}
+
 sub slurp { my ($p) = @_; open my $fh, '<', $p or die "$p: $!"; local $/; my $s = <$fh>; close $fh; return $s; }
 # Student notes written this run. At the end, add_key_links.pl links each one
 # to its answer key (written in the same run).
@@ -786,7 +794,7 @@ sub page_html {
     my $name_default = ($kind =~ /^(reader|rubric|teacherguide|map)$/) ? 'no' : 'yes';
     my $show_name = !$key && (($m->{name} // $name_default) eq 'yes');
     my $edtag = $kind eq 'teacherguide' ? 'For the teacher' : $kind eq 'map' ? 'All editions' : "Edition $ed";
-    my $html = qq{<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>} . esc($doc_title) . qq{ · $COURSE</title>\n<style>\n$css</style>\n</head>\n<body class="ed-\L$ed\E} . (($m->{compact} // '') eq 'yes' ? ' compact' : '') . ($PILLS ? ' pills' : '') . qq{">\n<div class="page">\n};
+    my $html = qq{<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>} . esc($doc_title) . qq{ · $COURSE</title>\n<style>\n$css</style>\n} . phone_css() . qq{</head>\n<body class="ed-\L$ed\E} . (($m->{compact} // '') eq 'yes' ? ' compact' : '') . ($PILLS ? ' pills' : '') . qq{">\n<div class="page">\n};
     $html .= '<header class="hdr"><div><div class="course">' . esc("$COURSE · $unit · " . ($KIND_LABEL{$kind} // '')) . '</div><h1>' . inline($title, 1) . '</h1>'
         . (($m->{subtitle} // '') ne '' ? '<div class="sub">' . inline($m->{subtitle}, 1) . '</div>' : '')
         . '</div><span class="ed">' . esc($edtag) . "</span></header>\n";

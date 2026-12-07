@@ -16,7 +16,7 @@ subtitle: 7 sessions × 60 minutes · project-based
 | **Outcome** | 9-MM: Students analyze how debt and credit function and evaluate strategies for borrowing responsibly to protect long-term financial security. |
 | **Understandings** | Debt can accelerate or undermine financial security. Compound interest amplifies savings and debt. A strong credit history is a financial asset. |
 | **Driving question** | How can borrowing help or hurt my future? |
-| **Student materials** | Mini-workbook `cefl9-money-management-workbook-v1` · project brief `cefl9-money-management-project-v1` |
+| **Student materials** | Mini-workbook · project brief |
 | **Teams** | 4–5; one case per team; one personal credit plan per student |
 | **Audience** | A Grade 8 class, Session 7 ("what we wish we knew about debt") |
 | **Game** | *Debt Detective* (CEFL Town), on the unit page, optional: one chapter after each of Sessions 1–4. See "The Debt Detective game" below. |

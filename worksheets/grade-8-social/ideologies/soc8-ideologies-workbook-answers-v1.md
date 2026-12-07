@@ -1,5 +1,5 @@
 # Foundations and Influences of Ideologies — Workbook Answer Key
-Grade 8 Social Studies · Teacher Copy — Not for Students
+Grade 8 Social Studies · Teacher Copy
 Model answers, marking guidance, lesson-release markers, and misconception targets for all 12 core questions and 3 stretch questions.
 
 **Suggested lesson-release schedule** (adjust to actual timetable): Section 1 taught → release Q1, Q6, Q12. Section 2 taught → release Q2, Q7, Q11. Section 3 taught → release Q3, Q8. Section 4 taught → release Q4, Q9. Section 5 taught → release Q5, Q10, and all of Stretch (S1–S3), since S1 and S2 require Sections 3–5 to be complete.

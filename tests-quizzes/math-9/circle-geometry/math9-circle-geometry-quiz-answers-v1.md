@@ -1,5 +1,5 @@
 # Circle Geometry — Mid-Unit Quiz — Answer Key
-Teacher use only · Keep off student copies
+Teacher Copy
 
 1. (a) **Radius.** (b) **Tangent.** (2 marks: one each)
 2. **90°.** A tangent meets the radius at right angles. (2 marks)

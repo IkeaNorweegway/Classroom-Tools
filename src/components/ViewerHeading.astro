@@ -1,0 +1,19 @@
+---
+// Shared by every material viewer (src/pages/*/view/…). Gives the page an <h1>
+// (the material's name, for screen readers and page outlines; visually hidden so
+// the iframe keeps the full remaining height) and a tap-sized "← Back" link:
+// at least 32 px tall, with negative margins so the back bar does not grow.
+interface Props { name: string }
+const { name } = Astro.props;
+---
+<h1 class="viewer-h1">{name}</h1>
+<style is:global>
+  .viewer-h1 {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .back-bar > a:first-of-type {
+    display: inline-flex; align-items: center; min-height: 2rem;
+    padding: 0 0.5rem; margin: -0.3rem -0.5rem; border-radius: 6px;
+  }
+</style>

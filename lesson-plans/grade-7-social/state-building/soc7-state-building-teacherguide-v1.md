@@ -6,7 +6,7 @@ colour: amber
 ---
 
 ::: overview
-**Suggested length:** ~23 classes (7–8 weeks, 3 classes a week) &nbsp;&nbsp; **Tier:** 1 &nbsp;&nbsp; **Unit colour:** Amber (Time and Place)
+**Suggested length:** ~23 classes (7–8 weeks, 3 classes a week) &nbsp;&nbsp; **Tier:** 1
 
 **Guiding question:** How was the Canadian state built after Confederation?
 

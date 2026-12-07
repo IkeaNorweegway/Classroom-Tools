@@ -16,7 +16,7 @@ subtitle: 7 sessions × 60 minutes · project-based
 | **Outcome** | 8-IT: Students analyze income taxation systems and total compensation to evaluate employment options and understand the role taxes play in supporting society. |
 | **Understandings** | Total compensation and tax implications help when evaluating a job offer. Taxes are how individuals collectively fund public services. |
 | **Driving question** | Which job offer is really worth more? |
-| **Student materials** | Mini-workbook `cefl8-income-tax-workbook-v1` · project brief `cefl8-income-tax-project-v1` |
+| **Student materials** | Mini-workbook · project brief |
 | **Teams** | 4–5; one recommendation per team; individual tax calculations first |
 | **Audience** | A panel (staff or family volunteers) playing Sam, Session 7 |
 | **Game** | *Job Offer Showdown* (CEFL Town), on the unit page, optional: one chapter after each of Sessions 1–4. See "The Job Offer Showdown game" below. |

@@ -1,5 +1,5 @@
 # Linear Relations — Mid-Unit Quiz — Answer Key
-Teacher use only · Keep off student copies
+Teacher Copy
 
 1. **y = 3x + 2.** (2 marks: slope 3, intercept 2)
 2. **Slope = 3.** Each increase of 1 in x gives an increase of 3 in y: the rate of change. (2 marks: value, meaning)

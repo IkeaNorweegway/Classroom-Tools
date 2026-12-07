@@ -30,6 +30,9 @@ The parser is copied from render_home_practice.py and extended. Format
   | a | b |               a table; an empty cell becomes a writing cell
   - item / 1. item        lists
 """
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from apply_material_ux import PHONE
 import html
 import re
 import sys
@@ -111,6 +114,10 @@ CSS = """
     .name-row { display: flex; gap: 24px; margin: 8px 0 14px; font-size: 10.5pt; align-items: baseline; }
     .name-row span { color: #64748b; white-space: nowrap; }
     .name-row .b { flex: 1; width: auto; }
+    @media screen and (max-width: 640px) {   /* phones: each label sits beside its blank, one pair per line */
+      .name-row { display: grid; grid-template-columns: auto 1fr; gap: 10px 12px; align-items: end; }
+      .name-row .b { min-width: 0 !important; width: auto !important; }
+    }
     .question { padding: 8px 0 4px; break-inside: avoid; }
     .question ul { list-style: none; margin-left: 0; }
     .box { border-radius: 8px; padding: 10px 14px; margin: 8px 0 10px; break-inside: avoid; }
@@ -346,7 +353,7 @@ def render(md_path):
   <title>{html.escape(title)} — {DOC_LABEL[doc]} | CEFL {html.escape(grade)}</title>
   <style>
     :root {{ --accent: {ACCENT}; --accent-light: {LIGHT}; --accent-mid: {MID}; }}{CSS}  </style>
-</head>
+{PHONE}</head>
 <body class="doc-{doc}">
   <div class="header-strip">
     <p class="course-label">{html.escape(course_label)}</p>

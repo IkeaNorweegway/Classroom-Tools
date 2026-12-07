@@ -1,5 +1,5 @@
 # Economic Systems — Mid-Unit Quiz — Answer Key
-Teacher use only · Keep off student copies
+Teacher Copy
 
 1. **Having limited resources for unlimited wants.** (1 mark)
 2. What to produce; how to produce it; for whom to produce it. (2 marks: one each)

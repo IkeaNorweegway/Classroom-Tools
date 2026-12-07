@@ -1,5 +1,5 @@
 # Powers and Exponents — Mid-Unit Quiz — Answer Key
-Teacher use only · Keep off student copies
+Teacher Copy
 
 1. **32** (2 · 2 · 2 · 2 · 2). (1 mark)
 2. **3⁴**. (1 mark)

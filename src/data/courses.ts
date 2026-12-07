@@ -40,6 +40,8 @@ export interface Course {
   subnav: SubnavItem[];
   /** Subnav shown on the course's parent pages; falls back to `subnav`. */
   parentSubnav?: SubnavItem[];
+  /** Subnav shown in the teacher view; built below from `teacherPath`. */
+  teacherSubnav?: SubnavItem[];
   /** Top-nav dropdown entries for a course that spans several grades, per
    *  audience (falls back to `student`). Other courses list one entry, `grade`. */
   gradeMenu?: { student: SubnavItem[] } & Partial<Record<Audience, SubnavItem[]>>;
@@ -58,13 +60,37 @@ const inMath8TopicOf = (strand: StrandSlug, prefix: string) => (p: string) =>
 const inMath7TopicOf = (strand: StrandSlug, prefix: string) => (p: string) =>
   math7TopicsInStrand(strand).some((t) => new RegExp(`/${prefix}${t.slug}/?$`).test(p));
 
+// True in the viewer on a home sheet of one of the strand's topics.
+const homeIn = (topicsOf: (s: StrandSlug) => { slug: string }[]) => (strand: StrandSlug, course: string) => (p: string) =>
+  topicsOf(strand).some((t) => p.includes(`/${course}/view/home/${t.slug}/`));
+const inMath7TopicOfHome = homeIn(math7TopicsInStrand);
+const inMath8TopicOfHome = homeIn(math8TopicsInStrand);
+const inTopicOfHome = homeIn(topicsInStrand);
+
 const unitItems = (prefix: string, units: [string, string][]): SubnavItem[] =>
   units.map(([slug, label]) => ({ label, path: `${prefix}${slug}`, match: includes(slug) }));
 
 // Parent subnav: the course's parent overview, then one tab per unit guide.
 const parentItems = (prefix: string, units: [string, string][]): SubnavItem[] => [
   { label: 'Overview', path: prefix, match: endsWith(`/${prefix}`) },
-  ...units.map(([slug, label]) => ({ label, path: `${prefix}/${slug}`, match: includes(`/${prefix}/${slug}`) })),
+  ...units.map(([slug, label]) => ({ label, path: `${prefix}/${slug}`, match: (p: string) => p.includes(`/${prefix}/${slug}`) || p.includes(`/view/${slug}/`) })),
+];
+
+// Teacher subnav: the hub, then a jump to each unit on it.
+const teacherItems = (hub: string, units: [string, string][]): SubnavItem[] => [
+  { label: 'Overview', path: hub, match: endsWith(`/${hub}`) },
+  ...units.map(([slug, label]) => ({ label, path: `${hub}#${slug}`, match: includes(`/view/${slug}/`) })),
+];
+
+// The Math hubs are grouped by strand, so their tabs jump to the strands.
+type MathTopic = { slug: string; teacherNotes: string; keys: { path: string }[] };
+const mathTeacherItems = (course: string, strands: { slug: StrandSlug; short: string }[], topicsOf: (s: StrandSlug) => MathTopic[]): SubnavItem[] => [
+  { label: 'Overview', path: `${course}/teacher`, match: endsWith(`/${course}/teacher`) },
+  ...strands.map((s) => ({
+    label: s.short,
+    path: `${course}/teacher#${s.slug}`,
+    match: (p: string) => topicsOf(s.slug).some((t) => [t.teacherNotes, ...t.keys.map((k) => k.path)].some((d) => p.includes(`/${course}/view/${d}`))),
+  })),
 ];
 
 // Unit slugs and short tab labels, shared by the student and parent subnavs.
@@ -161,13 +187,13 @@ export const courses: Course[] = [
     blurb: 'Six units with guided notes, workbooks, and easy-read and French versions.',
     facts: ['6 units', '~28 weeks', 'EN · EF · FR'],
     subnav: [
-      ...unitItems('units/', sci6Units),
-      {
-        label: 'All materials',
-        path: 'materials',
-        match: (p) => p.includes('/materials') && !p.includes('/materials/fr') && !p.includes('/units/'),
-      },
-      { label: 'Français', path: 'materials/fr', match: includes('/materials/fr') },
+      ...unitItems('units/', sci6Units).map((i, n) => ({ ...i, match: (p: string) => i.match(p) && !p.includes('/view/fr/') && !sci6Units.some(([s], m) => m !== n && p.includes(`/view/${s}/`)) })),
+      { label: 'All materials', path: 'materials', match: endsWith('/materials') },
+      { label: 'Français', path: 'materials/fr', match: (p) => p.includes('/materials/fr') || p.includes('/materials/view/fr/') },
+    ],
+    teacherSubnav: [
+      { label: 'Overview', path: 'teacher', match: endsWith('/teacher') },
+      ...sci6Units.map(([slug, label]) => ({ label, path: `teacher/${slug}`, match: (p: string) => p.includes(`/teacher/${slug}`) || p.includes(`/view/${slug}/`) })),
     ],
     parentSubnav: parentItems('science6/parents', sci6Units),
   },
@@ -195,7 +221,7 @@ export const courses: Course[] = [
       ...math7Strands.map((s) => ({
         label: s.short,
         path: `math7/parents#${s.slug}`,
-        match: inMath7TopicOf(s.slug, 'math7/parents/'),
+        match: (p: string) => inMath7TopicOf(s.slug, 'math7/parents/')(p) || inMath7TopicOfHome(s.slug, 'math7')(p),
       })),
     ],
   },
@@ -224,7 +250,7 @@ export const courses: Course[] = [
       ...math8Strands.map((s) => ({
         label: s.short,
         path: `math8/parents#${s.slug}`,
-        match: inMath8TopicOf(s.slug, 'math8/parents/'),
+        match: (p: string) => inMath8TopicOf(s.slug, 'math8/parents/')(p) || inMath8TopicOfHome(s.slug, 'math8')(p),
       })),
     ],
   },
@@ -257,7 +283,7 @@ export const courses: Course[] = [
       ...math9Strands.map((s) => ({
         label: s.short,
         path: `math9/parents#${s.slug}`,
-        match: inTopicOf(s.slug, 'math9/parents/'),
+        match: (p: string) => inTopicOf(s.slug, 'math9/parents/')(p) || inTopicOfHome(s.slug, 'math9')(p),
       })),
     ],
   },
@@ -375,6 +401,25 @@ export const courses: Course[] = [
       teacher: [{ label: 'All grades', path: 'cefl/teacher', match: endsWith('/cefl/teacher') }],
     },
   },
+];
+
+// Teacher subnavs for the other courses with a teacher hub.
+const teacherUnits: Partial<Record<CourseKey, [string, string][]>> = {
+  ela5: ela5Units, science7: sci7Units, social7: soc7Units, social8: soc8Units, social9: soc9Units,
+};
+for (const c of courses) {
+  const units = teacherUnits[c.key];
+  if (units) c.teacherSubnav = teacherItems(c.teacherPath!, units);
+}
+courses.find((c) => c.key === 'math7')!.teacherSubnav = mathTeacherItems('math7', math7Strands, math7TopicsInStrand);
+courses.find((c) => c.key === 'math8')!.teacherSubnav = mathTeacherItems('math8', math8Strands, math8TopicsInStrand);
+courses.find((c) => c.key === 'math9')!.teacherSubnav = [
+  ...mathTeacherItems('math9', math9Strands, topicsInStrand),
+  { label: 'Game', path: 'math9/teacher#game', match: () => false },
+];
+courses.find((c) => c.key === 'cefl')!.teacherSubnav = [
+  { label: 'Overview', path: 'cefl/teacher', match: endsWith('/cefl/teacher') },
+  ...[7, 8, 9].map((g) => ({ label: `Grade ${g}`, path: `cefl/teacher#grade-${g}`, match: includes(`/cefl/view/${g}-`) })),
 ];
 
 /** Top-nav subjects. Each opens a dropdown of its courses' grades. */

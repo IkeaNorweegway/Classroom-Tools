@@ -16,10 +16,10 @@ subtitle: 7 sessions × 60 minutes · project-based
 | **Outcome** | 8-PS: Students evaluate post-secondary pathways and labour market information to develop realistic, informed education and career goals. |
 | **Understanding** | Career goals are most achievable when grounded in personal aspirations, finances, and an understanding of labour market realities. |
 | **Driving question** | What do I need to do in high school to keep my options open? |
-| **Student materials** | Mini-workbook `cefl8-post-secondary-workbook-v1` · project brief `cefl8-post-secondary-project-v1` |
+| **Student materials** | Mini-workbook · project brief |
 | **Teams** | 4–5. Each student makes their own course plan; teams research programs and check plans. |
 | **Audience** | The school counsellor or visiting high school students, Session 7 (3-minute plan conferences) |
-| **Game** | *The Course Map* (CEFL Town), on the unit page, optional: one chapter after each of Sessions 1–4. See "The The Course Map game" below. |
+| **Game** | *The Course Map* (CEFL Town), on the unit page, optional: one chapter after each of Sessions 1–4. See "The Course Map game" below. |
 | **Assessment** | Single-point rubric on the report-card scale, scored on Steps 1–3 and the product. No unit test. |
 
 ::: teacher
@@ -53,7 +53,7 @@ subtitle: 7 sessions × 60 minutes · project-based
 **"Grade 10 choices don't matter yet."** Jordan's story and the -1/-2 sequences answer this. Be careful not to imply -2 courses are "worse": they're the right fit for many pathways, and upgrading is possible.
 :::
 
-## The The Course Map game (CEFL Town)
+## The Course Map game (CEFL Town)
 
 A companion game on the unit page, one mission in **CEFL Town**, the top-down town every CEFL unit shares. Each student makes a character once, or keeps the one from Grade 7. Ms. Haddad, the school counsellor, helps them build a Grade 10–12 course plan that keeps two programs open, and bring it to a plan conference.
 

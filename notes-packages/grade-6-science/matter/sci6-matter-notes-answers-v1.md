@@ -1,5 +1,5 @@
 # Matter — Notes Fill-In Answer Key
-Grade 6 Science · Teacher Copy — Not for Students
+Grade 6 Science · Teacher Copy
 
 ## Section 1 — The Particle Model
 

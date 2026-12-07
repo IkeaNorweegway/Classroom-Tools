@@ -16,7 +16,7 @@ subtitle: 7 sessions × 60 minutes · project-based
 | **Outcome** | 9-LM: Students recognize that success in career goals requires proactive measures. |
 | **Understandings** | Individuals who manage and communicate their human capital are better positioned to navigate labour market disruptions. Career success depends on identifying where the labour market is moving. |
 | **Driving question** | How do I show an employer what I can do? |
-| **Student materials** | Mini-workbook `cefl9-labour-market-workbook-v1` · project brief `cefl9-labour-market-project-v1` |
+| **Student materials** | Mini-workbook · project brief |
 | **Teams** | 4–5. Each student applies for their own posting; teams coach. |
 | **Audience** | Volunteer interviewers (staff, family, local employers), Session 7 |
 | **Game** | *Get Hired* (CEFL Town), on the unit page, optional: one chapter after each of Sessions 1–4. See "The Get Hired game" below. |

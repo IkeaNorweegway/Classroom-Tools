@@ -16,7 +16,7 @@ subtitle: 7 sessions × 60 minutes · project-based
 | **Outcome** | 7-PS: Students will learn that post-secondary pathways require balancing personal goals, financial considerations, and labour market demand. |
 | **Understanding** | Post-secondary pathways help prepare individuals for careers, and require thoughtful consideration of costs and opportunities. |
 | **Driving question** | Is there more than one good way to reach the same career? |
-| **Student materials** | Mini-workbook `cefl7-post-secondary-workbook-v1` · project brief `cefl7-post-secondary-project-v1` |
+| **Student materials** | Mini-workbook · project brief |
 | **Teams** | 4–5 students; one recommendation per team |
 | **Audience** | A panel in Session 7 (school counsellor, a teacher, and if possible someone from one of the careers) playing a family deciding with their teen |
 | **Game** | *Two Roads* (CEFL Town), on the unit page, optional: one chapter after each of Sessions 1–4. See "The Two Roads game" below. |

@@ -16,7 +16,7 @@ subtitle: 7 sessions × 60 minutes · project-based
 | **Outcome** | 8-LM: Students analyze the dynamic nature of the labour market and develop an understanding of the knowledge, skills, and goals required to build career resilience. |
 | **Understandings** | The labour market is dynamic, making adaptability a more reliable career strategy than job stability alone. Career resilience is built deliberately. Human capital shapes employability. |
 | **Driving question** | How can I build a career that can survive change? |
-| **Student materials** | Mini-workbook `cefl8-labour-market-workbook-v1` · project brief `cefl8-labour-market-project-v1` |
+| **Student materials** | Mini-workbook · project brief |
 | **Teams** | 4–5. Each student makes their own plan; teams research and give feedback. |
 | **Audience** | A Grade 7 class, Session 7 ("advice from Grade 8s") |
 | **Game** | *Future-Proof* (CEFL Town), on the unit page, optional: one chapter after each of Sessions 1–4. See "The Future-Proof game" below. |

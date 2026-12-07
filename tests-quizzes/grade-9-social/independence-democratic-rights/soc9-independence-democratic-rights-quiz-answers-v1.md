@@ -1,5 +1,5 @@
 # Canada's Independence and Democratic Rights — Mid-Unit Quiz — Answer Key
-Teacher use only · Keep off student copies
+Teacher Copy
 
 1. **Statute of Westminster.** (1 mark)
 2. The Balfour Declaration recognized Britain's Dominions, including Canada, as autonomous and equal in status to the UK. (2 marks)

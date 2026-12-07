@@ -1,5 +1,5 @@
 # Political Systems — Notes Fill-In Answer Key
-Grade 8 Social Studies · Teacher Copy — Not for Students
+Grade 8 Social Studies · Teacher Copy
 
 ## Section 1 — Types of Political Systems
 

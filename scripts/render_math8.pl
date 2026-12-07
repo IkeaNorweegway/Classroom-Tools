@@ -113,6 +113,14 @@ my %STRAND = (
     'statistics-probability' => ['Statistics & Probability', '#0f766e', '#f0fdfa', '#0d9488'],
 );
 
+# Phone layout rule, shared with apply_material_ux.py
+sub phone_css {
+    open my $fh, '<:raw', dirname(abs_path(__FILE__)) . '/apply_material_ux.py' or die "apply_material_ux.py: $!";
+    local $/; my $py = <$fh>; close $fh; $py =~ /PHONE = """(.*?)"""/s or die "no PHONE rule
+";
+    (my $css = $1) =~ s/\r//g; return $css;
+}
+
 sub slurp { my ($p) = @_; open my $fh, '<', $p or die "$p: $!"; local $/; my $s = <$fh>; close $fh; $s =~ s/\r\n/\n/g; return $s; }
 # Student notes written this run. At the end, add_key_links.pl links each one
 # to its answer key (written in the same run).
@@ -435,6 +443,10 @@ td.write-cell { height: 3.2em; }
 .name-row { display: flex; gap: 18px; margin: 14px 0 22px; font-size: 11pt; align-items: baseline; }
 .name-row span { color: #544f47; white-space: nowrap; }
 .name-row .b { flex: 1; }
+@media screen and (max-width: 640px) {   /* phones: each label sits beside its blank, one pair per line */
+  .name-row { display: grid; grid-template-columns: auto 1fr; gap: 10px 12px; align-items: end; }
+  .name-row .b { min-width: 0 !important; width: auto !important; }
+}
 .how { background: #faf9f6; border: 1px solid #c9c4b9; border-radius: 10px; padding: 12px 16px; margin: 0 0 18px; font-size: 11pt; }
 .how ol { margin-bottom: 0; }
 .answer-key-header { background: #1f1d1a; color: #fff; padding: 8px 14px; border-radius: 6px; margin: 0 0 16px; font-size: 9.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
@@ -558,7 +570,7 @@ CSS
 
 my $GUIDE_CSS = <<'CSS';
 .teacher-header { border-left: 6px solid #d97706; background: #fffbeb; padding: 14px 18px; border-radius: 0 10px 10px 0; margin-bottom: 20px; }
-.teacher-badge { display: inline-block; background: #d97706; color: #fff; font-size: 8.5pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; border-radius: 4px; padding: 2px 8px; margin-bottom: 6px; }
+.teacher-badge { display: inline-block; background: #b45309; color: #fff; font-size: 8.5pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; border-radius: 4px; padding: 2px 8px; margin-bottom: 6px; }
 .overview-box { border: 1px solid #c9c4b9; background: #faf9f6; border-radius: 10px; padding: 12px 16px; margin: 10px 0 16px; }
 .lesson-card { border: 1px solid #d6d1c7; border-left: 5px solid var(--accent); border-radius: 0 10px 10px 0; padding: 12px 16px; margin: 14px 0; }
 .lesson-title { font-family: var(--font-display); font-weight: 600; font-size: 13pt; color: var(--accent); margin-bottom: 6px; }
@@ -580,7 +592,7 @@ sub page {
     my $header = $o{teacher} ? '' : qq{<div class="header-strip">\n  <div class="course-label">$GRADE · Alberta Curriculum · $strand->[0]</div>\n  <h1>} . esc($o{title}) . qq{</h1>\n  <p class="sub">} . esc($o{sub}) . "</p>\n</div>\n";
     $header .= qq{<div class="answer-key-header">Answer key · Teacher copy</div>\n} if $o{key};
     $header .= qq{<div class="name-row"><span>Name:</span><span class="b"></span><span>Date:</span><span class="b b-md" style="flex:0 0 130px"></span></div>\n} if $o{name};
-    return qq{<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>} . esc($o{doc_title}) . qq{ | $GRADE</title>\n<style>\n$css</style>\n</head>\n<body>\n\n$header\n$o{body}\n\n</body>\n</html>\n};
+    return qq{<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>} . esc($o{doc_title}) . qq{ | $GRADE</title>\n<style>\n$css</style>\n} . phone_css() . qq{</head>\n<body>\n\n$header\n$o{body}\n\n</body>\n</html>\n};
 }
 
 # Draft-curriculum strand names (Math 7, and Math 8 since its 2026-10-31 rebuild).
