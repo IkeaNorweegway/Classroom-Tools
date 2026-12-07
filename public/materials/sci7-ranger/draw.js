@@ -154,13 +154,6 @@
       drawDecor(ctx, d, d.x * SW - left, W.groundY(strip, d.x) - (2 - d.d) * 8, season, t, strip);
     }
 
-    // 6b. State art (batch 3c): each symptom in the state its meter picks, before the landmarks.
-    W.artItems(s, strip).forEach(function (pair) {
-      var st = W.artState(s, pair.item);
-      if (!st || st.pop === null || st.pop === undefined) return;
-      drawStateArt(ctx, G, pair, st, strip, left, x0, x1, season, t, waterY, top);
-    });
-
     // 7. Landmarks
     W.landmarks(strip).forEach(function (l) {
       if (l.x < x0 - 0.2 || l.x > x1 + 0.2) return;
