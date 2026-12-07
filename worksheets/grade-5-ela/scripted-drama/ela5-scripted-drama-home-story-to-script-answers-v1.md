@@ -4,7 +4,7 @@ course: ela5
 unit: Scripted Drama
 skill: turning a few lines of a story into a script
 time: about 15 minutes
-notes: ela5/view/scripted-drama/ela5-scripted-drama-anchor-notes-answers-v1
+notes: ela5/view/scripted-drama/ela5-scripted-drama-anchor-notes-answers-v2
 sections: s5
 ---
 
