@@ -4,7 +4,7 @@ course: ela5
 unit: Opinion and Editorial
 skill: telling facts from opinions
 time: about 15 minutes
-notes: ela5/view/opinion/ela5-opinion-anchor-notes-answers-v1
+notes: ela5/view/opinion/ela5-opinion-anchor-notes-answers-v2
 sections: s1
 ---
 
