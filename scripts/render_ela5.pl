@@ -61,6 +61,23 @@
 #   fade                     teacher-facing note on how a scaffold fades
 #                            (key and teacher guide only)
 #
+# layout: pills (front matter) — airy Grade 5 notes: one US letter page per
+#   ---page--- section. Each section is its ## heading and goal, then a main
+#   column and a side rail (art, tip, myth), then try across the bottom.
+#   Blanks are handwriting-size; answers over 14 characters get a full line
+#   when they end the text. Blocks (they cannot nest):
+#     goal CODES      "I can…" banner; codes small
+#     pills N         N-column cards (1, 2, 3), one per line:
+#                     icon | title | body | more…   or   icon | text
+#                     icon = a file in _visuals/art/<name>.svg, else a badge
+#     art name        picture _visuals/art/<name>.svg + caption lines (rail)
+#     tip Label       callout (rail)
+#     myth            WRONG: / RIGHT: lines, "Watch out!" (rail)
+#     try             "Your turn" (bottom); in the key the => answer takes
+#                     the place of the (lines N). START: text is a
+#                     "Sentence starter" box (Edition B)
+#   model, frame, ### and paragraphs go in the main column.
+#
 # Lines starting %% are never printed. They are hints for
 # scripts/make_ela5_edition_b.pl, which writes the Edition B (scaffolded)
 # source from an Edition A source:  %% frame: <sentence starter>  and
@@ -124,17 +141,36 @@ sub front {
     return (\%m, $text);
 }
 
+my $PILLS = 0;   # set per file by front matter "layout: pills"
+
+# A handwriting-size blank (pills layout). $x undef: a ___ blank with no answer.
+sub pill_blank {
+    my ($x, $key, $end) = @_;
+    my $long = defined $x && length($x) > 14;
+    my $cls = 'pw' . ($long ? ($end ? ' pw-long pw-end' : ' pw-long') : '');
+    return qq{<span class="$cls">} . ($key && defined $x ? '<span class="ak">' . esc($x) . '</span>' : '&nbsp;') . '</span>';
+}
+
 # Inline markdown. $key: 1 renders [[x]] as the answer, 0 as a blank.
 sub inline {
     my ($s, $key) = @_;
     my @a;
     $s =~ s/\[\[(.+?)\]\]/push @a, $1; "\x{1}" . $#a . "\x{2}"/ge;
     $s = esc($s);
+    $s =~ s{("\s*_{3,}\s*\.?")}{<span class="nw">$1</span>}g if $PILLS;   # quote marks stay with their blank
     $s =~ s/`([^`]+)`/<code>$1<\/code>/g;
     $s =~ s/\*\*(.+?)\*\*/<strong>$1<\/strong>/g;
     $s =~ s/(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])/<em>$1<\/em>/g;
-    $s =~ s/_{3,}/<span class="b b-md">&nbsp;<\/span>/g;
+    $s =~ s/_{3,}/$PILLS ? pill_blank(undef, $key, 0) : '<span class="b b-md">&nbsp;<\/span>'/ge;
     $s =~ s/☐/<span class="tick" aria-hidden="true"><\/span>/g;
+    if ($PILLS) {
+        # Punctuation that touches a short blank stays on its line.
+        $s =~ s{\x{1}(\d+)\x{2}([.,;:!?]?)(?=((?:</\w+>)*\s*$)?)}{
+            my ($x, $p, $end) = ($a[$1], $2, defined $3);
+            my $b = pill_blank($x, $key, $end && $p eq '');
+            $p ne '' && length($x) <= 14 ? qq{<span class="nw">$b$p</span>} : $b . $p
+        }ge;
+    }
     $s =~ s{\x{1}(\d+)\x{2}}{
         my $x = $a[$1];
         $key ? '<span class="ak">' . esc($x) . '</span>'
@@ -211,8 +247,104 @@ sub prose {
 
 sub box { my ($cls, $label, $inner) = @_; return qq{<div class="box $cls">} . ($label ne '' ? qq{<div class="lbl">$label</div>} : '') . $inner . '</div>'; }
 
+sub art_svg {
+    my ($name) = @_;
+    return undef unless $name =~ /^[\w-]+$/;
+    my $p = File::Spec->catfile($ROOT, 'worksheets', 'grade-5-ela', '_visuals', 'art', "$name.svg");
+    return undef unless -f $p;
+    my $h = slurp($p); $h =~ s/^<\?xml.*?\?>\s*//s; $h =~ s/\s+$//;
+    return $h;
+}
+
+# Blocks that only exist in the pills layout (and myth, restyled there).
+sub pills_block {
+    my ($kind, $arg, $in, $key, $m) = @_;
+    my @l = grep { /\S/ } @$in;
+    if ($kind eq 'goal') {
+        return '<div class="goal"><div class="goal-t">' . join(' ', map { inline($_, $key) } @l) . '</div>'
+            . ($arg ne '' ? '<div class="codes">' . esc($arg) . '</div>' : '') . '</div>';
+    }
+    if ($kind eq 'pills') {
+        my $n = $arg =~ /^([123])$/ ? $1 : 1;
+        my $cards = join '', map {
+            my ($icon, @f) = map { my $x = $_; $x =~ s/^\s+|\s+$//g; $x } split /\|/, $_;
+            my $svg = art_svg("$icon-icon") // art_svg($icon);
+            my $ic = defined $svg ? qq{<span class="ic">$svg</span>} : '<span class="badge">' . esc($icon) . '</span>';
+            my $title = @f > 1 ? '<div class="pt">' . inline(shift @f, $key) . '</div>' : '';
+            qq{<div class="pill} . ($title eq '' ? ' bare' : '') . qq{">$ic$title<div class="pbody">} . join('', map { '<div>' . inline($_, $key) . '</div>' } @f) . '</div></div>'
+        } @l;
+        return qq{<div class="pills c$n">$cards</div>};
+    }
+    if ($kind eq 'art') {
+        my $svg = art_svg($arg) // die "no art/$arg.svg\n";
+        return qq{<figure class="art">$svg<figcaption>} . join(' ', map { inline($_, $key) } @l) . '</figcaption></figure>';
+    }
+    if ($kind eq 'tip') {
+        return '<div class="tip"><div class="rl"><span class="ic">' . art_svg('bulb') . '</span>' . inline($arg ne '' ? $arg : 'Tip', $key) . '</div>' . prose($in, $key) . '</div>';
+    }
+    if ($kind eq 'myth') {
+        my $rows = join '', map {
+            /^(WRONG|RIGHT):\s*(.*)$/ ? '<p class="my-' . lc($1) . '"><span class="mark">' . ($1 eq 'WRONG' ? '✗' : '✓') . '</span><span>' . inline($2, $key) . '</span></p>' : ''
+        } @l;
+        return qq{<div class="oops"><div class="rl">Watch out!</div>$rows</div>};
+    }
+    if ($kind eq 'try') {
+        # In the key the answer sits in the space the writing lines took.
+        my (@q, @a, @s, $n);
+        for (@$in) {
+            if (/^\(lines (\d+)\)\s*$/ && $key) { $n = $1; next; }
+            if (/^=>\s*(.*)$/) { push @a, $1 if $key; next; }
+            if (/^START:\s*(.*)$/) { push @s, $1; next; }
+            push @q, $_;
+        }
+        # The starter box sits between the question and the writing space.
+        my $starter = '';
+        if (@s) {
+            my $i = 0; $i++ while $i < @q && $q[$i] !~ /^\((?:lines|box)/;
+            my @space = splice @q, $i;
+            $starter = '<div class="starter"><span class="st-l">Sentence starter</span>' . join('', map { '<p>' . inline($_, $key) . '</p>' } @s) . '</div>'
+                . prose([@space], $key);
+        }
+        my $ans = @a ? '<div class="tryans" style="min-height:' . (12 * ($n // 1)) . 'mm">' . join('', map { '<p class="ans"><span class="ans-l">Answer</span> ' . inline($_, 1) . '</p>' } @a) . '</div>' : '';
+        return '<div class="try"><div class="try-h"><span class="ic">' . art_svg('pencil') . '</span>Your turn</div>' . prose([@q], $key) . $starter . $ans . '</div>';
+    }
+    return undef;
+}
+
+# One ---page--- section: heading and goal, main column + side rail, try.
+sub pills_body {
+    my ($key, $m, @lines) = @_;
+    my @pages = ([]);
+    for (@lines) { if (/^---page---\s*$/) { push @pages, []; } else { push @{ $pages[-1] }, $_; } }
+    my @out;
+    for my $pg (@pages) {
+        my (@head, @main, @rail, @try, @buf);
+        my $flush = sub { if (grep { /\S/ } @buf) { push @main, prose([@buf], $key); } @buf = (); };
+        for my $b (blocks_of(@$pg)) {
+            if (ref $b) {
+                $flush->();
+                my $k = $b->[0];
+                my $h = render_block(@$b, $key, $m);
+                if    ($k eq 'goal') { push @head, $h; }
+                elsif ($k =~ /^(art|tip|myth)$/) { push @rail, $h; }
+                elsif ($k eq 'try') { push @try, $h; }
+                else { push @main, $h; }
+            }
+            elsif ($b =~ /^##\s/) { push @head, prose([$b], $key); }
+            else { push @buf, $b; }
+        }
+        $flush->();
+        push @out, qq{<section class="sec">\n} . join("\n", @head)
+            . qq{\n<div class="cols"><div class="main">\n} . join("\n", @main)
+            . qq{\n</div><aside class="rail">\n} . join("\n", @rail)
+            . qq{\n</aside></div>\n} . join("\n", @try) . "\n</section>";
+    }
+    return join "\n", @out;
+}
+
 sub render_block {
     my ($kind, $arg, $in, $key, $m) = @_;
+    if ($PILLS) { my $h = pills_block($kind, $arg, $in, $key, $m); return $h if defined $h; }
     my $tg = ($m->{kind} // '') eq 'teacherguide';
     if ($kind eq 'passage') {
         my ($title, $by) = map { my $x = $_ // ''; $x =~ s/^\s+|\s+$//g; $x } split /\|/, $arg, 2;
@@ -507,6 +639,135 @@ my $CSS = <<'CSS';
   }
 CSS
 
+# Added after $CSS only for layout: pills.
+my $PILLS_CSS = <<'CSS';
+  body.pills { font-size: 13pt; line-height: 1.45; }
+  body.pills .page { max-width: 860px; }
+  body.pills .hdr { background: none; padding: 0 0 0 14px; margin-bottom: 10px; border-radius: 0; }
+  body.pills h1 { font-size: 20pt; }
+  body.pills .namerow { margin: 0 0 6px; }
+  body.pills .keyband { padding: 4px 10px; margin-bottom: 6px; font-size: 9.5pt; }
+  body.pills h2 { font-size: 19pt; border: 0; margin: 8px 0 6px; padding: 0; }
+  .sec ~ .sec { margin-top: 44px; border-top: 1px solid var(--rule); padding-top: 24px; }
+  .goal { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; background: var(--acc-soft); border-radius: 999px; padding: 6px 18px; margin: 0 0 12px; }
+  .goal-t { font-weight: 700; color: var(--acc-dark); }
+  .codes { font-size: 8pt; color: var(--muted); white-space: nowrap; }
+  .cols { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); gap: 22px; align-items: start; }
+  .main > :first-child, .rail > :first-child { margin-top: 0; }
+  body.pills .main h3 { font-size: 13.5pt; margin: 12px 0 6px; color: var(--acc-dark); }
+  .pills { display: grid; gap: 8px; margin: 6px 0 10px; }
+  .pills.c1 { grid-template-columns: minmax(0, 1fr); }
+  .pills.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pills.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pill { border: 1.5px solid #ddd7cc; border-radius: 18px; padding: 8px 12px; break-inside: avoid; }
+  .pill .ic svg { display: block; width: 34px; height: 34px; }
+  .badge { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; padding: 0 8px; border-radius: 999px; background: var(--acc-soft); color: var(--acc-dark); font-weight: 800; font-size: 11.5pt; }
+  .pt { font-weight: 750; line-height: 1.25; }
+  .pbody > div + div { margin-top: 2px; }
+  .c2 .pill { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 9px; row-gap: 4px; align-items: center; align-content: start; }
+  .c2 .pill .pbody { grid-column: 1 / -1; }
+  .c3 .pill { text-align: center; padding: 8px 8px; }
+  .c3 .pill .ic svg { margin: 0 auto 2px; }
+  .c1 .pill { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 10px; align-items: center; }
+  .c1 .pill > .ic, .c1 .pill > .badge { grid-column: 1; grid-row: 1 / span 2; justify-self: center; }
+  .c1 .pill > .pt, .c1 .pill > .pbody { grid-column: 2; }
+  .c1 .pill.bare { padding-top: 5px; padding-bottom: 5px; }
+  .c1 .pill.bare > .ic, .c1 .pill.bare > .badge { grid-row: 1; }
+  /* Writing blanks: Grade 5 handwriting. */
+  .pw { display: inline-block; width: 52mm; max-width: 100%; height: 11mm; border-bottom: 1.6px solid var(--ink2); vertical-align: bottom; text-align: center; line-height: 1; padding-top: 5.5mm; white-space: nowrap; font-style: normal; }
+  .pw .ak { border: 0; line-height: 1; }
+  .nw { white-space: nowrap; }
+  .nw .pw { max-width: calc(100% - .5em); }
+  .pw-long { width: 68mm; }
+  .pw-long.pw-end { display: block; width: 100%; }
+  .pill .pw-long { display: block; width: 100%; white-space: normal; }
+  .pill .pw-long .ak { line-height: 1.1; }
+  .b-frame .pw { width: 55mm; }
+  .b-frame p .pw:only-of-type { width: 90mm; }
+  body.pills .box { margin: 8px 0 10px; }
+  body.pills .b-model { background: none; border-color: var(--acc-mid); border-width: 0 0 0 4px; border-radius: 0; font-size: 12.5pt; }
+  body.pills .b-frame { border-radius: 18px; }
+  body.pills .b-frame p { margin-bottom: 2px; }
+  /* Side rail: callouts, outside the main text. */
+  .rail { display: flex; flex-direction: column; gap: 14px; font-size: 11.5pt; line-height: 1.4; }
+  .rail p { margin: 0 0 6px; }
+  .rail p:last-child { margin-bottom: 0; }
+  .art { margin: 0; text-align: center; break-inside: avoid; }
+  .art svg { display: block; width: 100%; height: auto; }
+  .art figcaption { font-size: 9.5pt; color: var(--muted); margin-top: 3px; }
+  .tip, .oops { border-radius: 14px; padding: 9px 12px; break-inside: avoid; }
+  .tip { background: #eef5fc; border-left: 5px solid #5b8fc4; }
+  .oops { background: #fff3ea; border: 2px dashed #d9773a; }
+  .rl { display: flex; align-items: center; gap: 6px; font-weight: 800; margin-bottom: 5px; }
+  .tip .rl { color: #2f5d8a; }
+  .tip .rl svg { display: block; width: 26px; height: 26px; }
+  .oops .rl { color: #a8461a; font-size: 13pt; }
+  .oops p { display: flex; gap: 7px; }
+  .mark { font-weight: 800; }
+  .oops .my-wrong .mark { color: #a12d2d; } .oops .my-right .mark { color: #22663a; }
+  .try { margin-top: 14px; border-top: 2px solid var(--acc-mid); padding-top: 8px; break-inside: avoid; }
+  .try-h { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 700; font-size: 14.5pt; color: var(--acc-dark); margin-bottom: 4px; }
+  .try-h svg { display: block; width: 30px; height: 30px; }
+  .try p { margin-bottom: 2px; }
+  .try .lines { margin: 0; }
+  body.pills .ans { font-size: 12pt; margin-top: 6px; }
+  .starter { border: 1.5px dashed #b9a46a; background: #fffbef; border-radius: 14px; padding: 2px 12px 6px; margin: 4px 0; }
+  .st-l { display: block; font-size: 9pt; font-weight: 800; color: #7a5f12; }
+  .starter .pw { width: 55mm; }
+  body.pills .foot { margin-top: 24px; justify-content: flex-end; border: 0; }
+  @media screen and (max-width: 640px) {
+    .cols, .pills.c2, .pills.c3 { grid-template-columns: minmax(0, 1fr); }
+    .goal { border-radius: 16px; flex-wrap: wrap; }
+    .art svg { max-width: 260px; margin: 0 auto; }
+  }
+  @page { size: letter; margin: 11mm 12mm; }
+  @media print {
+    body.pills { font-size: 12.5pt; line-height: 1.35; }
+    body.pills .hdr { margin-bottom: 6px; }
+    body.pills .hdr .sub { line-height: 1.25; }
+    body.pills h1 { font-size: 18pt; }
+    body.pills .namerow { margin-bottom: 0; }
+    body.pills h2 { margin: 6px 0 5px; }
+    .goal { margin-bottom: 9px; padding-top: 4px; padding-bottom: 4px; }
+    .pills { gap: 7px; margin: 5px 0 8px; }
+    .pill { padding: 5px 11px 6px; }
+    .c2 .pill { row-gap: 1px; }
+    .pill .ic svg { width: 28px; height: 28px; }
+    .badge { height: 26px; min-width: 26px; }
+    body.pills .main h3 { margin: 8px 0 4px; }
+    body.pills .box { margin: 6px 0 8px; padding-top: 7px; padding-bottom: 7px; }
+    .try { margin-top: 10px; padding-top: 6px; }
+    .c1 .pill.bare { padding-top: 3px; padding-bottom: 3px; }
+    .c1 .pill.bare .ic svg { width: 23px; height: 23px; }
+    body.pills .page { max-width: none; padding: 0; }
+    .sec ~ .sec { break-before: page; margin-top: 0; border-top: 0; padding-top: 0; }
+    body.pills .foot { margin-top: 4px; padding-top: 0; }
+    /* Edition B: word box and starters must still fit one page a section. */
+    body.pills.ed-b { font-size: 12pt; line-height: 1.28; }
+    body.pills.ed-b .wb { margin: 0 0 6px; padding: 3px 8px; gap: 4px; }
+    body.pills.ed-b .chip { font-size: 10pt; padding: 0 8px; }
+    body.pills.ed-b .goal { margin-bottom: 6px; }
+    body.pills.ed-b .pills { gap: 5px; margin: 3px 0 5px; }
+    body.pills.ed-b .pill { padding: 3px 10px 4px; }
+    body.pills.ed-b .pill .ic svg { width: 24px; height: 24px; }
+    body.pills.ed-b .pw { height: 9.5mm; padding-top: 4.5mm; }
+    body.pills.ed-b .main h3 { margin: 4px 0 2px; }
+    body.pills.ed-b .box { margin: 4px 0 5px; padding-top: 4px; padding-bottom: 4px; }
+    body.pills.ed-b .rail { gap: 9px; font-size: 11pt; line-height: 1.3; }
+    body.pills.ed-b .try { margin-top: 6px; padding-top: 4px; }
+    body.pills.ed-b .try-h { margin-bottom: 1px; }
+    body.pills.ed-b .try-h svg { width: 24px; height: 24px; }
+    body.pills.ed-b .try .ln { height: 10.5mm; }
+    body.pills.ed-b .starter { margin: 2px 0; padding-bottom: 3px; }
+    /* Edition C: larger type, generous spacing. */
+    body.pills.ed-c { font-size: 14pt; line-height: 1.5; }
+    body.pills.ed-c .rail { font-size: 13pt; }
+    body.pills.ed-c .ln { height: 13mm; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+  @media screen { body.pills.ed-c { font-size: 14.5pt; line-height: 1.6; } body.pills.ed-c .rail { font-size: 13pt; } }
+CSS
+
 my %KIND_LABEL = (
     notes => 'Anchor notes', reader => 'Unit reader', notebook => "Reader's & Writer's Notebook",
     wordwork => 'Word work', fluency => 'Fluency pack', exits => 'Exit tickets',
@@ -515,7 +776,7 @@ my %KIND_LABEL = (
 
 sub page_html {
     my ($m, $body, $key, $stem) = @_;
-    my $css = $CSS;
+    my $css = $CSS . ($PILLS ? $PILLS_CSS : '');
     $css =~ s/\{\{ACC\}\}/$ACC/g; $css =~ s/\{\{ACC_DARK\}\}/$ACC_DARK/g; $css =~ s/\{\{ACC_SOFT\}\}/$ACC_SOFT/g; $css =~ s/\{\{ACC_MID\}\}/$ACC_MID/g;
     my $kind = $m->{kind} // 'notebook';
     my $ed = uc($m->{edition} // 'A');
@@ -525,14 +786,14 @@ sub page_html {
     my $name_default = ($kind =~ /^(reader|rubric|teacherguide|map)$/) ? 'no' : 'yes';
     my $show_name = !$key && (($m->{name} // $name_default) eq 'yes');
     my $edtag = $kind eq 'teacherguide' ? 'For the teacher' : $kind eq 'map' ? 'All editions' : "Edition $ed";
-    my $html = qq{<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>} . esc($doc_title) . qq{ · $COURSE</title>\n<style>\n$css</style>\n</head>\n<body class="ed-\L$ed\E} . (($m->{compact} // '') eq 'yes' ? ' compact' : '') . qq{">\n<div class="page">\n};
+    my $html = qq{<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>} . esc($doc_title) . qq{ · $COURSE</title>\n<style>\n$css</style>\n</head>\n<body class="ed-\L$ed\E} . (($m->{compact} // '') eq 'yes' ? ' compact' : '') . ($PILLS ? ' pills' : '') . qq{">\n<div class="page">\n};
     $html .= '<header class="hdr"><div><div class="course">' . esc("$COURSE · $unit · " . ($KIND_LABEL{$kind} // '')) . '</div><h1>' . inline($title, 1) . '</h1>'
         . (($m->{subtitle} // '') ne '' ? '<div class="sub">' . inline($m->{subtitle}, 1) . '</div>' : '')
         . '</div><span class="ed">' . esc($edtag) . "</span></header>\n";
     $html .= qq{<div class="keyband">Answer key. Model answers show one strong response; accept others that are supported by the text.</div>\n} if $key;
     $html .= qq{<div class="namerow"><span>Name</span><span class="short">Date</span></div>\n} if $show_name;
     $html .= $body;
-    $html .= qq{\n<footer class="foot"><span>} . esc("$COURSE · $unit") . '</span><span>' . esc($stem . ($key ? ' (key)' : '')) . qq{</span></footer>\n</div>\n</body>\n</html>\n};
+    $html .= qq{\n<footer class="foot">} . ($PILLS ? '' : '<span>' . esc("$COURSE · $unit") . '</span>') . '<span>' . esc($stem . ($key ? ' (key)' : '')) . qq{</span></footer>\n</div>\n</body>\n</html>\n};
     return $html;
 }
 
@@ -541,8 +802,9 @@ sub render_file {
     my ($m, $text) = front(slurp($path));
     my $stem = basename($path); $stem =~ s/\.md$//;
     my @lines = grep { !/^%%/ } split /\n/, $text;   # %% lines are Edition B hints
+    $PILLS = ($m->{layout} // '') eq 'pills';
     for my $key (0, ($m->{key} // 'no') eq 'yes' ? (1) : ()) {
-        my $body = inner($key, $m, @lines);
+        my $body = $PILLS ? pills_body($key, $m, @lines) : inner($key, $m, @lines);
         my $out_stem = $stem;
         if ($key) { $out_stem =~ s/-v(\d+)$/-answers-v$1/ or $out_stem .= '-answers'; }
         my $out = File::Spec->catfile($OUT, "$out_stem.html");

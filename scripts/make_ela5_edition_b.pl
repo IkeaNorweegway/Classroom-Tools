@@ -10,6 +10,9 @@
 #   %% words: a, b, c   -> a word box at that spot
 #   anchor notes (kind: notes): a word box per page from that page's [[answers]],
 #                       placed after the learning target, unless the page has %% nowords
+#   layout: pills       blocks cannot nest, so a %% frame inside ::: try becomes a
+#                       START: line (a "Sentence starter" box), and the word box
+#                       goes after the ::: goal block
 #   notebook: in every chart with 2+ answer rows, the first row
 #                       is filled in as a model and marked ✎
 #   cold reads: a generic evidence frame under every question that has
@@ -27,6 +30,7 @@ for my $path (@ARGV) {
     $s =~ s/\r\n/\n/g;
     my ($fm, $body) = $s =~ /^(---\n.*?\n---\n)(.*)$/s or die "$path: no front matter\n";
     my ($kind) = $fm =~ /^kind:\s*(\S+)/m; $kind //= '';
+    my $pills = $fm =~ /^layout:\s*pills\s*$/m;
     $fm =~ s/^edition: A/edition: B/m;
     $fm =~ s/^key: yes/key: no/m;
 
@@ -41,7 +45,8 @@ for my $path (@ARGV) {
             my %seen; my @w = grep { !$seen{lc $_}++ } map { my $x = $_; $x =~ s{ / .*}{}; $x } $pg =~ /\[\[(.+?)\]\]/g;
             if (@w) {
                 my $wb = "::: wordbank\n" . join("\n", sort { lc $a cmp lc $b } @w) . "\n:::\n";
-                $pg =~ s/(\*\*Learning target:\*\*[^\n]*\n)/$1\n$wb/ or $pg = "$wb\n$pg";
+                if ($pills) { $pg =~ s/^(::: goal\b.*?\n:::[ \t]*\n)/$1\n$wb/ms or $pg = "$wb\n$pg"; }
+                else { $pg =~ s/(\*\*Learning target:\*\*[^\n]*\n)/$1\n$wb/ or $pg = "$wb\n$pg"; }
             }
         }
         # Model row in charts (notebook, cold reads).
@@ -62,6 +67,15 @@ for my $path (@ARGV) {
         # Generic frame under cold-read questions.
         if ($kind eq 'coldread') {
             $pg =~ s/(\n\*\*\d+\.\*\*[^\n]*\n\n)(?!%% frame)(\(lines)/$1%% frame: $CER\n\n$2/g;
+        }
+        # Pills: hints inside ::: try cannot become blocks.
+        if ($pills) {
+            $pg =~ s{^(::: try\b.*?^:::[ \t]*$)}{
+                my $t = $1;
+                $t =~ s/^%% frame:\s*Use the starters above\.\s*\n//mg;
+                $t =~ s/^%% frame:\s*/START: /mg;
+                $t
+            }gmse;
         }
         # Hints -> blocks.
         $pg =~ s/^%% frame:\s*(.*)$/::: frame\n$1\n:::/mg;

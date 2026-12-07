@@ -9,14 +9,20 @@ import { homeSheets } from './manifest';
 /** Folder under public/materials/ that holds every Grade 5 ELA file. */
 export const ela5Folder = 'grade-5-ela';
 
+/** Anchor notes are versioned apart from the rest of a unit (pills layout). */
+const notesVersion: Record<string, string> = {
+  'tall-tales': 'v2',
+};
+
 function ela5Unit(slug: string, label: string, sheets: [string, string][], v = 'v1', readerExtras: { label: string; doc: string }[] = []): CourseUnit {
   const f = (kind: string) => `ela5-${slug}-${kind}-${v}`;
+  const n = (kind: string) => `ela5-${slug}-anchor-notes${kind}-${notesVersion[slug] ?? v}`;
   return {
     slug,
     label,
     path: [
       { hint: 'The tales we read together.', items: [{ label: 'Unit Reader', doc: f('reader'), type: 'reference' }, ...readerExtras.map((x) => ({ ...x, type: 'reference' as const }))] },
-      { hint: 'One page per skill. Fill it in during the mini-lesson.', items: [{ label: 'Anchor Notes', doc: f('anchor-notes'), type: 'notes' }] },
+      { hint: 'One page per skill. Fill it in during the mini-lesson.', items: [{ label: 'Anchor Notes', doc: n(''), type: 'notes' }] },
       { hint: 'One page every lesson: write about what you read, then plan and write your own tale.', items: [{ label: "Reader's & Writer's Notebook", doc: f('notebook'), type: 'workbook' }] },
       { hint: 'Quick checks after each skill.', items: [{ label: 'Exit Tickets', doc: f('exits'), badge: 'Formative', type: 'exit' }] },
     ],
@@ -33,18 +39,18 @@ function ela5Unit(slug: string, label: string, sheets: [string, string][], v = '
       {
         heading: 'Other editions',
         items: [
-          { label: 'Anchor Notes', doc: f('anchor-notes-scaffolded'), badge: 'Edition B', type: 'notes' },
+          { label: 'Anchor Notes', doc: n('-scaffolded'), badge: 'Edition B', type: 'notes' },
           { label: 'Notebook', doc: f('notebook-scaffolded'), badge: 'Edition B', type: 'workbook' },
           { label: 'Cold Reads', doc: f('coldreads-scaffolded'), badge: 'Edition B', type: 'assessment' },
           { label: 'Unit Reader', doc: f('reader-ef'), badge: 'Edition C', type: 'reference' },
-          { label: 'Anchor Notes', doc: f('anchor-notes-ef'), badge: 'Edition C', type: 'notes' },
+          { label: 'Anchor Notes', doc: n('-ef'), badge: 'Edition C', type: 'notes' },
           { label: 'Notebook', doc: f('notebook-ef'), badge: 'Edition C', type: 'workbook' },
           { label: 'Cold Reads', doc: f('coldreads-ef'), badge: 'Edition C', type: 'assessment' },
         ],
       },
     ],
     keys: [
-      { label: 'Anchor Notes Answer Key', doc: f('anchor-notes-answers') },
+      { label: 'Anchor Notes Answer Key', doc: n('-answers') },
       { label: 'Notebook Answer Key', doc: f('notebook-answers') },
       { label: 'Word Work Answer Key', doc: f('wordwork-answers') },
       { label: 'Exit Tickets Answer Key', doc: f('exits-answers') },

@@ -4,7 +4,7 @@ course: ela5
 unit: Tall Tales
 skill: explaining what an exaggeration or comparison means and why an author used it
 time: about 15 minutes
-notes: ela5/view/tall-tales/ela5-tall-tales-anchor-notes-v1
+notes: ela5/view/tall-tales/ela5-tall-tales-anchor-notes-v2
 sections: s4
 ---
 
