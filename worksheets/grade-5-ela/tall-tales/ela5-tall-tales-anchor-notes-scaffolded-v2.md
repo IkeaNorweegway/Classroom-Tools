@@ -53,7 +53,7 @@ RIGHT: It is a **genre**. Everyone knows it is stretched. That is the fun.
 :::
 
 ::: try
-START: No, it is not a tall tale because ___ .
+START: It ___ a tall tale because ___ .
 Is "The Three Little Pigs" a tall tale? Why or why not?
 
 (lines 2)

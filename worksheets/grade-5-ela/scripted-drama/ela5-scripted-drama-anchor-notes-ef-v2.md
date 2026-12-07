@@ -32,7 +32,7 @@ On stage
 ::: try
 Act it out: **(pointing)** Look!
 
-Colour the star when you did it.
+Draw a star when you did it.
 
 (box 3)
 :::

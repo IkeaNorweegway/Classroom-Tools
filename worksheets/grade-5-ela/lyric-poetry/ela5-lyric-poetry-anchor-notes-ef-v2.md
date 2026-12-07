@@ -137,7 +137,7 @@ My turn
 :::
 
 ::: try
-Say your first two lines to a partner. Colour a star.
+Say your first two lines to a partner. Then draw a star.
 
 (box 3)
 :::

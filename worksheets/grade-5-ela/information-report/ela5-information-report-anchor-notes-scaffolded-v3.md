@@ -526,7 +526,7 @@ list | ☐ Sources list | every source, at the end
 :::
 
 ::: pills 1
-check | A feature must [[help the reader]], not just decorate.
+check | A feature is not just decoration. It must [[help the reader]].
 :::
 
 ::: art research
