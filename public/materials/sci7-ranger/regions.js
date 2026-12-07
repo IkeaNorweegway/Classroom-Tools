@@ -118,6 +118,8 @@
     { strip: 'ghost', x: 12.0, kind: 'marsh', name: 'The marsh', pop: 'The marsh. Cattails and shallow water as far as the bend.' },
     { strip: 'ghost', x: 12.5, kind: 'dock', name: 'Station dock', pop: 'The station dock. My canoe lives here.', use: 'canoe' },
     { strip: 'ghost', x: 12.85, kind: 'station', name: 'Ranger station', pop: 'Ghost Pine ranger station. Job board, dials and the season log are inside.', use: 'station', truck: true },
+    // drawn after the station so its apple tree can stand in front of the wall
+    { strip: 'ghost', x: 12.68, kind: 'garden', name: 'Station garden', pop: 'Your garden: four strawberry beds and two spots for apple trees. Press Space here to tend it.', use: 'garden' },
     // Parkland 13–16
     { strip: 'ghost', x: 13.8, kind: 'town', name: 'Pine Bend', pop: 'Pine Bend. About 900 people, a feed store and a hockey rink.' },
     { strip: 'ghost', x: 14.5, kind: 'townhall', name: 'Town hall', pop: 'Pine Bend town hall. The council meets here.' },

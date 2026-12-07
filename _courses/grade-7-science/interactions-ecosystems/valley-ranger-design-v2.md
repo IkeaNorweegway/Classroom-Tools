@@ -369,6 +369,48 @@ Any animal can be photographed. A photo scores 1–3 ★: **in frame**, **behavi
 
 ---
 
+### Food, energy and the station garden (added 2026-12-07)
+*Requested by the teacher: the ranger has to eat, buys food with seasonal pay, and can grow apples and strawberries, using the Plants for Food and Fibre unit. Very relaxed: nothing dies or spoils, and low energy only slows the ranger down.*
+
+> **Gate (games):** Outcomes: 7-2-02, 7-2-03, 7-2-04, 7-2-05 (review of the plants unit), plus 7-1-02 (energy flow). Model: energy drains with play time; each daylight phase every plant gains growth = light × water factor × compost factor, and the factors peak in a band and fall off on both sides. Real-time, with the clock stopped in every panel. Test hook: `RANGER.food()`, `RANGER.energy(v)`.
+
+**Energy (0–100).** Shown on the HUD with your money (🍎 chip; click it or press F for the pack). It drains only while the clock runs: 0.24 a second on foot, 0.3 paddling or doing a field step, and 0.06 standing still. A season of nonstop walking uses about 70. Under 25 the ranger is **hungry** and walks and paddles at 80% speed. At 0 they move at 55% and a field step takes 1.5 times as long. Each threshold shows one toast. Nothing else changes: no fainting, no lost items, no blocked jobs. A new game starts at 80 energy with 2 sandwiches.
+
+**Pay and supplies.** Pay is $20 at the end of every season, plus $5 for each extra region held. A new game starts with $20. The station's **🛒 Supplies** tab sells food and seeds. Each food's pop-up says where its energy came from, and the prices follow the energy pyramid: energy per dollar falls with each step from the sun.
+
+| Item | Price | Energy | Note |
+|---|---|---|---|
+| Trail mix | $4 | +20 | All plant energy (5 a dollar) |
+| Cheese sandwich | $8 | +35 | Cheese is one step further from the sun |
+| Beef stew | $14 | +60 | Only about 10% of the grass becomes beef (4.3 a dollar) |
+| Strawberries (handful, garden) | — | +15 | |
+| Apple (garden) | — | +15 | |
+| Strawberry seeds | $2 | | A new game starts with 2 packets |
+| Apple seeds | $1 | | Every seed is a new variety (sexual reproduction); slow |
+| Grafted sapling: Haralson / Norland | $12 each | | A copy of its parent (asexual); fruits sooner |
+
+One season of pay buys more than a season of walking uses, so nobody gets stuck. The garden saves money.
+
+**The garden** sits at screen 12.68, between the station dock and the station (Space: **Tend**). It has 4 strawberry beds and 2 apple-tree spots. Every plot has a hover pop-up with its stage and how the plants look.
+
+**Two care dials, each with a sweet spot (games rule: dials, not quizzes):**
+
+| Dial | Range | Sweet spot | Too little | Too much | Science |
+|---|---|---|---|---|---|
+| Water for each plant | 0–10 L a day | 3–5 (summer 5–7) | Drooping leaves, dry cracked soil | Soggy soil, puddles, yellow lower leaves | Roots take up water; waterlogged roots can't get air |
+| Compost for each bed | 0–8 scoops a season | 2–4 | Pale, small plants | Brown, burnt leaf edges | Compost gives minerals, not food |
+
+Growth factor: water 1 − 0.15 per litre outside the band (at least 0.3). Compost 1 − 0.2 per scoop below (at least 0.5) and 1 − 0.15 per scoop above (at least 0.4). The plants' look (the clue) **changes only after the next time of day**, so the dials take time to show, as in §5. The look lines describe the plants and never name the answer. The compost bag says "PLANT FOOD!", and a 🔎 note in the panel refutes it: *compost holds minerals that roots take up with water; a plant makes its own food, sugar, in its leaves from light, water and carbon dioxide.* (Misconception: "plants get their food from soil".)
+
+**Growth.** Light per phase: dawn 1, day 2, dusk 1, night 0 (no light, so no photosynthesis). Nothing grows in winter: strawberries rest under straw and the trees are bare. Growth for skipped time (Camp, End the season) still counts.
+- **Strawberry:** grown at 5 points (spring seed → berries by the end of summer at best care). After that, a handful ripens for every 2 points, up to 3 waiting. Flowers, then green berries, then red.
+- **Runners (asexual):** in summer, a grown strawberry may root a **clone** in an empty bed (chance 0.3 × the phase's growth). A toast names it as a clone, and the plot is marked "runner clone".
+- **Apple:** a graft starts at 8 and is grown at 16 (it fruits in its second fall). A seed tree is grown at 40 (about 3 years of play). Grown trees **blossom in spring**. At the end of spring the crop sets: **6 apples if another grown tree of a different variety is in the garden, otherwise 2**. Two Haralsons are clones, so they can't pollinate each other. A seedling is its own new variety. Apples ripen at the start of fall, and any left on the tree by spring become windfalls for the deer and grouse.
+
+**Model limits (added to "About the model").** The garden is sped up: real apples take 5–10 years from seed and 2–4 when grafted, and most gardeners start strawberries from plants. Energy is a 0–100 score, not kilojoules.
+
+**Files.** `food.js` holds the rules (no DOM). `foodui.js` holds the HUD chip, pack, Supplies tab, garden panel and garden drawing. The hooks are in `engine.js` (energy drain, speed, garden time, payday, Tend, the F key, the old-save backfill), `ui.js` (Supplies tab, F in the keys list), `draw.js` (the `garden` landmark) and `regions.js` (the landmark). Tests: `scripts/ranger/test_food.cjs` (rules: every sweet spot beats both ends, light and winter, runners, cross-pollination, graft vs seed, windfalls, skipped time, pay) and `test_food_page.cjs` (flows by keys and clicks, an old save, layout at 1366, 1000 and 600 px).
+
 ## 14. The council and the endings (Coulee Bend)
 
 After Coulee Bend's main problem is solved and its RH ≥ 75 for 3 seasons, the county council meets.

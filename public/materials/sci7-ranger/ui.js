@@ -160,6 +160,7 @@
     } else set(act, 'hidden', true);
     // camp needs to be outside and not on the move
     $('vr-b-camp').disabled = !!G.drive;
+    if (VR.foodui) VR.foodui.frame();
     if (tut) tutTick();
     // The world moves under a still mouse: check what is under it now.
     if (popHit) {
@@ -167,7 +168,7 @@
       if (!now || now.name !== popHit.name) hidePop(); else { popHit = now; placePop(now); }
     }
   }
-  function refresh() { cache = {}; if (G && G.state) { G.redraw(); } }
+  function refresh() { cache = {}; if (VR.foodui) VR.foodui.refresh(); if (G && G.state) { G.redraw(); } }
 
   // ── hover pop-ups (design §8). Mouse: hover. Touch: tap shows it, a second tap opens the card. ──
   function hitAt(cx, cy) {
@@ -399,7 +400,7 @@
   // ── station ──
   function openStation(tab) {
     var s = G.state;
-    var tabs = [['board', '📋 Board'], ['dials', '🎚️ Dials'], ['season', '🗓️ Season'], ['gear', '🎒 Gear'], ['signs', '🐾 Signs']];
+    var tabs = [['board', '📋 Board'], ['dials', '🎚️ Dials'], ['season', '🗓️ Season'], ['gear', '🎒 Gear'], ['signs', '🐾 Signs'], ['supplies', '🛒 Supplies']];
     var body = h('div', { class: 'vr-station' });
     var bar = h('div', { class: 'vr-tabs', role: 'tablist' });
     var pane = h('div', { class: 'vr-tabpane', role: 'tabpanel' });
@@ -415,6 +416,7 @@
       if (id === 'season') pane.appendChild(seasonBody());
       if (id === 'gear') pane.appendChild(gearBody());
       if (id === 'signs') pane.appendChild(signsBody());
+      if (id === 'supplies') pane.appendChild(VR.foodui.suppliesBody());
     }
     openPanel('station', 'Ghost Pine ranger station', body, { icon: '🏠', cls: 'wide' });
     show(tab || 'board');
@@ -576,7 +578,7 @@
     if (cb) body.appendChild(cb);
     openPanel('map', 'Map · ' + D.STRIPS[strip].name, body, { icon: '🗺️', cls: 'wide' });
   }
-  function iconFor(l) { return { station: '🏠', dock: '🛶', trailhead: '🛻', helipad: '🚁' }[l.kind] || '📍'; }
+  function iconFor(l) { return { station: '🏠', garden: '🌱', dock: '🛶', trailhead: '🛻', helipad: '🚁' }[l.kind] || '📍'; }
 
   // ── news (design §4): every session except the very first ──
   function openNews() {
@@ -688,7 +690,7 @@
       ]),
       h('label', { class: 'vr-check', for: 'vr-rm' }, [rm, ' Less motion (no sway, parallax or snow)']),
       h('h3', { text: 'Keys' }),
-      h('p', { class: 'vr-meta', text: '← → or A D walk or paddle · Space use · G go to goal · J job board · M map · T camp · Esc menu' }),
+      h('p', { class: 'vr-meta', text: '← → or A D walk or paddle · Space use · F eat (pack) · G go to goal · J job board · M map · T camp · Esc menu' }),
       h('div', { class: 'vr-row end' }, [h('button', { class: 'vr-btn danger', text: 'New game', onclick: confirmNew })])
     ]);
     openPanel('pause', 'Valley Ranger', body, { icon: '☰' });
@@ -710,7 +712,9 @@
       'Fire, drought and the hard winter come on a fixed or seeded schedule so every player sees them.',
       'The wolf–elk–willow link is shown stronger and faster than in nature; researchers still debate how strong it is.',
       'Dial sweet spots are simplified. Real managers argue about them, and they change with weather and years.',
-      'Costs show only as town support, not dollars.'
+      'Costs show only as town support, not dollars.',
+      'The garden is sped up: a real apple tree from seed takes 5 to 10 years to fruit, and a grafted one 2 to 4. Most gardeners start strawberries from plants, not seeds.',
+      'Your energy is a score from 0 to 100. Real food energy is measured in kilojoules or Calories.'
     ];
     var ol = h('ol', { class: 'vr-limits' });
     limits.forEach(function (l) { ol.appendChild(h('li', { text: l })); });
@@ -821,7 +825,7 @@
     else openNews();
   }
 
-  VR.ui = { init: init, frame: frame, refresh: refresh, toast: toast, blocking: blocking, closeTop: closeTop,
+  VR.ui = { openPanel: openPanel, closeById: closeById, init: init, frame: frame, refresh: refresh, toast: toast, blocking: blocking, closeTop: closeTop,
     openStation: openStation, openBoard: openBoard, openMap: openMap, openTruck: openTruck, openPause: openPause,
     openReport: openReport, openNews: openNews, seasonCard: seasonCard, arrived: arrived, go: go,
     tutorialHoldsClock: tutorialHoldsClock, isOpen: isOpen, startTutorial: startTutorial };

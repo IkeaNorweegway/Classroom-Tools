@@ -529,6 +529,10 @@
     var box = null;
     var snow = season === 3;
     switch (l.kind) {
+      case 'garden': {
+        box = VR.foodui ? VR.foodui.drawGarden(ctx, l, x, y, season, t) : null;
+        break;
+      }
       case 'station': {
         ctx.fillStyle = '#8a5a34'; ctx.fillRect(-120, -120, 240, 120); ctx.strokeRect(-120, -120, 240, 120);
         ctx.strokeStyle = 'rgba(31,42,36,0.35)';
