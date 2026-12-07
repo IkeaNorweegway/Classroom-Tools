@@ -1,0 +1,547 @@
+# Valley Ranger — Design v2
+## Science 7 · Interactions and Ecosystems · an open side-scrolling ranger game for the whole unit
+*Written 2026-12-06. Replaces design v1 (kept for reference). Not built yet. This file is the one place where the game's content is decided: regions, species, dials, model numbers, clues, badges and endings. The build reads it; if the build has to differ, record it under "As built".*
+
+> **Gate (games):** Outcomes: 7-1-01, 7-1-02, 7-1-03, 7-1-04, 7-1-05. Model: each species' population each season = its habitat × the food energy from the level below (about 10% passes up) × predation, with abiotic meters, all driven by the player's dial settings. Real-time exploring; the clock stops whenever a panel, dial, map or the journal is open. Test hook included (`?debug=1`, the model on `window.RANGER`, bots `auto=expert|experimenter|random`).
+
+**Read with:**
+- `_courses/grade-7-science/interactions-ecosystems/_context.md` (outcomes, misconceptions, depth ceiling);
+- `notes-packages/grade-7-science/interactions-ecosystems/sci7-interactions-ecosystems-notes-v1.md`;
+- `_games-context.md` (rules for games);
+- `valley-ranger-design-v1.md` (the earlier chapter design; species art notes and model terms still apply where this file does not replace them).
+
+**I can:** *I can describe how living and non-living things in Alberta ecosystems depend on each other, follow energy through a food web, and use evidence to choose how people should care for an ecosystem.*
+
+**File and save:**
+- Entry page: `public/materials/sci7-valley-ranger-game-v1.html` (the game is unbuilt, so the first build is game v1).
+- Parts: `public/materials/sci7-ranger/` (`engine.js`, `draw.js`, `world.js`, `model.js`, `ui.js`, `regions.js`, `ranger.css`).
+- Save key: `sci7-valley-ranger-v1`. The prestige record (section 15) is saved under `sci7-valley-ranger-v1-prestige`, so it survives a new game.
+
+---
+
+## 1. What changed from v1
+
+| v1 | v2 |
+|---|---|
+| Five chapters, played in order, each with one 2–3-way choice | Seven regions, earned one at a time. Every decision is a **dial** on a scale. |
+| The whole valley open from the start | Start with **one region** (the wetland). Keep its health up to earn the next. Early problems are smaller and travel is shorter. |
+| A soft "has your class done Section N?" gate | **No teacher checks in the game.** Regions follow the notes order, so play follows class. |
+| Chapters scripted; little to do between them | **Valley news** each time the game opens, and a job board that is never empty. Exploring, clues, rare finds, specimens and photos. |
+| Gentle and Real modes | One mode. **Hints are always there but halve the points.** An outside consultant's report can be called in; it also halves the points. |
+| An explanation question gates each chapter | A few optional "Why did this happen?" questions after big changes. They earn points and never block. |
+| About 2 hours | Story about **5–6 hours**; **10–12 hours to 100%**. Then keep playing, or **New Game+** with gear kept. |
+| Knowledge tested by questions | **Knowledge makes play easier:** you set dials well on the first try, and you know where and when to look for animals. |
+
+---
+
+## 2. The pitch
+
+*You're the new ranger in Ghost Pine Valley, and they've given you one small patch: the creek and the wetland. Learn it. Keep it healthy, and the station chief gives you more: the town's parkland, the prairie, the boreal forest, the foothills, the peaks. Every problem has a dial: how far back the campground sits, how many cattle the prairie can feed, how much of the fire to let burn. Set it well and the valley thrives. Set it badly and the valley tells you, if you know how to read it. Track the rare animals, fill your museum, and one day you'll be sent to save a valley that's already in trouble.*
+
+Ghost Pine Valley, Coulee Bend (the second valley), Pine Bend town and every person in them are made up. The species, problems and science are real Alberta ones.
+
+---
+
+## 3. Regions and the notes order
+
+The territory grows in the notes order, and each new region borders one already held.
+
+| # | Region | Screens | Notes section · LO | Main problem (its dials) | Story time |
+|---|---|---|---|---|---|
+| 1 | Wetland and creek | 10–13 | §1 Ecosystems and their components · 7-1-01, 7-1-05 | The new campground: **setback from the water** and **number of sites** | ~30 min |
+| 2 | Parkland and Pine Bend | 13–16 | §2 Energy flow · 7-1-02 | Ground squirrels in the town's fields: **poison bait** and **raptor perch poles** | ~40 min |
+| 3 | Prairie | 16–20 | §3 Energy pyramids · 7-1-02 | Grazing lease: **cattle stocking rate** and **fence bottom-wire height** | ~40 min |
+| 4 | Boreal forest | 6–10 | §4 Biodiversity · 7-1-03 | Caribou and cut lines: **line restoration rate** and **old-growth set-aside**. Back in the wetland, the beaver pond floods the road: **pond leveller height** (keystone species). | ~50 min |
+| 5 | Foothills | 3–6 | §5 Environmental change · 7-1-04 | Box K's wolves (human change): **guard dogs and fencing**, **wolf removal**. The lightning fire (natural change): **share left to burn**, **prescribed burn area**. Back in the wetland, loosestrife arrives: **boat-wash coverage**. | ~50 min |
+| 6 | Rockies | 0–3 | §6 Sustainability and stewardship · 7-1-04, 7-1-05 | Visitors and the whitebark pine: **trail visitor limit** and **rust-resistant seedlings planted**. Draft the Ghost Pine Stewardship Plan. | ~40 min |
+| 7 | Coulee Bend (second valley) | its own 16-screen strip | All sections, mixed · all LOs | A badlands river valley already in trouble: **spring flood release from the dam** (cottonwoods), **grazing**, **road crossings**. Ends at the council. | ~60 min |
+
+**Promotion rule** (to the next region):
+1. The main problem's target meter is back in its healthy band (section 7, per dial), and
+2. the **Region Health** is at or above its target for **3 seasons in a row** (targets: R1 70, R2 70, R3 72, R4 72, R5 74, R6 75), and
+3. at least half of that region's journal species are logged (the region's survey; the rest can be found later).
+
+The radio then calls: *"Sam here. Council's noticed what you've done with the [region]. The [next region] is yours too. Your ranger keys are at the station."* A short promotion card follows, with one optional "Why did this happen?" question and a typed field note (section 11).
+
+Regions you already hold stay live. Their meters keep running, events still happen in them, and their dials stay at the station. Two problems come back to the wetland on purpose (the beaver pond in R4 and loosestrife in R5), so the first region is never "finished".
+
+**Beyond your border:** you can walk one screen into the next region to look (a boundary sign: *"Not your patch yet — Ranger Tamsin looks after the prairie."*). Nothing there can be tagged, logged or changed. Unheld regions run at a steady "another ranger" state until they become yours.
+
+---
+
+## 4. Each time you play
+
+**Valley news** opens every session (it is skipped on the very first launch, which opens the tutorial):
+- **Last season:** the Region Health ▲▼ for each held region, and the one biggest change in plain words (*"Fewer frogs calling at the marsh."*);
+- **New on the board:** jobs, requests or alerts added;
+- **Rumour:** one clue towards a rare find not yet logged (*"A hiker heard something like a squeaky toy at night in the spruce."* — the flying squirrel);
+- **Nearly there:** the badge closest to done (*"Specimens: 4/5 for Collector I."*).
+
+Game time does **not** pass while the game is closed. The news is about the last season played, so nothing happens behind a student's back.
+
+**The job board** (radio badge, and on the wall in the station) always holds at least 3 things:
+- the **main problem** for the newest region (until it is solved);
+- **field requests**, drawn from a pool for each held region, so the board refills (section 9);
+- a **rumour** about a rare find;
+- any open **alert** (section 10).
+
+**Always on screen:** the clock (season and time of day), the Region Health meter for the region you are in, Ranger Rank, the job board badge, and the goal strip with **➜ Go**.
+
+---
+
+## 5. Time
+
+- **1 season = 5 minutes of play**, so a year is 20 minutes. Each season shows 4 times of day: dawn, day, dusk and night (75 s each).
+- **The clock stops** while any panel is open: the station dials, the journal, the map, a name card, the camera viewfinder, the consultant report, a question, the pause menu. Decorative motion stops with it (games build rule 9).
+- **Camp** (tent icon) skips to the next time of day. **End the season** at the station skips to the next season. Both are there so a student hunting a dusk-only animal doesn't wait.
+- **Season tick:** at the end of each season, the model runs one step (section 6) and a **season card** shows for 3–5 s (Region Health change, one line of what changed most). Tap to open the full report with trend graphs.
+- The story takes about 60 seasons (15 game years). Dials take a season to show their effect, so fiddling every minute doesn't help, but a student can change them whenever they are at the station.
+
+---
+
+## 6. The model
+
+No DOM. It runs in Node, and every random draw uses a seeded generator. All numbers are **starting values**; the bots tune them (section 18) and this table is updated.
+
+### 6.1 State
+- **Abundance** `a[s]`, 0–100, for each modelled species, per region where it lives. Displayed as icons and a scaled count.
+- **Hidden food groups** (not in the journal): `insects`, `smallMammals`, `smallFish`, `algae`.
+- **Abiotic meters** (0–100), each kept for the region(s) where it applies:
+  - `water` (pond, marsh, river);
+  - `creekTemp` (shown in °C as 8 + 12 × value ÷ 100; bull trout need under about 15 °C);
+  - `waterQuality` (runoff, bank damage);
+  - `nutrients` (soil);
+  - `grassHeight` (prairie; shown in cm);
+  - `cover` (intact old boreal forest);
+  - `lines` (linear disturbance);
+  - `loosestrife` (% of the marsh);
+  - `fuel` (fire fuel load);
+  - `burnStage` (0 none, 1 fresh, 2 fireweed, 3 young aspen, 4 mixed mosaic);
+  - `rust` (whitebark pine blister rust, Rockies);
+  - `floodPulse` (Coulee Bend spring flood, 0–100).
+- **People:** `support` (town support, 0–100). Every problem has a people side: dials that are best for the valley but ignore the town cost support, and low support slows promotion (see 6.4).
+- **History:** every season's values, for the trend graphs, the news and the council evidence.
+
+### 6.2 One season
+Same order as v1 §6.2, with the dials feeding in:
+1. **Abiotic first** (water, temperature, water quality, nutrients, grass height, fuel), from the dials and events.
+2. **Producers:** logistic growth with K set by the abiotic meters, minus grazing and browsing.
+3. **The 10% rule:** each consumer's carrying capacity = 0.10 × the energy of the food it can reach ÷ the energy one unit of it needs.
+4. **Predation**, with a handling term so no predator wipes out its prey.
+5. **Fear:** with wolves present, elk browsing on creek willow × 0.5.
+6. **Lines:** wolf predation on caribou × (1 + 2 × lines/100).
+7. **Floor:** below 5, a species counts as **gone from that region**. Unlike v1, it can come back: a **restoration job** (section 9) brings it back once its habitat meter is healthy again. Restoration takes 2–4 seasons and several field steps, so losing a species always costs time.
+
+### 6.3 Region Health (0–100)
+RH = 50 × Biodiversity + 30 × Services + 20 × Integrity (each 0–1), worked out as in v1 §6.3 but over that region's own species and meters. **Valley Health** (shown on the map) = the average RH of the held regions.
+
+### 6.4 Support
+Support moves with each dial's people side (section 7). Below 40, the town council slows promotion: the 3-season health streak needs 4. Support never blocks a dial.
+
+### 6.5 Events (seeded and fair)
+| Event | When | Effect | What it tests |
+|---|---|---|---|
+| Drought | 1 summer in R4, always | water −30 over two seasons; the beaver pond cuts it to −10 | the pond leveller dial |
+| Lightning fire | R5, always | the R5 fire dials decide the outcome | change and succession |
+| Hard winter | one seeded winter from R2 on, then about every 3rd year | hare −15, elk −10; smaller drop when Biodiversity > 0.7 | biodiversity buffers change |
+| Flood year | Coulee Bend, seeded | the flood pulse dial decides cottonwood seedlings | natural disturbance |
+| Live-valley events (after the story) | about one a year | outbreak, a new invasive, a big storm, a grasshopper year | section 15 |
+
+---
+
+## 7. The dials
+
+Every dial is a slider at the station, set with a drag or the ← → keys, in steps. **Each has a sweet spot that a student who knows the science can find from the region's evidence. Both ends are worse.** The model rewards the sweet spot through the meters; the game never says "correct".
+
+A dial shows: its name, units, the current setting, and **the last 4 seasons' trend** of the meters it moves (small sparklines). It never shows the sweet spot.
+
+| Region | Dial | Range | Too low | Too high | Sweet spot (start; tune) | Science |
+|---|---|---|---|---|---|---|
+| R1 | Campground setback from water | 0–200 m | Frogs and mallards lose nesting edge; runoff lowers water quality; cattail falls | Sites on the dry hill: support falls (long walk to the water) | 100–140 m | Habitat; biotic and abiotic link (water quality) |
+| R1 | Campsites | 10–80 | Support falls (town wants a campground) | Trampled banks, litter, noise: water quality and frog K fall | 30–45 | Humans are part of the ecosystem |
+| R2 | Poison bait for ground squirrels | 0–100% of fields | Squirrels boom in the hay fields: support falls | Hawks, owls, badgers and coyotes eat poisoned squirrels and decline; squirrels bounce back with no predators | 0–15% | Energy and matter move along food-web arrows |
+| R2 | Raptor perch poles | 0–30 | Not enough hawks hunting the open fields | Past ~20, no more gain, and support falls (cost) | 12–20 | Predators control prey; food web |
+| R3 | Cattle stocking rate | 0–40 head per section | Grass grows tall and thick: burrowing owls and pronghorn need some short grass; ranch income falls (support) | Fescue eaten faster than it grows: grass, then pronghorn, owls and soil fall | 14–20 ("take half, leave half") | Energy pyramid: the grass sets how many grazers it can feed |
+| R3 | Fence bottom wire height (smooth wire) | 0–60 cm | Pronghorn can't crawl under (they don't jump fences): herds cut off from winter range | Above ~50 cm, calves get through: support falls | 40–50 cm | Habitat links; animal behaviour |
+| R4 | Line restoration | 0–20 km a year | Wolves travel the cut lines into the caribou range | Past ~12, costs support (forestry and oil field jobs) with little extra gain | 8–12 | Habitat fragmentation; species at risk |
+| R4 | Old-growth set-aside | 0–100% of the caribou range | Lichen and cover fall; caribou fall | Above ~80%, support falls (mill jobs) | 60–80% | Biodiversity; habitat |
+| R4 (wetland) | Pond leveller pipe height | 0–100 cm below the dam crest | Pipe set high: the pond overtops the road (support falls fast) | Pipe set deep: the pond drains, and the drought then hits fully | 30–50 cm | Keystone species; water storage |
+| R5 | Guard dogs and fencing at Box K | 0–100 (effort) | Calves lost; Dale's support falls; he asks for wolf removal | Past ~70, no extra gain; support falls (cost) | 50–70 | Living with predators |
+| R5 | Wolf removal | 0–100% of the pack | — (0 is fine if the dogs dial is set) | Fear term weakens, elk crowd the creek, willow, beaver, warbler and trout fall (the cascade) | 0–10% | Removing one species spreads through the web |
+| R5 | Share of the backcountry fire left to burn | 0–100% | Fire put out everywhere: fuel builds, no mosaic, a bigger fire later | Fire reaches the town edge: support falls hard | 60–80% (town edge protected) | Natural disturbance; succession |
+| R5 | Prescribed burns next spring | 0–30 ha | Fuel builds | Too much at once: hare and moose cover lost for a season | 10–20 ha | The Elder's teaching about careful burning |
+| R5 (wetland) | Boat-wash coverage | 0–100% of boats | Loosestrife spreads (to 60% in 3 years) | Past ~90%, long lines at the launch: support falls | 70–90% (+ beetle release, a field job) | Human-caused change; invasive species |
+| R6 | Trail visitor limit | 0–1000 a day | Support falls (tourism) | Trampled alpine, grizzlies avoid the trails | 250–400 | Stewardship; balance |
+| R6 | Rust-resistant whitebark seedlings | 0–2000 a year | Rust kills pines; nutcrackers leave; fewer seeds | Past ~1200, no gain (not enough cached sites) | 600–1200 | Mutualism (pine and nutcracker) |
+| R7 | Spring flood release from the dam | 0–100% of a natural spring flood | No new cottonwoods: the old ones die without replacing themselves | Above ~90%, the riverside road floods (support) | 60–85% | Disturbance renews habitat |
+| R7 | Grazing on the river flats | 0–40 head per section | (as R3) | Cattle trample cottonwood seedlings | 8–14 | Mixed: the energy pyramid returns |
+| R7 | Rattlesnake road crossings (culverts with guide fences) | 0–10 | Snakes killed on the road | Past ~6, no gain; support falls (cost) | 4–6 | Species at risk; human change |
+
+**Main problem solved** = its dials have been in the healthy band long enough that the target meter has recovered and held for 2 seasons (for example R1: water quality ≥ 70 and frogs ≥ 30).
+
+**Tests (Node):** for every dial, across 200 seeds, the middle of the sweet spot gives a higher RH after 4 seasons than either end. A setting that matches a misconception (for example, maximum wolf removal, 100% poison bait, zero fire) always gives a lower RH than the sweet spot.
+
+---
+
+## 8. Clues: reading the valley
+
+Knowledge makes play easier here, not through questions.
+
+**Symptoms** show in the world as state art (v1 §3, extended): bare willow, a warm or muddy creek, purple in the marsh, short brown grass, quiet frogs at dusk, empty perch poles, dead pines. Each symptom can be inspected with a field tool for a reading.
+
+**Hover descriptions.** Everything in the world that can be read has a description that pops up beside it: plants, animals, state art (bare willow, the purple marsh, the burn), meters on screen, signs. Mouse: hover. Touch: one tap shows the pop-up; a second tap opens the full card (which stops the clock; the hover pop-up doesn't). The pop-up is one or two short lines in the ranger's own voice, with an icon, and never covers the thing it describes.
+- **Obvious things are always exact.** State art and things plainly in view are named right the first time: *"Willow chewed down to stubs. Something has been browsing it hard."* · *"The creek is low and muddy here."* · *"Purple flowers all along the marsh edge. Not a plant from here."* The description changes as the state art changes, so hovering the same willow a year later tells the student what happened.
+- **Signs need a few looks.** Tracks, scat, chewed bark, feathers, hair on a fence, calls, burrows and cached seeds are identified **step by step** (below).
+
+**Signs** of animals: tracks in mud and snow, scat, chewed bark, browse lines, calls (sound plus a caption), feathers, burrows, cached seeds. Each kind of sign has **3 levels of identification**. Each new sighting of that kind (anywhere, at most once per time of day) moves it up one level, and the pop-up and clue card say what the ranger now knows:
+
+| Sighting | What the pop-up says (lynx track example) | How it reads |
+|---|---|---|
+| 1st | Common animal: *"A cat-like track. Small, no claw marks."* · **Rare-find animal: always** *"This track looks like nothing I've seen before."* | The rare wording tells the student it's worth chasing. |
+| 2nd | *"Must be a big cat. Wide as my palm, 4 toes, no claws showing."* | The group (cat, dog family, deer family, weasel family, bird of prey, rodent…). |
+| 3rd | *"Canada lynx. Big furry feet for snow. It'll be where the hares are."* | Named, plus **one clue to where the animal is**, which raises the find chance there. |
+
+**Knowing it already pays.** At any level, the student can **name it** from the journal list on the clue card. A right guess identifies the sign at once (bonus 5 points, and the clue to the animal straight away). A wrong guess costs nothing and gets one line of why: *"Doesn't fit. Wolf tracks show claw marks."* A student who knows their tracks can identify on the first look; a student who doesn't gets there by finding more signs. Gear helps but never skips the step: the scope or the night camera can count as a sighting.
+
+**Rare signs** sit where the rare animal is (the right region, season and time of day), so following a "nothing I've seen before" sign is how most rare finds start. Every identified sign is saved in the journal's **Signs** page (tracks, scat, calls, other), with its sketch. Identifying all of them is part of 100% (Tracker badges, section 16).
+
+A student who knows who eats what and where it lives reads the clues faster: lynx tracks are where hares are plentiful; heron at the marsh only while there are fish and frogs; burrowing owls only in short-grass prairie with ground squirrel burrows.
+
+**When a problem stays:**
+1. **Season 1–2 of a problem:** symptoms and signs only.
+2. **Hints** (any time, from the radio, **halve the points** for that problem each time): 1st hint names the meter to look at; 2nd hint names the dial.
+3. **Outside consultant** (offered once a problem has lasted 3 seasons): *"The county has hired Bradley & Moss Ecological to look at the marsh."* A report arrives next season: what is going wrong, the cause, and a dial range to try. It **halves the points** for that problem (it counts as one hint level; it never stacks below a quarter).
+
+---
+
+## 9. Things to do
+
+### Field kit verbs
+Tag (biotic/abiotic), inspect (a symptom, a reading), count (binoculars, a survey), photograph, collect a specimen, set a camera trap, sample (water kit, soil probe, dip net), build (food-web board, pyramid board).
+
+### Field requests (the refilling pool)
+Each held region has a pool of 8–12 request types, each with different targets each time it is drawn. A request takes 2–5 minutes. Up to 3 are open at once. Examples:
+- **R1:** count the ducks on the pond; take a water sample below the campground; photograph a frog calling; find 3 signs of beaver.
+- **R2:** survey ground squirrel burrows in a field; check the perch poles for hawks at dusk; a kid found an injured hawk (identify, call the vet).
+- **R3:** count pronghorn by drone; measure grass height at 3 posts; find a burrowing owl at dusk.
+- **R4:** walk a cut line and log wolf tracks; lichen survey; a hare count.
+- **R5:** check the burn for fireweed; boat-wash duty (find plant fragments on 3 boats); count calves with Dale.
+- **R6:** count visitors at the trailhead; check whitebark pines for rust; listen for pikas.
+- **R7:** count cottonwood seedlings; snake survey at the culverts; dig out a yucca seed pod.
+
+### Restoration jobs
+When a species is gone from a region (6.2), the board shows a restoration job once its habitat meter is healthy: 3–4 field steps (survey the site, fix the habitat, move or release animals, follow up). The species returns in 2–4 seasons.
+
+### Regional tasks with fixed content (one-time, per region)
+| Region | Task | Notes section |
+|---|---|---|
+| R1 | **Tag 18 things** biotic or abiotic across the wetland; a sort round (timed is fine: no calculation) | §1 |
+| R2 | **Camera traps** (4), then the **food-web board**: drag arrows from the food to the eater | §2 |
+| R3 | **Prairie pyramid**: type the energy that reaches cattle and coyotes from 10 000 units of grass (no timer; 2 tries) | §3 |
+| R4 | **Biodiversity survey**: count the kinds at the beaver pond and at a drained ditch | §4 |
+| R5 | **Natural or human-caused?** Sort the fire, the wolf removal pressure, the loosestrife and the cut lines. The Elder at the station talks about fire (section 13). | §5 |
+| R6 | **Ecosystem services match**, then draft the stewardship plan from your evidence | §6 |
+| R7 | **Council** (section 14) | all |
+
+These give a worked example first (the first link, the first tag), then practice (evidence rule).
+
+---
+
+## 10. "What would help?" alerts
+
+An alert fires when a region's RH drops 10 or more in one season, or a species at risk drops below 20. **Limits:** at most one alert per season tick, never two seasons in a row, and a kind becomes a one-line note after two first-try answers or four showings (games rules 8–9).
+
+**Rule (games rule 5):** the right choice points at the dial or field job that fixes the biggest loss. A wrong choice changes almost nothing and gets one line of why. A first-try right answer earns points; it isn't required.
+
+The v1 §11 answer table carries over (caribou, willow, bull trout, water, loosestrife, nutrients), with the right action now naming a dial or a restoration job. New rows:
+
+| Alert | Right | Wrong, with one line of why |
+|---|---|---|
+| Hawks and badgers falling (R2) | **Lower the poison bait** | "Put up more perch poles": the hawks are being poisoned, not short of perches. · "Feed the hawks": they're eating poisoned squirrels. |
+| Pronghorn falling (R3) | **Raise the fence bottom wire** (or lower stocking if the grass is short) | "Plant more grass": the herd can't reach it. · "Bring in more pronghorn": they'll be stuck too. |
+| Cottonwoods not replacing themselves (R7) | **Raise the spring flood release** | "Water the trees": seedlings need fresh flood-laid sand, not a hose. · "Plant spruce": wrong tree for a dry river valley. |
+
+**Test:** in Node, from many random states, the right choice beats every wrong one over the next 2 seasons.
+
+---
+
+## 11. "Why did this happen?" questions (a few, optional)
+
+Shown after a promotion, after the season a species is lost or comes back, and after a big event (drought, fire, flood). At most one per 3 seasons. **Never blocks play** (a "Later" button keeps it in the journal for a week of game time). Right on the first try: 10 points; second: 5; with a hint: halved.
+
+Full explanations; wrong options from the unit's misconception list. Examples:
+
+> **R1, after the campground:** *Why did the frogs [stay / leave] the marsh?*
+> - ✓ The frogs need the marsh edge and clean water. Sites close to the water took away their habitat and made the water worse.
+> - ✗ People aren't part of the ecosystem, so the campground can't affect it. (*Humans are separate*)
+> - ✗ Water is abiotic, so a change to it only affects non-living things. (Biotic and abiotic depend on each other.)
+
+> **R2, after poisoning:** *Why did the hawks decline when only the ground squirrels were poisoned?*
+> - ✓ Hawks eat ground squirrels, so the poison moved along the food chain to them.
+> - ✗ Removing prey only affects the prey. (*Food chains are linear*)
+> - ✗ Hawks are at the top, so they have the most energy and can't be hurt. (*Energy increases up the chain*)
+
+> **R3, after overgrazing:** *Why could the prairie feed so few cattle?*
+> - ✓ Only about 10% of the grass's energy becomes cattle; the rest is used for living or lost as heat.
+> - ✗ Cattle eat all the energy in the grass, so more grass = many more cattle.
+> - ✗ Energy is recycled back to the grass by decomposers. (Matter cycles; energy doesn't.)
+
+> **R4, after the drought:** *Why did the marsh survive / dry up?*
+> - ✓ The beaver dam stored water, so marsh plants and the animals that need them had water through the drought.
+> - ✗ Nature always recovers, so the marsh would be fine either way. (*Nature always recovers*)
+> - ✗ More individual animals means more biodiversity. (Biodiversity counts kinds.)
+
+> **R5, after the fire:** *Why did the burn fill with fireweed and young aspen?*
+> - ✓ Succession: fast-growing plants move in first, then shrubs and trees, and the animals that eat them return.
+> - ✗ Fire destroys an ecosystem forever.
+> - ✗ The ash is a producer, so it feeds the new plants.
+
+> **R6:** *Why did the nutcrackers leave when the whitebark pines died?* (Mutualism.)
+
+> **R7:** *Why did the cottonwoods stop replacing themselves after the dam?* (Disturbance renews habitat.)
+
+**Typed field note** at each promotion, collected in the report: *"Name one thing you changed in the [region] and the evidence that it worked."*
+
+---
+
+## 12. Species, journal and rare finds
+
+**Journal: 44 species** (v1's 24 plus 20). Silhouette rule as in v1 §5. Added species:
+
+| Region | Added species (role) |
+|---|---|
+| R2 Parkland | Richardson's ground squirrel (primary), Swainson's hawk (secondary), American badger (secondary), coyote (secondary/omnivore), black-billed magpie (omnivore) |
+| R3 Prairie | Grasshopper (primary), sharp-tailed grouse (primary/omnivore), ferruginous hawk (secondary; at risk), prairie sage (producer) |
+| R4 Boreal | Black spruce (producer), red squirrel (primary) |
+| R5 Foothills | Fireweed (producer), mule deer (primary) |
+| R6 Rockies | Whitebark pine (producer; endangered), bighorn sheep (primary), American pika (primary), Clark's nutcracker (primary) |
+| R7 Coulee Bend | Plains cottonwood (producer), prairie rattlesnake (secondary), short-horned lizard (secondary; at risk), golden eagle (tertiary) |
+
+(The Clark's nutcracker moves from a rare find to the journal; its *caching* stays rare.)
+
+**Rare finds: 16** (v1's 8 plus 8). Each needs the right place, season, time of day and often a piece of gear. The v1 chance rule applies (40% / 60% / 100% on visits 1–3). A rare find can't appear if the model says its species is gone, and its "?" card says why.
+
+| New rare find | Place · when · gear | Science |
+|---|---|---|
+| Badger digging out a ground squirrel | Parkland · summer dusk · binoculars | A predator–prey link |
+| Sharp-tailed grouse dancing ground (lek) | Prairie · spring dawn · scope | Courtship; needs open grass |
+| Pronghorn crawling under a fence | Prairie · fall · camera trap at a fence ≥ 40 cm | The fence dial works |
+| Lynx with kittens | Boreal · summer · night camera; hares ≥ 50 | Predators follow prey numbers |
+| Fireweed honey bees on the burn | Foothills burn stage 2 · summer day | Succession feeds pollinators |
+| Pika haying (stacking grass) | Rockies talus · late summer · hydrophone/listening | Storing food for winter |
+| Yucca moth on soapweed | Coulee Bend · summer night · night camera | Mutualism (each needs the other) |
+| Cottonwood seedlings on new sand | Coulee Bend · the summer after a flood release ≥ 60% | Disturbance renews habitat |
+
+**Field notes** (count for Decomposer badges): millipede, carrion beetle, springtail, slime mould. Earthworms are left out on purpose (not native in most of Alberta).
+
+---
+
+## 13. Gear, the museum and the album
+
+### Field gear (kept in New Game+)
+Gear opens new finds; it never makes the dials easier.
+
+| Gear | Earned by | Opens |
+|---|---|---|
+| Field notebook, binoculars | Start | Tags, counts, day finds |
+| Canoe | Start (R1 dock) | The creek and marsh |
+| Water kit (thermometer, clarity tube) | R1 tagging task | Creek temperature and water-quality readings |
+| Trail camera | R2 promotion step | Camera-trap links, shy animals by day |
+| Truck | R2 | Trailhead travel |
+| Horse | R3 | Fast land travel |
+| Soil probe | 3 field notes found | Underground layer readings, fungi on roots |
+| Drone | R3 promotion | Herd counts, the view from above |
+| Floatplane | R4 | Lake-to-lake travel |
+| Night camera | 5 rare finds | Night finds |
+| Spotting scope | R4 promotion | Far, shy animals (wolverine, grouse lek) |
+| Helicopter | R5 (fire) | Fire flights, helipads |
+| Hydrophone / sound recorder | R5 promotion | Calls: pika, frogs, owls at night |
+| Dip net | R1 field request ×3 | Mayfly and creek-bug survey |
+
+### Ranger look (kept in New Game+)
+Hats, jackets, badge pins, horse coats, canoe paint, and station decorations, earned from badges (one item per badge, listed in section 16).
+
+### Station museum (kept)
+**30 specimens** on shelves: feathers, shed antlers, a beaver-chewed stick, pressed plants (fireweed, fescue, cattail), a shelf fungus, an owl pellet, a pika's hay, a cottonwood seed, a fossil from Coulee Bend, and so on. Each is found at a place and season, picked up with the **collect** verb, and placed on its shelf with a name card. Never collected from a living animal or a species at risk.
+
+### Photo album (kept)
+Any animal can be photographed. A photo scores 1–3 ★: **in frame**, **behaviour shown** (feeding, calling, caching, hunting), and **habitat shown**. The album keeps the best photo of each species (44) and each rare find (16). Photo requests on the board ask for a behaviour.
+
+---
+
+## 14. The council and the endings (Coulee Bend)
+
+After Coulee Bend's main problem is solved and its RH ≥ 75 for 3 seasons, the county council meets.
+
+**Build the case:** three claims for the Coulee Bend plan, each needing one evidence card from **the student's own** journal, photos, readings and trend graphs:
+- an **abiotic** clue (flood pulse, water quality, grass height);
+- a **biotic** clue (a species count, a food-web link, a photo of behaviour);
+- a **trend** (one graph over the seasons).
+Misconception cards are in the deck and don't count.
+
+**Endings** (as v1 §10, with the Valley Health over all held regions):
+
+| Ending | Valley Health | Evidence (claims with fitting cards + 1 if support ≥ 60) |
+|---|---|---|
+| Thriving Valley | ≥ 75 | 4 |
+| Hard-won Balance | ≥ 75 | ≤ 3 |
+| Second Chance | < 75 | 4 |
+| Fragile Valley | 40–74 | ≤ 3 |
+| Lost Valley | < 40 | ≤ 3 |
+
+Because species can come back (6.2), a weaker ending isn't final: the student keeps playing and can call the council again after 4 seasons. **"10 years later"** epilogue cards (one per region) read from that region's dials and meters.
+
+---
+
+## 15. After the story
+
+The ending screen offers two choices:
+- **Keep playing:** both valleys stay live. Events keep coming (about one a year: an outbreak, a new invasive, a big storm, a grasshopper year), the board keeps refilling, and the rest of the journal, museum, album and badges are there to finish.
+- **New Game+ (Ranger Prestige):** a new Ghost Pine, starting already degraded (the starting values are set lower and some species are already gone; restoration jobs come early). Gear, ranger look, museum, album, journal and badges are kept; travel starts unlocked. A prestige star (★1, ★2, …) is added to the ranger badge. Region targets stay the same; the starting state makes it harder.
+
+---
+
+## 16. Points, rank and badges
+
+### Ranger Rank points
+| Points | For |
+|---|---|
+| 30 | Each main problem solved (**halved per hint or consultant**, never below a quarter) |
+| 20 | Each promotion |
+| 10 / 5 | A "Why did this happen?" question right on the first / second try (halved with a hint) |
+| 5 | Each field request, each journal species, each specimen, each restoration |
+| 10 | Each rare find |
+| 1–3 | Each album photo (its stars; only the best per species counts) |
+| 5 | Each council claim with a fitting card |
+
+Ranks: Trainee 0 · Ranger I 150 · Ranger II 400 · Ranger III 700 · Senior Ranger 1000 · Chief Ranger 1400. A thorough story run reaches about Senior Ranger; Chief Ranger needs most of the 100% content.
+
+### Badge progress messages
+Every time something is found or done that counts towards a badge, a toast shows: **"Found the swift fox — that's 2/5 for Prairie Ghosts."** If it counts towards more than one, the toast lists the closest one and a "+1 more" chip. The badge case (station) shows every badge with its count, and unearned ones show a "?" with a clue.
+
+### Badges (32, or 40 counting each tier of a I–III badge)
+| Group | Badge | Condition (count shown) | Look reward |
+|---|---|---|---|
+| Region | Wetland Warden | Promoted out of R1 | Canoe paint: teal |
+| Region | Town Ranger | Promoted out of R2 | Station flag |
+| Region | Grass Keeper | Promoted out of R3 | Prairie hat |
+| Region | Boreal Guardian | Promoted out of R4 | Spruce-green jacket |
+| Region | Fire Watch | Promoted out of R5 | Fire-line pin |
+| Region | Peak Steward | Promoted out of R6 | Mountain hat |
+| Region | Coulee Keeper | Council plan passed in Coulee Bend | Coulee bolo tie |
+| Journal | Field Guide I–III | Journal 15 / 30 / 44 | Notebook covers |
+| Rare | Prairie Ghosts | 5 rare finds in the prairie and Coulee Bend (swift fox, owl at burrow, grouse lek, pronghorn under fence, short-horned lizard sighting counts here) | Fox pin |
+| Rare | Night Shift | 4 night-only finds | Headlamp |
+| Rare | Partners | 3 mutualism finds (nutcracker caching, fungi on roots, yucca moth) | Pine-cone pin |
+| Rare | Every Rare | 16/16 rare finds | Gold ranger badge |
+| Museum | Collector I–III | Specimens 10 / 20 / 30 | Shelves, lamp, display case |
+| Album | Shutterbug I–III | 3-★ photos 10 / 25 / 50 | Camera strap, lens, hat badge |
+| Gear | Fully Kitted | All 14 pieces of gear | Gear vest |
+| Skill | Dialed In | A main problem solved with no hints or consultant (count 0/7) | Brass dial pin |
+| Skill | Clean Sweep | Dialed In on all 7 | Chief's hat |
+| Signs | Tracker I–III | Signs identified 10 / 25 / all (count) | Tracking stick, boot print pin, tracker's vest |
+| Signs | Know It Cold | 10 signs named right on the first look (count) | Field-guide pin |
+| Skill | Web Master | All camera-trap links plus 6 more on the food-web board | Web pin |
+| Skill | Perfect Pyramid | Pyramid values right first try | Pyramid pin |
+| Skill | Sharp Eye | 10 "Why did this happen?" questions right first try (count) | Spectacles |
+| Skill | Evidence Expert | Evidence strength 4 at the council | Briefcase |
+| Niche | Coexistence | Wolves and elk both ≥ 40 three seasons after the R5 dials are set | Wolf-and-elk patch |
+| Niche | Beaver Whisperer | Water ≥ 50 at the end of the drought | Beaver patch |
+| Niche | Fire Keeper | Burn stage reaches 4 in the foothills | Fireweed patch |
+| Niche | Comeback Ranger | Bring back 3 species after they were gone (count) | Sprout patch |
+| Niche | Decomposer Day | Fungi, bacteria and the 4 field notes logged (count 0/6) | Mushroom patch |
+| Niche | All Aboard | Canoe, truck, horse, floatplane and helicopter used in one season (count 0/5) | Horse coat |
+| Niche | Untouchable | Every held region's RH ≥ 70 at every season tick for a full year | Silver star |
+| End | Every Ending | All 5 endings seen, across replays (count) | Ending gallery at the station |
+| End | Prestige | Finish a New Game+ run | Prestige star |
+
+**Test:** a Node and click bot earns each badge. No badge needs speed on a calculation.
+
+---
+
+## 17. Teacher report
+
+A printable panel from the menu (games rule 4), keyed to LOs:
+- name, total time played, regions held, rank;
+- each region: the dial history (settings by season), seasons to solve, hints and consultant used, Region Health over time;
+- "Why did this happen?" answers (first-try right or not, option chosen);
+- typed field notes;
+- food-web links (right and wrong arrows) and pyramid answers;
+- council claims and evidence;
+- journal, rare finds, museum, album counts; badges.
+
+---
+
+## 18. Model limits (games rule 2)
+
+On screen in "About the model" and in the header comment:
+1. Populations are scores 0–100, not real counts.
+2. The food web has 44 journal species plus 4 hidden food groups; real valleys have thousands.
+3. The 10% rule is applied as a fixed share; real transfer varies (about 5–20%).
+4. A lost species comes back only through a restoration job; real recolonisation can happen on its own, or never.
+5. Fire, drought and the hard winter come on a fixed or seeded schedule so every player sees them.
+6. The wolf–elk–willow link is shown as stronger and faster than in nature; researchers still debate how strong it is.
+7. Dial sweet spots are simplified. Real managers argue about them, and they change with weather and years.
+8. Costs show only as town support, not dollars.
+
+---
+
+## 19. The Elder
+
+The Elder's lines stay as written in v1 (§9, Chapter 4, step 3), now in the foothills at the R5 fire. Placeholder name "the Elder" until a name and nation are chosen. Lines stay general and publicly shared:
+- fire has always been part of this country;
+- the old burns made meadows and berry patches;
+- people burned carefully, in the right season, to keep the land open;
+- watch what grows back.
+The Elder's knowledge is presented as knowledge (TEK), alongside the biologist's data, not as a legend. No ceremony or protected knowledge.
+
+---
+
+## 20. Facts to confirm before release
+
+v1 §17 list, plus:
+- pronghorn-friendly fence: smooth bottom wire at about 40–46 cm;
+- secondary poisoning of hawks and badgers from ground squirrel bait;
+- "take half, leave half" grazing and burrowing owls' use of short grass;
+- spring flood pulses and plains cottonwood seedlings below dams (Alberta rivers);
+- whitebark pine blister rust and rust-resistant seedlings;
+- the at-risk statuses of the added species (ferruginous hawk, short-horned lizard, whitebark pine);
+- the yucca moth and soapweed in southeastern Alberta.
+
+---
+
+## 21. Evidence check (`templates/evidence-design-principles.md`)
+
+| Item | Where |
+|---|---|
+| Produce from memory | Typed field notes; pyramid values; reading clues without a hint |
+| Explain or justify | "Why did this happen?" questions; council claims with evidence |
+| Prior content mixed in | Earlier regions stay live and their problems come back (beaver pond in R4, loosestrife in R5); Coulee Bend mixes every section |
+| Formative signal | The report's dial history and hint use show which idea is missing |
+| Worked example before practice | Tutorial on the real controls; the first tag, link and pyramid row shown first |
+
+Tier 1: retrieval (notes, clue reading), self-explanation (questions, council), spaced and interleaved practice (regions return).
+
+---
+
+## 22. Build batches
+
+1. **This document.** Done when the teacher has read it.
+2. **Engine, transect, territory and travel:** the side-view strip, regions and borders, canoe and truck first, the clock that stops in panels, camp and end season, the station and job board shell, Valley news. Check: crossing the held regions by the fastest mode takes 10 s or less.
+3. **Silhouettes and signs:** 44 species, 16 rare finds, field notes, people; every sign (tracks, scat, chew marks, feathers) with its 3 pop-up levels; hover pop-ups for all state art; the contact sheet.
+4. **`model.js` + R1–R2**, the dials panel, clues, hints and the consultant; Node bots (expert, experimenter, random). Tune section 7 and update it here.
+5. **R3–R4**, including the wetland's beaver-pond return; gear, museum and album.
+6. **R5–R6**, including loosestrife; the Elder; alerts.
+7. **Coulee Bend, council, endings, Keep playing and New Game+, badges with progress toasts, the report.** Site link, a row in `_games-context.md`, `_status.md`.
+
+**Bots must show:**
+- every dial's sweet spot beats both ends (200 seeds);
+- the **expert bot** (sets every dial in the sweet spot at once, reads clues) finishes the story in about 45 seasons; the **experimenter bot** (starts in the middle, moves each dial towards whichever way RH rose last season) finishes in about 60–70; the **random bot** never finishes R2;
+- every misconception setting lowers RH;
+- every ending is reachable; every badge is earnable; the alert table holds;
+- an expert story run takes about 5 hours of play at the real clock (seasons × 5 min + task time estimates).
+
+---
+
+## As built
+*(empty until batch 2)*
