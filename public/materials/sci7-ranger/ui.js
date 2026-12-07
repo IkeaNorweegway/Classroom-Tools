@@ -1,0 +1,709 @@
+/* Valley Ranger · ui.js
+   Everything on top of the canvas: the HUD (clock, Region Health, rank, board, map, camp),
+   the goal strip with ➜ Go, the action button, hover pop-ups, toasts, the season card,
+   and the panels (station, board, dials, map, truck, news, report, pause). Any open panel
+   stops the clock (design §5). Icons before text; one short sentence where words are needed. */
+(function (root) {
+  'use strict';
+  var VR = root.VR, D = VR.data, W = VR.world, M = VR.model;
+  var G, $ = function (id) { return document.getElementById(id); };
+  var stack = [];              // open panels, top last
+  var cache = {};              // last written HUD values (write only on change: games build rule 9)
+  var popHit = null, tapHit = null, mouse = null;
+  var tut = null;              // tutorial state
+  var ICAN = 'I can describe how living and non-living things in Alberta ecosystems depend on each other, follow energy through a food web, and use evidence to choose how people should care for an ecosystem.';
+
+  // ── tiny DOM helper ──
+  function h(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === 'class') e.className = attrs[k];
+      else if (k === 'text') e.textContent = attrs[k];
+      else if (k === 'html') e.innerHTML = attrs[k];
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]);
+      else if (attrs[k] !== null && attrs[k] !== undefined && attrs[k] !== false) e.setAttribute(k, attrs[k]);
+    }
+    (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function set(el, key, val) { var id = el.id + ':' + key; if (cache[id] === val) return; cache[id] = val; if (key === 'text') el.textContent = val; else if (key === 'hidden') el.hidden = val; else if (key === 'transform') el.style.transform = val; else el.setAttribute(key, val); }
+
+  // ── toasts (aria-live) ──
+  function toast(msg, kind) {
+    var box = $('vr-toasts');
+    var t = h('div', { class: 'vr-toast' + (kind ? ' ' + kind : ''), text: msg });
+    box.appendChild(t);
+    while (box.children.length > 3) box.removeChild(box.firstChild);
+    setTimeout(function () { t.classList.add('out'); setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 400); }, kind === 'big' ? 4200 : 3000);
+  }
+
+  // ── panels ──
+  function blocking() { return stack.length > 0; }
+  function openPanel(id, title, body, opts) {
+    opts = opts || {};
+    closeById(id);
+    var layer = $('vr-panels');
+    var closeBtn = opts.noClose ? null : h('button', { class: 'vr-x', 'aria-label': 'Close', onclick: function () { closeById(id); } }, ['✕']);
+    var p = h('section', { class: 'vr-panel ' + (opts.cls || ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': title, id: 'vr-p-' + id }, [
+      h('header', { class: 'vr-ph' }, [opts.icon ? h('span', { class: 'vr-pi', 'aria-hidden': 'true', text: opts.icon }) : null, h('h2', { text: title }), closeBtn]),
+      h('div', { class: 'vr-pb' }, [body])
+    ]);
+    layer.appendChild(p);
+    layer.hidden = false;
+    stack.push({ id: id, el: p, onClose: opts.onClose, back: document.activeElement });
+    G.keys = {}; G.hold = 0;
+    var f = p.querySelector(opts.focus || '.vr-pb button, .vr-pb input, .vr-x');
+    if (f) f.focus();
+    hidePop();
+    G.redraw();
+    return p;
+  }
+  function closeById(id) {
+    for (var i = stack.length - 1; i >= 0; i--) {
+      if (stack[i].id !== id) continue;
+      var e = stack[i];
+      stack.splice(i, 1);
+      if (e.el.parentNode) e.el.parentNode.removeChild(e.el);
+      if (e.onClose) e.onClose();
+      if (!stack.length) { $('vr-panels').hidden = true; G.save(); (e.back && e.back.focus ? e.back : $('vr-stage')).focus(); }
+      refresh();
+      return true;
+    }
+    return false;
+  }
+  function closeTop() { if (stack.length) { var top = stack[stack.length - 1]; if (!top.el.classList.contains('noesc')) closeById(top.id); } }
+  function isOpen(id) { return stack.some(function (e) { return e.id === id; }); }
+
+  // ── HUD ──
+  function buildHud() {
+    $('vr-b-board').addEventListener('click', openBoard);
+    $('vr-b-map').addEventListener('click', openMap);
+    $('vr-b-camp').addEventListener('click', function () { G.camp(); });
+    $('vr-b-menu').addEventListener('click', openPause);
+    $('vr-go').addEventListener('click', go);
+    $('vr-act').addEventListener('click', function () { G.interact(); });
+    $('vr-card').addEventListener('click', function () { $('vr-card').hidden = true; openReport(); });
+  }
+
+  function frame() {
+    var s = G.state, cl = W.clockLabel(s.clock);
+    // clock
+    set($('vr-season'), 'text', cl.season + ' · ' + cl.phase);
+    set($('vr-year'), 'text', 'Year ' + cl.year);
+    set($('vr-clock-ico'), 'text', ['🌱', '☀️', '🍂', '❄️'][W.seasonOf(s.clock)]);
+    var ring = $('vr-ring');
+    var dash = (113.1 * (1 - (s.clock.phase + cl.frac) / 4)).toFixed(1);
+    set(ring, 'stroke-dashoffset', dash);
+    set($('vr-clock'), 'title', 'Season clock: 4 times of day, 75 s each. It stops while a panel is open.');
+    // region health (the region you're in)
+    var r = G.region();
+    var peek = !W.isHeld(s, r.n);
+    set($('vr-rh-name'), 'text', peek ? r.short + ' · ' + r.ranger : r.short + ' health');
+    var v = peek ? null : Math.round(M.regionHealth(s.model, r.n));
+    set($('vr-rh-val'), 'text', peek ? 'not yours' : String(v));
+    set($('vr-rh-fill'), 'transform', 'scaleX(' + (peek ? 0 : v / 100).toFixed(3) + ')');
+    set($('vr-rh-target'), 'style', 'left:' + r.target + '%');
+    set($('vr-rh'), 'class', 'vr-chip vr-rh' + (peek ? ' peek' : v >= r.target ? ' ok' : ''));
+    set($('vr-rh'), 'aria-label', peek ? r.name + ': not your region yet' : r.name + ' health ' + v + ' of 100, target ' + r.target);
+    // rank and board
+    var rk = W.rankOf(s.points);
+    set($('vr-rank'), 'text', rk.name + ' · ' + s.points);
+    var open = s.jobs.filter(function (j) { return !j.done; }).length + 1;
+    set($('vr-board-n'), 'text', String(open));
+    // goal strip
+    var g = G.goal();
+    set($('vr-goal-ico'), 'text', g.icon);
+    set($('vr-goal-t'), 'text', g.title);
+    var sub;
+    var here = g.strip === s.strip && Math.abs(g.x - s.x) < W.NEAR;
+    if (G.drive) sub = 'Driving to ' + G.drive.name + '…';
+    else if (G.route) sub = 'On the way · ' + W.describePlan(G.route.plan);
+    else if (here) sub = g.kind === 'main' ? 'You\'re here. Go inside.' : 'You\'re here.';
+    else {
+      var p = g.strip === s.strip ? G.planTo(g.x, { canoe: g.canoe }) : null;
+      sub = (g.kind === 'job' && g.of > 1 ? 'Step ' + g.step + ' of ' + g.of + ' · ' : g.sub ? g.sub + ' · ' : '') + (p ? W.describePlan(p) : g.canoe ? (W.canCanoe(s) ? 'by canoe' : 'canoe: wait for open water') : '');
+    }
+    set($('vr-goal-s'), 'text', sub);
+    set($('vr-go'), 'hidden', !!(here || G.route || G.drive));
+    // edge arrow to an off-screen goal
+    var vw = G.view;
+    var edge = $('vr-edge');
+    if (vw && g.strip === s.strip && !here) {
+      var gx = (g.x * VR.draw.SW - vw.left) * vw.k;
+      var off = gx < 0 ? 'left' : gx > G.cssW ? 'right' : '';
+      set(edge, 'hidden', !off);
+      if (off) {
+        set(edge, 'class', 'vr-edge ' + off);
+        var pl = G.planTo(g.x, { canoe: g.canoe });
+        set($('vr-edge-t'), 'text', (off === 'left' ? '◀ ' : '') + W.regionAt(s.strip, g.x).short + (pl ? ' · ' + W.describePlan(pl) : '') + (off === 'right' ? ' ▶' : ''));
+      }
+    } else set(edge, 'hidden', true);
+    // action button above the ranger
+    var it = G.interaction();
+    var act = $('vr-act');
+    if ((it || G.act) && vw && !blocking()) {
+      var ax = (G.drawX * VR.draw.SW - vw.left) * vw.k;
+      var ay = ((s.mode === 'canoe' ? D.STRIPS[s.strip].waterY - 76 : W.groundY(s.strip, G.drawX) - 106) - vw.top) * vw.k - 48;
+      set(act, 'hidden', false);
+      set(act, 'transform', 'translate(' + Math.round(ax) + 'px,' + Math.round(ay) + 'px)');
+      if (G.act) {
+        set($('vr-act-t'), 'text', G.act.label + '…');
+        set($('vr-act-k'), 'hidden', true);
+        $('vr-act-bar').style.transform = 'scaleX(' + Math.min(1, G.act.t / G.act.dur).toFixed(2) + ')';
+      } else {
+        set($('vr-act-t'), 'text', it.icon + ' ' + it.label);
+        set($('vr-act-k'), 'hidden', false);
+        $('vr-act-bar').style.transform = 'scaleX(0)';
+        set(act, 'class', 'vr-act' + (it.blocked ? ' blocked' : ''));
+        set(act, 'aria-label', it.label + ': ' + it.title + (it.blocked ? '. ' + it.blocked : ''));
+      }
+    } else set(act, 'hidden', true);
+    // camp needs to be outside and not on the move
+    $('vr-b-camp').disabled = !!G.drive;
+    if (tut) tutTick();
+    // The world moves under a still mouse: check what is under it now.
+    if (popHit) {
+      var now = mouse ? hitAt(mouse[0], mouse[1]) : G.hits.filter(function (x) { return x.name === popHit.name; })[0];
+      if (!now || now.name !== popHit.name) hidePop(); else { popHit = now; placePop(now); }
+    }
+  }
+  function refresh() { cache = {}; if (G && G.state) { G.redraw(); } }
+
+  // ── hover pop-ups (design §8). Mouse: hover. Touch: tap shows it, a second tap opens the card. ──
+  function hitAt(cx, cy) {
+    var vw = G.view; if (!vw) return null;
+    var lx = cx / vw.k, ly = cy / vw.k;
+    for (var i = G.hits.length - 1; i >= 0; i--) {
+      var b = G.hits[i];
+      if (lx >= b.x && lx <= b.x + b.w && ly >= b.y && ly <= b.y + b.h) return b;
+    }
+    return null;
+  }
+  function showPop(b) {
+    var p = $('vr-pop');
+    p.innerHTML = '';
+    p.appendChild(h('b', { text: b.name }));
+    p.appendChild(h('span', { text: b.pop }));
+    p.hidden = false;
+    popHit = b;
+    placePop(b);
+    if (tut && tut.wantHover) tut.hovered = true;
+  }
+  function placePop(b) {
+    var p = $('vr-pop'), vw = G.view, k = vw.k;
+    var bx = b.x * k, by = b.y * k, bw = b.w * k;
+    var pw = p.offsetWidth, ph = p.offsetHeight;
+    var x = bx + bw / 2 - pw / 2, y = by - ph - 10;           // above the thing, never over it
+    if (y < 64) { y = by + b.h * k + 10; }                     // or below
+    if (y + ph > G.cssH - 70) { y = Math.max(64, by); x = bx + bw + 10; if (x + pw > G.cssW) x = bx - pw - 10; }   // or beside
+    x = Math.max(6, Math.min(G.cssW - pw - 6, x));
+    p.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+  }
+  function hidePop() { $('vr-pop').hidden = true; popHit = null; }
+
+  function bindPointer() {
+    var c = G.canvas;
+    c.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse' || blocking()) return;
+      var r = c.getBoundingClientRect();
+      mouse = [e.clientX - r.left, e.clientY - r.top];
+      var b = hitAt(mouse[0], mouse[1]);
+      if (b) { if (!popHit || popHit.name !== b.name || popHit.x !== b.x) showPop(b); c.style.cursor = 'help'; }
+      else { if (popHit) hidePop(); c.style.cursor = 'pointer'; }
+    });
+    c.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { mouse = null; hidePop(); } });
+    c.addEventListener('pointerdown', function (e) {
+      if (blocking()) return;
+      var r = c.getBoundingClientRect();
+      var x = e.clientX - r.left, y = e.clientY - r.top;
+      var b = hitAt(x, y);
+      if (b) {
+        if (e.pointerType === 'mouse') { showPop(b); return; }
+        if (tapHit && tapHit.name === b.name) { tapHit = null; openCard(b); return; }
+        tapHit = b; showPop(b); return;
+      }
+      tapHit = null; hidePop();
+      if (e.pointerType !== 'mouse' && (x < G.cssW * 0.22 || x > G.cssW * 0.78)) {
+        G.hold = x < G.cssW / 2 ? -1 : 1;
+        try { c.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
+        return;
+      }
+      // tap or click on the ground: travel there (fastest mode)
+      var wx = (x / G.view.k + G.view.left) / VR.draw.SW;
+      var range = W.walkRange(G.state, G.state.strip);
+      wx = Math.max(range[0], Math.min(range[1], wx));
+      if (Math.abs(wx - G.state.x) > 0.03) G.travel(wx);
+    });
+    function up() { G.hold = 0; }
+    c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+  }
+  function openCard(b) {
+    openPanel('card', b.name, h('p', { class: 'vr-lead', text: b.pop }), { icon: '🔎', cls: 'small' });
+  }
+
+  // ── ➜ Go ──
+  function go() {
+    var g = G.goal();
+    if (g.strip !== G.state.strip) { toast('That\'s in another valley.'); return; }
+    var p = G.travel(g.x, { canoe: g.canoe });
+    if (p) toast(W.describePlan(p) + ' to ' + (g.kind === 'main' ? 'the station' : g.title.toLowerCase()) + '.');
+    if (tut && tut.wantGo) tut.went = true;
+  }
+  function arrived() {
+    var g = G.goal();
+    if (g.kind === 'main' && Math.abs(g.x - G.state.x) < W.NEAR) toast('At the station. Space or the button to go inside.');
+  }
+
+  // ── job board ──
+  function boardBody(inStation) {
+    var s = G.state;
+    var wrap = h('div', { class: 'vr-board' });
+    // main problem for the newest region
+    var g = G.goal(), newest = Math.max.apply(null, s.held);
+    var reg = W.region(newest);
+    wrap.appendChild(h('h3', { text: 'Main problem' }));
+    wrap.appendChild(jobCard({ icon: '📻', title: reg.problem.title, who: reg.problem.who, text: reg.problem.text,
+      meta: reg.short + ' · ' + reg.section, tracked: s.tracked === 'main', main: true,
+      onTrack: function () { s.tracked = 'main'; rerender(); }, onGo: function () { s.tracked = 'main'; closeAll(); go(); } }));
+    // field requests
+    var open = s.jobs.filter(function (j) { return !j.done; });
+    wrap.appendChild(h('h3', { text: 'Field requests (' + open.length + ')' }));
+    if (!open.length) wrap.appendChild(h('p', { class: 'vr-muted', text: 'All done. New requests come with the next season.' }));
+    open.forEach(function (j) {
+      var q = W.reqOf(j);
+      var meta = W.region(j.region).short + (q.phase ? ' · ' + q.phase.map(function (p) { return D.PHASES[p].toLowerCase(); }).join(' or ') + ' only' : '') + (q.mode === 'canoe' ? ' · by canoe' : '');
+      var isNew = (s.newOnBoard || []).indexOf(j.uid) >= 0 || j.isNew;
+      wrap.appendChild(jobCard({ icon: q.icon, title: q.title, who: q.who, meta: meta, progress: j.spots.length > 1 ? j.got.filter(Boolean).length + ' of ' + j.spots.length : null,
+        isNew: isNew, tracked: s.tracked === j.uid,
+        onTrack: function () { s.tracked = j.uid; rerender(); },
+        onGo: function () { s.tracked = j.uid; closeAll(); go(); } }));
+    });
+    // rumour
+    var ru = W.currentRumour(s);
+    wrap.appendChild(h('h3', { text: 'Rumour' }));
+    wrap.appendChild(h('div', { class: 'vr-job rumour' }, [h('span', { class: 'vr-ji', 'aria-hidden': 'true', text: '👂' }),
+      h('div', {}, [h('p', { text: ru ? ru.rumour : 'No rumours right now.' }), ru ? h('p', { class: 'vr-meta', text: 'A rare find, somewhere in the ' + W.region(ru.region).short.toLowerCase() + '.' }) : null])]));
+    // alerts (batch 6)
+    wrap.appendChild(h('h3', { text: 'Alerts' }));
+    wrap.appendChild(h('p', { class: 'vr-muted', text: 'No alerts. The valley is quiet.' }));
+    // mark seen
+    open.forEach(function (j) { j.isNew = false; });
+    s.newOnBoard = [];
+    function rerender() { var b = wrap.parentNode; if (b) { b.replaceChild(boardBody(inStation), wrap); } }
+    void g;
+    return wrap;
+  }
+  function jobCard(o) {
+    return h('div', { class: 'vr-job' + (o.tracked ? ' tracked' : '') + (o.main ? ' main' : '') }, [
+      h('span', { class: 'vr-ji', 'aria-hidden': 'true', text: o.icon }),
+      h('div', { class: 'vr-jt' }, [
+        h('p', { class: 'vr-jtitle' }, [o.title, o.isNew ? h('span', { class: 'vr-new', text: 'New' }) : null]),
+        o.text ? h('p', { text: o.text }) : null,
+        h('p', { class: 'vr-meta', text: (o.who ? o.who + ' · ' : '') + o.meta + (o.progress ? ' · ' + o.progress : '') })
+      ]),
+      h('div', { class: 'vr-jb' }, [
+        o.tracked ? h('span', { class: 'vr-tag', text: '★ Goal' }) : h('button', { class: 'vr-btn ghost', onclick: o.onTrack, text: 'Make goal' }),
+        h('button', { class: 'vr-btn', onclick: o.onGo, text: '➜ Go' })
+      ])
+    ]);
+  }
+  function openBoard() {
+    if (blocking()) return;
+    openPanel('board', 'Job board', boardBody(false), { icon: '📋' });
+    if (tut && tut.wantBoard) tut.boarded = true;
+  }
+  function closeAll() { while (stack.length) closeById(stack[stack.length - 1].id); }
+
+  // ── station ──
+  function openStation(tab) {
+    var s = G.state;
+    var tabs = [['board', '📋 Board'], ['dials', '🎚️ Dials'], ['season', '🗓️ Season'], ['gear', '🎒 Gear']];
+    var body = h('div', { class: 'vr-station' });
+    var bar = h('div', { class: 'vr-tabs', role: 'tablist' });
+    var pane = h('div', { class: 'vr-tabpane', role: 'tabpanel' });
+    tabs.forEach(function (t) {
+      bar.appendChild(h('button', { class: 'vr-tab', role: 'tab', 'data-tab': t[0], onclick: function () { show(t[0]); }, text: t[1] }));
+    });
+    body.appendChild(bar); body.appendChild(pane);
+    function show(id) {
+      Array.prototype.forEach.call(bar.children, function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === id ? 'true' : 'false'); });
+      pane.innerHTML = '';
+      if (id === 'board') pane.appendChild(boardBody(true));
+      if (id === 'dials') pane.appendChild(dialsBody());
+      if (id === 'season') pane.appendChild(seasonBody());
+      if (id === 'gear') pane.appendChild(gearBody());
+    }
+    openPanel('station', 'Ghost Pine ranger station', body, { icon: '🏠', cls: 'wide' });
+    show(tab || 'board');
+    if (tut && tut.wantStation) tut.stationed = true;
+    void s;
+  }
+
+  function dialsBody() {
+    var s = G.state;
+    var wrap = h('div', { class: 'vr-dials' });
+    wrap.appendChild(h('p', { class: 'vr-lead', text: 'Each dial changes the valley at the end of the season. Watch the trend before you move it again.' }));
+    s.held.slice().sort().forEach(function (n) {
+      var reg = W.region(n);
+      var ids = Object.keys(D.DIALS).filter(function (id) { var d = D.DIALS[id]; return d.region === n && (!d.opens || W.isHeld(s, d.opens)); });
+      if (!ids.length) return;
+      wrap.appendChild(h('h3', { text: reg.name }));
+      ids.forEach(function (id) {
+        var d = D.DIALS[id];
+        var out = h('output', { class: 'vr-dval', text: fmtDial(s.dials[id], d) });
+        var inp = h('input', { type: 'range', min: d.min, max: d.max, step: d.step, value: s.dials[id], 'aria-label': d.name,
+          oninput: function () { s.dials[id] = +inp.value; out.textContent = fmtDial(s.dials[id], d); } });
+        wrap.appendChild(h('div', { class: 'vr-dial' }, [
+          h('div', { class: 'vr-dtop' }, [h('label', { text: d.name }), out]),
+          inp,
+          h('div', { class: 'vr-dfoot' }, [h('span', { text: d.min + ' ' + d.unit }), spark(n), h('span', { text: d.max + ' ' + d.unit })])
+        ]));
+      });
+    });
+    return wrap;
+  }
+  function fmtDial(v, d) { return v + ' ' + d.unit; }
+
+  // The last 4 seasons of a region's health, as a sparkline (the dial's trend; design §7).
+  function spark(n) {
+    var hist = G.state.model.history.filter(function (r) { return r.rh[n] !== undefined; }).slice(-4).map(function (r) { return r.rh[n]; });
+    var svg = '<svg viewBox="0 0 80 24" width="80" height="24" role="img" aria-label="' + (hist.length ? 'Health, last ' + hist.length + ' seasons: ' + hist.map(Math.round).join(', ') : 'No seasons yet') + '">';
+    if (hist.length > 1) {
+      var lo = Math.min.apply(null, hist) - 2, hi = Math.max.apply(null, hist) + 2;
+      var pts = hist.map(function (v, i) { return (i * 76 / (hist.length - 1) + 2).toFixed(1) + ',' + (22 - (v - lo) / (hi - lo) * 20).toFixed(1); });
+      svg += '<polyline fill="none" stroke="#059669" stroke-width="2" points="' + pts.join(' ') + '"/>';
+    } else svg += '<text x="40" y="16" text-anchor="middle" font-size="9" fill="#64748b">no trend yet</text>';
+    return h('span', { class: 'vr-spark', html: svg + '</svg>' });
+  }
+
+  function seasonBody() {
+    var s = G.state, cl = W.clockLabel(s.clock);
+    var next = D.SEASONS[(W.seasonOf(s.clock) + 1) % 4];
+    return h('div', {}, [
+      h('p', { class: 'vr-lead', text: 'It\'s ' + cl.season.toLowerCase() + ', ' + cl.phase.toLowerCase() + ', in year ' + cl.year + '.' }),
+      h('p', { text: 'Ending the season skips ahead to dawn in ' + next.toLowerCase() + '. The valley changes from your dials, and the board gets new requests.' }),
+      h('div', { class: 'vr-row' }, [
+        h('button', { class: 'vr-btn big', text: '⏭ End the season', onclick: function () { closeAll(); G.endSeason(); } }),
+        h('button', { class: 'vr-btn ghost', text: '📈 Season report', onclick: function () { openReport(); } })
+      ])
+    ]);
+  }
+
+  function gearBody() {
+    var s = G.state;
+    var list = h('ul', { class: 'vr-gear' });
+    D.GEAR.forEach(function (g) {
+      var has = W.hasGear(s, g.id);
+      list.appendChild(h('li', { class: has ? 'has' : 'locked' }, [
+        h('span', { class: 'vr-gi', 'aria-hidden': 'true', text: has ? g.icon : '🔒' }),
+        h('span', {}, [h('b', { text: g.name }), h('small', { text: has ? 'In your kit' : 'Earned by: ' + g.earn })])
+      ]));
+    });
+    return h('div', {}, [h('p', { class: 'vr-lead', text: s.gear.length + ' of ' + D.GEAR.length + ' pieces. Gear opens new finds; it never sets a dial for you.' }), list]);
+  }
+
+  // ── truck ──
+  function openTruck() {
+    var s = G.state;
+    var stops = W.truckStops(s, s.strip).filter(function (l) { return Math.abs(l.x - s.x) > W.NEAR; });
+    var body = h('div', {}, [h('p', { class: 'vr-lead', text: 'Drive to a stop you\'ve already reached. Every drive takes 2 s.' })]);
+    if (!stops.length) body.appendChild(h('p', { class: 'vr-muted', text: 'No other stops yet. Walk to a trailhead to add it.' }));
+    stops.forEach(function (l) {
+      body.appendChild(h('button', { class: 'vr-btn wide', onclick: function () {
+        closeAll();
+        G.route = { legs: [{ mode: 'truck', from: s.x, to: l.x, sec: 2, stop: l.name }], i: 0, plan: { mode: 'truck', seconds: 2, legs: [] } };
+      } }, ['🛻 ' + l.name + ' · ' + W.regionAt(s.strip, l.x).short]));
+    });
+    openPanel('truck', 'Truck', body, { icon: '🛻', cls: 'small' });
+  }
+
+  // ── map ──
+  function openMap() {
+    if (blocking()) return;
+    var s = G.state, strip = s.strip, sw = D.STRIPS[strip].screens;
+    var Wd = 1000, Hh = 150, px = Wd / sw;
+    var svg = '<svg viewBox="0 0 ' + Wd + ' ' + Hh + '" class="vr-mapsvg" role="img" aria-label="Map of ' + D.STRIPS[strip].name + '">';
+    D.REGIONS.filter(function (r) { return r.strip === strip; }).forEach(function (r) {
+      var held = W.isHeld(s, r.n);
+      svg += '<rect x="' + r.x0 * px + '" y="20" width="' + (r.x1 - r.x0) * px + '" height="90" fill="' + (held ? r.land : '#d5d8d6') + '" stroke="#1f2a24" stroke-width="2"/>';
+      svg += '<text x="' + (r.x0 + r.x1) / 2 * px + '" y="48" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2a24">' + r.short + '</text>';
+      svg += '<text x="' + (r.x0 + r.x1) / 2 * px + '" y="70" text-anchor="middle" font-size="13" fill="#1f2a24">' + (held ? 'Health ' + Math.round(M.regionHealth(s.model, r.n)) : r.ranger) + '</text>';
+      if (!held) svg += '<text x="' + (r.x0 + r.x1) / 2 * px + '" y="92" text-anchor="middle" font-size="18">🔒</text>';
+    });
+    (D.WATER[strip] || []).forEach(function (w) { svg += '<rect x="' + w.x0 * px + '" y="104" width="' + (w.x1 - w.x0) * px + '" height="6" fill="#3f8fa6"/>'; });
+    // ranger
+    svg += '<g transform="translate(' + s.x * px + ',16)"><path d="M0 0 L-9 -14 L9 -14 Z" fill="#ffd23f" stroke="#1f2a24" stroke-width="2"/></g>';
+    svg += '</svg>';
+    var body = h('div', { class: 'vr-map' });
+    body.appendChild(h('p', { class: 'vr-lead', text: 'Valley Health ' + M.valleyHealth(s.model, s.held.filter(function (n) { return n < 7; })) + ' · the average of the regions you hold.' }));
+    body.appendChild(h('div', { html: svg }));
+    var range = W.walkRange(s, strip);
+    var places = W.landmarks(strip).filter(function (l) { return l.use && l.x >= range[0] && l.x <= range[1]; });
+    var grid = h('div', { class: 'vr-places' });
+    var planOut = h('p', { class: 'vr-meta', 'aria-live': 'polite', text: 'Pick a place to see how long it takes.' });
+    places.forEach(function (l) {
+      var p = G.planTo(l.x);
+      grid.appendChild(h('button', { class: 'vr-btn ghost', onclick: function () {
+        closeAll();
+        var pl = G.travel(l.x);
+        if (pl) toast(W.describePlan(pl) + ' to ' + l.name + '.');
+      }, onfocus: function () { planOut.textContent = l.name + ': ' + (p ? W.describePlan(p) : 'out of reach'); },
+        onmouseenter: function () { planOut.textContent = l.name + ': ' + (p ? W.describePlan(p) : 'out of reach'); } },
+        [iconFor(l) + ' ' + l.name, h('small', { text: p ? W.describePlan(p) : '' })]));
+    });
+    body.appendChild(planOut);
+    body.appendChild(grid);
+    var cb = W.isHeld(s, 7) ? null : h('p', { class: 'vr-muted', text: '🔒 Coulee Bend, the second valley, opens later in your career.' });
+    if (cb) body.appendChild(cb);
+    openPanel('map', 'Map · ' + D.STRIPS[strip].name, body, { icon: '🗺️', cls: 'wide' });
+  }
+  function iconFor(l) { return { station: '🏠', dock: '🛶', trailhead: '🛻', helipad: '🚁' }[l.kind] || '📍'; }
+
+  // ── news (design §4): every session except the very first ──
+  function openNews() {
+    var s = G.state;
+    var body = h('div', { class: 'vr-news' });
+    body.appendChild(h('p', { class: 'vr-ican', text: ICAN }));
+    // Last season
+    var ls = s.lastSeason;
+    var sec1 = h('div', { class: 'vr-nsec' }, [h('h3', { text: '📰 Last season' })]);
+    if (!ls) sec1.appendChild(h('p', { text: 'No full season yet. Your first season report comes at the end of ' + W.clockLabel(s.clock).season.toLowerCase() + '.' }));
+    else {
+      var ul = h('ul', { class: 'vr-deltas' });
+      Object.keys(ls.after).forEach(function (n) {
+        var d = ls.after[n] - ls.before[n];
+        ul.appendChild(h('li', {}, [W.region(+n).short + ' ', h('b', { text: Math.round(ls.after[n]) }), ' ', arrow(d)]));
+      });
+      sec1.appendChild(ul);
+      sec1.appendChild(h('p', { text: biggestLine(ls) }));
+    }
+    body.appendChild(sec1);
+    // New on the board
+    var newJobs = s.jobs.filter(function (j) { return !j.done && ((s.newOnBoard || []).indexOf(j.uid) >= 0 || j.isNew); });
+    var sec2 = h('div', { class: 'vr-nsec' }, [h('h3', { text: '📋 New on the board' })]);
+    if (!newJobs.length) sec2.appendChild(h('p', { text: 'Nothing new. ' + s.jobs.filter(function (j) { return !j.done; }).length + ' requests still open.' }));
+    else { var ul2 = h('ul'); newJobs.forEach(function (j) { var q = W.reqOf(j); ul2.appendChild(h('li', { text: q.icon + ' ' + q.title })); }); sec2.appendChild(ul2); }
+    body.appendChild(sec2);
+    // Rumour
+    var ru = W.currentRumour(s);
+    body.appendChild(h('div', { class: 'vr-nsec' }, [h('h3', { text: '👂 Rumour' }), h('p', { text: ru ? ru.rumour : 'No rumours this week.' })]));
+    // Nearly there
+    body.appendChild(h('div', { class: 'vr-nsec' }, [h('h3', { text: '🏅 Nearly there' }), h('p', { text: nearlyThere() })]));
+    body.appendChild(h('div', { class: 'vr-row end' }, [h('button', { class: 'vr-btn big', text: 'Start the day', onclick: function () { closeById('news'); } })]));
+    openPanel('news', 'Valley news · ' + W.clockLabel(s.clock).season + ', year ' + W.clockLabel(s.clock).year, body, { icon: '📰', cls: 'wide', noClose: false,
+      onClose: function () { if (!s.tutorialDone) startTutorial(); } });
+  }
+  function arrow(d) { return h('span', { class: 'vr-arrow ' + (d > 0.4 ? 'up' : d < -0.4 ? 'down' : 'flat'), text: d > 0.4 ? '▲ ' + d.toFixed(1) : d < -0.4 ? '▼ ' + Math.abs(d).toFixed(1) : '● steady' }); }
+  function biggestLine(ls) {
+    var b = ls.biggest;
+    if (b.text) return b.text;
+    var reg = W.region(b.region);
+    return (b.delta > 0 ? 'The ' + reg.short.toLowerCase() + ' did best: health up ' : 'The ' + reg.short.toLowerCase() + ' slipped: health down ') + Math.abs(b.delta).toFixed(1) + '.';
+  }
+  // The closest goal to done. Badges arrive in batch 7; until then, rank and the journal.
+  function nearlyThere() {
+    var s = G.state, rk = W.rankOf(s.points);
+    var opts = [];
+    if (rk.next) opts.push({ left: rk.next.at - s.points, text: 'Ranger Rank: ' + s.points + '/' + rk.next.at + ' points for ' + rk.next.name + '.' });
+    var j = Object.keys(s.journal).length;
+    opts.push({ left: (15 - j) * 5, text: 'Journal: ' + j + '/15 for Field Guide I.' });
+    opts.sort(function (a, b) { return a.left - b.left; });
+    return opts[0].text;
+  }
+
+  // ── season card (3–5 s; tap for the full report) ──
+  var cardTimer = 0;
+  function seasonCard(ls) {
+    var c = $('vr-card');
+    var s = G.state, cl = W.clockLabel(s.clock);
+    c.innerHTML = '';
+    c.appendChild(h('b', { text: ['🌱', '☀️', '🍂', '❄️'][W.seasonOf(s.clock)] + ' ' + cl.season + ', year ' + cl.year }));
+    var n = Math.max.apply(null, Object.keys(ls.after).map(Number));
+    var here = G.region().n;
+    if (ls.after[here] !== undefined) n = here;
+    var d = ls.after[n] - ls.before[n];
+    c.appendChild(h('span', {}, [W.region(n).short + ' health ' + Math.round(ls.before[n]) + ' → ' + Math.round(ls.after[n]) + ' ', arrow(d)]));
+    c.appendChild(h('small', { text: biggestLine(ls) + ' Tap for the report.' }));
+    c.hidden = false;
+    clearTimeout(cardTimer);
+    cardTimer = setTimeout(function () { c.hidden = true; }, 4500);
+  }
+
+  // ── season report (trend graphs) ──
+  function openReport() {
+    var s = G.state;
+    var body = h('div', { class: 'vr-report' });
+    s.held.slice().sort().forEach(function (n) {
+      var reg = W.region(n);
+      var hist = s.model.history.filter(function (r) { return r.rh[n] !== undefined; }).slice(-16);
+      var Wd = 520, Hh = 140, pad = 28;
+      var svg = '<svg viewBox="0 0 ' + Wd + ' ' + Hh + '" class="vr-trend" role="img" aria-label="' + reg.short + ' health over the last ' + hist.length + ' seasons">';
+      for (var g = 0; g <= 100; g += 25) { var gy = Hh - pad - g / 100 * (Hh - pad - 10); svg += '<line x1="' + pad + '" x2="' + (Wd - 6) + '" y1="' + gy + '" y2="' + gy + '" stroke="#e2e8f0"/><text x="' + (pad - 4) + '" y="' + (gy + 4) + '" font-size="10" text-anchor="end" fill="#64748b">' + g + '</text>'; }
+      var ty = Hh - pad - reg.target / 100 * (Hh - pad - 10);
+      svg += '<line x1="' + pad + '" x2="' + (Wd - 6) + '" y1="' + ty + '" y2="' + ty + '" stroke="#059669" stroke-dasharray="6 4" stroke-width="2"/><text x="' + (Wd - 8) + '" y="' + (ty - 4) + '" font-size="11" text-anchor="end" fill="#047857">target ' + reg.target + '</text>';
+      if (hist.length > 1) {
+        var pts = hist.map(function (r, i) { return (pad + i * (Wd - pad - 12) / (hist.length - 1)).toFixed(1) + ',' + (Hh - pad - r.rh[n] / 100 * (Hh - pad - 10)).toFixed(1); });
+        svg += '<polyline fill="none" stroke="#1f2a24" stroke-width="2.5" points="' + pts.join(' ') + '"/>';
+        pts.forEach(function (p) { var xy = p.split(','); svg += '<circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="3" fill="#1f2a24"/>'; });
+      } else svg += '<text x="' + Wd / 2 + '" y="' + Hh / 2 + '" text-anchor="middle" font-size="13" fill="#64748b">The graph starts after your first full season.</text>';
+      svg += '<text x="' + pad + '" y="' + (Hh - 8) + '" font-size="10" fill="#64748b">older</text><text x="' + (Wd - 6) + '" y="' + (Hh - 8) + '" font-size="10" text-anchor="end" fill="#64748b">last season</text></svg>';
+      body.appendChild(h('h3', { text: reg.name + ' · health ' + Math.round(M.regionHealth(s.model, n)) }));
+      body.appendChild(h('div', { html: svg }));
+    });
+    openPanel('report', 'Season report', body, { icon: '📈', cls: 'wide' });
+  }
+
+  // ── pause menu ──
+  function openPause() {
+    if (blocking()) { closeTop(); return; }
+    var s = G.state;
+    var rm = h('input', { type: 'checkbox', id: 'vr-rm' });
+    rm.checked = G.reduced;
+    rm.addEventListener('change', function () { G.reduced = rm.checked; s.settings.reduced = rm.checked; G.save(); });
+    var body = h('div', { class: 'vr-pause' }, [
+      h('p', { class: 'vr-ican', text: ICAN }),
+      h('div', { class: 'vr-row' }, [
+        h('button', { class: 'vr-btn big', text: '▶ Keep playing', onclick: function () { closeById('pause'); } }),
+        h('button', { class: 'vr-btn ghost', text: '❓ How to play', onclick: function () { closeAll(); startTutorial(); } }),
+        h('button', { class: 'vr-btn ghost', text: '📖 About the model', onclick: openAbout })
+      ]),
+      h('label', { class: 'vr-check', for: 'vr-rm' }, [rm, ' Less motion (no sway, parallax or snow)']),
+      h('h3', { text: 'Keys' }),
+      h('p', { class: 'vr-meta', text: '← → or A D walk or paddle · Space use · G go to goal · J job board · M map · T camp · Esc menu' }),
+      h('div', { class: 'vr-row end' }, [h('button', { class: 'vr-btn danger', text: 'New game', onclick: confirmNew })])
+    ]);
+    openPanel('pause', 'Valley Ranger', body, { icon: '☰' });
+  }
+  function confirmNew() {
+    openPanel('confirm', 'Start a new game?', h('div', {}, [
+      h('p', { text: 'Your valley, gear and points will be cleared. This can\'t be undone.' }),
+      h('div', { class: 'vr-row end' }, [
+        h('button', { class: 'vr-btn ghost', text: 'Cancel', onclick: function () { closeById('confirm'); } }),
+        h('button', { class: 'vr-btn danger', text: 'Start over', onclick: function () { closeAll(); G.newGame(); refresh(); startTutorial(); } })
+      ])]), { cls: 'small' });
+  }
+  function openAbout() {
+    var limits = [
+      'Populations are scores from 0 to 100, not real counts.',
+      'The food web has 44 journal species plus 4 hidden food groups; real valleys have thousands.',
+      'The 10% rule is used as a fixed share; real transfer varies (about 5–20%).',
+      'A lost species comes back only through a restoration job; in real valleys it might come back on its own, or never.',
+      'Fire, drought and the hard winter come on a fixed or seeded schedule so every player sees them.',
+      'The wolf–elk–willow link is shown stronger and faster than in nature; researchers still debate how strong it is.',
+      'Dial sweet spots are simplified. Real managers argue about them, and they change with weather and years.',
+      'Costs show only as town support, not dollars.'
+    ];
+    var ol = h('ol', { class: 'vr-limits' });
+    limits.forEach(function (l) { ol.appendChild(h('li', { text: l })); });
+    openPanel('about', 'About the model', h('div', {}, [
+      h('p', { class: 'vr-lead', text: 'Each species\' numbers each season depend on its habitat, the food energy from the level below (about 10% passes up), and what eats it. Your dials change the habitat and the non-living meters.' }),
+      h('h3', { text: 'What the game simplifies' }), ol]), { icon: '📖' });
+  }
+
+  // ── first launch: title card, then the radio, then the tutorial ──
+  function openTitle() {
+    openPanel('title', 'Valley Ranger', h('div', { class: 'vr-title' }, [
+      h('p', { class: 'vr-ican', text: ICAN }),
+      h('p', { class: 'vr-lead', text: 'You\'re the new ranger in Ghost Pine Valley, and they\'ve given you one small patch: the creek and the wetland. Keep it healthy, and the station chief gives you more.' }),
+      h('div', { class: 'vr-row end' }, [h('button', { class: 'vr-btn big', text: 'Start', onclick: function () { closeById('title'); } })])
+    ]), { icon: '🌲', cls: 'wide', onClose: function () { radio('Sam', D.LINES.welcome, startTutorial); } });
+  }
+
+  // Radio: a portrait line, not a panel (the clock keeps running).
+  function radio(who, line, then) {
+    var r = $('vr-radio');
+    r.innerHTML = '';
+    r.appendChild(h('span', { class: 'vr-ri', 'aria-hidden': 'true', text: '📻' }));
+    r.appendChild(h('div', {}, [h('b', { text: who }), h('p', { text: line })]));
+    var ok = h('button', { class: 'vr-btn', text: 'Got it', onclick: function () { r.hidden = true; if (then) then(); } });
+    r.appendChild(ok);
+    r.hidden = false;
+    ok.focus();
+  }
+
+  // ── tutorial (games rule 7: on the real controls, skippable, replayable) ──
+  var TUT = [
+    { text: 'Walk with ← → or A and D. On a touch screen, hold the left or right side.', anchor: 'ranger',
+      start: function (t) { t.x0 = G.state.x; }, done: function (t) { return Math.abs(G.state.x - t.x0) > 0.25; } },
+    { text: 'Point at things to read about them. Try the dock or the station.', anchor: 'ranger', next: true,
+      start: function (t) { t.wantHover = true; }, done: function (t) { return t.hovered; } },
+    { text: 'This is your job board. It always holds something to do. Open it.', anchor: 'vr-b-board',
+      start: function (t) { t.wantBoard = true; }, done: function (t) { return t.boarded && !blocking(); } },
+    { text: 'The clock: one season is 5 minutes, and it stops whenever a panel is open. The tent skips to the next time of day.', anchor: 'vr-clock', next: true,
+      done: function () { return false; } },
+    { text: 'Press ➜ Go to travel to your goal. Your first goal is the station.', anchor: 'vr-go',
+      start: function (t) { G.state.tracked = 'main'; t.wantGo = true; t.wantStation = true; }, done: function (t) { return t.stationed; } }
+  ];
+  function startTutorial() {
+    tut = { i: -1 };
+    nextTut();
+  }
+  function nextTut() {
+    tut.i++;
+    var box = $('vr-tut');
+    if (tut.i >= TUT.length) { endTutorial(); return; }
+    var st = TUT[tut.i];
+    if (st.start) st.start(tut);
+    box.innerHTML = '';
+    box.appendChild(h('p', { text: st.text }));
+    var row = h('div', { class: 'vr-row' });
+    if (st.next) row.appendChild(h('button', { class: 'vr-btn', text: 'Next', onclick: nextTut }));
+    row.appendChild(h('button', { class: 'vr-btn ghost', text: 'Skip tutorial', onclick: endTutorial }));
+    box.appendChild(row);
+    box.appendChild(h('small', { text: (tut.i + 1) + ' of ' + TUT.length }));
+    box.hidden = false;
+    tutPlace();
+  }
+  function tutTick() {
+    var st = TUT[tut.i];
+    if (st && st.done(tut)) { nextTut(); return; }
+    tutPlace();
+  }
+  function tutPlace() {
+    var st = TUT[tut.i]; if (!st) return;
+    var box = $('vr-tut');
+    var x, y, arrowDir = 'down';
+    if (st.anchor === 'ranger' && G.view) {
+      x = (G.drawX * VR.draw.SW - G.view.left) * G.view.k;
+      y = ((W.groundY(G.state.strip, G.drawX) - 130 - G.view.top) * G.view.k) - box.offsetHeight - 30;
+      if (y < 70) y = 70;
+    } else {
+      var a = $(st.anchor);
+      if (!a) return;
+      var ar = a.getBoundingClientRect(), sr = $('vr-stage').getBoundingClientRect();
+      x = ar.left - sr.left + ar.width / 2;
+      if (ar.top - sr.top < sr.height / 2) { y = ar.bottom - sr.top + 14; arrowDir = 'up'; }
+      else y = ar.top - sr.top - box.offsetHeight - 14;
+      document.querySelectorAll('.vr-glow').forEach(function (e) { if (e !== a) e.classList.remove('vr-glow'); });
+      a.classList.add('vr-glow');
+    }
+    var bw = box.offsetWidth;
+    var bx = Math.max(8, Math.min(G.cssW - bw - 8, x - bw / 2));
+    box.style.transform = 'translate(' + Math.round(bx) + 'px,' + Math.round(y) + 'px)';
+    box.setAttribute('data-arrow', arrowDir);
+    box.style.setProperty('--ax', Math.round(Math.max(16, Math.min(bw - 16, x - bx))) + 'px');
+  }
+  function endTutorial() {
+    tut = null;
+    $('vr-tut').hidden = true;
+    document.querySelectorAll('.vr-glow').forEach(function (e) { e.classList.remove('vr-glow'); });
+    G.state.tutorialDone = true;
+    G.save();
+  }
+  // The clock waits while the tutorial is reading to the student.
+  function tutorialHoldsClock() { return !!tut || !$('vr-radio').hidden; }
+
+  function init(game, opts) {
+    G = game;
+    buildHud();
+    bindPointer();
+    $('vr-stage').setAttribute('tabindex', '-1');
+    if (opts.first && !G.state.sessions_seenTitle) { G.state.sessions_seenTitle = true; openTitle(); }
+    else openNews();
+  }
+
+  VR.ui = { init: init, frame: frame, refresh: refresh, toast: toast, blocking: blocking, closeTop: closeTop,
+    openStation: openStation, openBoard: openBoard, openMap: openMap, openTruck: openTruck, openPause: openPause,
+    openReport: openReport, openNews: openNews, seasonCard: seasonCard, arrived: arrived, go: go,
+    tutorialHoldsClock: tutorialHoldsClock, isOpen: isOpen, startTutorial: startTutorial };
+})(this);

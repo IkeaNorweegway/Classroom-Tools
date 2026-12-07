@@ -1,0 +1,463 @@
+/* Valley Ranger · engine.js
+   The game object G: state, save and load, the frame loop, input, movement and travel,
+   interactions (station, docks, truck stops, job spots), the season tick, and the test hook.
+   Loaded last; boots the game. */
+(function (root) {
+  'use strict';
+  var VR = root.VR, D = VR.data, W = VR.world, M = VR.model;
+  var SAVE_KEY = 'sci7-valley-ranger-v1';
+  var SAVE_VERSION = 1;
+
+  var params = new URLSearchParams(root.location ? root.location.search : '');
+  var DEBUG = params.get('debug') === '1';
+  var FAST = Math.max(1, +params.get('fast') || 1);           // ?fast=N runs the clock N× (testing)
+
+  var G = {
+    state: null, cam: { x: 12.5, y: 0, ty: 0 }, drawX: 12.5,
+    keys: {}, hold: 0, moving: false, walkT: 0, route: null, drive: null, act: null,
+    hits: [], view: null, animating: true, reduced: false, debug: DEBUG, session: { news: null },
+    canvas: null, ctx: null, dpr: 1, last: 0, borderToastAt: -99
+  };
+
+  // ── state ──
+  function newState(seed) {
+    var s = {
+      v: SAVE_VERSION, seed: seed >>> 0, created: Date.now(),
+      held: [1], gear: D.GEAR.filter(function (g) { return g.start; }).map(function (g) { return g.id; }),
+      found: {}, clock: W.newClock(), model: M.newModel(seed),
+      dials: {}, jobs: [], jobSeq: 0, lastReq: [], rares: {}, journal: {}, points: 0, log: [],
+      strip: 'ghost', x: 12.62, facing: -1, mode: 'foot', tracked: 'main',
+      tutorialDone: false, sessions: 0, lastSeason: null, boardSeen: 0,
+      settings: { reduced: null }
+    };
+    for (var id in D.DIALS) s.dials[id] = D.DIALS[id].start;
+    var r = M.rng(seed ^ 0x5bd1e995);
+    W.refillBoard(s, r);
+    return s;
+  }
+
+  function validShape(s) {
+    return s && s.v === SAVE_VERSION && Array.isArray(s.held) && s.held.length && Array.isArray(s.gear) &&
+      s.clock && typeof s.clock.season === 'number' && typeof s.clock.phase === 'number' &&
+      s.model && s.model.rh && Array.isArray(s.jobs) && typeof s.x === 'number' && D.STRIPS[s.strip] &&
+      typeof s.points === 'number' && s.dials && typeof s.found === 'object';
+  }
+
+  function load() {
+    if (DEBUG) return null;
+    try {
+      var raw = root.localStorage.getItem(SAVE_KEY);
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      return validShape(s) ? s : null;
+    } catch (e) { return null; }
+  }
+  function save() {
+    if (DEBUG || !G.state) return;
+    try { root.localStorage.setItem(SAVE_KEY, JSON.stringify(G.state)); } catch (e) { /* storage full or blocked */ }
+  }
+  G.save = save;
+
+  G.newGame = function () {
+    var seed = +params.get('seed') || ((Date.now() ^ (Math.random() * 1e9)) >>> 0);
+    G.state = newState(seed);
+    G.drawX = G.cam.x = G.state.x;
+    save();
+  };
+
+  // ── helpers used by the UI ──
+  G.rand = function () {
+    var s = G.state;
+    s.rngN = (s.rngN || 0) + 1;
+    return M.rng(s.seed + s.rngN * 2654435761)();
+  };
+  G.region = function () { return W.regionAt(G.state.strip, G.state.x); };
+  G.inPeek = function () { return W.isPeek(G.state, G.state.strip, G.state.x); };
+  G.addPoints = function (n, why) {
+    var before = W.rankOf(G.state.points).name;
+    G.state.points += n;
+    G.state.log.push({ season: G.state.clock.season, what: why, pts: n });
+    if (G.state.log.length > 200) G.state.log.shift();
+    VR.ui.toast('+' + n + ' · ' + why);
+    var after = W.rankOf(G.state.points).name;
+    if (after !== before) VR.ui.toast('New rank: ' + after + '!', 'big');
+  };
+  G.paused = function () { return VR.ui.blocking() || (root.document && root.document.hidden); };
+
+  // The goal the strip points at: the tracked job's next spot, or the main problem (the station).
+  G.goal = function () {
+    var s = G.state;
+    if (s.tracked !== 'main') {
+      var j = s.jobs.filter(function (q) { return q.uid === s.tracked && !q.done; })[0];
+      if (j) {
+        var i = W.nextSpot(j, s.x), q = W.reqOf(j);
+        return { kind: 'job', job: j, i: i, x: j.spots[i], strip: j.strip, title: q.title, icon: q.icon,
+          step: j.got.filter(Boolean).length + 1, of: j.spots.length, canoe: q.mode === 'canoe' };
+      }
+      s.tracked = 'main';
+    }
+    var newest = Math.max.apply(null, s.held.filter(function (n) { return n < 7 || s.strip === 'coulee'; }));
+    var reg = W.region(newest);
+    var st = W.landmarks('ghost').filter(function (l) { return l.kind === 'station'; })[0];
+    return { kind: 'main', x: st.x, strip: 'ghost', title: reg.problem.title, icon: '📻', region: reg,
+      sub: 'Set the plan at the station' };
+  };
+
+  G.planTo = function (x, opts) {
+    var s = G.state;
+    return W.travelPlan(s, s.strip, s.x, x, { inCanoe: s.mode === 'canoe', wantCanoe: opts && opts.canoe });
+  };
+
+  // Start a route (from ➜ Go, the map, or a tap far ahead).
+  G.travel = function (x, opts) {
+    var p = G.planTo(x, opts);
+    if (!p) { VR.ui.toast(opts && opts.canoe ? (W.canCanoe(G.state) ? 'No dock in reach.' : D.LINES.frozen) : 'Can\'t get there yet.'); return null; }
+    G.route = { legs: p.legs.slice(), i: 0, plan: p };
+    G.act = null;
+    return p;
+  };
+  G.cancelRoute = function () { G.route = null; };
+
+  // ── movement ──
+  function clampX(x) {
+    var s = G.state, r = W.walkRange(s, s.strip);
+    if (!r) return x;
+    var lo = r[0], hi = r[1];
+    if (s.mode === 'canoe') {
+      var w = W.waterAt(s.strip, s.x) || (D.WATER[s.strip] || [])[0];
+      if (w) { lo = Math.max(lo, w.x0 + 0.05); hi = Math.min(hi, w.x1 - 0.05); }
+    }
+    if (x <= lo || x >= hi) {
+      var now = performance.now() / 1000;
+      if (now - G.borderToastAt > 6 && s.mode !== 'canoe') {
+        G.borderToastAt = now;
+        var other = W.regionAt(s.strip, x <= lo ? lo - 0.05 : hi + 0.05);
+        if (!W.isHeld(s, other.n)) VR.ui.toast(D.LINES.border.replace('{ranger}', other.ranger).replace('{region}', other.short.toLowerCase()));
+      }
+    }
+    return Math.max(lo, Math.min(hi, x));
+  }
+
+  function speed() { return G.state.mode === 'canoe' ? D.MODES.canoe.speed : D.MODES.foot.speed; }
+
+  function step(dt) {
+    var s = G.state;
+    G.moving = false;
+
+    // Driving: the truck leg plays for its full time, then the ranger steps out.
+    if (G.drive) {
+      var dv = G.drive;
+      dv.t += dt;
+      var f = Math.min(1, dv.t / dv.dur);
+      var e = G.reduced ? (f < 1 ? 0 : 1) : f * f * (3 - 2 * f);
+      G.drawX = dv.from + (dv.to - dv.from) * e;
+      s.x = G.drawX;
+      if (f >= 1) { G.drive = null; s.x = G.drawX = dv.to; markFound(); nextLeg(); }
+      return;
+    }
+
+    var dir = 0;
+    if (G.keys.left) dir -= 1;
+    if (G.keys.right) dir += 1;
+    if (G.hold) dir = G.hold;
+    if (dir !== 0) { G.route = null; G.act = null; }
+
+    if (G.route) {
+      var leg = G.route.legs[G.route.i];
+      if (!leg) { G.route = null; }
+      else if (leg.mode === 'truck') {
+        G.drive = { from: s.x, to: leg.to, t: 0, dur: D.MODES.truck.drive, dir: leg.to > s.x ? 1 : -1, name: leg.stop };
+        VR.ui.toast('Driving to ' + leg.stop + '…');
+        return;
+      } else {
+        if (leg.mode === 'canoe' && s.mode !== 'canoe') { if (!launch(true)) { G.route = null; return; } }
+        if (leg.mode === 'foot' && s.mode === 'canoe') land(true);
+        var d = leg.to - s.x;
+        var v = (leg.mode === 'canoe' ? D.MODES.canoe.speed : D.MODES.foot.speed) * dt;
+        if (Math.abs(d) <= v) { s.x = leg.to; nextLeg(); }
+        else { s.x += Math.sign(d) * v; s.facing = Math.sign(d); G.moving = true; }
+      }
+    } else if (dir !== 0) {
+      s.facing = dir;
+      var nx = clampX(s.x + dir * speed() * dt);
+      if (Math.abs(nx - s.x) > 1e-6) G.moving = true;
+      s.x = nx;
+    }
+    if (G.moving) G.walkT += dt;
+    G.drawX = s.x;
+    markFound();
+  }
+
+  function nextLeg() {
+    if (!G.route) return;
+    var leg = G.route.legs[G.route.i];
+    if (leg && leg.mode === 'canoe' && leg.dock) land(true);
+    G.route.i++;
+    if (G.route.i >= G.route.legs.length) {
+      G.route = null;
+      VR.ui.arrived();
+    }
+  }
+
+  // Unlock stops and docks when reached on foot (or by canoe for docks).
+  function markFound() {
+    var s = G.state;
+    W.landmarks(s.strip).forEach(function (l) {
+      if (Math.abs(l.x - s.x) < W.NEAR) {
+        var id = W.lmId(l);
+        if (!s.found[id]) {
+          s.found[id] = true;
+          if ((l.use === 'truck' || l.truck) && W.canTruck(s)) VR.ui.toast('Truck stop found: ' + l.name);
+        }
+      }
+    });
+  }
+
+  // ── canoe ──
+  function nearDock() {
+    var s = G.state;
+    return W.docks(s, s.strip).filter(function (l) { return Math.abs(l.x - s.x) < W.NEAR * 1.4; })[0] || null;
+  }
+  function launch(quiet) {
+    var s = G.state;
+    if (!W.hasGear(s, 'canoe')) return false;
+    if (!W.canCanoe(s)) { VR.ui.toast(D.LINES.frozen); return false; }
+    s.mode = 'canoe'; G.cam.ty = 110;
+    if (!quiet) VR.ui.toast('In the canoe. Paddle with ← →. Get out at any dock.');
+    return true;
+  }
+  function land(quiet) {
+    var s = G.state;
+    s.mode = 'foot'; G.cam.ty = 0;
+    if (!quiet) VR.ui.toast('Back on the bank.');
+  }
+
+  // ── what Space / the action button does here ──
+  G.interaction = function () {
+    var s = G.state;
+    if (G.drive || G.act) return null;
+    // a job spot within reach
+    var best = null, bd = W.NEAR;
+    s.jobs.forEach(function (j) {
+      if (j.done || j.strip !== s.strip) return;
+      j.spots.forEach(function (x, i) {
+        if (j.got[i]) return;
+        var d = Math.abs(x - s.x);
+        if (d < bd) { bd = d; best = { job: j, i: i }; }
+      });
+    });
+    if (best) {
+      var q = W.reqOf(best.job);
+      var why = W.spotBlocked(best.job, s, { inCanoe: s.mode === 'canoe' });
+      return { kind: 'spot', label: q.verb, icon: q.icon, title: q.title, blocked: why, job: best.job, i: best.i };
+    }
+    if (s.mode === 'canoe') {
+      var dk = nearDock();
+      return dk ? { kind: 'land', label: 'Get out', icon: '🛶', title: dk.name } : null;
+    }
+    var lm = W.landmarks(s.strip).filter(function (l) { return Math.abs(l.x - s.x) < W.NEAR * 1.4; });
+    for (var i = 0; i < lm.length; i++) {
+      var l = lm[i];
+      if (l.use === 'station') return { kind: 'station', label: 'Go inside', icon: '🏠', title: l.name };
+    }
+    for (var k = 0; k < lm.length; k++) {
+      var m = lm[k];
+      if (m.use === 'canoe' && W.hasGear(s, 'canoe') && W.docks(s, s.strip).indexOf(m) >= 0)
+        return { kind: 'launch', label: 'Canoe', icon: '🛶', title: m.name, blocked: W.canCanoe(s) ? null : D.LINES.frozen };
+    }
+    for (var n = 0; n < lm.length; n++) {
+      var t = lm[n];
+      if ((t.use === 'truck' || t.truck) && W.canTruck(s)) return { kind: 'truck', label: 'Drive', icon: '🛻', title: t.name };
+    }
+    return null;
+  };
+
+  G.interact = function () {
+    var it = G.interaction();
+    if (!it) return;
+    if (it.blocked) { VR.ui.toast(it.blocked); return; }
+    if (it.kind === 'station') { G.route = null; VR.ui.openStation(); }
+    else if (it.kind === 'launch') launch(false);
+    else if (it.kind === 'land') land(false);
+    else if (it.kind === 'truck') VR.ui.openTruck();
+    else if (it.kind === 'spot') {
+      if (G.inPeek()) { VR.ui.toast('Not your patch yet. Nothing here can be logged.'); return; }
+      G.act = { job: it.job, i: it.i, t: 0, dur: 1.2, label: it.label };
+    }
+  };
+
+  // Field action in progress: a short hold, then the step counts.
+  function stepAct(dt) {
+    var a = G.act;
+    if (!a) return;
+    a.t += dt;
+    if (a.t >= a.dur) {
+      G.act = null;
+      var j = a.job, q = W.reqOf(j);
+      var finished = W.completeSpot(j, a.i);
+      if (finished) {
+        VR.ui.toast(q.done);
+        G.addPoints(5, 'Field request');
+        if (G.state.tracked === j.uid) G.state.tracked = 'main';
+        G.state.jobs = G.state.jobs.filter(function (x) { return !x.done || x.uid > G.state.jobSeq - 12; });
+        var added = W.refillBoard(G.state, G.rand);
+        if (added.length) VR.ui.toast('New on the board: ' + W.reqOf(added[0]).title);
+        save();
+      } else {
+        VR.ui.toast(q.verb + ': ' + j.got.filter(Boolean).length + ' of ' + j.spots.length + ' done.');
+      }
+      VR.ui.refresh();
+    }
+  }
+
+  // ── time ──
+  function tickClock(dt) {
+    var ev = W.advanceClock(G.state.clock, dt * FAST);
+    afterClock(ev);
+  }
+  function afterClock(ev) {
+    if (ev.seasonEnded) seasonTick();
+    if (ev.phaseEnded) { VR.ui.refresh(); save(); }
+  }
+  G.camp = function () {
+    if (VR.ui.blocking() || G.drive) return;
+    G.route = null; G.act = null;
+    var ev = W.skipPhase(G.state.clock);
+    VR.ui.toast('Camped. It\'s ' + D.PHASES[G.state.clock.phase].toLowerCase() + ' now.');
+    afterClock(ev);
+  };
+  G.endSeason = function () {
+    var ev = W.endSeason(G.state.clock);
+    afterClock(ev);
+  };
+
+  // The season tick (design §5): the model runs one step, a season card shows.
+  function seasonTick() {
+    var s = G.state;
+    var prevSeason = (s.clock.season - 1) % 4;
+    var sum = M.stepSeason(s.model, s.dials, { held: s.held.slice(), season: prevSeason });
+    s.lastSeason = { season: s.clock.season - 1, before: sum.before, after: sum.after, biggest: sum.biggest,
+      at: Date.now() };
+    // A frozen creek closes canoe jobs' steps until spring (they stay on the board).
+    if (s.mode === 'canoe' && W.seasonOf(s.clock) === 3) {
+      var seg = W.waterAt(s.strip, s.x);
+      var dk = W.docks(s, s.strip).filter(function (l) { return !seg || (l.x >= seg.x0 && l.x <= seg.x1); }).sort(function (a, b) { return Math.abs(a.x - s.x) - Math.abs(b.x - s.x); })[0];
+      land(true); if (dk) s.x = dk.x;
+      VR.ui.toast('Ice is forming. You pulled the canoe out at ' + (dk ? dk.name : 'the bank') + '.');
+    }
+    var added = W.refillBoard(s, G.rand);
+    s.newOnBoard = (s.newOnBoard || []).concat(added.map(function (j) { return j.uid; })).slice(-6);
+    VR.ui.seasonCard(s.lastSeason);
+    save();
+  }
+
+  // ── input ──
+  function onKey(e, down) {
+    var k = e.key;
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A') { G.keys.left = down; if (!VR.ui.blocking()) e.preventDefault(); }
+    else if (k === 'ArrowRight' || k === 'd' || k === 'D') { G.keys.right = down; if (!VR.ui.blocking()) e.preventDefault(); }
+    if (!down) return;
+    if (VR.ui.blocking()) { if (k === 'Escape') VR.ui.closeTop(); return; }
+    if (k === ' ' || k === 'Enter' || k === 'e' || k === 'E') {
+      if (tag === 'BUTTON' && k !== 'e' && k !== 'E') return;   // let focused buttons work
+      e.preventDefault(); G.interact();
+    }
+    else if (k === 'm' || k === 'M') VR.ui.openMap();
+    else if (k === 'j' || k === 'J') VR.ui.openBoard();
+    else if (k === 't' || k === 'T') G.camp();
+    else if (k === 'g' || k === 'G') VR.ui.go();
+    else if (k === 'Escape') VR.ui.openPause();
+  }
+
+  // ── frame loop ──
+  function frame(now) {
+    var dt = Math.min(0.1, (now - (G.last || now)) / 1000);
+    G.last = now;
+    var stopped = G.paused();
+    G.animating = !stopped;
+    if (!stopped && G.state) {
+      step(dt);
+      stepAct(dt);
+      if (!VR.ui.tutorialHoldsClock()) tickClock(dt);
+    }
+    var target = camTarget();
+    G.cam.x += (target - G.cam.x) * (G.reduced || G.drive ? 1 : Math.min(1, dt * 6));
+    G.cam.y += (G.cam.ty - G.cam.y) * (G.reduced ? 1 : Math.min(1, dt * 5));
+    if (!stopped || G.needDraw) {
+      VR.draw.render(G, G.ctx, G.cssW, G.cssH, G.dpr, now);
+      G.needDraw = false;
+      VR.ui.frame();
+    }
+    root.requestAnimationFrame(frame);
+  }
+
+  // The camera follows the ranger, leading a little in the facing direction, and stops at the strip's ends.
+  function camTarget() {
+    var target = G.drawX + G.state.facing * 0.12;
+    var vis = G.view ? G.view.LW / VR.draw.SW : 1;
+    var strip = D.STRIPS[G.state.strip];
+    target = Math.max(vis / 2, Math.min(strip.screens - vis / 2, target));
+    if (vis >= strip.screens) target = strip.screens / 2;
+    return target;
+  }
+
+  function resize() {
+    var c = G.canvas, box = c.parentNode.getBoundingClientRect();
+    G.dpr = Math.min(2, root.devicePixelRatio || 1);
+    G.cssW = Math.max(300, box.width); G.cssH = Math.max(300, box.height);
+    c.width = Math.round(G.cssW * G.dpr); c.height = Math.round(G.cssH * G.dpr);
+    c.style.width = G.cssW + 'px'; c.style.height = G.cssH + 'px';
+    G.needDraw = true;
+  }
+  G.redraw = function () { G.needDraw = true; };
+
+  function boot() {
+    G.canvas = document.getElementById('vr-canvas');
+    G.ctx = G.canvas.getContext('2d');
+    var mq = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    var saved = load();
+    var first = !saved;
+    if (saved) G.state = saved; else G.newGame();
+    var pref = G.state.settings && G.state.settings.reduced;
+    G.reduced = pref === null || pref === undefined ? !!(mq && mq.matches) : !!pref;
+    G.drawX = G.cam.x = G.state.x;
+    G.cam.y = G.cam.ty = G.state.mode === 'canoe' ? 110 : 0;
+    G.state.sessions++;
+    resize();
+    root.addEventListener('resize', resize);
+    root.addEventListener('keydown', function (e) { onKey(e, true); });
+    root.addEventListener('keyup', function (e) { onKey(e, false); });
+    root.addEventListener('blur', function () { G.keys = {}; G.hold = 0; });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) save(); G.last = 0; });
+    root.addEventListener('beforeunload', save);
+    VR.ui.init(G, { first: first || !G.state.tutorialDone });
+    if (DEBUG) exposeDebug();
+    root.requestAnimationFrame(frame);
+  }
+
+  // ── test hook (?debug=1): the model and world on window.RANGER; saving off ──
+  function exposeDebug() {
+    root.RANGER = {
+      G: G, VR: VR, data: D, world: W, model: M,
+      state: function () { return G.state; },
+      hold: function (n) { if (G.state.held.indexOf(n) < 0) G.state.held.push(n); D.GEAR.forEach(function (g) { if (g.region && g.region <= Math.max.apply(null, G.state.held) && G.state.gear.indexOf(g.id) < 0) G.state.gear.push(g.id); }); W.refillBoard(G.state, G.rand); VR.ui.refresh(); },
+      give: function (id) { if (G.state.gear.indexOf(id) < 0) G.state.gear.push(id); VR.ui.refresh(); },
+      findAll: function () { D.LANDMARKS.forEach(function (l) { G.state.found[W.lmId(l)] = true; }); },
+      place: function (x, strip) { if (strip) G.state.strip = strip; G.state.x = G.drawX = G.cam.x = x; G.redraw(); },
+      time: function (phase, season) { if (season !== undefined) G.state.clock.season = season; G.state.clock.phase = phase; G.state.clock.t = 9; VR.ui.refresh(); G.redraw(); },
+      skip: function () { G.camp(); }, endSeason: function () { G.endSeason(); },
+      // Run the model and world for n seasons with no page timing (headless tests).
+      seasons: function (n) { for (var i = 0; i < n; i++) G.endSeason(); },
+      // Step the frame logic by dt seconds, n times (headless: requestAnimationFrame barely runs).
+      tick: function (dt, n) { for (var i = 0; i < (n || 1); i++) { if (!G.paused()) { step(dt); stepAct(dt); tickClock(dt); } } G.redraw(); },
+      plan: function (a, b) { return W.travelPlan(G.state, G.state.strip, a, b, {}); },
+      cross: function () { return W.crossTime(G.state, G.state.strip); },
+      draw: function () { G.cam.x = camTarget(); G.cam.y = G.cam.ty; VR.draw.render(G, G.ctx, G.cssW, G.cssH, G.dpr, performance.now()); VR.ui.frame(); }
+    };
+  }
+
+  VR.game = G;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})(this);
