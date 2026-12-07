@@ -4,7 +4,7 @@ course: ela5
 unit: Science Fiction
 skill: turning a "what if?" idea into a science fiction story plan
 time: about 15 minutes
-notes: ela5/view/science-fiction/ela5-science-fiction-anchor-notes-answers-v1
+notes: ela5/view/science-fiction/ela5-science-fiction-anchor-notes-answers-v2
 sections: s1
 ---
 

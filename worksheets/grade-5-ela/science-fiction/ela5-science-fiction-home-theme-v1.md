@@ -4,7 +4,7 @@ course: ela5
 unit: Science Fiction
 skill: stating the theme of a story as a full sentence
 time: about 15 minutes
-notes: ela5/view/science-fiction/ela5-science-fiction-anchor-notes-v1
+notes: ela5/view/science-fiction/ela5-science-fiction-anchor-notes-v2
 sections: s3
 ---
 
