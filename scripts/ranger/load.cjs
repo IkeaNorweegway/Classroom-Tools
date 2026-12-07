@@ -4,7 +4,7 @@ const DIR = path.join(__dirname, '../../public/materials/sci7-ranger');
 module.exports = function load(parts) {
   const ctx = { console, Math, JSON };
   vm.createContext(ctx);
-  for (const p of parts || ['regions.js', 'model.js', 'world.js'])
+  for (const p of parts || ['regions.js', 'species.js', 'signs.js', 'stateart.js', 'model.js', 'world.js'])
     vm.runInContext(fs.readFileSync(path.join(DIR, p), 'utf8'), ctx, { filename: p });
   return ctx.VR;
 };

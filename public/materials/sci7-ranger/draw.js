@@ -154,6 +154,13 @@
       drawDecor(ctx, d, d.x * SW - left, W.groundY(strip, d.x) - (2 - d.d) * 8, season, t, strip);
     }
 
+    // 6b. State art (batch 3c): each symptom in the state its meter picks, before the landmarks.
+    W.artItems(s, strip).forEach(function (pair) {
+      var st = W.artState(s, pair.item);
+      if (!st || st.pop === null || st.pop === undefined) return;
+      drawStateArt(ctx, G, pair, st, strip, left, x0, x1, season, t, waterY, top);
+    });
+
     // 7. Landmarks
     W.landmarks(strip).forEach(function (l) {
       if (l.x < x0 - 0.2 || l.x > x1 + 0.2) return;
@@ -176,6 +183,29 @@
         var bob = anim ? Math.sin(t * 3 + x * 7) * 4 : 0;
         drawPin(ctx, jx, jy - 96 + bob, q.icon, tracked);
         G.hits.push({ kind: 'spot', ref: j, i: i, x: jx - 26, y: jy - 150 + bob - top, w: 52, h: 80, name: q.title, pop: q.title + (q.phase ? ' (' + q.phase.map(function (p) { return D.PHASES[p].toLowerCase(); }).join(' or ') + ')' : '') });
+      });
+    });
+
+    // 9b. Animal signs (design §8): flat markers on the ground, one per sighting type.
+    var signList = (VR.signs && VR.signs.SIGNS) || [];
+    signList.forEach(function (sign) {
+      if (!W.signVisible(sign, s)) return;
+      var entry = s.signs && s.signs[sign.id];
+      var lvl = entry ? entry.level : 0;
+      var peek = !W.isHeld(s, sign.region);
+      sign.at.forEach(function (x) {
+        if (x < x0 || x > x1) return;
+        var sx = x * SW - left, gy = W.groundY(strip, x) - 4;
+        var cy = gy - signLift(sign.type);
+        drawSignMarker(ctx, sign.type, sx, gy, anim ? t : 0);
+        if (lvl >= 3) drawTick(ctx, sx + 12, cy - 4);
+        var name = 'Sign', pop;
+        if (peek) pop = sign.l1;
+        else {
+          pop = lvl ? W.signText(sign, lvl) : 'Something here. Take a look.';
+          if (lvl >= 3) name = signName(sign);
+        }
+        G.hits.push({ kind: 'sign', ref: sign, x: sx - 18, y: cy - 20 - top, w: 36, h: 40, name: name, pop: pop });
       });
     });
 
@@ -423,6 +453,80 @@
       }
     }
     ctx.restore();
+  }
+
+  // ── animal sign markers: flat shapes, 2 px outline, about 18 px across ──
+  function signLift(type) {
+    if (type === 'call') return 60;
+    if (type === 'feather') return 12;
+    if (type === 'chew') return 9;
+    if (type === 'browse' || type === 'other') return 8;
+    if (type === 'scat' || type === 'cache') return 7;
+    if (type === 'track') return 6;
+    return 4;
+  }
+
+  function drawSignMarker(ctx, type, x, gy, t) {
+    ctx.save(); ctx.translate(x, gy);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    if (type === 'call') ctx.translate(0, -60);
+    switch (type) {
+      case 'track':
+        ctx.fillStyle = '#3b2a1c';
+        [-6, 0, 6].forEach(function (dx) { ctx.beginPath(); ctx.ellipse(dx, -4, 3, 4.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
+        break;
+      case 'scat':
+        ctx.fillStyle = '#6b4a2c';
+        [[-4, -5, 4, 3], [4, -4, 4, 3]].forEach(function (b) { ctx.beginPath(); ctx.ellipse(b[0], b[1], b[2], b[3], 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
+        break;
+      case 'chew':
+        ctx.fillStyle = '#c69a6a';
+        ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(-4, -12); ctx.lineTo(0, -18); ctx.lineTo(4, -12); ctx.lineTo(6, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        break;
+      case 'browse':
+        ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(4, -12); ctx.stroke();
+        ctx.strokeStyle = '#7a5a34'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(4, -12); ctx.stroke();
+        ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(4, -12); ctx.lineTo(9, -18); ctx.stroke();
+        ctx.strokeStyle = '#7a5a34'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(4, -12); ctx.lineTo(9, -18); ctx.stroke();
+        break;
+      case 'call':
+        ctx.strokeStyle = INK; ctx.lineWidth = 3;
+        [6, 11, 16].forEach(function (r) { ctx.beginPath(); ctx.arc(0, 0, r, -0.6, 0.6); ctx.stroke(); });
+        break;
+      case 'feather':
+        ctx.fillStyle = '#d9c7a3';
+        ctx.beginPath(); ctx.moveTo(0, -22); ctx.quadraticCurveTo(10, -12, 0, 0); ctx.quadraticCurveTo(-10, -12, 0, -22); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#8a7a66'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, -20); ctx.lineTo(0, -2); ctx.stroke();
+        break;
+      case 'burrow':
+        ctx.fillStyle = '#3b2a1c';
+        ctx.beginPath(); ctx.ellipse(0, 0, 9, 6, 0, Math.PI, Math.PI * 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+        break;
+      case 'cache':
+        ctx.fillStyle = '#8a6a3a';
+        [[-6, -3], [-2, -6], [3, -5], [6, -2], [0, -2]].forEach(function (p) { ctx.beginPath(); ctx.arc(p[0], p[1], 2.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
+        break;
+      default:
+        ctx.strokeStyle = INK; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, -8, 6, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(4, -3); ctx.lineTo(9, 3); ctx.stroke();
+        break;
+    }
+    ctx.restore();
+  }
+
+  function drawTick(ctx, x, y) {
+    ctx.save(); ctx.strokeStyle = '#059669'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x - 3, y + 2); ctx.lineTo(x, y + 6); ctx.lineTo(x + 7, y - 4); ctx.stroke();
+    ctx.restore();
+  }
+
+  function signName(sign) {
+    var id = sign.species || sign.answer;
+    var sp = ((VR.species && VR.species.SPECIES) || []).filter(function (x) { return x.id === id; })[0];
+    if (sp) return sp.name;
+    var ex = ((VR.signs && VR.signs.EXTRA_NAMES) || []).filter(function (x) { return x.id === id; })[0];
+    return ex ? ex.name : 'Sign';
   }
 
   // ── landmarks. Return a hover box [x, y, w, h] in view coordinates (before the camera drop). ──

@@ -3,7 +3,7 @@
 // the job board (never empty, spots in place), content tables, and the model stub's interface.
 const load = require('./load.cjs');
 const VR = load();
-const { data: D, world: W, model: M } = VR;
+const { data: D, world: W, model: M, signs: SG, species: SP } = VR;
 let pass = 0, fail = 0;
 const ok = (cond, msg) => { if (cond) pass++; else { fail++; console.log('FAIL ' + msg); } };
 
@@ -135,6 +135,69 @@ for (let seed = 1; seed <= 200; seed++) {
 // ── rank ──
 ok(W.rankOf(0).name === 'Trainee' && W.rankOf(150).name === 'Ranger I' && W.rankOf(1400).name === 'Chief Ranger', 'ranks');
 
+// ── animal signs (batch 3a) ──
+ok(SG && SG.SIGNS.length === 49, '49 animal signs (33 common + 16 rare)');
+ok(SP && SP.SPECIES.length >= 40, 'species content loaded for the sign guess list');
+SG.SIGNS.forEach(sg => {
+  const r = W.region(sg.region);
+  sg.at.forEach(x => ok(x >= r.x0 && x <= r.x1, 'sign at inside its region: ' + sg.id + ' @' + x));
+  if (sg.rare) ok(/nothing I/.test(sg.l1), 'rare sign l1 says nothing I: ' + sg.id);
+});
+
+// Three sightings in three phases reach level 3; a repeat in one phase counts once.
+{
+  const st = state([1]); st.clock = { season: 0, phase: 0, t: 0 };
+  const sg = SG.SIGNS.find(x => x.id === 's-beaver');
+  ok(W.seeSign(st, sg) === 1, 'first sighting gives level 1');
+  st.clock.phase = 1; ok(W.seeSign(st, sg) === 2, 'second sighting in a new phase gives level 2');
+  st.clock.phase = 2; ok(W.seeSign(st, sg) === 3, 'third sighting in a new phase gives level 3');
+}
+{
+  const st = state([1]); st.clock = { season: 0, phase: 0, t: 0 };
+  const sg = SG.SIGNS.find(x => x.id === 's-beaver');
+  ok(W.seeSign(st, sg) === 1, 'same-phase first sighting gives level 1');
+  ok(W.seeSign(st, sg) === null, 'a second sighting in the same phase does nothing');
+  ok(st.signs[sg.id].level === 1, 'two sightings in one phase stay at level 1');
+}
+
+// A peek region (R1 held, R2 sign in the one-screen peek) cannot be read.
+{
+  const st = state([1]); st.clock = { season: 0, phase: 1, t: 0 };
+  const sg = SG.SIGNS.find(x => x.id === 's-squirrel');
+  ok(W.seeSign(st, sg) === null, 'a peek sighting does nothing');
+  ok(!st.signs || !st.signs[sg.id], 'a peek sighting leaves no state entry');
+}
+
+// Every wrong guess has a real line, never "Doesn't fit. undefined".
+{
+  const st = state([1, 2, 3, 4, 5, 6, 7], gearFor(7));
+  const opts = W.nameOptions(st);
+  SG.SIGNS.forEach(sg => {
+    const right = sg.species || sg.answer;
+    opts.forEach(o => {
+      if (o.id === right) return;
+      const res = W.guessSign(st, sg, o.id);
+      ok(res.right === false && /^Doesn't fit\. /.test(res.line) && res.line !== "Doesn't fit. undefined",
+        'wrong guess line for ' + sg.id + ' as ' + o.id + ': ' + res.line);
+    });
+  });
+}
+
+// A right guess identifies at once (level 3), and nameOptions follows held regions.
+{
+  const st = state([1]); const sg = SG.SIGNS.find(x => x.id === 's-beaver');
+  st.clock = { season: 0, phase: 1, t: 0 };
+  W.seeSign(st, sg);
+  const res = W.guessSign(st, sg, 'beaver');
+  ok(res.right && res.line === sg.l3, 'the right guess returns the l3 line');
+  ok(st.signs[sg.id].level === 3 && st.signs[sg.id].named === true, 'the right guess gives level 3 and named');
+}
+{
+  const st = state([1]); const opts = W.nameOptions(st);
+  ok(opts.some(o => o.id === 'beaver'), 'nameOptions with R1 held holds beaver');
+  ok(!opts.some(o => o.id === 'pika'), 'nameOptions with R1 held does not hold pika');
+}
+
 // ── model stub interface (batch 4 replaces the inside) ──
 { const m = M.newModel(9); const a = M.stepSeason(m, {}, { held: [1, 2], season: 0 });
   ok(a.after[1] !== undefined && a.after[2] !== undefined && a.after[3] === undefined, 'model steps held regions only');
@@ -145,6 +208,10 @@ ok(W.rankOf(0).name === 'Trainee' && W.rankOf(150).name === 'Ranger I' && W.rank
 // ── scenery ──
 ['ghost', 'coulee'].forEach(st => { const d = W.decor(st); ok(d.length > 50, 'scenery placed on ' + st + ': ' + d.length);
   ok(d.every(x => x.kind === 'reeds' || x.kind === 'willow' || !W.waterAt(st, x.x)), 'no trees standing in the water on ' + st); });
+
+// Signs never sit on a travel point (dock, truck stop, station, helipad): the sign's hit would hide it.
+VR.signs.SIGNS.forEach(sg => sg.at.forEach(x => D.LANDMARKS.filter(l => l.use && l.strip === (sg.region === 7 ? 'coulee' : 'ghost')).forEach(l =>
+  ok(Math.abs(l.x - x) >= 0.07, 'sign ' + sg.id + ' @' + x + ' clear of ' + l.name))));
 
 console.log((fail ? 'FAILED ' : 'ok ') + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

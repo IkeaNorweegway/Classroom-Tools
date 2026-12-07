@@ -176,8 +176,8 @@ async function touch() {
   const p = await open(PAGE + '?debug=1&seed=3', { w: 1000, h: 700, touch: true });
   const E = e => p.eval(e);
   await E('while(RANGER.VR.ui.blocking()) RANGER.VR.ui.closeTop(); document.querySelector("#vr-radio button").click(); document.querySelector("#vr-tut .vr-btn.ghost").click()');
-  await sleep(1500); await E('RANGER.draw()');   // let the camera settle on the ranger
-  const hb = await E('(()=>{const k=RANGER.G.view.k;const b=RANGER.G.hits.find(h=>h.kind==="landmark"&&h.x*k>220&&(h.x+h.w)*k<780&&h.y*k>80);return b&&[(b.x+b.w/2)*k,(b.y+b.h/2)*k,b.name]})()');
+  await E('RANGER.place(13.0)'); await sleep(1500); await E('RANGER.draw()');   // let the camera settle on the ranger
+  const hb = await E('(()=>{const k=RANGER.G.view.k;const H=RANGER.G.hits;const ov=(a,b)=>!(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y);const b=H.find(h=>h.kind==="landmark"&&h.x*k>220&&(h.x+h.w)*k<780&&h.y*k>80&&!H.some(s=>s.kind==="sign"&&ov(h,s)));return b&&[(b.x+b.w/2)*k,(b.y+b.h/2)*k,b.name]})()');
   const tap = async (x, y) => E(`(()=>{const c=RANGER.G.canvas,r=c.getBoundingClientRect();const o={pointerType:"touch",clientX:r.left+${x},clientY:r.top+${y},pointerId:7,bubbles:true};c.dispatchEvent(new PointerEvent("pointerdown",o));c.dispatchEvent(new PointerEvent("pointerup",o));})()`);
   if (!hb) ok(false, 'a landmark in the middle of the screen to tap'); else {
     await tap(hb[0], hb[1]); await sleep(80);
@@ -229,8 +229,68 @@ async function reduced() {
   await p.close();
 }
 
+// Animal signs: hover raises the level once per time of day, the clue card guesses, the Signs tab lists.
+async function signs() {
+  const p = await open(PAGE + '?debug=1&seed=7', { w: 1366, h: 768 });
+  const E = e => p.eval(e);
+  await E('while(RANGER.VR.ui.blocking()) RANGER.VR.ui.closeTop(); document.querySelector("#vr-radio button").click(); document.querySelector("#vr-tut .vr-btn.ghost").click()');
+  await sleep(100);
+  await E('RANGER.place(10.4)'); await E('RANGER.draw()');
+  const hit = () => E('(()=>{const h=RANGER.G.hits.find(h=>h.kind==="sign"&&h.ref.id==="s-beaver");if(!h)return null;const k=RANGER.G.view.k;return [(h.x+h.w/2)*k,(h.y+h.h/2)*k]})()');
+  let hb = await hit();
+  ok(hb, 'the beaver sign is on screen and hoverable');
+  if (hb) {
+    await p.move(hb[0], hb[1]); await sleep(100);
+    ok(/tree stump chewed/.test(await E('document.getElementById("vr-pop").textContent')), 'first hover shows the l1 text');
+    await p.move(5, 400); await sleep(50);
+    await E('RANGER.skip()'); await E('RANGER.draw()');
+    hb = await hit(); await p.move(hb[0], hb[1]); await sleep(100);
+    ok(/Rodent teeth/.test(await E('document.getElementById("vr-pop").textContent')), 'second hover after Camp shows the l2 text');
+    await p.move(5, 400); await sleep(50);
+    await E('RANGER.skip()'); await E('RANGER.draw()');
+    hb = await hit(); await p.move(hb[0], hb[1]); await sleep(100);
+    ok(/Beaver\. Its pond/.test(await E('document.getElementById("vr-pop").textContent')), 'third hover shows the l3 text');
+    ok(await E('RANGER.state().signs["s-beaver"].level') === 3, 'three sightings reach level 3');
+  }
+  await p.move(5, 400); await sleep(50);
+  // The clue card on another sign: a wrong guess, then the right guess (+5).
+  await E('RANGER.place(11.0)'); await E('RANGER.draw()');
+  const mh = await E('(()=>{const h=RANGER.G.hits.find(h=>h.kind==="sign"&&h.ref.id==="s-mallard");if(!h)return null;const k=RANGER.G.view.k;return [(h.x+h.w/2)*k,(h.y+h.h/2)*k]})()');
+  ok(mh, 'the mallard sign is on screen');
+  if (mh) {
+    await p.move(mh[0], mh[1]); await sleep(100);
+    await p.click(mh[0], mh[1]); await sleep(100);
+    ok(await E('RANGER.VR.ui.isOpen("sign")'), 'clicking a sign opens the clue card');
+    ok(await E('(()=>{const b=[...document.querySelectorAll("#vr-p-sign .vr-guess button")].find(b=>b.textContent==="Beaver");if(!b)return false;b.click();return true})()'), 'the clue card offers a wrong option');
+    await sleep(50);
+    ok(/^Doesn't fit\. /.test(await E('document.querySelector("#vr-p-sign .vr-signwrong").textContent')), 'a wrong guess shows its line');
+    ok(await E('RANGER.state().points') === 0, 'a wrong guess costs nothing');
+    const pts0 = await E('RANGER.state().points');
+    ok(await E('(()=>{const b=[...document.querySelectorAll("#vr-p-sign .vr-guess button")].find(b=>b.textContent==="Mallard");if(!b)return false;b.click();return true})()'), 'the clue card offers the right option');
+    await sleep(50);
+    ok(await E('RANGER.state().signs["s-mallard"].level') === 3, 'the right guess identifies the sign');
+    ok(await E('RANGER.state().points') === pts0 + 5, 'the right guess gives 5 points');
+    ok(/Mallard/.test(await E('document.querySelector("#vr-p-sign").textContent')), 'the card re-renders with the name');
+  }
+  await E('while(RANGER.VR.ui.blocking()) RANGER.VR.ui.closeTop()');
+  await E('RANGER.VR.ui.openStation("signs")'); await sleep(100);
+  const txt = await E('document.querySelector("#vr-p-station").textContent');
+  ok(/Beaver/.test(txt), 'the Signs tab lists the beaver');
+  ok(/Identified: 2 of 49/.test(txt), 'the Signs tab counts identified signs');
+  // a sign seen once is listed but not counted as identified
+  await E('RANGER.VR.ui.closeTop(); RANGER.see("s-frog")'); await E('RANGER.VR.ui.openStation("signs")'); await sleep(80);
+  ok(/Identified: 2 of 49/.test(await E('document.querySelector("#vr-p-station").textContent')), 'a level-1 sign does not count as identified');
+  // peek: the clue card has no Name it
+  await E('while(RANGER.VR.ui.blocking()) RANGER.VR.ui.closeTop(); RANGER.time(1, 3); RANGER.place(9.3)'); await E('RANGER.draw()');
+  const ph = await E('(()=>{const h=RANGER.G.hits.find(h=>h.kind==="sign"&&RANGER.world.region(h.ref.region).n===4);if(!h)return null;const k=RANGER.G.view.k;return [(h.x+h.w/2)*k,(h.y+h.h/2)*k]})()');
+  if (ph) { await p.move(ph[0], ph[1]); await p.click(ph[0], ph[1]); await sleep(80);
+    ok(await E('document.querySelectorAll("#vr-p-sign .vr-guess button").length') === 0, 'no naming a sign in a region not held'); }
+  ok(p.logs.length === 0, 'no console errors around the signs: ' + p.logs.join(' | '));
+  await p.close();
+}
+
 (async () => {
-  await flows(); await saving(); await touch(); await layout(); await reduced();
+  await flows(); await saving(); await touch(); await layout(); await reduced(); await signs();
   console.log((fail ? 'FAILED ' : 'ok ') + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })();

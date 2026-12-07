@@ -180,6 +180,18 @@
     return null;
   }
   function showPop(b) {
+    if (b.kind === 'sign') {
+      var before = G.state.signs && G.state.signs[b.ref.id] ? G.state.signs[b.ref.id].level : 0;
+      var lvl = W.seeSign(G.state, b.ref);
+      if (lvl) {
+        b.pop = W.signText(b.ref, lvl);
+        if (lvl >= 3) {
+          b.name = signName(b.ref);
+          if (before < 3) toast('Identified: ' + b.name);
+        }
+        G.redraw();
+      }
+    }
     var p = $('vr-pop');
     p.innerHTML = '';
     p.appendChild(h('b', { text: b.name }));
@@ -218,8 +230,15 @@
       var x = e.clientX - r.left, y = e.clientY - r.top;
       var b = hitAt(x, y);
       if (b) {
-        if (e.pointerType === 'mouse') { showPop(b); return; }
-        if (tapHit && tapHit.name === b.name) { tapHit = null; openCard(b); return; }
+        if (e.pointerType === 'mouse') {
+          if (b.kind === 'sign') { openSignCard(b.ref); return; }
+          showPop(b); return;
+        }
+        if (tapHit && (tapHit.kind === 'sign' ? tapHit.ref === b.ref && tapHit.x === b.x : tapHit.name === b.name)) {
+          tapHit = null;
+          if (b.kind === 'sign') openSignCard(b.ref); else openCard(b);
+          return;
+        }
         tapHit = b; showPop(b); return;
       }
       tapHit = null; hidePop();
@@ -239,6 +258,69 @@
   }
   function openCard(b) {
     openPanel('card', b.name, h('p', { class: 'vr-lead', text: b.pop }), { icon: '🔎', cls: 'small' });
+  }
+
+  // ── animal signs: the clue card (design §8, batch 3a) ──
+  var ROLE_LABEL = { producer: 'Producers', primary: 'Primary consumers', secondary: 'Secondary consumers',
+    tertiary: 'Tertiary consumers', omnivore: 'Omnivores', decomposer: 'Decomposers', other: 'Other animals' };
+  var SIGN_ICON = { track: '🐾', scat: '🟤', chew: '🪵', browse: '🌿', call: '🔊', feather: '🪶', burrow: '🕳️', cache: '🌰', other: '🔍' };
+
+  function dots(n) { return (n >= 1 ? '●' : '○') + (n >= 2 ? '●' : '○') + (n >= 3 ? '●' : '○'); }
+  function signName(sign) {
+    var id = sign.species || sign.answer;
+    var sp = ((VR.species && VR.species.SPECIES) || []).filter(function (x) { return x.id === id; })[0];
+    if (sp) return sp.name;
+    var ex = ((VR.signs && VR.signs.EXTRA_NAMES) || []).filter(function (x) { return x.id === id; })[0];
+    return ex ? ex.name : 'Sign';
+  }
+
+  function openSignCard(sign) {
+    var s = G.state;
+    var body = h('div', { class: 'vr-signcard' });
+    function render() {
+      body.innerHTML = '';
+      var entry = s.signs && s.signs[sign.id];
+      var lvl = entry ? entry.level : 0;
+      body.appendChild(h('p', { class: 'vr-lead', text: W.signText(sign, lvl) || 'Something here. Take a look.' }));
+      body.appendChild(h('p', { class: 'vr-signlvl' }, [
+        h('span', { class: 'vr-dots', 'aria-hidden': 'true', text: dots(lvl) }),
+        h('span', { text: 'Sightings: ' + lvl + ' of 3' })
+      ]));
+      if (lvl >= 3) {
+        body.appendChild(h('p', { class: 'vr-signname' }, [h('b', { text: signName(sign) })]));
+        return;
+      }
+      if (!W.isHeld(s, sign.region)) {        // peek: nothing can be logged here (design §3)
+        var other = W.region(sign.region);
+        body.appendChild(h('p', { class: 'vr-muted', text: D.LINES.border.replace('{ranger}', other.ranger).replace('{region}', other.short.toLowerCase()) }));
+        return;
+      }
+      var live = h('p', { class: 'vr-signwrong', 'aria-live': 'polite' });
+      body.appendChild(live);
+      body.appendChild(h('h3', { text: 'Name it' }));
+      var groups = {};
+      W.nameOptions(s).forEach(function (o) { (groups[o.role] = groups[o.role] || []).push(o); });
+      Object.keys(groups).forEach(function (role) {
+        body.appendChild(h('h4', { class: 'vr-role', text: ROLE_LABEL[role] || role }));
+        var grid = h('div', { class: 'vr-guess' });
+        groups[role].forEach(function (o) {
+          grid.appendChild(h('button', { class: 'vr-btn ghost', text: o.name, onclick: function () {
+            var res = W.guessSign(s, sign, o.id);
+            if (res.right) {
+              G.addPoints(5, 'Named a sign');
+              toast(res.line);
+              render();
+            } else {
+              live.textContent = res.line;
+            }
+            G.redraw();
+          } }));
+        });
+        body.appendChild(grid);
+      });
+    }
+    render();
+    openPanel('sign', 'Sign', body, { icon: '🐾', cls: 'wide' });
   }
 
   // ── ➜ Go ──
@@ -317,7 +399,7 @@
   // ── station ──
   function openStation(tab) {
     var s = G.state;
-    var tabs = [['board', '📋 Board'], ['dials', '🎚️ Dials'], ['season', '🗓️ Season'], ['gear', '🎒 Gear']];
+    var tabs = [['board', '📋 Board'], ['dials', '🎚️ Dials'], ['season', '🗓️ Season'], ['gear', '🎒 Gear'], ['signs', '🐾 Signs']];
     var body = h('div', { class: 'vr-station' });
     var bar = h('div', { class: 'vr-tabs', role: 'tablist' });
     var pane = h('div', { class: 'vr-tabpane', role: 'tabpanel' });
@@ -332,6 +414,7 @@
       if (id === 'dials') pane.appendChild(dialsBody());
       if (id === 'season') pane.appendChild(seasonBody());
       if (id === 'gear') pane.appendChild(gearBody());
+      if (id === 'signs') pane.appendChild(signsBody());
     }
     openPanel('station', 'Ghost Pine ranger station', body, { icon: '🏠', cls: 'wide' });
     show(tab || 'board');
@@ -400,6 +483,42 @@
       ]));
     });
     return h('div', {}, [h('p', { class: 'vr-lead', text: s.gear.length + ' of ' + D.GEAR.length + ' pieces. Gear opens new finds; it never sets a dial for you.' }), list]);
+  }
+
+  function signsBody() {
+    var s = G.state;
+    var all = (VR.signs && VR.signs.SIGNS) || [];
+    var types = (VR.signs && VR.signs.TYPE_NAME) || {};
+    var seen = all.filter(function (sg) { return s.signs && s.signs[sg.id] && s.signs[sg.id].level >= 1; });
+    var wrap = h('div', { class: 'vr-signs' });
+    wrap.appendChild(h('p', { class: 'vr-lead', text: 'Signs you have read so far. A new sighting at a new time of day teaches you more.' }));
+    if (!seen.length) {
+      wrap.appendChild(h('p', { class: 'vr-muted', text: 'No signs yet. Point at tracks, scat, chews and calls out in the valley.' }));
+      return wrap;
+    }
+    Object.keys(types).forEach(function (type) {
+      var list = seen.filter(function (sg) { return sg.type === type; });
+      if (!list.length) return;
+      wrap.appendChild(h('h3', { class: 'vr-signtype', text: types[type] }));
+      list.forEach(function (sg) {
+        var e = s.signs[sg.id];
+        var lvl = e.level || 0;
+        var name = lvl >= 3 ? signName(sg) : 'Unknown';
+        wrap.appendChild(h('div', { class: 'vr-signitem' }, [
+          h('div', { class: 'vr-signhead' }, [
+            h('span', { class: 'vr-si', 'aria-hidden': 'true', text: SIGN_ICON[sg.type] || '•' }),
+            h('span', { text: name }),
+            h('span', { class: 'vr-dots', 'aria-hidden': 'true', text: dots(lvl) })
+          ]),
+          h('p', { text: W.signText(sg, lvl) })
+        ]));
+      });
+    });
+    var firstLook = seen.filter(function (sg) { return s.signs[sg.id].firstLook; }).length;
+    var known = seen.filter(function (sg) { return s.signs[sg.id].level >= 3; }).length;
+    wrap.appendChild(h('p', { class: 'vr-meta', text: 'Identified: ' + known + ' of ' + all.length }));
+    wrap.appendChild(h('p', { class: 'vr-meta', text: 'Named on the first look: ' + firstLook }));
+    return wrap;
   }
 
   // ── truck ──

@@ -314,6 +314,132 @@
     return list[(state.clock.season + state.held.length) % list.length];
   }
 
+  // ── Animal signs (design §8, batch 3a) ────────────────────
+  // Pure rules; the content lives in signs.js and species.js (loaded before this file).
+  var ROLE_ORDER = ['producer', 'primary', 'secondary', 'tertiary', 'omnivore', 'decomposer', 'other'];
+
+  function signsData() { return (root.VR && root.VR.signs) || {}; }
+  function speciesData() { return (root.VR && root.VR.species) || {}; }
+
+  // Visible when the sign's region is on this strip, its season and phase fit, and the
+  // region overlaps the walk range. Peek regions (one screen into an unheld neighbour) count.
+  function signVisible(sign, state) {
+    var r = region(sign.region);
+    if (!r || r.strip !== state.strip) return false;
+    var when = sign.when || {};
+    if (when.season && when.season.indexOf(seasonOf(state.clock)) < 0) return false;
+    if (when.phase && when.phase.indexOf(state.clock.phase) < 0) return false;
+    var range = walkRange(state, state.strip);
+    if (!range) return false;
+    return r.x1 > range[0] && r.x0 < range[1];
+  }
+
+  // One sighting per time of day, in a region you hold. Returns the new level or null.
+  function seeSign(state, sign) {
+    if (!isHeld(state, sign.region)) return null;
+    var now = state.clock.season * 4 + state.clock.phase;
+    state.signs = state.signs || {};
+    var e = state.signs[sign.id];
+    if (e && e.last === now) return null;
+    if (!e) e = state.signs[sign.id] = { level: 0, last: now, named: false, firstLook: false };
+    e.level = Math.min(3, (e.level || 0) + 1);
+    e.last = now;
+    return e.level;
+  }
+
+  function signText(sign, level) {
+    if (level === 1) return sign.l1;
+    if (level === 2) return sign.l2;
+    if (level === 3) return sign.l3;
+    return '';
+  }
+
+  // The guess list: journal species with a held region, plus the rare-find extra names.
+  function nameOptions(state) {
+    var out = [];
+    (speciesData().SPECIES || []).forEach(function (s) {
+      if (s.regions && s.regions.some(function (n) { return isHeld(state, n); })) {
+        out.push({ id: s.id, name: s.name, role: s.role });
+      }
+    });
+    (signsData().EXTRA_NAMES || []).forEach(function (x) {
+      if (isHeld(state, x.region)) out.push({ id: x.id, name: x.name, role: 'other' });
+    });
+    out.sort(function (a, b) { return ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role); });
+    return out;
+  }
+
+  // Right: identify at once (level 3), and note a first-look identification.
+  // Wrong: change nothing, and say the one feature that rules the guess out.
+  function guessSign(state, sign, id) {
+    var rightId = sign.species || sign.answer;
+    if (id === rightId) {
+      state.signs = state.signs || {};
+      var e = state.signs[sign.id];
+      if (!e) e = state.signs[sign.id] = { level: 0, last: -1, named: false, firstLook: false };
+      if ((e.level || 0) <= 1) e.firstLook = true;
+      e.level = 3;
+      e.named = true;
+      return { right: true, line: sign.l3 };
+    }
+    var S = signsData(), T = null;
+    var first = (S.SIGNS || []).filter(function (sg) { return sg.species === id; })[0];
+    if (first && first.tell) T = first.tell;
+    if (!T) {
+      var extra = (S.EXTRA_NAMES || []).filter(function (x) { return x.id === id; })[0];
+      if (extra) T = extra.tell;
+    }
+    if (!T && S.TELLS) T = S.TELLS[id];
+    if (!T) {
+      var sp = (speciesData().SPECIES || []).filter(function (x) { return x.id === id; })[0];
+      if (sp && sp.role === 'producer') T = sp.name + ' is a plant. It leaves no tracks or calls.';
+    }
+    return { right: false, line: "Doesn't fit. " + T };
+  }
+
+  // ── State art (design §8, batch 3c) ───────────────────────
+  // The content lives in stateart.js (loaded before this file): each item draws in the
+  // first state its meter fits, and the hover line is that state's exact sentence.
+  function stateArtData() { return (root.VR && root.VR.stateArt) || {}; }
+
+  // The meter a state reads: the batch 4 model first, then a test override, then the
+  // v1 starting value.
+  function meter(state, key) {
+    if (state.model && state.model.meters && state.model.meters[key] !== undefined) return state.model.meters[key];
+    if (state.art && state.art[key] !== undefined) return state.art[key];
+    var dflt = stateArtData().DEFAULTS || {};
+    return dflt[key];
+  }
+
+  // The first state whose meter bounds fit, or null while a flag or phase hides the item.
+  function artState(state, item) {
+    if (item.needs && !(state.flags && state.flags[item.needs] === true)) return null;
+    if (item.phase && (!state.clock || item.phase.indexOf(state.clock.phase) < 0)) return null;
+    for (var i = 0; i < item.states.length; i++) {
+      var st = item.states[i];
+      var v = meter(state, st.meter || item.meter);
+      if (st.min !== undefined && !(v >= st.min)) continue;
+      if (st.max !== undefined && !(v <= st.max)) continue;
+      return st;
+    }
+    return null;
+  }
+
+  // Every item (and every `also` entry) whose region is on this strip, one pair per position.
+  function artItems(state, strip) {
+    var out = [];
+    function add(item, n, at) {
+      var r = region(n);
+      if (!r || r.strip !== strip) return;
+      at.forEach(function (x) { out.push({ item: item, x: x }); });
+    }
+    (stateArtData().STATE_ART || []).forEach(function (item) {
+      add(item, item.region, item.at);
+      (item.also || []).forEach(function (a) { add(item, a.region, a.at); });
+    });
+    return out;
+  }
+
   // ── Scenery placement (seeded, fixed per strip) ───────────
   // Each item: { x (screens), kind, s (size 0.7–1.3), d (depth 0 back … 2 front), v (variant 0–1) }.
   var DECOR = {
@@ -364,7 +490,9 @@
     newClock: newClock, advanceClock: advanceClock, skipPhase: skipPhase, endSeason: endSeason, clockLabel: clockLabel,
     MAX_REQUESTS: MAX_REQUESTS, requestAvailable: requestAvailable, refillBoard: refillBoard, reqOf: reqOf,
     nextSpot: nextSpot, spotBlocked: spotBlocked, completeSpot: completeSpot,
-    rankOf: rankOf, currentRumour: currentRumour, decor: decor };
+    rankOf: rankOf, currentRumour: currentRumour, decor: decor,
+    signVisible: signVisible, seeSign: seeSign, signText: signText, nameOptions: nameOptions, guessSign: guessSign,
+    meter: meter, artState: artState, artItems: artItems };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = WORLD;
   else root.VR.world = WORLD;

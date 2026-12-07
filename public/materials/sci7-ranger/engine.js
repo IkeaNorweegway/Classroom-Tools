@@ -26,6 +26,7 @@
       held: [1], gear: D.GEAR.filter(function (g) { return g.start; }).map(function (g) { return g.id; }),
       found: {}, clock: W.newClock(), model: M.newModel(seed),
       dials: {}, jobs: [], jobSeq: 0, lastReq: [], rares: {}, journal: {}, points: 0, log: [],
+      signs: {}, art: {}, flags: {},
       strip: 'ghost', x: 12.62, facing: -1, mode: 'foot', tracked: 'main',
       tutorialDone: false, sessions: 0, lastSeason: null, boardSeen: 0,
       settings: { reduced: null }
@@ -49,7 +50,9 @@
       var raw = root.localStorage.getItem(SAVE_KEY);
       if (!raw) return null;
       var s = JSON.parse(raw);
-      return validShape(s) ? s : null;
+      if (!validShape(s)) return null;
+      if (!s.signs) s.signs = {};
+      return s;
     } catch (e) { return null; }
   }
   function save() {
@@ -447,6 +450,10 @@
       findAll: function () { D.LANDMARKS.forEach(function (l) { G.state.found[W.lmId(l)] = true; }); },
       place: function (x, strip) { if (strip) G.state.strip = strip; G.state.x = G.drawX = G.cam.x = x; G.redraw(); },
       time: function (phase, season) { if (season !== undefined) G.state.clock.season = season; G.state.clock.phase = phase; G.state.clock.t = 9; VR.ui.refresh(); G.redraw(); },
+      sign: function (id) { var sg = ((VR.signs && VR.signs.SIGNS) || []).filter(function (x) { return x.id === id; })[0]; return { sign: sg, entry: sg ? G.state.signs[sg.id] : null }; },
+      see: function (id) { var sg = ((VR.signs && VR.signs.SIGNS) || []).filter(function (x) { return x.id === id; })[0]; return sg ? W.seeSign(G.state, sg) : null; },
+      art: function (key, value) { G.state.art[key] = value; G.redraw(); return value; },
+      flag: function (name, bool) { G.state.flags[name] = !!bool; G.redraw(); return !!bool; },
       skip: function () { G.camp(); }, endSeason: function () { G.endSeason(); },
       // Run the model and world for n seasons with no page timing (headless tests).
       seasons: function (n) { for (var i = 0; i < n; i++) G.endSeason(); },
