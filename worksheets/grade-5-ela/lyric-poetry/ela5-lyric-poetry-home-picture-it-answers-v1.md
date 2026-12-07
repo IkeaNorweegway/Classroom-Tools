@@ -4,7 +4,7 @@ course: ela5
 unit: Lyric Poetry
 skill: explaining and writing comparisons (similes and metaphors)
 time: about 15 minutes
-notes: ela5/view/lyric-poetry/ela5-lyric-poetry-anchor-notes-answers-v1
+notes: ela5/view/lyric-poetry/ela5-lyric-poetry-anchor-notes-answers-v2
 sections: s3
 ---
 
