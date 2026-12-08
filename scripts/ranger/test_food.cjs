@@ -9,9 +9,9 @@ const rng = s => M.rng(s);
 
 // ── start, energy, eating, buying, pay ──
 { const f = fresh();
-  ok(f.energy === 80 && f.money === 20 && f.pack.sandwich === 2 && f.seeds.strawSeed === 2, 'start: 80 energy, $20, 2 sandwiches, 2 strawberry seed packets');
-  ok(f.garden.plots.length === 6 && f.garden.plots.filter(p => p.spot === 'bed').length === 4, '4 beds and 2 tree spots');
-  // a season (300 s) of nonstop walking uses most of a full bar, but not more than 100
+  ok(f.energy === 80 && f.money === 20 && f.pack.basket === 2 && f.seeds.strawSeed === 2 && f.seeds.runner === 1, 'start: 80 energy, $20, 2 baskets, 2 seeds and 1 runner plant');
+  ok(f.garden.plots.length === 3 && f.garden.plots.every(p => !p.kind), 'one small bed: 3 empty spots');
+  ok(Object.keys(F.ITEMS).every(id => /strawberr/i.test(F.ITEMS[id].name)), 'strawberries are the only food');
   const g = fresh(); g.energy = 100; for (let i = 0; i < 300; i++) F.drain(g, 'foot', 1);
   ok(g.energy > 20 && g.energy < 40, 'a whole season of walking uses about 70 energy: ' + g.energy.toFixed(1));
   const i2 = fresh(); i2.energy = 100; for (let i = 0; i < 300; i++) F.drain(i2, 'idle', 1);
@@ -22,119 +22,124 @@ const rng = s => M.rng(s);
   ok(h.energy === 0, 'energy never goes below 0');
   ok(F.speedFactor({ energy: 80 }) === 1 && F.speedFactor({ energy: 10 }) < 1 && F.speedFactor({ energy: 0 }) >= 0.5, 'hungry is slower, empty is slowest, never stopped');
   ok(F.actFactor({ energy: 0 }) > 1 && F.actFactor({ energy: 50 }) === 1, 'field steps take longer only at 0');
-  const e = fresh(); e.energy = 90; const r = F.eat(e, 'sandwich');
-  ok(e.energy === 100 && r.gain === 10 && e.pack.sandwich === 1, 'eating caps at 100');
-  ok(F.eat(e, 'sandwich').full && e.pack.sandwich === 1, 'a full ranger keeps the food');
-  ok(F.eat(e, 'stew') === null, 'can\'t eat what you don\'t have');
-  const b = fresh(); b.money = 5;
-  ok(!F.buy(b, 'sandwich').ok && b.money === 5, 'can\'t buy past your money');
-  ok(F.buy(b, 'trailMix').ok && b.money === 1 && b.pack.trailMix === 1, 'buying food puts it in the pack');
-  ok(F.buy(b, 'appleSeed').ok && b.money === 0 && b.seeds.appleSeed === 1, 'buying seeds puts them in the seed bag');
-  ok(!F.buy(b, 'berries').ok, 'garden food isn\'t for sale');
+  const e = fresh(); e.energy = 90; const r = F.eat(e, 'basket');
+  ok(e.energy === 100 && r.gain === 10 && e.pack.basket === 1, 'eating caps at 100');
+  ok(F.eat(e, 'basket').full && e.pack.basket === 1, 'a full ranger keeps the food');
+  ok(F.eat(e, 'berries') === null, 'can\'t eat what you don\'t have');
+  const b = fresh(); b.money = 7;
+  ok(F.buy(b, 'basket').ok && b.money === 1 && b.pack.basket === 3, 'buying a basket puts it in the pack');
+  ok(!F.buy(b, 'strawSeed').ok && b.money === 1, 'can\'t buy past your money');
+  b.money = 7; ok(F.buy(b, 'runner').ok && F.buy(b, 'strawSeed').ok && b.money === 0 && b.seeds.runner === 2 && b.seeds.strawSeed === 3, 'seeds and runner plants go in the seed bag');
+  ok(!F.buy(b, 'berries').ok, 'garden berries aren\'t for sale');
+  ok(F.SEEDS.strawSeed.price < F.SEEDS.runner.price && F.SEEDS.runner.price < F.ITEMS.basket.price, 'seeds are cheapest, a runner plant more, a basket most');
   ok(F.payFor({ held: [1] }) === 20 && F.payFor({ held: [1, 2, 3] }) === 30 && F.payFor({ held: [1, 2, 3, 4, 5, 6, 7] }) === 45, 'pay: $20 plus $5 a region');
-  // the store's energy per dollar: meat costs more per unit of energy than plant food (energy pyramid)
-  const per = id => F.ITEMS[id].energy / F.ITEMS[id].price;
-  ok(per('trailMix') > per('sandwich') && per('sandwich') > per('stew'), 'energy per dollar falls with each step from the sun: plants, then cheese, then beef');
-  // a season's pay buys more than a season of walking uses, so nobody gets stuck
-  ok(F.PAY.base / F.ITEMS.trailMix.price * F.ITEMS.trailMix.energy >= 300 * F.DRAIN.foot, 'one season of pay covers a season of walking');
-  const old = { held: [1] }; F.ensure(old); ok(old.food && old.food.energy === 80, 'an old save gets a pack and garden'); }
+  ok(Math.floor(F.PAY.base / F.ITEMS.basket.price) * F.ITEMS.basket.energy >= 300 * F.DRAIN.foot, 'one season of pay buys enough baskets for a season of walking');
+  const old = { held: [1] }; F.ensure(old); ok(old.food && old.food.energy === 80, 'an old save gets a pack and garden');
+  const apple = { held: [1], food: { energy: 50, garden: { plots: [] } } }; F.ensure(apple);
+  ok(apple.food.garden.plots.length === 3 && typeof apple.food.garden.minerals === 'number', 'a save from the apple-garden draft gets the new bed'); }
 
-// ── care dials: the sweet spot beats both ends ──
-for (const season of [0, 1, 2]) {
-  const g = fresh().garden;
-  const wf = w => { g.water = w; g.compost = 3; return F.careFactor(g, season); };
-  const band = F.waterBand(season), mid = Math.round((band[0] + band[1]) / 2);
-  ok(wf(mid) === 1, 'water in the band gives full growth (season ' + season + ')');
-  ok(wf(0) < wf(mid) && wf(10) < wf(mid), 'too little and too much water both slow growth (season ' + season + ')');
-  g.water = mid;
-  const cf = c => { g.compost = c; return F.careFactor(g, season); };
-  ok(cf(3) === 1 && cf(0) < 1 && cf(8) < 1, 'compost: sweet spot beats none and a pile (season ' + season + ')');
-  ok(cf(8) > 0 && (g.water = 0, g.compost = 8, F.careFactor(g, season)) > 0, 'even the worst care still grows a little');
-}
+// ── the soil: sweet spots, and the look is a clue, never the answer ──
 { const g = fresh().garden;
-  ok(F.waterBand(1)[0] > F.waterBand(0)[0], 'summer needs more water than spring');
-  g.water = 0; g.compost = 3; ok(F.looks(g, 0).key === 'wilt', 'dry soil shows wilting');
-  g.water = 10; ok(F.looks(g, 0).key === 'soggy', 'flooded soil shows yellow leaves and puddles');
-  g.water = 4; g.compost = 0; ok(F.looks(g, 0).key === 'pale', 'no compost shows pale leaves');
-  g.compost = 8; ok(F.looks(g, 0).key === 'burnt', 'too much compost shows burnt edges');
-  g.compost = 3; ok(F.looks(g, 0).key === 'good', 'good care looks good');
+  const at = (w, m, k) => { g.water = w; g.minerals = m; g.weeds = k || 0; return F.careFactor(g); };
+  ok(at(5, 4) === 1, 'water and minerals in their bands, no weeds: full growth');
+  ok(at(0, 4) < 1 && at(10, 4) < 1, 'too little and too much water both slow growth');
+  ok(at(5, 0) < 1 && at(5, 10) < 1, 'too few and too many minerals both slow growth');
+  ok(at(5, 4, 4) < at(5, 4, 1) && at(5, 4, 1) < 1, 'weeds slow growth, more weeds more');
+  ok(at(0, 10, 4) > 0, 'even the worst care still grows a little');
+  at(0, 4); ok(F.looks(g, 0).key === 'wilt', 'dry soil shows wilting');
+  at(10, 4); ok(F.looks(g, 0).key === 'soggy', 'flooded soil shows yellow leaves and puddles');
+  at(5, 0); ok(F.looks(g, 0).key === 'pale', 'few minerals shows pale leaves');
+  at(5, 10); ok(F.looks(g, 0).key === 'burnt', 'too much compost shows burnt edges');
+  at(5, 4, 3); ok(F.looks(g, 0).key === 'weedy', 'lots of weeds shows crowding');
+  at(5, 4, 1); ok(F.looks(g, 0).key === 'weeds', 'a few weeds shows a few weeds');
+  at(5, 4); ok(F.looks(g, 0).key === 'good', 'good care looks good');
   ok(F.looks(g, 3).key === 'dormant', 'winter: dormant');
-  for (const w of [0, 4, 10]) for (const c of [0, 3, 8]) { g.water = w; g.compost = c; ok(!/\btoo\b|\bbest\b|\blitres?\b|\bscoops?\b/i.test(F.looks(g, 0).line), 'look line never names the answer: ' + w + '/' + c); } }
+  for (const w of [0, 5, 10]) for (const c of [0, 4, 10]) { at(w, c); ok(!/\btoo\b|\bbest\b|\blitres?\b|\bscoops?\b|\d/i.test(F.looks(g, 0).line), 'look line never names the answer: ' + w + '/' + c); } }
+
+// ── keeping up: the soil drifts, the jobs fix it ──
+{ const f = fresh(), g = f.garden; F.plant(f, 0, 'runner');
+  const w0 = g.water, m0 = g.minerals;
+  F.passTime(f, 0, 0, 1, 0, rng(4));
+  ok(g.water < w0 - 2, 'a season dries the soil: ' + w0 + ' → ' + g.water.toFixed(1));
+  ok(g.minerals < m0, 'growing plants use up minerals: ' + m0 + ' → ' + g.minerals.toFixed(1));
+  const s = fresh(); F.plant(s, 0, 'runner'); F.passTime(s, 1, 0, 2, 0, rng(4));
+  ok(s.garden.water < g.water, 'summer dries the soil faster than spring');
+  const wd = fresh(); F.plant(wd, 0, 'runner'); F.passTime(wd, 0, 0, 2, 0, rng(4));
+  ok(wd.garden.weeds > 0, 'weeds come up in spring and summer: ' + wd.garden.weeds);
+  const w = fresh(); w.garden.weeds = 0; F.passTime(w, 3, 0, 4, 0, rng(4));
+  ok(w.garden.weeds === 0 && w.garden.water === F.SOIL.water.start, 'winter: no weeds, the frozen soil holds its water');
+  const j = fresh(); j.garden.water = 9; F.water(j); ok(j.garden.water === 10, 'water tops out at the max');
+  j.garden.minerals = 1; F.compost(j); ok(j.garden.minerals === 3, 'a scoop of compost adds minerals');
+  j.garden.weeds = 3; ok(F.weed(j) === 3 && j.garden.weeds === 0, 'pulling weeds clears them'); }
 
 // ── growing: light, night, winter ──
-const best = f => { f.garden.water = 4; f.garden.compost = 3; return f; };
+const best = f => { f.garden.water = 5.5; f.garden.minerals = 4.5; f.garden.weeds = 0; return f; };
 { const f = best(fresh()); F.plant(f, 0, 'strawSeed');
-  F.growPhase(f, 3, 0, rng(1)); ok(f.garden.plots[0].g === 0, 'no growth at night (no light, no photosynthesis)');
-  F.growPhase(f, 1, 3, rng(1)); ok(f.garden.plots[0].g === 0, 'no growth in winter');
-  F.growPhase(f, 1, 0, rng(1)); ok(f.garden.plots[0].g === 2, 'a day phase at best care gives 2 points');
+  const r0 = () => 0.99;   // no weeds this time
+  F.growPhase(f, 3, 0, r0); ok(f.garden.plots[0].g === 0, 'no growth at night (no light, no photosynthesis)');
+  F.growPhase(f, 1, 3, r0); ok(f.garden.plots[0].g === 0, 'no growth in winter');
+  best(f); F.growPhase(f, 1, 0, r0); ok(f.garden.plots[0].g === 2, 'a day at best care gives 2 points');
   ok(!F.plant(f, 0, 'strawSeed').ok, 'can\'t plant on a plant');
-  ok(!F.plant(f, 4, 'strawSeed').ok, 'strawberries go in beds, not tree spots');
-  f.seeds.haralson = 1; ok(!F.plant(f, 1, 'haralson').ok, 'apple trees go in tree spots'); }
+  const r = fresh(); F.plant(r, 1, 'runner');
+  ok(r.garden.plots[1].g === F.STRAW.young && r.garden.plots[1].from === 'farm runner', 'a runner plant starts with leaves, as a clone'); }
 
-// Seasons until something happens, from spring dawn, by passTime one season at a time.
-function seasonsUntil(f, test, max) {
+// A gardener who comes by once a time of day (or once a season) and does what the plants show.
+function tend(f) {
+  const g = f.garden;
+  while (g.water < F.SOIL.water.band[0]) F.water(f);
+  if (g.minerals < F.SOIL.minerals.band[0]) F.compost(f);
+  if (g.weeds) F.weed(f);
+}
+function seasonsUntil(f, test, max, keeper) {
   const r = rng(7);
-  for (let s = 0; s < max; s++) { F.passTime(f, s, 0, s + 1, 0, r); if (test(f)) return s + 1; }
+  for (let s = 0; s < max; s++) {
+    for (let p = 0; p < 4; p++) { if (keeper === 'often') tend(f); F.passTime(f, s, p, p === 3 ? s + 1 : s, (p + 1) % 4, r); }
+    if (keeper === 'season') tend(f);
+    if (test(f)) return s + 1;
+  }
   return Infinity;
 }
-{ const f = best(fresh()); F.plant(f, 0, 'strawSeed');
-  const n = seasonsUntil(f, f => f.garden.plots[0].ripe > 0, 12);
-  ok(n === 2, 'a strawberry from seed, planted in spring, has ripe berries by the end of summer: ' + n);
-  const poor = fresh(); poor.garden.water = 0; poor.garden.compost = 8; F.plant(poor, 0, 'strawSeed');
-  const m = seasonsUntil(poor, f => f.garden.plots[0].ripe > 0, 40);
-  ok(m > n && m < 40, 'poor care is slower but still fruits: ' + m);
-  const p = F.pick(f, 0); ok(p && p.id === 'berries' && f.pack.berries === p.n && f.garden.plots[0].ripe === 0, 'picking puts berries in the pack');
-  ok(F.pick(f, 0) === null, 'nothing to pick right after picking'); }
-{ // runners: a grown strawberry fills empty beds with clones in summer only
-  const f = best(fresh()); F.plant(f, 0, 'strawSeed');
-  F.passTime(f, 0, 0, 1, 0, rng(3));       // spring: grows, no runners
+{ const kept = fresh(); F.plant(kept, 0, 'runner');
+  const k = seasonsUntil(kept, f => f.garden.plots[0].ripe > 0, 12, 'often');
+  ok(k === 1, 'a runner plant, kept up, has ripe berries by the end of its first spring: ' + k);
+  const seed = fresh(); F.plant(seed, 0, 'strawSeed');
+  const sd = seasonsUntil(seed, f => f.garden.plots[0].ripe > 0, 12, 'often');
+  ok(sd === 2, 'a seed plant, kept up, fruits by the end of summer: ' + sd);
+  const once = fresh(); F.plant(once, 0, 'strawSeed');
+  const o = seasonsUntil(once, f => f.garden.plots[0].ripe > 0, 20, 'season');
+  ok(o >= sd && o <= sd + 2, 'tending once a season is a bit slower: ' + o);
+  const left = fresh(); F.plant(left, 0, 'strawSeed');
+  const n = seasonsUntil(left, f => f.garden.plots[0].ripe > 0, 40);
+  ok(n > o && n < 40, 'a bed left alone is much slower, but still fruits (nothing dies): ' + n);
+  const p = F.pick(kept, 0); ok(p && p.id === 'berries' && kept.pack.berries === p.n && kept.garden.plots[0].ripe === 0, 'picking puts berries in the pack');
+  ok(F.pick(kept, 0) === null, 'nothing to pick right after picking');
+  // a kept-up bed of three feeds the ranger for a season
+  const bed = fresh(); bed.seeds.runner = 3; [0, 1, 2].forEach(i => F.plant(bed, i, 'runner'));
+  const r = rng(11); let got = 0;
+  for (let s = 0; s < 8; s++) for (let ph = 0; ph < 4; ph++) { tend(bed); F.passTime(bed, s, ph, ph === 3 ? s + 1 : s, (ph + 1) % 4, r); [0, 1, 2].forEach(i => { const q = F.pick(bed, i); if (q) got += q.n; }); }
+  const perSeason = got * F.ITEMS.berries.energy / 6;   // 8 seasons, 2 of them winter
+  ok(perSeason >= 60, 'three kept-up plants grow about a season of walking in berries: ' + perSeason.toFixed(0) + ' energy a growing season'); }
+{ // runners: a grown strawberry fills empty spots with clones in summer only
+  const f = best(fresh()); F.plant(f, 0, 'runner');
+  F.passTime(f, 0, 0, 1, 0, rng(3));
   ok(f.garden.plots.filter(p => p.kind).length === 1, 'no runners in spring');
-  let lines = F.passTime(f, 1, 0, 2, 0, rng(3));   // summer
+  best(f); let lines = [];
+  for (let ph = 0; ph < 4; ph++) { tend(f); lines = lines.concat(F.passTime(f, 1, ph, ph === 3 ? 2 : 1, (ph + 1) % 4, rng(3 + ph))); }
   const clones = f.garden.plots.filter(p => p.from === 'runner');
   ok(clones.length >= 1, 'a summer of growth roots at least one runner: ' + clones.length);
-  ok(clones.every(c => c.parent === f.garden.plots[0].uid && c.spot === 'bed'), 'runner plants are clones of their parent, in beds');
+  ok(clones.every(c => c.parent === f.garden.plots[0].uid), 'runner plants are clones of their parent');
   ok(lines.some(l => /clone/.test(l)), 'the runner toast says it is a clone');
-  ok(f.garden.plots.filter(p => p.spot === 'tree').every(p => !p.kind), 'runners never fill tree spots');
-  const full = best(fresh()); full.seeds.strawSeed = 4; [0, 1, 2, 3].forEach(i => F.plant(full, i, 'strawSeed'));
-  F.passTime(full, 0, 0, 8, 0, rng(5)); ok(full.garden.plots.filter(p => p.kind).length === 4, 'no runners when the beds are full'); }
-
-// ── apples: graft vs seed, cross-pollination, fall harvest, windfalls ──
-function orchard(a, b) {
-  const f = best(fresh()); f.seeds = {}; f.seeds[a] = (f.seeds[a] || 0) + 1; if (b) f.seeds[b] = (f.seeds[b] || 0) + 1;
-  F.plant(f, 4, a); if (b) F.plant(f, 5, b); return f;
-}
-function firstCrop(f, max) {
-  const r = rng(9);
-  for (let s = 0; s < max; s++) { F.passTime(f, s, 0, s + 1, 0, r); const t = f.garden.plots[4]; if (t.ripe) return { season: s + 1, n: t.ripe }; }
-  return null;
-}
-{ const alone = firstCrop(orchard('haralson'), 40);
-  ok(alone && alone.n === F.APPLE.cropAlone, 'one grafted tree alone sets only a few apples: ' + (alone && alone.n));
-  ok(alone && alone.season % 4 === 2, 'apples ripen in fall (ready at the start of fall): season ' + (alone && alone.season));
-  ok(alone && alone.season <= 8, 'a grafted sapling fruits by its second fall: season ' + (alone && alone.season));
-  const clones = firstCrop(orchard('haralson', 'haralson'), 40);
-  ok(clones && clones.n === F.APPLE.cropAlone, 'two trees of the same variety (clones) still set only a few');
-  const cross = firstCrop(orchard('haralson', 'norland'), 40);
-  ok(cross && cross.n === F.APPLE.cropCross, 'two different varieties cross-pollinate: a full crop');
-  const seed = firstCrop(orchard('appleSeed'), 80);
-  ok(seed && seed.season > alone.season + 4, 'a tree from seed takes years longer than a graft: season ' + (seed && seed.season));
-  const f2 = best(fresh()); f2.seeds = { appleSeed: 2 }; F.plant(f2, 4, 'appleSeed'); F.plant(f2, 5, 'appleSeed');
-  ok(f2.garden.plots[4].variety !== f2.garden.plots[5].variety, 'every seedling is its own new variety');
-  const ripe = orchard('haralson', 'norland'); firstCrop(ripe, 40);
-  const n = ripe.garden.plots[4].ripe; const r = rng(2);
-  let s0 = 0; while (s0 % 4 !== 2) s0++;   // find our place: run to the next spring and check windfall
-  const t = ripe.garden.plots[4];
-  const lines = F.seasonTurn(ripe, 3);
-  ok(n > 0 && t.ripe === 0 && lines.some(l => /windfall/.test(l)), 'apples left on the tree by spring become windfalls for the deer'); void r; }
+  const full = best(fresh()); full.seeds.runner = 3; [0, 1, 2].forEach(i => F.plant(full, i, 'runner'));
+  F.passTime(full, 0, 0, 8, 0, rng(5)); ok(F.planted(full.garden) === 3, 'no runners when the bed is full'); }
 
 // ── passTime: skipped time still grows the garden ──
 { const a = best(fresh()), b = best(fresh()); F.plant(a, 0, 'strawSeed'); F.plant(b, 0, 'strawSeed');
   F.passTime(a, 0, 1, 1, 0, rng(1));                            // End the season from spring day
-  const r = rng(1); F.growPhase(b, 1, 0, r); F.growPhase(b, 2, 0, r); F.growPhase(b, 3, 0, r); F.seasonTurn(b, 0);
-  ok(a.garden.plots[0].g === b.garden.plots[0].g, 'End the season grows the skipped day and dusk');
+  const r = rng(1); F.growPhase(b, 1, 0, r); F.growPhase(b, 2, 0, r); F.growPhase(b, 3, 0, r);
+  ok(a.garden.plots[0].g === b.garden.plots[0].g && a.garden.water === b.garden.water, 'End the season grows and dries the skipped day, dusk and night');
   const c = best(fresh()); F.plant(c, 0, 'strawSeed'); F.passTime(c, 5, 2, 5, 2, rng(1));
   ok(c.garden.plots[0].g === 0, 'no time passed, no growth');
-  ok(F.dig(c, 0) && !c.garden.plots[0].kind && !F.dig(c, 0), 'digging up empties a plot'); }
+  ok(F.dig(c, 0) && !c.garden.plots[0].kind && !F.dig(c, 0), 'digging up empties a spot'); }
 
 console.log((fail ? 'FAILED ' : 'ok ') + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

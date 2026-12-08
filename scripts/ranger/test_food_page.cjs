@@ -18,41 +18,51 @@ async function flows() {
   await E(START); await sleep(100);
   ok(await E('document.getElementById("vr-e-val").textContent') === '80', 'HUD shows energy 80');
   ok(await E('document.getElementById("vr-money").textContent') === '$20', 'HUD shows $20');
-  // the garden is beside the station, and Space opens it
-  await E('RANGER.place(12.68)'); await E('RANGER.draw()');
+  // the garden is on the bank above the marsh, and Space opens it
+  await E('RANGER.place(12.2)'); await E('RANGER.draw()');
   ok(await E('RANGER.G.interaction().kind') === 'garden', 'standing at the garden offers Tend');
+  ok(await E('RANGER.place(12.5), RANGER.G.interaction() && RANGER.G.interaction().kind') !== 'garden', 'at the dock, Space is not the garden');
+  await E('RANGER.place(12.2)');
   await p.key(' '); await sleep(120);
   ok(await E('RANGER.VR.ui.isOpen("garden")'), 'Space opens the garden');
-  ok(await E('document.querySelectorAll("#vr-p-garden .vr-plot").length') === 6, 'garden shows 4 beds and 2 tree spots');
+  ok(await E('document.querySelectorAll("#vr-p-garden .vr-plot").length') === 3, 'a small bed: 3 spots');
   const t0 = await E('RANGER.state().clock.t'); await sleep(400);
   ok(await E('RANGER.state().clock.t') === t0, 'the clock stops in the garden');
   await E(btn('#vr-p-garden .vr-btn', '/Plant/') + '.click()'); await sleep(80);
-  ok(await E('RANGER.food().garden.plots[0].kind') === 'straw' && await E('RANGER.food().seeds.strawSeed') === 1, 'Plant puts a strawberry seed in bed 1');
-  // set the dials by keyboard: water 2 → 4, compost 0 → 3
-  await E('document.querySelector("#vr-p-garden input[aria-label^=Water]").focus()');
-  for (let i = 0; i < 2; i++) { await p.key('ArrowRight'); await sleep(30); }
-  await E('document.querySelector("#vr-p-garden input[aria-label^=Compost]").focus()');
-  for (let i = 0; i < 3; i++) { await p.key('ArrowRight'); await sleep(30); }
-  ok(await E('RANGER.food().garden.water') === 4 && await E('RANGER.food().garden.compost') === 3, 'dials move by arrow keys');
+  ok(await E('RANGER.food().garden.plots[0].kind') === 'straw' && await E('RANGER.food().seeds.strawSeed') === 1, 'Plant puts a strawberry seed in spot 1');
+  await E(btn('#vr-p-garden .vr-btn', '/Plant a runner/') + '.click()'); await sleep(80);
+  ok(await E('RANGER.food().garden.plots[1].from') === 'farm runner', 'a runner plant goes in spot 2');
+  // the three jobs; the button keeps focus after the panel redraws, so it can be pressed again
+  await E('RANGER.food().garden.water = 3; RANGER.food().garden.weeds = 2; RANGER.VR.ui.closeTop(); RANGER.VR.foodui.openGarden()'); await sleep(60);
+  await E('document.querySelector("#vr-p-garden [data-job=water]").click()'); await sleep(60);
+  await E('document.querySelector("#vr-p-garden [data-job=water]").click()'); await sleep(60);
+  ok(await E('RANGER.food().garden.water') === 7, 'Water twice: 3 → 7');
+  ok(await E('document.activeElement.dataset.job') === 'water', 'focus stays on Water after the panel redraws');
+  await E(btn('#vr-p-garden .vr-btn', '/Add compost/') + '.click()'); await sleep(60);
+  ok(await E('RANGER.food().garden.minerals') === 6, 'Add compost: minerals 4 → 6');
+  await E(btn('#vr-p-garden .vr-btn', '/Pull weeds/') + '.click()'); await sleep(60);
+  ok(await E('RANGER.food().garden.weeds') === 0, 'Pull weeds clears them');
   await E(btn('#vr-p-garden .vr-btn', '/compost bag/') + '.click()');
   ok(/isn't food for a plant/.test(await E('[...document.querySelectorAll("#vr-p-garden p")].filter(p=>!p.hidden).map(p=>p.textContent).join(" ")')), 'the compost bag note explains minerals vs food');
   await shot(p, 'f1-garden');
   await p.key('Escape'); await sleep(80);
   ok(!(await E('RANGER.VR.ui.isOpen("garden")')), 'Esc closes the garden');
   // two seasons pass: pay twice, berries ripen
-  await E('RANGER.seasons(2)'); await sleep(80);
-  ok(await E('RANGER.food().money') === 60, 'two paydays: $20 → $60');
-  ok(await E('RANGER.food().garden.plots[0].ripe') > 0, 'berries ripe by the end of summer');
+  const keep = 'RANGER.VR.food.water(RANGER.food()); RANGER.VR.food.compost(RANGER.food()); RANGER.VR.food.weed(RANGER.food())';
+  await E('RANGER.seasons(1); ' + keep + '; RANGER.seasons(1)'); await sleep(80);
+  ok(await E('RANGER.food().money') === 60, 'two paydays: $20 → $60 (less nothing spent)');
+  ok(await E('RANGER.food().garden.plots.some(p=>p.ripe>0)'), 'berries ripe by the end of summer');
   ok(await E('RANGER.food().garden.plots.some(p=>p.from==="runner")'), 'a runner rooted a clone in summer');
-  await E('RANGER.place(12.68)'); await E('RANGER.draw()');
+  await E('RANGER.place(12.2)'); await E('RANGER.draw()');
   const ph = await E('(()=>{const k=RANGER.G.view.k;const h=RANGER.G.hits.find(h=>h.kind==="plot"&&h.ref.i===0);return h&&[(h.x+h.w/2)*k,(h.y+h.h/2)*k,h.name]})()');
-  ok(ph, 'bed 1 has a hover target');
-  if (ph) { await p.move(ph[0], ph[1]); await sleep(100); ok(/Bed 1/.test(await E('document.getElementById("vr-pop").textContent')), 'hover on bed 1 shows its pop-up'); }
+  ok(ph, 'spot 1 has a hover target');
+  if (ph) { await p.move(ph[0], ph[1]); await sleep(100); ok(/Spot 1/.test(await E('document.getElementById("vr-pop").textContent')), 'hover on spot 1 shows its pop-up'); }
   await shot(p, 'f2-garden-summer');
   await p.move(5, 400);
   await p.key(' '); await sleep(100);
   await E(btn('#vr-p-garden .vr-btn', '/Pick/') + '.click()'); await sleep(80);
   ok(await E('RANGER.food().pack.berries') > 0, 'Pick puts strawberries in the pack');
+  ok(await E('Object.keys(RANGER.food().pack).every(k=>k==="berries"||k==="basket")'), 'the pack holds only strawberries');
   await p.key('Escape'); await sleep(60);
   // eat with F
   await E('RANGER.energy(40)');
@@ -64,9 +74,9 @@ async function flows() {
   await p.key('Escape'); await sleep(60);
   // supplies at the station
   await E('RANGER.VR.ui.openStation("supplies")'); await sleep(80);
-  const m0 = await E('RANGER.food().money');
-  await E(btn('#vr-p-station .vr-btn', '/Buy \\$4/') + '.click()'); await sleep(60);
-  ok(await E('RANGER.food().money') === m0 - 4 && await E('RANGER.food().pack.trailMix') === 1, 'Supplies: buying trail mix costs $4');
+  const m0 = await E('RANGER.food().money'), b0 = await E('RANGER.food().pack.basket||0');
+  await E(btn('#vr-p-station .vr-btn', '/Buy \\$6/') + '.click()'); await sleep(60);
+  ok(await E('RANGER.food().money') === m0 - 6 && await E('RANGER.food().pack.basket') === b0 + 1, 'Supplies: a basket of strawberries costs $6');
   await shot(p, 'f4-supplies');
   await E('RANGER.food().money = 0; RANGER.VR.ui.closeTop(); RANGER.VR.ui.openStation("supplies")'); await sleep(60);
   ok(await E('[...document.querySelectorAll("#vr-p-station .vr-shop .vr-btn")].every(b=>b.disabled)'), 'Buy buttons are off with no money');
@@ -113,7 +123,7 @@ async function layout() {
     boxes.filter(b => b !== e).forEach(B => ok(e[3] <= B[1] || e[1] >= B[3] || e[4] <= B[2] || e[2] >= B[4], w + ': energy chip clear of ' + B[0]));
     ok(e[1] >= 0 && e[3] <= w && e[4] - e[2] >= 44, w + ': energy chip inside the window, ≥ 44 px');
     await shot(p, 'f5-hud-' + w);
-    await E('RANGER.place(12.68); RANGER.food().seeds={strawSeed:2,haralson:1,appleSeed:1}; RANGER.VR.foodui.openGarden()'); await sleep(100);
+    await E('RANGER.place(12.2); RANGER.food().seeds={strawSeed:2,runner:1}; RANGER.VR.foodui.openGarden()'); await sleep(100);
     ok(await E('(()=>{const r=document.querySelector("#vr-p-garden").getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight})()'), w + ': garden panel fits the window');
     ok(await E('document.documentElement.scrollHeight <= innerHeight'), w + ': no page scrolling with the garden open');
     const small = await E('[...document.querySelectorAll("#vr-p-garden button")].filter(b=>b.offsetParent&&b.getBoundingClientRect().height<44).map(b=>b.textContent)');

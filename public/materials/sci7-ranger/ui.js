@@ -578,7 +578,7 @@
     if (cb) body.appendChild(cb);
     openPanel('map', 'Map · ' + D.STRIPS[strip].name, body, { icon: '🗺️', cls: 'wide' });
   }
-  function iconFor(l) { return { station: '🏠', garden: '🌱', dock: '🛶', trailhead: '🛻', helipad: '🚁' }[l.kind] || '📍'; }
+  function iconFor(l) { return { station: '🏠', garden: '🍓', dock: '🛶', trailhead: '🛻', helipad: '🚁' }[l.kind] || '📍'; }
 
   // ── news (design §4): every session except the very first ──
   function openNews() {
@@ -713,7 +713,7 @@
       'The wolf–elk–willow link is shown stronger and faster than in nature; researchers still debate how strong it is.',
       'Dial sweet spots are simplified. Real managers argue about them, and they change with weather and years.',
       'Costs show only as town support, not dollars.',
-      'The garden is sped up: a real apple tree from seed takes 5 to 10 years to fruit, and a grafted one 2 to 4. Most gardeners start strawberries from plants, not seeds.',
+      'The garden is sped up: a real strawberry from seed takes about a year to fruit, and a bed needs water every few days, not a few times a season. Most gardeners start strawberries from runner plants, not seeds.',
       'Your energy is a score from 0 to 100. Real food energy is measured in kilojoules or Calories.'
     ];
     var ol = h('ol', { class: 'vr-limits' });

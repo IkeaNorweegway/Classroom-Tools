@@ -1,7 +1,7 @@
 /* Valley Ranger · foodui.js
    The food and garden parts of the screen: the energy-and-money chip on the HUD, the pack (eat),
-   the station's Supplies tab (buy food and seeds), the garden panel (plant, pick, the two care dials),
-   and the garden drawn beside the station with a hover pop-up for every plot.
+   the station's Supplies tab (strawberries, seeds and runner plants), the garden panel (plant, pick,
+   water, compost, weed), and the small strawberry bed drawn by the dock path with a hover pop-up for every plot.
    Rules live in food.js. Loaded after ui.js and before engine.js. */
 (function (root) {
   'use strict';
@@ -29,7 +29,7 @@
     G = game;
     var left = document.querySelector('.vr-hud > div');
     var chip = h('button', { class: 'vr-chip vr-energy', id: 'vr-b-energy', 'aria-label': 'Energy and pack (F)', onclick: function () { if (!VR.ui.blocking()) openPack(); } }, [
-      h('span', { class: 'vr-eico', id: 'vr-e-ico', 'aria-hidden': 'true', text: '🍎' }),
+      h('span', { class: 'vr-eico', id: 'vr-e-ico', 'aria-hidden': 'true', text: '🍓' }),
       h('span', { class: 'vr-et' }, [
         h('span', { class: 'vr-erow' }, [h('span', { text: 'Energy' }), h('b', { id: 'vr-e-val', text: '80' })]),
         h('span', { class: 'vr-track' }, [h('span', { class: 'vr-fill', id: 'vr-e-fill' })])
@@ -44,7 +44,7 @@
     setc($('vr-e-val'), 'text', String(e));
     setc($('vr-e-fill'), 'transform', 'scaleX(' + (f.energy / F.MAX).toFixed(3) + ')');
     setc($('vr-money'), 'text', money(f.money));
-    setc($('vr-e-ico'), 'text', m === 'empty' ? '😩' : m === 'hungry' ? '🥱' : '🍎');
+    setc($('vr-e-ico'), 'text', m === 'empty' ? '😩' : m === 'hungry' ? '🥱' : '🍓');
     setc($('vr-b-energy'), 'class', 'vr-chip vr-energy ' + m);
     setc($('vr-b-energy'), 'aria-label', 'Energy ' + e + ' of 100' + (m === 'hungry' ? ', hungry: walking slower' : m === 'empty' ? ', out of energy: walking slowly' : '') + '. Money ' + money(f.money) + '. Open the pack (F)');
   }
@@ -53,7 +53,7 @@
   // Messages when energy crosses a line (from the engine's drain).
   function hungerLine(kind) {
     if (kind === 'hungry') VR.ui.toast('🥱 You\'re getting hungry, so you walk a bit slower. Eat from your pack (F).', 'big');
-    if (kind === 'empty') VR.ui.toast('😩 Out of energy. You can still walk, just slowly. Eat something, or pick from the garden.', 'big');
+    if (kind === 'empty') VR.ui.toast('😩 Out of energy. You can still walk, just slowly. Eat strawberries from your pack (F), or pick from the garden.', 'big');
   }
 
   // ── Pack: eat ──
@@ -63,7 +63,7 @@
     body.appendChild(h('p', { class: 'vr-lead', text: 'Energy ' + Math.round(f.energy) + ' of 100 · ' + money(f.money) + '. Walking and paddling use energy; standing still uses a little. Panels stop the clock, so they use none.' }));
     var ids = Object.keys(F.ITEMS).filter(function (id) { return f.pack[id] > 0; });
     body.appendChild(h('h3', { text: 'Food' }));
-    if (!ids.length) body.appendChild(h('p', { class: 'vr-muted', text: 'Your pack is empty. Buy food at the station (Supplies), or pick from the garden.' }));
+    if (!ids.length) body.appendChild(h('p', { class: 'vr-muted', text: 'Your pack is empty. Buy a basket at the station (Supplies), or pick from the garden.' }));
     var list = h('ul', { class: 'vr-shop' });
     ids.forEach(function (id) {
       var it = F.ITEMS[id];
@@ -81,7 +81,7 @@
     if (ids.length) body.appendChild(list);
     var sids = Object.keys(f.seeds).filter(function (id) { return f.seeds[id] > 0; });
     if (sids.length) {
-      body.appendChild(h('h3', { text: 'Seeds and saplings' }));
+      body.appendChild(h('h3', { text: 'For the garden' }));
       body.appendChild(h('p', { class: 'vr-meta', text: sids.map(function (id) { return F.SEEDS[id].icon + ' ' + F.SEEDS[id].name + ' ×' + f.seeds[id]; }).join(' · ') + '. Plant them in the garden by the station.' }));
     }
     VR.ui.openPanel('pack', 'Pack', body, { icon: '🎒', cls: 'small' });
@@ -113,11 +113,11 @@
     }
     var btns = [];
     function syncButtons() { btns.forEach(function (x) { x.b.disabled = f.money < x.price; }); }
-    wrap.appendChild(h('h3', { text: 'Food' }));
+    wrap.appendChild(h('h3', { text: 'Strawberries' }));
     var ul = h('ul', { class: 'vr-shop' });
     Object.keys(F.ITEMS).forEach(function (id) { var it = F.ITEMS[id]; if (it.price) ul.appendChild(row(id, it, false)); });
     wrap.appendChild(ul);
-    wrap.appendChild(h('h3', { text: 'Seeds and saplings for the garden' }));
+    wrap.appendChild(h('h3', { text: 'To grow your own' }));
     var ul2 = h('ul', { class: 'vr-shop' });
     Object.keys(F.SEEDS).forEach(function (id) { ul2.appendChild(row(id, F.SEEDS[id], true)); });
     wrap.appendChild(ul2);
@@ -126,51 +126,58 @@
   }
 
   // ── Garden panel ──
-  function plotName(p) { return (p.spot === 'tree' ? 'Tree spot ' + (p.i - F.GARDEN.beds + 1) : 'Bed ' + (p.i + 1)); }
+  function plotName(p) { return 'Spot ' + (p.i + 1); }
   function plantName(p) {
     if (!p.kind) return '';
-    if (p.kind === 'straw') return 'Strawberry' + (p.from === 'runner' ? ' (runner clone)' : '');
-    return 'Apple · ' + p.variety + (p.grafted ? ' (grafted)' : ' (from seed)');
+    return 'Strawberry' + (p.from === 'seed' ? ' (from seed)' : ' (runner clone)');
   }
-  function plotIcon(p) { var st = F.stage(p); if (!p.kind) return p.spot === 'tree' ? '🕳️' : '🟫'; if (st.key === 'seed') return '🫘'; if (st.key === 'sprout') return '🌱'; return p.kind === 'straw' ? (p.ripe ? '🍓' : '🌿') : (p.ripe ? '🍎' : '🌳'); }
+  function plotIcon(p) { var st = F.stage(p); if (!p.kind) return '🟫'; if (st.key === 'seed') return '🫘'; if (st.key === 'sprout') return '🌱'; return p.ripe ? '🍓' : '🌿'; }
+  function weedWord(n) { return n === 0 ? 'none' : n < 3 ? 'a few' : 'lots'; }
 
-  function openGarden() {
+  // The three jobs that keep the bed going. Each meter shows how much, never where the sweet spot is:
+  // the plants' look is the clue.
+  var JOBS = [
+    { key: 'water', icon: '💧', label: 'Soil water', btn: '💧 Water', lo: 'dry', hi: 'soaked', act: function (f) { F.water(f); return '💧 Watered the bed.'; } },
+    { key: 'minerals', icon: '🍂', label: 'Minerals in the soil', btn: '🍂 Add compost', lo: 'few', hi: 'lots', act: function (f) { F.compost(f); return '🍂 Dug a scoop of compost into the bed.'; } },
+    { key: 'weeds', icon: '🌾', label: 'Weeds', btn: '🌾 Pull weeds', act: function (f) { var n = F.weed(f); return n ? '🌾 Pulled ' + n + (n > 1 ? ' weeds.' : ' weed.') : 'No weeds to pull.'; } }
+  ];
+
+  function openGarden(focusKey) {
     var f = food(), g = f.garden, season = W.seasonOf(G.state.clock);
     var body = h('div', { class: 'vr-garden' });
     body.appendChild(h('p', { class: 'vr-lead' }, [h('b', { text: 'How the plants look: ' }), g.lookLine || F.looks(g, season).line]));
-    // dials
-    var dials = h('div', { class: 'vr-dials' });
-    ['water', 'compost'].forEach(function (key) {
-      var d = F.DIALS[key];
-      var out = h('output', { class: 'vr-dval', text: g[key] + ' ' + d.unit });
-      var inp = h('input', { type: 'range', min: d.min, max: d.max, step: d.step, value: g[key], 'aria-label': d.name + ' (' + d.unit + ')' });
-      inp.addEventListener('input', function () { g[key] = +inp.value; out.textContent = g[key] + ' ' + d.unit; });
-      dials.appendChild(h('div', { class: 'vr-dial' }, [
-        h('div', { class: 'vr-dtop' }, [h('label', { text: key === 'water' ? '💧 Water for each plant' : '🍂 Compost for each bed, each season' }), out]),
-        inp,
-        h('div', { class: 'vr-dfoot' }, [h('span', { text: d.min + ' ' + d.unit }), h('span', { text: d.max + ' ' + d.unit })])
-      ]));
+    var jobs = h('div', { class: 'vr-dials' });
+    JOBS.forEach(function (j) {
+      var max = F.SOIL[j.key].max, v = g[j.key];
+      var meter = j.key === 'weeds' ? h('p', { class: 'vr-meta', text: weedWord(v) + (v ? ' (' + v + ')' : '') })
+        : h('div', {}, [
+          h('span', { class: 'vr-track', role: 'img', 'aria-label': j.label + ': ' + Math.round(v * 10) + '%' }, [h('span', { class: 'vr-fill', style: 'transform:scaleX(' + (v / max).toFixed(2) + ')' })]),
+          h('div', { class: 'vr-dfoot' }, [h('span', { text: j.lo }), h('span', { text: j.hi })])
+        ]);
+      var b = h('button', { class: 'vr-btn', 'data-job': j.key, text: j.btn, onclick: function () { VR.ui.toast(j.act(f)); redo(j.key); } });
+      if (season === 3) { b.disabled = true; b.title = 'The ground is frozen until spring.'; }
+      jobs.appendChild(h('div', { class: 'vr-dial' }, [h('div', { class: 'vr-dtop' }, [h('label', { text: j.icon + ' ' + j.label })]), meter, b]));
     });
-    body.appendChild(dials);
+    body.appendChild(jobs);
     var bag = h('p', { class: 'vr-meta', hidden: true, text: 'The bag says "PLANT FOOD!", but compost isn\'t food for a plant. It holds minerals that roots take up with water. A plant makes its own food, sugar, in its leaves from light, water and carbon dioxide.' });
-    body.appendChild(h('p', { class: 'vr-meta' }, ['The plants show a change after the next time of day. ',
+    body.appendChild(h('p', { class: 'vr-meta' }, [season === 3 ? 'The bed is frozen until spring. ' : 'The soil dries out and the plants use up minerals, so come back often. The plants show a change after the next time of day. ',
       h('button', { class: 'vr-btn ghost small', text: '🔎 Read the compost bag', onclick: function () { bag.hidden = !bag.hidden; } })]));
     body.appendChild(bag);
-    // plots
     var grid = h('div', { class: 'vr-plots' });
     g.plots.forEach(function (p) { grid.appendChild(plotCard(p)); });
     body.appendChild(grid);
     body.appendChild(h('p', { class: 'vr-muted', text: 'Plants grow in daylight. They rest at night and all winter. Nothing here dies or spoils.' }));
-    VR.ui.openPanel('garden', 'Station garden', body, { icon: '🌱', cls: 'wide' });
+    VR.ui.openPanel('garden', 'Station garden', body, { icon: '🍓', cls: 'wide' });
+    if (focusKey) { var fb = document.querySelector('#vr-p-garden [data-job="' + focusKey + '"]'); if (fb && !fb.disabled) fb.focus(); }
     function plotCard(p) {
       var st = F.stage(p);
       var acts = h('div', { class: 'vr-jb' });
       if (!p.kind) {
-        var seeds = Object.keys(f.seeds).filter(function (id) { return f.seeds[id] > 0 && F.SEEDS[id].spot === p.spot; });
-        if (!seeds.length) acts.appendChild(h('small', { class: 'vr-muted', text: p.spot === 'tree' ? 'No apple seeds or saplings. Supplies at the station.' : 'No strawberry seeds. Supplies at the station.' }));
+        var seeds = Object.keys(f.seeds).filter(function (id) { return f.seeds[id] > 0; });
+        if (!seeds.length) acts.appendChild(h('small', { class: 'vr-muted', text: 'Nothing to plant. Seeds and runner plants are at the station (Supplies).' }));
         seeds.forEach(function (id) {
           var sd = F.SEEDS[id];
-          acts.appendChild(h('button', { class: 'vr-btn', text: sd.icon + ' Plant ' + (sd.variety ? sd.variety + ' sapling' : sd.name.toLowerCase()) + ' (' + f.seeds[id] + ')', onclick: function () {
+          acts.appendChild(h('button', { class: 'vr-btn', text: sd.icon + ' Plant ' + (id === 'runner' ? 'a runner' : 'a seed') + ' (' + f.seeds[id] + ')', onclick: function () {
             var r = F.plant(f, p.i, id);
             if (!r.ok) { VR.ui.toast(r.why); return; }
             VR.ui.toast(sd.icon + ' Planted in ' + plotName(p).toLowerCase() + '.');
@@ -178,9 +185,9 @@
           } }));
         });
       } else {
-        if (p.ripe) acts.appendChild(h('button', { class: 'vr-btn', text: 'Pick ' + (p.kind === 'straw' ? '🍓' : '🍎') + ' ×' + p.ripe, onclick: function () {
+        if (p.ripe) acts.appendChild(h('button', { class: 'vr-btn', text: 'Pick 🍓 ×' + p.ripe, onclick: function () {
           var r = F.pick(f, p.i);
-          if (r) { VR.ui.toast((r.id === 'berries' ? '🍓 ' + r.n + (r.n > 1 ? ' handfuls' : ' handful') + ' of strawberries' : '🍎 ' + r.n + (r.n > 1 ? ' apples' : ' apple')) + ' into your pack.'); }
+          if (r) VR.ui.toast('🍓 ' + r.n + (r.n > 1 ? ' handfuls' : ' handful') + ' of strawberries into your pack.');
           redo();
         } }));
         var dig = h('button', { class: 'vr-btn ghost small', text: 'Dig up' });
@@ -201,46 +208,43 @@
         acts
       ]);
     }
-    function redo() { VR.ui.closeById('garden'); openGarden(); }
+    function redo(k) { VR.ui.closeById('garden'); openGarden(k); }
   }
 
-  // ── Garden drawing (beside the station) ──
-  var LEAF = { good: '#2f8a3e', dryish: '#4f8a38', wilt: '#6d8a3a', wettish: '#7fa142', soggy: '#b3b54a', palish: '#6faa55', pale: '#a5cf84', edgy: '#2f8a3e', burnt: '#3f7f38', dormant: '#8a8f6a' };
-  var BEDS_X = [-39, -13, 13, 39], TREES_X = [-62, 62], S = 1.3;   // drawn 1.3× so the plants read at play size
+  // ── Garden drawing: one small raised bed beside the dock path ──
+  var LEAF = { good: '#2f8a3e', weeds: '#2f8a3e', weedy: '#3f8a3a', dryish: '#4f8a38', wilt: '#6d8a3a', wettish: '#7fa142', soggy: '#b3b54a', palish: '#6faa55', pale: '#a5cf84', edgy: '#2f8a3e', burnt: '#3f7f38', dormant: '#8a8f6a' };
+  var SPOT_X = [-26, 0, 26], WEED_X = [-39, 13, -13, 39], S = 1.25;
 
   function drawGarden(ctx, l, x, y, season, t) {
     var f = food(), g = f.garden, look = g.lookKey || 'good';
     var top = G.cam.y;
-    // whole-garden hit first, so each plot's hit (pushed after) wins under the mouse
-    G.hits.push({ kind: 'landmark', ref: l, x: x - 82 * S, y: y - 140 * S - top, w: 164 * S, h: 150 * S, name: l.name, pop: l.pop });
+    // whole-garden hit first, so each spot's hit (pushed after) wins under the mouse
+    G.hits.push({ kind: 'landmark', ref: l, x: x - 48 * S, y: y - 50 * S - top, w: 96 * S, h: 56 * S, name: l.name, pop: l.pop });
     ctx.save(); ctx.scale(S, S);
-    // tree spots (behind the bed)
-    TREES_X.forEach(function (tx, k) {
-      var p = g.plots[F.GARDEN.beds + k];
-      ctx.save(); ctx.translate(tx, 0);
-      drawTree(ctx, p, season, look, t);
-      ctx.restore();
-      G.hits.push({ kind: 'plot', ref: p, x: x + (tx - 26) * S, y: y - 130 * S - top, w: 52 * S, h: 122 * S, name: plotName(p) + (p.kind ? ' · ' + plantName(p) : ''), pop: plotPop(p, g, season) });
-    });
-    // raised bed
-    ctx.fillStyle = '#7a5a38'; ctx.strokeStyle = INK; ctx.lineWidth = 2;
-    ctx.fillRect(-52, -12, 104, 14); ctx.strokeRect(-52, -12, 104, 14);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.fillStyle = '#7a5a38'; ctx.fillRect(-44, -12, 88, 14); ctx.strokeRect(-44, -12, 88, 14);
     ctx.fillStyle = look === 'soggy' ? '#4a3a2c' : look === 'wilt' ? '#8a7254' : '#5a4330';
-    ctx.fillRect(-49, -15, 98, 5);
-    if (look === 'soggy') { ctx.fillStyle = 'rgba(120,170,200,0.7)'; ctx.beginPath(); ctx.ellipse(-20, -14, 10, 2.5, 0, 0, Math.PI * 2); ctx.ellipse(22, -14, 8, 2, 0, 0, Math.PI * 2); ctx.fill(); }
-    if (look === 'wilt') { ctx.strokeStyle = '#4a3a2c'; ctx.lineWidth = 1; [-30, 4, 30].forEach(function (cx) { ctx.beginPath(); ctx.moveTo(cx, -15); ctx.lineTo(cx + 3, -11); ctx.stroke(); }); }
-    BEDS_X.forEach(function (bx, k) {
+    ctx.fillRect(-41, -15, 82, 5);
+    if (look === 'soggy') { ctx.fillStyle = 'rgba(120,170,200,0.7)'; ctx.beginPath(); ctx.ellipse(-14, -14, 9, 2.5, 0, 0, Math.PI * 2); ctx.ellipse(18, -14, 7, 2, 0, 0, Math.PI * 2); ctx.fill(); }
+    if (look === 'wilt') { ctx.strokeStyle = '#4a3a2c'; ctx.lineWidth = 1; [-20, 6, 30].forEach(function (cx) { ctx.beginPath(); ctx.moveTo(cx, -15); ctx.lineTo(cx + 3, -11); ctx.stroke(); }); }
+    if (season !== 3) for (var w = 0; w < g.weeds; w++) drawWeed(ctx, WEED_X[w], -14);
+    SPOT_X.forEach(function (bx, k) {
       var p = g.plots[k];
       ctx.save(); ctx.translate(bx, -14);
       drawStraw(ctx, p, season, look);
       ctx.restore();
-      G.hits.push({ kind: 'plot', ref: p, x: x + (bx - 13) * S, y: y - 48 * S - top, w: 26 * S, h: 50 * S, name: plotName(p) + (p.kind ? ' · ' + plantName(p) : ''), pop: plotPop(p, g, season) });
+      G.hits.push({ kind: 'plot', ref: p, x: x + (bx - 13) * S, y: y - 46 * S - top, w: 26 * S, h: 48 * S, name: plotName(p) + (p.kind ? ' · ' + plantName(p) : ''), pop: plotPop(p, g, season) });
     });
     ctx.restore();
     return null;     // hits pushed here
   }
+  function drawWeed(ctx, wx, wy) {
+    ctx.save(); ctx.translate(wx, wy); ctx.strokeStyle = '#7d8f2c'; ctx.lineWidth = 1.6;
+    [-0.5, 0, 0.45].forEach(function (a) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(a) * 9, -Math.cos(a) * 12); ctx.stroke(); });
+    ctx.restore();
+  }
   function plotPop(p, g, season) {
-    if (!p.kind) return p.spot === 'tree' ? 'An empty spot for an apple tree. Press Space here to plant.' : 'An empty bed for strawberries. Press Space here to plant.';
+    if (!p.kind) return 'An empty spot in the strawberry bed. Press Space here to plant.';
     var st = F.stage(p);
     var s = st.name + '. ';
     if (st.key === 'seed') return s + 'Under the soil, the seed is taking up water. Its stored food feeds it until the first leaves open.';
@@ -275,43 +279,6 @@
       ctx.fillStyle = '#fff'; [[-9, -16], [8, -18]].forEach(function (c) { ctx.beginPath(); ctx.arc(c[0], c[1], 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#f2c230'; ctx.beginPath(); ctx.arc(c[0], c[1], 1.2, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fff'; });
     } else {
       ctx.fillStyle = '#b8d66a'; [[-8, -6], [8, -7]].forEach(function (c) { ctx.beginPath(); ctx.arc(c[0], c[1], 2.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
-    }
-  }
-
-  function drawTree(ctx, p, season, look, t) {
-    ctx.strokeStyle = INK; ctx.lineWidth = 2;
-    if (!p.kind) {      // a stake marks the empty spot
-      ctx.fillStyle = '#5a4330'; ctx.beginPath(); ctx.ellipse(0, 0, 12, 3, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#c9a86b'; ctx.fillRect(-2, -26, 4, 26); ctx.strokeRect(-2, -26, 4, 26); return;
-    }
-    var st = F.stage(p);
-    ctx.fillStyle = leafFill(look, season);
-    if (st.key === 'seed') { ctx.fillStyle = '#4a3624'; ctx.beginPath(); ctx.arc(0, 0, 4, Math.PI, 0); ctx.fill(); return; }
-    if (st.key === 'sprout') {
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -16); ctx.stroke();
-      if (season !== 3) { leaf(ctx, 0, -14, 5, -0.8, look); leaf(ctx, 0, -14, 5, 0.8, look); }
-      return;
-    }
-    var grown = st.key === 'grown';
-    var th = grown ? 66 : 30 + 30 * Math.min(1, st.frac), cr = grown ? 30 : 12 + 12 * Math.min(1, st.frac);
-    ctx.fillStyle = '#6b4a2e'; ctx.fillRect(-3.5, -th, 7, th); ctx.strokeRect(-3.5, -th, 7, th);
-    if (season === 3) {      // bare branches in winter
-      ctx.strokeStyle = '#6b4a2e'; ctx.lineWidth = 3;
-      [[-cr, -th - cr * 0.7], [cr, -th - cr * 0.6], [0, -th - cr * 1.1], [-cr * 0.6, -th - cr * 1.0], [cr * 0.6, -th - cr * 0.9]].forEach(function (b) { ctx.beginPath(); ctx.moveTo(0, -th + 4); ctx.lineTo(b[0], b[1]); ctx.stroke(); });
-      ctx.strokeStyle = INK; ctx.lineWidth = 2; return;
-    }
-    var sway = t ? Math.sin(t * 1.3 + p.i) * 1.5 : 0;
-    ctx.fillStyle = leafFill(look, season);
-    [[-cr * 0.45, -th - cr * 0.3, cr * 0.75], [cr * 0.45, -th - cr * 0.35, cr * 0.72], [0, -th - cr * 0.85, cr * 0.8]].forEach(function (c) { ctx.beginPath(); ctx.arc(c[0] + sway, c[1], c[2], 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
-    if (look === 'burnt' || look === 'edgy') { ctx.strokeStyle = '#8a5a2a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sway, -th - cr * 0.85, cr * 0.8, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); ctx.strokeStyle = INK; }
-    if (!grown) return;
-    var spots = [[-18, -th - 6], [14, -th - 10], [-4, -th - 30], [20, -th - 30], [-22, -th - 26], [4, -th - 14]];
-    if (season === 0) {       // blossom
-      ctx.fillStyle = '#fbe3ec'; spots.forEach(function (c) { ctx.beginPath(); ctx.arc(c[0] + sway, c[1], 3.5, 0, Math.PI * 2); ctx.fill(); });
-    } else if (p.ripe || p.set) {
-      var n = p.ripe || p.set;
-      ctx.fillStyle = p.ripe ? '#c8102e' : '#9fcf5a'; ctx.lineWidth = 1.5;
-      spots.slice(0, n).forEach(function (c) { ctx.beginPath(); ctx.arc(c[0] + sway, c[1], p.ripe ? 5 : 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
     }
   }
 

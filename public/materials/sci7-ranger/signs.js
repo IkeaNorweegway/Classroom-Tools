@@ -25,7 +25,7 @@
     { id: 's-mayfly', species: 'mayfly', type: 'other', region: 1, at: [10.2, 10.6], when: { season: [0, 1] },
       l1: 'Tiny empty insect skins stuck to the rocks.', l2: 'An insect that grew up in the water.', l3: 'Mayflies. Their larvae need clean, cold water.',
       tell: 'Mayflies leave empty skins with three tail threads.' },
-    { id: 's-frog', species: 'leopardFrog', type: 'call', region: 1, at: [11.8, 12.2], when: { season: [0, 1], phase: [2, 3] },
+    { id: 's-frog', species: 'leopardFrog', type: 'call', region: 1, at: [11.8, 12.1], when: { season: [0, 1], phase: [2, 3] },
       l1: 'A long snoring sound, then clucks, from the marsh.', l2: 'A frog calling.', l3: 'Northern leopard frog. It needs the marsh edge and clean water.',
       tell: 'Leopard frogs snore, then cluck.' },
     { id: 's-warbler', species: 'warbler', type: 'call', region: 1, at: [10.3, 10.8, 12.4], when: { season: [0, 1], phase: [0, 1] },

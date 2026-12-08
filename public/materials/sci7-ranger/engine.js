@@ -274,7 +274,8 @@
       var l = lm[i];
       if (l.use === 'station') return { kind: 'station', label: 'Go inside', icon: '🏠', title: l.name };
     }
-    for (var gi = 0; gi < lm.length; gi++) if (lm[gi].use === 'garden') return { kind: 'garden', label: 'Tend', icon: '🌱', title: lm[gi].name };
+    // the garden only answers close up, so the dock and nearby job spots keep their Space
+    for (var gi = 0; gi < lm.length; gi++) if (lm[gi].use === 'garden' && Math.abs(lm[gi].x - s.x) < W.NEAR * 0.6) return { kind: 'garden', label: 'Tend', icon: '🌱', title: lm[gi].name };
     for (var k = 0; k < lm.length; k++) {
       var m = lm[k];
       if (m.use === 'canoe' && W.hasGear(s, 'canoe') && W.docks(s, s.strip).indexOf(m) >= 0)
