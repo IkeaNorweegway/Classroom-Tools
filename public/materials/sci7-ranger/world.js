@@ -243,7 +243,7 @@
 
   function refillBoard(state, rand) {
     var added = [];
-    var open = state.jobs.filter(function (j) { return !j.done; });
+    var open = state.jobs.filter(function (j) { return !j.done && !j.restore; });   // restoration jobs come on top
     var guard = 0;
     while (open.length < MAX_REQUESTS && guard++ < 50) {
       var pool = D.REQUESTS.filter(function (q) {
@@ -272,7 +272,32 @@
     return added;
   }
 
-  function reqOf(job) { for (var i = 0; i < D.REQUESTS.length; i++) if (D.REQUESTS[i].id === job.req) return D.REQUESTS[i]; return null; }
+  function reqOf(job) {
+    if (job.restore) return restoreReq(job.restore.id, job.restore.n);
+    for (var i = 0; i < D.REQUESTS.length; i++) if (D.REQUESTS[i].id === job.req) return D.REQUESTS[i];
+    return null;
+  }
+
+  // ── Restoration jobs (design §9): when a species is gone from a region and its habitat is
+  // healthy again, 3 field steps bring it back (survey the site, fix the habitat, release).
+  function restoreReq(id, n) {
+    var sp = (speciesData().SPECIES || []).filter(function (x) { return x.id === id; })[0];
+    var name = sp ? sp.name : id;
+    return { id: 'restore-' + id + '-' + n, region: n, who: 'Sam', title: 'Bring back the ' + name.toLowerCase(),
+      verb: 'Restore', icon: '🌱', count: 3,
+      done: 'The ' + name.toLowerCase() + ' are back in the ' + region(n).short.toLowerCase() + '. Watch their numbers over the next seasons.' };
+  }
+  function restoreJob(state, n, id) {
+    var r = region(n);
+    if (!r) return null;
+    // the steps are where the species lives (its spots in the world), so each job has its own places
+    var f = faunaSpots(r.strip).filter(function (q) { return q.id === id && q.region === n; })[0];
+    var w = (r.x1 - r.x0);
+    var spots = (f && f.xs.length === 3 ? f.xs : [r.x0 + w * 0.25, r.x0 + w * 0.5, r.x0 + w * 0.75])
+      .map(function (x) { return Math.round(x * 100) / 100; }).sort(function (a, b) { return a - b; });
+    return { uid: ++state.jobSeq, req: 'restore-' + id + '-' + n, region: n, strip: r.strip, restore: { id: id, n: n },
+      spots: spots, got: [false, false, false], done: false, isNew: true };
+  }
 
   // The next spot of a job to visit: the nearest one not yet done, from the ranger's x.
   function nextSpot(job, x) {
@@ -295,6 +320,27 @@
     job.got[i] = true;
     if (job.got.every(Boolean)) { job.done = true; return true; }
     return false;
+  }
+
+  // ── Promotion (design §3) ─────────────────────────────────
+  // The newest Ghost Pine region is promoted when (1) its main problem is solved (the target
+  // meters held 2 seasons), (2) its Region Health has been at or above target 3 seasons in a row
+  // (4 while town support is under 40), and (3) half its journal species are logged.
+  function journalCount(state, n) {
+    var list = M.regionSpecies(n);
+    var got = list.filter(function (id) { return state.journal && state.journal[id]; }).length;
+    return { got: got, of: list.length, need: Math.ceil(list.length / 2) };
+  }
+  function promotion(state) {
+    var gp = state.held.filter(function (n) { return n < 7; });
+    var n = Math.max.apply(null, gp);
+    var pr = M.problem(state.model, n);
+    if (!pr || n >= 6) return null;
+    var need = state.model.support < 40 ? 4 : 3;
+    var j = journalCount(state, n);
+    return { region: n, next: n + 1, solved: pr.solved, solvedRun: pr.solvedRun, streak: pr.streak, need: need,
+      lowSupport: state.model.support < 40, journal: j, target: region(n).target,
+      ready: pr.solved && pr.streak >= need && j.got >= j.need };
   }
 
   // ── Rank, rumours ─────────────────────────────────────────
@@ -402,11 +448,12 @@
   // first state its meter fits, and the hover line is that state's exact sentence.
   function stateArtData() { return (root.VR && root.VR.stateArt) || {}; }
 
-  // The meter a state reads: the batch 4 model first, then a test override, then the
-  // v1 starting value.
+  // The meter a state reads: a test override (debug hook) first, then the model, then the
+  // v1 starting value. campSetback reads the dial itself.
   function meter(state, key) {
-    if (state.model && state.model.meters && state.model.meters[key] !== undefined) return state.model.meters[key];
     if (state.art && state.art[key] !== undefined) return state.art[key];
+    if (key === 'campSetback' && state.dials) return state.dials.setback;
+    if (state.model && state.model.meters && state.model.meters[key] !== undefined) return state.model.meters[key];
     var dflt = stateArtData().DEFAULTS || {};
     return dflt[key];
   }
@@ -438,6 +485,94 @@
       (item.also || []).forEach(function (a) { add(item, a.region, a.at); });
     });
     return out;
+  }
+
+  // ── Journal species in the world (batch 4) ────────────────
+  // Each species of a region is drawn there, as 0–3 animals set by the model (held, modelled
+  // regions) or 1–2 elsewhere ("another ranger" keeps it steady). Animals keep their real habits:
+  // ph = times of day out (0 dawn, 1 day, 2 dusk, 3 night); away = seasons not seen (0 spring …
+  // 3 winter) with the reason shown on the journal card. Knowing them makes finding them easier.
+  var ACTIVE = {
+    moose: { ph: [0, 2, 3] },
+    beaver: { ph: [0, 2, 3], wet: true },
+    mallard: { ph: [0, 1, 2], wet: true, away: [3], why: 'Mallards fly south once the pond freezes.' },
+    mayfly: { wet: true, deep: true },
+    bullTrout: { wet: true, deep: true },
+    leopardFrog: { ph: [0, 1, 2], away: [3], why: 'Leopard frogs spend the winter on the bottom of the pond, under the ice.' },
+    warbler: { ph: [0, 1], away: [2, 3], why: 'Yellow warblers fly south at the end of summer.' },
+    heron: { ph: [0, 1, 2], wet: true, away: [3], why: 'Herons fly south when the water freezes. They can\'t fish through ice.' },
+    groundSquirrel: { ph: [0, 1], away: [2, 3], why: 'Richardson\'s ground squirrels sleep underground from late summer until spring.' },
+    grasshopper: { ph: [1], away: [3], why: 'Grasshoppers spend the winter as eggs in the soil.' },
+    swainsons: { ph: [1, 2], away: [3], why: 'Swainson\'s hawks fly all the way to Argentina for the winter.' },
+    badger: { ph: [2, 3] },
+    coyote: { ph: [0, 2, 3] },
+    magpie: { ph: [0, 1, 2] },
+    elk: { ph: [0, 2] },
+    muleDeer: { ph: [0, 2, 3] }
+  };
+  function activeOf(id) { return ACTIVE[id] || {}; }
+  // Is this species out now? Returns null if yes, or the reason it isn't.
+  function speciesOut(id, clock) {
+    var a = activeOf(id), sn = seasonOf(clock);
+    if (a.away && a.away.indexOf(sn) >= 0) return a.why;
+    if (a.ph && a.ph.indexOf(clock.phase) < 0) return 'Out at ' + a.ph.map(function (p) { return D.PHASES[p].toLowerCase(); }).join(', ') + '.';
+    return null;
+  }
+  function hashStr(t) { var x = 2166136261; for (var i = 0; i < t.length; i++) { x ^= t.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; }
+
+  var faunaCache = {};
+  function faunaSpots(strip) {
+    if (faunaCache[strip]) return faunaCache[strip];
+    var out = [];
+    var SP = speciesData().SPECIES || [];
+    D.REGIONS.filter(function (q) { return q.strip === strip; }).forEach(function (q) {
+      SP.filter(function (sp) { return sp.regions.indexOf(q.n) >= 0; }).forEach(function (sp) {
+        var r = M.rng(hashStr(sp.id + ':' + q.n));
+        var wet = !!activeOf(sp.id).wet;
+        var xs = [];
+        for (var k = 0; k < 3; k++) {
+          // three slots across the region, so copies don't stack
+          for (var tries = 0; tries < 24; tries++) {
+            var x = q.x0 + 0.12 + ((k + r()) / 3) * (q.x1 - q.x0 - 0.24);
+            if (wet && !waterAt(strip, x)) continue;      // land animals may stand on the bank over the creek
+            if (!wet && tooCloseToLandmark(strip, x, 'spruce')) continue;
+            if (xs.some(function (o) { return Math.abs(o - x) < 0.12; })) continue;
+            xs.push(x); break;
+          }
+        }
+        if (!xs.length && wet) return;              // no water in this region: skip the water species here
+        out.push({ id: sp.id, region: q.n, xs: xs, wet: wet, deep: !!activeOf(sp.id).deep, producer: sp.role === 'producer' || sp.role === 'decomposer', size: sp.size });
+      });
+    });
+    faunaCache[strip] = out;
+    return out;
+  }
+  // How many to draw: from the model where the region is held and modelled.
+  function faunaCount(state, f) {
+    if (f.producer) return M.isGone(state.model, f.region, f.id) ? 0 : 1;
+    if (isHeld(state, f.region) && M.modelled(f.region)) {
+      var a = M.abundance(state.model, f.region, f.id);
+      if (a === null) return 1;
+      return a >= 60 ? 3 : a >= 30 ? 2 : a >= 8 ? 1 : 0;
+    }
+    return f.size > 90 ? 1 : 2;
+  }
+  // What to draw on this strip now: [{ id, region, x, wet, deep }].
+  function fauna(state, strip) {
+    var out = [];
+    faunaSpots(strip).forEach(function (f) {
+      if (speciesOut(f.id, state.clock)) return;
+      var n = Math.min(f.xs.length, faunaCount(state, f));
+      for (var i = 0; i < n; i++) out.push({ id: f.id, region: f.region, x: f.xs[i], wet: f.wet, deep: f.deep, size: f.size });
+    });
+    return out;
+  }
+  // Log a species in the journal (first time only). Returns true if it is new.
+  function logSpecies(state, id, region) {
+    state.journal = state.journal || {};
+    if (state.journal[id]) return false;
+    state.journal[id] = { region: region, season: state.clock.season, phase: state.clock.phase };
+    return true;
   }
 
   // ── Scenery placement (seeded, fixed per strip) ───────────
@@ -492,7 +627,8 @@
     nextSpot: nextSpot, spotBlocked: spotBlocked, completeSpot: completeSpot,
     rankOf: rankOf, currentRumour: currentRumour, decor: decor,
     signVisible: signVisible, seeSign: seeSign, signText: signText, nameOptions: nameOptions, guessSign: guessSign,
-    meter: meter, artState: artState, artItems: artItems };
+    meter: meter, artState: artState, artItems: artItems, journalCount: journalCount, promotion: promotion, restoreJob: restoreJob,
+    ACTIVE: ACTIVE, speciesOut: speciesOut, fauna: fauna, faunaSpots: faunaSpots, logSpecies: logSpecies };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = WORLD;
   else root.VR.world = WORLD;

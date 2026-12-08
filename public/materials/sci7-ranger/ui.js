@@ -78,6 +78,7 @@
   function buildHud() {
     $('vr-b-board').addEventListener('click', openBoard);
     $('vr-b-map').addEventListener('click', openMap);
+    $('vr-b-journal').addEventListener('click', function () { openJournal(); });
     $('vr-b-camp').addEventListener('click', function () { G.camp(); });
     $('vr-b-menu').addEventListener('click', openPause);
     $('vr-go').addEventListener('click', go);
@@ -233,11 +234,12 @@
       if (b) {
         if (e.pointerType === 'mouse') {
           if (b.kind === 'sign') { openSignCard(b.ref); return; }
+          if (b.kind === 'species') { openSpeciesCard(b.ref); return; }
           showPop(b); return;
         }
         if (tapHit && (tapHit.kind === 'sign' ? tapHit.ref === b.ref && tapHit.x === b.x : tapHit.name === b.name)) {
           tapHit = null;
-          if (b.kind === 'sign') openSignCard(b.ref); else openCard(b);
+          if (b.kind === 'sign') openSignCard(b.ref); else if (b.kind === 'species') openSpeciesCard(b.ref); else openCard(b);
           return;
         }
         tapHit = b; showPop(b); return;
@@ -259,6 +261,97 @@
   }
   function openCard(b) {
     openPanel('card', b.name, h('p', { class: 'vr-lead', text: b.pop }), { icon: '🔎', cls: 'small' });
+  }
+
+  // ── journal species: the card and the journal (batch 4) ──
+  function spById(id) { return ((VR.species && VR.species.SPECIES) || []).filter(function (x) { return x.id === id; })[0]; }
+  function speciesPic(id, w, hgt, silhouette) {
+    var e = spById(id), c = h('canvas', { class: 'vr-sppic', width: w * 2, height: hgt * 2, 'aria-hidden': 'true' });
+    c.style.width = w + 'px'; c.style.height = hgt + 'px';
+    var ctx = c.getContext('2d');
+    if (!e || !VR.art) return c;
+    ctx.scale(2, 2);
+    var sc = Math.min(1.6, (hgt - 12) / Math.max(20, e.size), (w - 16) / Math.max(24, e.size * 1.3));
+    VR.art.species(ctx, id, w / 2, hgt - 6, sc, { season: W.seasonOf(G.state.clock), facing: 1 });
+    if (silhouette) { ctx.globalCompositeOperation = 'source-in'; ctx.fillStyle = '#3b4a44'; ctx.fillRect(0, 0, w, hgt); }
+    return c;
+  }
+  function openSpeciesCard(f) {
+    var s = G.state, e = spById(f.id);
+    if (!e) return;
+    var body = h('div', { class: 'vr-spcard' });
+    function render() {
+      body.innerHTML = '';
+      var logged = !!(s.journal && s.journal[f.id]);
+      body.appendChild(speciesPic(f.id, 220, 150, false));
+      body.appendChild(h('p', { class: 'vr-lead', text: e.cue + '.' }));
+      if (!W.isHeld(s, f.region)) {
+        var other = W.region(f.region);
+        body.appendChild(h('p', { class: 'vr-muted', text: D.LINES.border.replace('{ranger}', other.ranger).replace('{region}', other.short.toLowerCase()) }));
+        return;
+      }
+      if (!logged) {
+        body.appendChild(h('div', { class: 'vr-row end' }, [h('button', { class: 'vr-btn big', text: '📓 Log it in the journal', onclick: function () {
+          if (W.logSpecies(s, f.id, f.region)) {
+            var jc = W.journalCount(s, f.region);
+            G.addPoints(5, 'Journal: ' + e.name);
+            toast('Survey of the ' + W.region(f.region).short.toLowerCase() + ': ' + jc.got + ' of ' + jc.of + ' logged.');
+          }
+          render(); G.redraw(); refresh();
+        } })]));
+        return;
+      }
+      body.appendChild(speciesFacts(e, f.region));
+    }
+    render();
+    openPanel('species', spById(f.id) && s.journal[f.id] ? e.name : 'A closer look', body, { icon: '🔎', cls: 'small',
+      onOpen: null });
+    void render;
+  }
+  // What the journal says about a logged species: its role, what it eats, when it is out, its numbers.
+  function speciesFacts(e, n) {
+    var s = G.state, box = h('div', { class: 'vr-spfacts' });
+    var ROLE = (VR.species && VR.species.ROLE_NAME) || {};
+    box.appendChild(h('p', {}, [h('b', { text: e.name }), ' · ' + (ROLE[e.role] || e.role) + (e.atRisk ? ' · ' + e.atRisk + ' in Alberta' : '')]));
+    box.appendChild(h('p', { text: 'Eats: ' + e.eats + '.' + (e.note ? ' ' + e.note + '.' : '') }));
+    var act = W.ACTIVE[e.id];
+    if (act && act.ph) box.appendChild(h('p', { text: 'Out at ' + act.ph.map(function (p) { return D.PHASES[p].toLowerCase(); }).join(', ') + '.' }));
+    if (act && act.why) box.appendChild(h('p', { text: act.why }));
+    if (n && W.isHeld(s, n) && M.modelled(n)) {
+      var a = M.abundance(s.model, n, e.id);
+      if (a !== null) box.appendChild(h('p', { class: 'vr-meta', text: M.isGone(s.model, n, e.id) ? 'Gone from the ' + W.region(n).short.toLowerCase() + '.' :
+        'In the ' + W.region(n).short.toLowerCase() + ': ' + (a >= 60 ? 'plenty' : a >= 30 ? 'some' : a >= 8 ? 'a few' : 'very few') + ' (' + Math.round(a) + ' of 100).' }));
+    }
+    return box;
+  }
+  function journalBody() {
+    var s = G.state, wrap = h('div', { class: 'vr-journal' });
+    wrap.appendChild(h('p', { class: 'vr-lead', text: 'Click an animal or plant in the valley to log it. Half of each region\'s species is its survey, and you need the survey for promotion.' }));
+    s.held.slice().sort().forEach(function (n) {
+      var reg = W.region(n), list = M.regionSpecies(n);
+      if (!list.length) list = ((VR.species && VR.species.SPECIES) || []).filter(function (x) { return x.regions.indexOf(n) >= 0; }).map(function (x) { return x.id; });
+      var got = list.filter(function (id) { return s.journal[id]; }).length;
+      wrap.appendChild(h('h3', { text: reg.name + ' · ' + got + ' of ' + list.length + (M.modelled(n) ? ' (survey: ' + Math.ceil(list.length / 2) + ')' : '') }));
+      var grid = h('div', { class: 'vr-jgrid' });
+      list.forEach(function (id) {
+        var e = spById(id), logged = !!s.journal[id];
+        if (!e) return;
+        var cell = h('button', { class: 'vr-jcell' + (logged ? ' got' : ''), 'aria-label': logged ? e.name : 'Not logged yet: ' + e.cue,
+          onclick: function () {
+            var det = wrap.querySelector('.vr-jdet');
+            det.innerHTML = '';
+            det.appendChild(logged ? speciesFacts(e, n) : h('p', { text: 'Not logged yet. Look for: ' + e.cue.toLowerCase() + '.' + (W.ACTIVE[id] && W.ACTIVE[id].ph ? ' Out at ' + W.ACTIVE[id].ph.map(function (p) { return D.PHASES[p].toLowerCase(); }).join(', ') + '.' : '') }));
+          } }, [speciesPic(id, 72, 56, !logged), h('span', { text: logged ? e.name : '?' })]);
+        grid.appendChild(cell);
+      });
+      wrap.appendChild(grid);
+    });
+    wrap.appendChild(h('div', { class: 'vr-jdet', 'aria-live': 'polite' }));
+    return wrap;
+  }
+  function openJournal() {
+    if (blocking()) return;
+    openPanel('journal', 'Field journal', journalBody(), { icon: '📓', cls: 'wide' });
   }
 
   // ── animal signs: the clue card (design §8, batch 3a) ──
@@ -348,6 +441,7 @@
     wrap.appendChild(jobCard({ icon: '📻', title: reg.problem.title, who: reg.problem.who, text: reg.problem.text,
       meta: reg.short + ' · ' + reg.section, tracked: s.tracked === 'main', main: true,
       onTrack: function () { s.tracked = 'main'; rerender(); }, onGo: function () { s.tracked = 'main'; closeAll(); go(); } }));
+    wrap.appendChild(problemBox(newest, rerender));
     // field requests
     var open = s.jobs.filter(function (j) { return !j.done; });
     wrap.appendChild(h('h3', { text: 'Field requests (' + open.length + ')' }));
@@ -376,6 +470,40 @@
     void g;
     return wrap;
   }
+  // Progress on the main problem, hints and the consultant (design §3, §8).
+  function problemBox(n, rerender) {
+    var s = G.state, reg = W.region(n), pr = M.problem(s.model, n), P = reg.problem;
+    var box = h('div', { class: 'vr-prob' });
+    if (!pr) return box;
+    var p = W.promotion(s);
+    var rows = [
+      [s.solved[n] ? '✅' : pr.solvedRun ? '◐' : '○', s.solved[n] ? 'Problem solved' : 'Problem: ' + (pr.solvedRun ? 'getting there (' + pr.solvedRun + ' of 2 seasons)' : 'not solved yet')],
+      [pr.streak >= (p ? p.need : 3) ? '✅' : '○', 'Health at ' + reg.target + ' or more: ' + pr.streak + ' of ' + (p ? p.need : 3) + ' seasons in a row' + (p && p.lowSupport ? ' (town support is low, so 4)' : '')]
+    ];
+    if (p && p.region === n) rows.push([p.journal.got >= p.journal.need ? '✅' : '○', 'Survey: ' + p.journal.got + ' of ' + p.journal.need + ' species logged']);
+    rows.forEach(function (r) { box.appendChild(h('p', { class: 'vr-progline' }, [h('span', { 'aria-hidden': 'true', text: r[0] }), ' ' + r[1]])); });
+    if (s.solved[n]) return box;
+    var used = s.hints[n] || 0;
+    for (var i = 0; i < used; i++) box.appendChild(h('p', { class: 'vr-hint' }, [h('b', { text: 'Hint ' + (i + 1) + ': ' }), P.hints[i]]));
+    var c = s.consult[n];
+    if (c && s.model.step >= c.ready) {
+      var C = P.consultant;
+      box.appendChild(h('div', { class: 'vr-report' }, [h('b', { text: C.firm + ' · report' }),
+        h('p', { text: 'What is going wrong: ' + C.what }), h('p', { text: 'Why: ' + C.cause }), h('p', { text: 'Try: ' + C.range })]));
+    } else if (c) box.appendChild(h('p', { class: 'vr-muted', text: C_WAIT }));
+    var btns = h('div', { class: 'vr-row' });
+    var factor = G.problemFactor(n);
+    if (used < (P.hints || []).length) btns.appendChild(h('button', { class: 'vr-btn ghost', text: '💡 Hint (points ×½)', onclick: function () {
+      s.hints[n] = used + 1; rerender && rerender(); } }));
+    if (!c && pr.since >= 3) btns.appendChild(h('button', { class: 'vr-btn ghost', text: '📄 Call in the consultant (points ×½)', onclick: function () {
+      s.consult[n] = { asked: s.model.step, ready: s.model.step + 1 };
+      toast('The county has hired ' + P.consultant.firm + '. Their report comes next season.'); rerender && rerender(); } }));
+    if (btns.children.length) box.appendChild(btns);
+    box.appendChild(h('p', { class: 'vr-meta', text: 'Solving it is worth ' + Math.round(30 * factor) + ' points' + (factor < 1 ? ' (hints used)' : '') + '.' }));
+    return box;
+  }
+  var C_WAIT = 'The consultant\'s report comes at the end of this season.';
+
   function jobCard(o) {
     return h('div', { class: 'vr-job' + (o.tracked ? ' tracked' : '') + (o.main ? ' main' : '') }, [
       h('span', { class: 'vr-ji', 'aria-hidden': 'true', text: o.icon }),
@@ -400,7 +528,7 @@
   // ── station ──
   function openStation(tab) {
     var s = G.state;
-    var tabs = [['board', '📋 Board'], ['dials', '🎚️ Dials'], ['season', '🗓️ Season'], ['gear', '🎒 Gear'], ['signs', '🐾 Signs'], ['supplies', '🛒 Supplies']];
+    var tabs = [['board', '📋 Board'], ['dials', '🎚️ Dials'], ['season', '🗓️ Season'], ['gear', '🎒 Gear'], ['signs', '🐾 Signs'], ['journal', '📓 Journal'], ['supplies', '🛒 Supplies']];
     var body = h('div', { class: 'vr-station' });
     var bar = h('div', { class: 'vr-tabs', role: 'tablist' });
     var pane = h('div', { class: 'vr-tabpane', role: 'tabpanel' });
@@ -416,6 +544,7 @@
       if (id === 'season') pane.appendChild(seasonBody());
       if (id === 'gear') pane.appendChild(gearBody());
       if (id === 'signs') pane.appendChild(signsBody());
+      if (id === 'journal') pane.appendChild(journalBody());
       if (id === 'supplies') pane.appendChild(VR.foodui.suppliesBody());
     }
     openPanel('station', 'Ghost Pine ranger station', body, { icon: '🏠', cls: 'wide' });
@@ -441,13 +570,34 @@
         wrap.appendChild(h('div', { class: 'vr-dial' }, [
           h('div', { class: 'vr-dtop' }, [h('label', { text: d.name }), out]),
           inp,
-          h('div', { class: 'vr-dfoot' }, [h('span', { text: d.min + ' ' + d.unit }), spark(n), h('span', { text: d.max + ' ' + d.unit })])
+          h('div', { class: 'vr-dfoot' }, [h('span', { text: d.min + ' ' + d.unit }), h('span', { class: 'vr-sparks' }, dialSparks(id, n)), h('span', { text: d.max + ' ' + d.unit })])
         ]));
       });
     });
     return wrap;
   }
   function fmtDial(v, d) { return v + ' ' + d.unit; }
+
+  // The meters a dial moves, each as a 4-season sparkline with its name (design §7). Falls back
+  // to the region's health for dials whose region has no model yet.
+  function dialSparks(id, n) {
+    var list = M.DIAL_METERS[id];
+    if (!list || !M.modelled(n)) return [spark(n)];
+    return list.map(function (pair) {
+      var hist = M.series(G.state.model, n, pair[0], 4);
+      return h('span', { class: 'vr-sp1' }, [sparkOf(hist, pair[1]), h('small', { text: pair[1] })]);
+    });
+  }
+  function sparkOf(hist, label) {
+    var svg = '<svg viewBox="0 0 80 24" width="80" height="24" role="img" aria-label="' + label + (hist.length ? ', last ' + hist.length + ' seasons: ' + hist.map(Math.round).join(', ') : ': no seasons yet') + '">';
+    if (hist.length > 1) {
+      var lo = Math.min.apply(null, hist) - 2, hi = Math.max.apply(null, hist) + 2;
+      var pts = hist.map(function (v, i) { return (i * 76 / (hist.length - 1) + 2).toFixed(1) + ',' + (22 - (v - lo) / (hi - lo) * 20).toFixed(1); });
+      var up = hist[hist.length - 1] >= hist[0];
+      svg += '<polyline fill="none" stroke="' + (up ? '#059669' : '#b45309') + '" stroke-width="2" points="' + pts.join(' ') + '"/>';
+    } else svg += '<text x="40" y="16" text-anchor="middle" font-size="9" fill="#64748b">no trend yet</text>';
+    return h('span', { class: 'vr-spark', html: svg + '</svg>' });
+  }
 
   // The last 4 seasons of a region's health, as a sparkline (the dial's trend; design §7).
   function spark(n) {
@@ -690,7 +840,7 @@
       ]),
       h('label', { class: 'vr-check', for: 'vr-rm' }, [rm, ' Less motion (no sway, parallax or snow)']),
       h('h3', { text: 'Keys' }),
-      h('p', { class: 'vr-meta', text: '← → or A D walk or paddle · Space use · F eat (pack) · G go to goal · J job board · M map · T camp · Esc menu' }),
+      h('p', { class: 'vr-meta', text: '← → or A D walk or paddle · Space use · F eat (pack) · G go to goal · J job board · M map · N journal · T camp · Esc menu' }),
       h('div', { class: 'vr-row end' }, [h('button', { class: 'vr-btn danger', text: 'New game', onclick: confirmNew })])
     ]);
     openPanel('pause', 'Valley Ranger', body, { icon: '☰' });
@@ -720,6 +870,7 @@
     limits.forEach(function (l) { ol.appendChild(h('li', { text: l })); });
     openPanel('about', 'About the model', h('div', {}, [
       h('p', { class: 'vr-lead', text: 'Each species\' numbers each season depend on its habitat, the food energy from the level below (about 10% passes up), and what eats it. Your dials change the habitat and the non-living meters.' }),
+      h('p', { text: 'Region Health is half biodiversity (how many kinds do well; species at risk count twice), 30% services (what the region gives people, like clean water or fewer crop pests, and how the town feels about your plan: people are part of the ecosystem), and 20% how intact it is (damage, and species lost).' }),
       h('h3', { text: 'What the game simplifies' }), ol]), { icon: '📖' });
   }
 
@@ -742,6 +893,58 @@
     r.appendChild(ok);
     r.hidden = false;
     ok.focus();
+  }
+
+  // ── promotion card (design §3, §11): one optional question, then a typed field note ──
+  function openPromotion(n) {
+    var s = G.state, reg = W.region(n), W1 = reg.problem.why;
+    var body = h('div', { class: 'vr-promo' });
+    body.appendChild(h('p', { class: 'vr-lead', text: 'Promoted! The ' + W.region(n + 1).short.toLowerCase() + ' is yours now. Its main problem is on the board.' }));
+    if (W1) {
+      var tries = 0, done = false;
+      var live = h('p', { class: 'vr-signwrong', 'aria-live': 'polite' });
+      body.appendChild(h('h3', { text: 'Why did this happen?' }));
+      body.appendChild(h('p', { text: W1.q }));
+      var opts = [{ t: W1.right, ok: true }].concat(W1.wrong.map(function (w) { return { t: w[0], why: w[1] }; }));
+      var r = M.rng(s.seed + n * 101);
+      for (var i = opts.length - 1; i > 0; i--) { var k = Math.floor(r() * (i + 1)); var tmp = opts[i]; opts[i] = opts[k]; opts[k] = tmp; }
+      var list = h('div', { class: 'vr-why' });
+      opts.forEach(function (o) {
+        list.appendChild(h('button', { class: 'vr-btn ghost vr-whyopt', text: o.t, onclick: function (ev) {
+          if (done) return;
+          tries++;
+          s.answers.push({ region: n, q: W1.q, chose: o.t, right: !!o.ok, try: tries });
+          if (o.ok) {
+            done = true;
+            ev.currentTarget.classList.add('right');
+            var pts = tries === 1 ? 10 : 5;
+            G.addPoints(pts, 'Why did this happen?');
+            live.className = 'vr-whyok';
+            live.textContent = 'Right. ' + (tries === 1 ? '+10 for the first try.' : '+5.');
+          } else {
+            ev.currentTarget.classList.add('wrong');
+            ev.currentTarget.disabled = true;
+            live.textContent = 'Not quite. ' + o.why;
+          }
+        } }));
+      });
+      body.appendChild(list);
+      body.appendChild(live);
+    }
+    body.appendChild(h('h3', { text: 'Field note' }));
+    var prompt = D.LINES.fieldNote.replace('{region}', reg.short.toLowerCase());
+    body.appendChild(h('label', { for: 'vr-note', text: prompt }));
+    var ta = h('textarea', { id: 'vr-note', rows: 3, maxlength: 400 });
+    ta.value = (s.notes[n] && s.notes[n].text) || '';
+    body.appendChild(ta);
+    body.appendChild(h('div', { class: 'vr-row end' }, [
+      h('button', { class: 'vr-btn ghost', text: 'Later', onclick: function () { closeById('promo'); } }),
+      h('button', { class: 'vr-btn big', text: 'Save the note', onclick: function () {
+        if (ta.value.trim()) s.notes[n] = { text: ta.value.trim(), prompt: prompt, season: s.clock.season };
+        closeById('promo');
+      } })
+    ]));
+    openPanel('promo', 'Promotion · ' + reg.short, body, { icon: '🎖️', cls: 'wide' });
   }
 
   // ── tutorial (games rule 7: on the real controls, skippable, replayable) ──
@@ -828,5 +1031,6 @@
   VR.ui = { openPanel: openPanel, closeById: closeById, init: init, frame: frame, refresh: refresh, toast: toast, blocking: blocking, closeTop: closeTop,
     openStation: openStation, openBoard: openBoard, openMap: openMap, openTruck: openTruck, openPause: openPause,
     openReport: openReport, openNews: openNews, seasonCard: seasonCard, arrived: arrived, go: go,
-    tutorialHoldsClock: tutorialHoldsClock, isOpen: isOpen, startTutorial: startTutorial };
+    tutorialHoldsClock: tutorialHoldsClock, isOpen: isOpen, startTutorial: startTutorial,
+    radio: radio, openPromotion: openPromotion, openJournal: openJournal, openSpeciesCard: openSpeciesCard };
 })(this);

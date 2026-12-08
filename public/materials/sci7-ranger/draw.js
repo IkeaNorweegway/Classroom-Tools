@@ -186,6 +186,32 @@
       });
     });
 
+    // 9a. Journal species (batch 4): as many as the model says, where and when they are out.
+    // Before the signs, so a small sign on the ground stays on top and hoverable.
+    if (VR.art) {
+      var SPX = (VR.species && VR.species.SPECIES) || [];
+      W.fauna(s, strip).forEach(function (f, i) {
+        if (f.x < x0 || f.x > x1) return;
+        var e = SPX.filter(function (q) { return q.id === f.id; })[0];
+        if (!e) return;
+        var fx = f.x * SW - left;
+        var fy = f.deep ? waterY + 46 : f.wet ? (e.pose === 'wading' ? waterY + 16 : waterY + 6) : W.groundY(strip, f.x) - 2;
+        if (f.wet && season === 3) return;                                   // under the ice in winter
+        if (e.pose === 'glow') fy += 9;                                      // soil bacteria glow in the soil, not on it
+        var facing = (i % 2) ? -1 : 1;
+        if (f.deep) { ctx.save(); ctx.globalAlpha = 0.8; }
+        VR.art.species(ctx, f.id, fx, fy, 1, { season: season, facing: facing });
+        if (f.deep) ctx.restore();
+        var bw = Math.max(36, e.size * 1.15), bh = Math.max(32, e.size);
+        var logged = !!(s.journal && s.journal[f.id]);
+        var peekR = !W.isHeld(s, f.region);
+        if (logged && !peekR) drawTick(ctx, fx + bw / 2 - 6, fy - bh + 4);
+        G.hits.push({ kind: 'species', ref: f, x: fx - bw / 2, y: fy - bh - top, w: bw, h: bh + 4,
+          name: logged ? e.name : 'Unknown ' + (e.role === 'producer' ? 'plant' : e.role === 'decomposer' ? 'decomposer' : 'animal'),
+          pop: logged ? e.cue + '.' : e.cue + '. ' + (peekR ? 'Not my patch yet.' : 'Click to look closer and log it.') });
+      });
+    }
+
     // 9b. Animal signs (design §8): flat markers on the ground, one per sighting type.
     var signList = (VR.signs && VR.signs.SIGNS) || [];
     signList.forEach(function (sign) {

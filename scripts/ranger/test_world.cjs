@@ -244,7 +244,9 @@ SA.STATE_ART.forEach(item => {
   s2.art.willow = 30;
   ok(W.meter(s2, 'willow') === 30, 'meter reads the test override');
   s2.model = { meters: { willow: 10 } };
-  ok(W.meter(s2, 'willow') === 10, 'meter reads the model first');
+  ok(W.meter(s2, 'willow') === 30, 'a test override wins over the model (debug hook)');
+  delete s2.art.willow;
+  ok(W.meter(s2, 'willow') === 10, 'without an override, meter reads the model');
 }
 
 // A needed flag and a time-of-day phase both hide an item.

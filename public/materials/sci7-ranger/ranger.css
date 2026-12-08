@@ -6,7 +6,10 @@
    read the valley's clues, and set each problem's dials so the region stays healthy.
    Model: each species' population each season = its habitat × the food energy from the level
    below (about 10% passes up) × predation, with abiotic meters, all driven by the player's dials.
-   (Batch 2: the model is a stub; see model.js.) Design: valley-ranger-design-v2.md.
+   Simplifications (games rule 2; also in "About the model"): scores 0–100, not counts; the 10% rule
+   is a fixed share; a lost species returns only by a restoration job; events are scheduled; dial
+   sweet spots are simplified; costs show only as town support. Batch 4 models R1–R2; R3–R7 hold
+   a steady stub until batches 5–6. Design: valley-ranger-design-v2.md.
    ───────────────────────────────────────── */
 :root {
   --accent: #059669; --accent-ink: #047857; --accent-soft: #ecfdf5;
@@ -221,3 +224,27 @@ button { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .vr-fill, .vr-toast { transition: none; }
 }
+
+/* ── batch 4: journal, species card, problem progress, dial meters, promotion ── */
+.vr-sppic { display: block; margin: 0 auto 6px; background: linear-gradient(#eef5f0, #dfeadf); border: 2px solid var(--ink); border-radius: 12px; }
+.vr-spcard .vr-lead { text-align: center; }
+.vr-spfacts p { margin: 4px 0; }
+.vr-jgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; margin-bottom: 8px; }
+.vr-jcell { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 44px; padding: 6px 4px; background: #f6f7f4; border: 2px solid var(--ink); border-radius: 10px; font: inherit; font-size: 12px; font-weight: 600; color: var(--ink); cursor: pointer; text-align: center; }
+.vr-jcell.got { background: #fff; }
+.vr-jcell .vr-sppic { border: 0; margin: 0; background: none; }
+.vr-jdet { min-height: 2.6em; padding: 6px 2px; }
+.vr-prob { background: #f4f8f5; border: 2px solid var(--ink); border-radius: 12px; padding: 8px 10px; margin: 6px 0 4px; }
+.vr-prob p { margin: 3px 0; }
+.vr-progline { font-weight: 600; }
+.vr-hint { background: #fff8d6; border-radius: 8px; padding: 4px 8px; }
+.vr-report { background: #fff; border: 2px dashed var(--ink); border-radius: 10px; padding: 6px 10px; margin: 6px 0; }
+.vr-report p { margin: 3px 0; }
+.vr-sparks { display: inline-flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.vr-sp1 { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.1; }
+.vr-why { display: grid; gap: 6px; margin: 6px 0; }
+.vr-whyopt { text-align: left; border-radius: 12px; white-space: normal; }
+.vr-whyopt.right { background: #d9f2e4; }
+.vr-whyopt.wrong { background: #f8e1e1; }
+.vr-whyok { min-height: 1.4em; margin: 6px 0 0; color: var(--accent-ink); font-weight: 600; }
+.vr-promo textarea { width: 100%; box-sizing: border-box; font: inherit; border: 2px solid var(--ink); border-radius: 10px; padding: 6px 8px; }

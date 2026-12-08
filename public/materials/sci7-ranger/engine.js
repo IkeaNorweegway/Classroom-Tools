@@ -27,6 +27,7 @@
       found: {}, clock: W.newClock(), model: M.newModel(seed),
       dials: {}, jobs: [], jobSeq: 0, lastReq: [], rares: {}, journal: {}, points: 0, log: [],
       signs: {}, art: {}, flags: {}, food: F.newFood(),
+      hints: {}, consult: {}, solved: {}, notes: {}, answers: [], promotions: [],
       strip: 'ghost', x: 12.62, facing: -1, mode: 'foot', tracked: 'main',
       tutorialDone: false, sessions: 0, lastSeason: null, boardSeen: 0,
       settings: { reduced: null }
@@ -35,6 +36,55 @@
     var r = M.rng(seed ^ 0x5bd1e995);
     W.refillBoard(s, r);
     return s;
+  }
+
+  // Saves from before batch 4: the model's region state and the new fields.
+  function ensureB4(s) {
+    M.upgrade(s.model);
+    ['hints', 'consult', 'solved', 'notes', 'journal', 'flags'].forEach(function (k) { if (!s[k] || typeof s[k] !== 'object') s[k] = {}; });
+    ['answers', 'promotions'].forEach(function (k) { if (!Array.isArray(s[k])) s[k] = []; });
+    return s;
+  }
+
+  // Points for the main problem: halved per hint or consultant, never below a quarter (design §16).
+  G.problemFactor = function (n) {
+    var s = G.state, k = (s.hints[n] || 0) + (s.consult[n] ? 1 : 0);
+    return Math.max(0.25, Math.pow(0.5, k));
+  };
+
+  // After each season's model step (design §3, §9): the main problem solved, restoration jobs,
+  // and promotion to the next region.
+  function afterModel() {
+    var s = G.state, then = [];
+    s.held.forEach(function (n) {
+      var pr = M.problem(s.model, n);
+      if (!pr) return;
+      if (pr.solved && !s.solved[n]) {
+        s.solved[n] = { season: s.clock.season, factor: G.problemFactor(n) };
+        var reg = W.region(n);
+        then.push(function () { VR.ui.toast(D.LINES.solved.replace('{title}', reg.problem.title), 'big'); G.addPoints(Math.round(30 * s.solved[n].factor), 'Main problem solved'); });
+      }
+      M.restorable(s.model, n).forEach(function (id) {
+        if (s.jobs.some(function (j) { return !j.done && j.restore && j.restore.id === id && j.restore.n === n; })) return;
+        var job = W.restoreJob(s, n, id);
+        if (job) { s.jobs.push(job); s.newOnBoard = (s.newOnBoard || []).concat([job.uid]); }
+      });
+    });
+    var p = W.promotion(s);
+    if (p && p.ready) {
+      var from = W.region(p.region), to = W.region(p.next);
+      s.held.push(p.next);
+      D.GEAR.forEach(function (g) { if (g.region === p.next && s.gear.indexOf(g.id) < 0) s.gear.push(g.id); });
+      s.promotions.push({ region: p.region, season: s.clock.season, step: s.model.step });
+      s.tracked = 'main';
+      W.refillBoard(s, G.rand);
+      then.push(function () {
+        G.addPoints(20, 'Promotion');
+        VR.ui.radio('Sam', D.LINES.promote.replace('{from}', from.short.toLowerCase()).replace('{to}', to.short.toLowerCase()),
+          function () { VR.ui.openPromotion(p.region); });
+      });
+    }
+    return then;
   }
 
   function validShape(s) {
@@ -52,6 +102,7 @@
       var s = JSON.parse(raw);
       if (!validShape(s)) return null;
       if (!s.signs) s.signs = {};
+      ensureB4(s);
       F.ensure(s);                 // saves from before the garden get a fresh pack and garden
       return s;
     } catch (e) { return null; }
@@ -312,7 +363,13 @@
       G.act = null;
       var j = a.job, q = W.reqOf(j);
       var finished = W.completeSpot(j, a.i);
-      if (finished) {
+      if (finished && j.restore) {
+        M.restore(G.state.model, j.restore.n, j.restore.id);
+        VR.ui.toast(q.done);
+        G.addPoints(5, 'Restoration');
+        if (G.state.tracked === j.uid) G.state.tracked = 'main';
+        save();
+      } else if (finished) {
         VR.ui.toast(q.done);
         G.addPoints(5, 'Field request');
         if (G.state.tracked === j.uid) G.state.tracked = 'main';
@@ -364,6 +421,7 @@
   function seasonTick() {
     var s = G.state;
     var prevSeason = (s.clock.season - 1) % 4;
+    s.flags.campPlanned = true;            // the campground is built with whatever plan is set at the first tick
     var sum = M.stepSeason(s.model, s.dials, { held: s.held.slice(), season: prevSeason });
     s.lastSeason = { season: s.clock.season - 1, before: sum.before, after: sum.after, biggest: sum.biggest,
       at: Date.now() };
@@ -378,7 +436,9 @@
     VR.ui.toast('💵 Payday: +$' + pay + ' for the season.');
     var added = W.refillBoard(s, G.rand);
     s.newOnBoard = (s.newOnBoard || []).concat(added.map(function (j) { return j.uid; })).slice(-6);
+    var then = afterModel();
     VR.ui.seasonCard(s.lastSeason);
+    then.forEach(function (f) { f(); });
     save();
   }
 
@@ -400,6 +460,7 @@
     }
     else if (k === 'm' || k === 'M') VR.ui.openMap();
     else if (k === 'j' || k === 'J') VR.ui.openBoard();
+    else if (k === 'n' || k === 'N') VR.ui.openJournal();
     else if (k === 'f' || k === 'F') VR.foodui.openPack();
     else if (k === 't' || k === 'T') G.camp();
     else if (k === 'g' || k === 'G') VR.ui.go();
@@ -488,6 +549,10 @@
       art: function (key, value) { G.state.art[key] = value; G.redraw(); return value; },
       flag: function (name, bool) { G.state.flags[name] = !!bool; G.redraw(); return !!bool; },
       food: function () { return F.ensure(G.state); },
+      // batch 4: log species, set dials, run seasons, promote
+      log: function (ids) { (ids || []).forEach(function (id) { W.logSpecies(G.state, id, 1); }); VR.ui.refresh(); },
+      dial: function (id, v) { G.state.dials[id] = v; return v; },
+      promotion: function () { return W.promotion(G.state); },
       energy: function (v) { F.ensure(G.state).energy = v; VR.ui.refresh(); return v; },
       skip: function () { G.camp(); }, endSeason: function () { G.endSeason(); },
       // Run the model and world for n seasons with no page timing (headless tests).
