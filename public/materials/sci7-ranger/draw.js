@@ -180,11 +180,26 @@
         if (j.got[i] || x < x0 || x > x1) return;
         var jx = x * SW - left, jy = q.mode === 'canoe' ? waterY - 4 : W.groundY(strip, x);
         var tracked = s.tracked === j.uid;
+        var spop = q.spotPop ? q.spotPop(i) : null;
+        if (q.flag) {                       // survey flags (regional task): small, so 18 of them don't crowd the wetland
+          drawFlag(ctx, jx, jy, tracked);
+          G.hits.push({ kind: 'spot', ref: j, i: i, x: jx - 16, y: jy - 58 - top, w: 34, h: 60, name: q.title, pop: spop || q.title });
+          return;
+        }
         var bob = anim ? Math.sin(t * 3 + x * 7) * 4 : 0;
         drawPin(ctx, jx, jy - 96 + bob, q.icon, tracked);
-        G.hits.push({ kind: 'spot', ref: j, i: i, x: jx - 26, y: jy - 150 + bob - top, w: 52, h: 80, name: q.title, pop: q.title + (q.phase ? ' (' + q.phase.map(function (p) { return D.PHASES[p].toLowerCase(); }).join(' or ') + ')' : '') });
+        G.hits.push({ kind: 'spot', ref: j, i: i, x: jx - 26, y: jy - 150 + bob - top, w: 52, h: 80, name: q.title, pop: spop || (q.title + (q.phase ? ' (' + q.phase.map(function (p) { return D.PHASES[p].toLowerCase(); }).join(' or ') + ')' : '')) });
       });
     });
+
+    // 9-cam. Camera traps that are set and not yet checked (R2 regional task)
+    if (VR.tasks && s.tasks) {
+      VR.tasks.CAMS.forEach(function (c) {
+        if (strip !== 'ghost' || !s.tasks.cams.set[c.id] || s.tasks.cams.checked[c.id] || c.x < x0 || c.x > x1) return;
+        var cx = c.x * SW - left, cy = W.groundY(strip, c.x);
+        drawCam(ctx, cx + 18, cy);
+      });
+    }
 
     // 9a. Journal species (batch 4): as many as the model says, where and when they are out.
     // Before the signs, so a small sign on the ground stays on top and hoverable.
@@ -1099,6 +1114,26 @@
         ctx.beginPath(); ctx.moveTo(fx, fy - 40); ctx.lineTo(fx + (i === 0 ? -200 : 200), fy - 36); ctx.stroke(); ctx.setLineDash([]);
       }
     });
+  }
+
+  // A survey flag on a stake (the wetland survey's 18 tags).
+  function drawFlag(ctx, x, y, tracked) {
+    ctx.save(); ctx.translate(x, y);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, 2); ctx.lineTo(0, -52); ctx.stroke();
+    ctx.fillStyle = tracked ? '#ffd23f' : '#f97316';
+    ctx.beginPath(); ctx.moveTo(0, -52); ctx.lineTo(24, -44); ctx.lineTo(0, -36); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+  // A trail camera strapped to a short post.
+  function drawCam(ctx, x, y) {
+    ctx.save(); ctx.translate(x, y);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.fillStyle = '#8a6a44'; ctx.fillRect(-3, -40, 6, 40); ctx.strokeRect(-3, -40, 6, 40);
+    ctx.fillStyle = '#4d5a3a'; rr(ctx, -11, -38, 22, 18, 3); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#1f2a24'; ctx.beginPath(); ctx.arc(0, -29, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e11d48'; ctx.beginPath(); ctx.arc(7, -34, 1.6, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
   }
 
   function drawPin(ctx, x, y, icon, tracked) {

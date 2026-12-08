@@ -58,7 +58,7 @@ async function open(url, o = {}) {
     },
     async move(x, y) { await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y }); },
     async resize(w2, h2) { await send('Emulation.setDeviceMetricsOverride', { width: w2, height: h2, deviceScaleFactor: 1, mobile: false }); await sleep(200); },
-    sleep,
+    sleep, send,
     async close() { try { ws.close(); } catch (e) {} proc.kill('SIGKILL'); try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {} }
   };
   return page;

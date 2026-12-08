@@ -243,7 +243,7 @@
 
   function refillBoard(state, rand) {
     var added = [];
-    var open = state.jobs.filter(function (j) { return !j.done && !j.restore; });   // restoration jobs come on top
+    var open = state.jobs.filter(function (j) { return !j.done && !j.restore && !j.task; });   // restoration jobs and regional tasks come on top
     var guard = 0;
     while (open.length < MAX_REQUESTS && guard++ < 50) {
       var pool = D.REQUESTS.filter(function (q) {
@@ -273,6 +273,7 @@
   }
 
   function reqOf(job) {
+    if (job.task) return root.VR && root.VR.tasks ? root.VR.tasks.reqOf(job) : null;
     if (job.restore) return restoreReq(job.restore.id, job.restore.n);
     for (var i = 0; i < D.REQUESTS.length; i++) if (D.REQUESTS[i].id === job.req) return D.REQUESTS[i];
     return null;
@@ -308,6 +309,7 @@
 
   // Can the step at spot i be done right now? Returns null if yes, or a one-line reason.
   function spotBlocked(job, state, opts) {
+    if (job.task) return root.VR && root.VR.tasks ? root.VR.tasks.blocked(job, state) : null;
     var q = reqOf(job);
     if (q.phase && q.phase.indexOf(state.clock.phase) < 0)
       return 'Come back at ' + q.phase.map(function (p) { return D.PHASES[p].toLowerCase(); }).join(' or ') + '. Camp to skip ahead.';

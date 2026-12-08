@@ -109,7 +109,7 @@
     // rank and board
     var rk = W.rankOf(s.points);
     set($('vr-rank'), 'text', rk.name + ' · ' + s.points);
-    var open = s.jobs.filter(function (j) { return !j.done; }).length + 1;
+    var open = s.jobs.filter(function (j) { return !j.done; }).length + 1 + (VR.tasksui ? VR.tasksui.count() : 0);
     set($('vr-board-n'), 'text', String(open));
     // goal strip
     var g = G.goal();
@@ -442,8 +442,22 @@
       meta: reg.short + ' · ' + reg.section, tracked: s.tracked === 'main', main: true,
       onTrack: function () { s.tracked = 'main'; rerender(); }, onGo: function () { s.tracked = 'main'; closeAll(); go(); } }));
     wrap.appendChild(problemBox(newest, rerender));
+    // regional tasks (fixed content, one time per region: design §9)
+    var tjobs = s.jobs.filter(function (j) { return !j.done && j.task; });
+    var titems = VR.tasksui ? VR.tasksui.boardItems(closeAll) : [];
+    if (tjobs.length || titems.length) {
+      wrap.appendChild(h('h3', { text: 'Regional tasks' }));
+      titems.forEach(function (el) { wrap.appendChild(el); });
+      tjobs.forEach(function (j) {
+        var q = W.reqOf(j);
+        wrap.appendChild(jobCard({ icon: q.icon, title: q.title, who: q.who, meta: W.region(j.region).short + ' · regional task',
+          progress: j.got.filter(Boolean).length + ' of ' + j.spots.length, isNew: (s.newOnBoard || []).indexOf(j.uid) >= 0 || j.isNew,
+          tracked: s.tracked === j.uid, onTrack: function () { s.tracked = j.uid; rerender(); },
+          onGo: function () { s.tracked = j.uid; closeAll(); go(); } }));
+      });
+    }
     // field requests
-    var open = s.jobs.filter(function (j) { return !j.done; });
+    var open = s.jobs.filter(function (j) { return !j.done && !j.task; });
     wrap.appendChild(h('h3', { text: 'Field requests (' + open.length + ')' }));
     if (!open.length) wrap.appendChild(h('p', { class: 'vr-muted', text: 'All done. New requests come with the next season.' }));
     open.forEach(function (j) {
@@ -465,6 +479,7 @@
     wrap.appendChild(h('p', { class: 'vr-muted', text: 'No alerts. The valley is quiet.' }));
     // mark seen
     open.forEach(function (j) { j.isNew = false; });
+    tjobs.forEach(function (j) { j.isNew = false; });
     s.newOnBoard = [];
     function rerender() { var b = wrap.parentNode; if (b) { b.replaceChild(boardBody(inStation), wrap); } }
     void g;
@@ -529,6 +544,7 @@
   function openStation(tab) {
     var s = G.state;
     var tabs = [['board', '📋 Board'], ['dials', '🎚️ Dials'], ['season', '🗓️ Season'], ['gear', '🎒 Gear'], ['signs', '🐾 Signs'], ['journal', '📓 Journal'], ['supplies', '🛒 Supplies']];
+    if (VR.tasks && VR.tasks.webStatus(s).open) tabs.splice(5, 0, ['web', '🕸️ Food web']);
     var body = h('div', { class: 'vr-station' });
     var bar = h('div', { class: 'vr-tabs', role: 'tablist' });
     var pane = h('div', { class: 'vr-tabpane', role: 'tabpanel' });
@@ -546,6 +562,7 @@
       if (id === 'signs') pane.appendChild(signsBody());
       if (id === 'journal') pane.appendChild(journalBody());
       if (id === 'supplies') pane.appendChild(VR.foodui.suppliesBody());
+      if (id === 'web') pane.appendChild(VR.tasksui.webTab());
     }
     openPanel('station', 'Ghost Pine ranger station', body, { icon: '🏠', cls: 'wide' });
     show(tab || 'board');
@@ -1032,5 +1049,6 @@
     openStation: openStation, openBoard: openBoard, openMap: openMap, openTruck: openTruck, openPause: openPause,
     openReport: openReport, openNews: openNews, seasonCard: seasonCard, arrived: arrived, go: go,
     tutorialHoldsClock: tutorialHoldsClock, isOpen: isOpen, startTutorial: startTutorial,
-    radio: radio, openPromotion: openPromotion, openJournal: openJournal, openSpeciesCard: openSpeciesCard };
+    radio: radio, openPromotion: openPromotion, openJournal: openJournal, openSpeciesCard: openSpeciesCard,
+    h: h, speciesPic: speciesPic, closeAll: closeAll };
 })(this);

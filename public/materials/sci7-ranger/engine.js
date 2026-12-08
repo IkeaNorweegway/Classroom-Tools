@@ -4,7 +4,7 @@
    Loaded last; boots the game. */
 (function (root) {
   'use strict';
-  var VR = root.VR, D = VR.data, W = VR.world, M = VR.model, F = VR.food;
+  var VR = root.VR, D = VR.data, W = VR.world, M = VR.model, F = VR.food, T = VR.tasks;
   var SAVE_KEY = 'sci7-valley-ranger-v1';
   var SAVE_VERSION = 1;
 
@@ -34,6 +34,7 @@
     };
     for (var id in D.DIALS) s.dials[id] = D.DIALS[id].start;
     var r = M.rng(seed ^ 0x5bd1e995);
+    T.sync(s);                       // the wetland survey (regional task) goes on the board first
     W.refillBoard(s, r);
     return s;
   }
@@ -77,6 +78,7 @@
       D.GEAR.forEach(function (g) { if (g.region === p.next && s.gear.indexOf(g.id) < 0) s.gear.push(g.id); });
       s.promotions.push({ region: p.region, season: s.clock.season, step: s.model.step });
       s.tracked = 'main';
+      T.sync(s);                     // the new region's regional task (R2: camera traps)
       W.refillBoard(s, G.rand);
       then.push(function () {
         G.addPoints(20, 'Promotion');
@@ -104,6 +106,7 @@
       if (!s.signs) s.signs = {};
       ensureB4(s);
       F.ensure(s);                 // saves from before the garden get a fresh pack and garden
+      T.sync(s);                   // saves from before the regional tasks get their jobs
       return s;
     } catch (e) { return null; }
   }
@@ -301,14 +304,16 @@
   G.interaction = function () {
     var s = G.state;
     if (G.drive || G.act) return null;
-    // a job spot within reach
-    var best = null, bd = W.NEAR;
+    // a job spot within reach: the tracked job first, and survey flags give way to other jobs' spots
+    var best = null, bd = Infinity;
     s.jobs.forEach(function (j) {
       if (j.done || j.strip !== s.strip) return;
       j.spots.forEach(function (x, i) {
         if (j.got[i]) return;
         var d = Math.abs(x - s.x);
-        if (d < bd) { bd = d; best = { job: j, i: i }; }
+        if (d >= W.NEAR) return;
+        var score = d + (j.req === 'task-tags' ? 0.1 : 0) - (j.uid === s.tracked ? 0.2 : 0);
+        if (score < bd) { bd = score; best = { job: j, i: i }; }
       });
     });
     if (best) {
@@ -350,6 +355,7 @@
     else if (it.kind === 'garden') { G.route = null; VR.foodui.openGarden(); }
     else if (it.kind === 'spot') {
       if (G.inPeek()) { VR.ui.toast('Not your patch yet. Nothing here can be logged.'); return; }
+      if (it.job.req === 'task-tags') { G.route = null; VR.tasksui.openTag(it.job, it.i); return; }
       G.act = { job: it.job, i: it.i, t: 0, dur: 1.2 * F.actFactor(F.ensure(G.state)), label: it.label };
     }
   };
@@ -361,6 +367,7 @@
     a.t += dt;
     if (a.t >= a.dur) {
       G.act = null;
+      if (a.job.task) { VR.tasksui.afterStep(a.job, a.i); return; }
       var j = a.job, q = W.reqOf(j);
       var finished = W.completeSpot(j, a.i);
       if (finished && j.restore) {
@@ -553,6 +560,9 @@
       log: function (ids) { (ids || []).forEach(function (id) { W.logSpecies(G.state, id, 1); }); VR.ui.refresh(); },
       dial: function (id, v) { G.state.dials[id] = v; return v; },
       promotion: function () { return W.promotion(G.state); },
+      tasks: function () { return T.ensure(G.state); },
+      tagAll: function (wrongFirst) { var j = G.state.jobs.filter(function (q) { return q.req === 'task-tags' && !q.done; })[0]; if (!j) return 0;
+        T.TAGS.forEach(function (g, i) { if (wrongFirst) T.tag(G.state, i, !g.b); T.tag(G.state, i, g.b); j.got[i] = true; }); j.done = true; VR.ui.refresh(); return T.r1Status(G.state); },
       energy: function (v) { F.ensure(G.state).energy = v; VR.ui.refresh(); return v; },
       skip: function () { G.camp(); }, endSeason: function () { G.endSeason(); },
       // Run the model and world for n seasons with no page timing (headless tests).
