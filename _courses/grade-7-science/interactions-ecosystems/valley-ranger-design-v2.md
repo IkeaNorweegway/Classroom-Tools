@@ -369,6 +369,44 @@ Any animal can be photographed. A photo scores 1–3 ★: **in frame**, **behavi
 
 ---
 
+### Food, energy and the station garden (added 2026-12-07)
+*Requested by the teacher: the ranger has to eat and buys food with seasonal pay, or grows it. Revised the same day: strawberries are the only food (students last played Seed to Seed, which grows a wild strawberry), and the garden is one small bed that students have to keep up. Very relaxed: nothing dies or spoils, and low energy only slows the ranger down.*
+
+> **Gate (games):** Outcomes: 7-2-02, 7-2-03, 7-2-04, 7-2-05 (review of the plants unit), plus 7-1-02 (energy flow). Model: energy drains with play time; the soil's water and minerals drift down and weeds come up as time passes; each daylight time of day every plant gains growth = light × water factor × mineral factor × weed factor, and the water and mineral factors peak in a band and fall off on both sides. Real-time, with the clock stopped in every panel. Test hook: `RANGER.food()`, `RANGER.energy(v)`.
+
+**Energy (0–100).** Shown on the HUD with your money (🍓 chip; click it or press F for the pack). It drains only while the clock runs: 0.24 a second on foot, 0.3 paddling or doing a field step, and 0.06 standing still. A season of nonstop walking uses about 70. Under 25 the ranger is **hungry** and walks and paddles at 80% speed. At 0 they move at 55% and a field step takes 1.5 times as long. Each threshold shows one toast. Nothing else changes: no fainting, no lost items, no blocked jobs.
+
+**Pay and supplies.** Pay is $20 at the end of every season, plus $5 for each extra region held. A new game starts with $20, 80 energy, 2 baskets, 2 strawberry seeds and 1 runner plant. The station's **🛒 Supplies** tab sells:
+
+| Item | Price | Energy | Note |
+|---|---|---|---|
+| Basket of strawberries | $6 | +30 | From a farm near Pine Bend: someone else kept those plants up |
+| Strawberries from your bed (a handful) | — | +15 | Picked in the garden |
+| Strawberry seeds | $2 | | Each seed is a new mix of two parents (sexual); grows up over about a season and a half |
+| Strawberry runner plant | $5 | | A rooted runner from a farm plant: a clone (asexual); starts with leaves and fruits in its first season |
+
+One season of pay buys three baskets (90 energy), more than a season of walking uses, so nobody gets stuck. A kept-up bed saves the money.
+
+**The garden** sits at screen 12.2, on the bank above the marsh, west of the station dock (Space: **Tend**, only within 0.054 screens so the dock keeps its Space). One raised bed, 3 spots. Every spot has a hover pop-up with its stage and how the plants look. Note: the "Take a water sample" job spot is also at 12.2, and job spots take Space first while that job is on the board.
+
+**Keeping up the bed: three jobs (games rule: dials with a sweet spot, not quizzes).** The panel shows a bar for soil water and for minerals (no band marked), a weed count, and one button for each.
+
+| Job | Button | Sweet spot (0–10) | Drifts | Too little | Too much | Science |
+|---|---|---|---|---|---|---|
+| Soil water | 💧 Water (+2) | 4–7 | −0.6 dawn, −1 day, −0.6 dusk, −0.2 night; ×1.6 in summer; more with weeds | Drooping leaves, dry cracked soil | Soggy soil, puddles, yellow lower leaves | Roots take up water; waterlogged roots can't get air |
+| Minerals | 🍂 Add compost (+2) | 3–6 | −0.2 for each plant each lit time of day (×1.5 at midday) | Pale, small plants | Brown, burnt leaf edges | Compost gives minerals, not food |
+| Weeds | 🌾 Pull weeds (all) | 0 | A 35% chance of one more each lit time of day in spring and summer, up to 4 | — | Crowding, shaded leaves | Weeds compete for light, water and minerals |
+
+Growth factor: water 1 − 0.18 per unit outside the band (at least 0.2). Minerals 1 − 0.2 per unit below (at least 0.4) and 1 − 0.15 per unit above (at least 0.4). Weeds 1 − 0.12 each. A bed tended about once a time of day fruits on time; once a season is a little slower; left alone it is much slower but still fruits. In winter the soil is frozen: nothing drifts, and the buttons are off. The plants' look (the clue) **changes only after the next time of day**, so care takes time to show, as in §5. The look lines describe the plants and never name the answer. The compost bag says "PLANT FOOD!", and a 🔎 note in the panel refutes it: *compost holds minerals that roots take up with water; a plant makes its own food, sugar, in its leaves from light, water and carbon dioxide.* (Misconception: "plants get their food from soil".)
+
+**Growth.** Light per time of day: dawn 1, day 2, dusk 1, night 0 (no light, so no photosynthesis). Nothing grows in winter: the plants rest under straw. Growth for skipped time (Camp, End the season) still counts.
+- **Strawberry:** grown at 5 points. A runner plant starts at 3 (ripe by the end of its first spring when kept up); a seed starts at 0 (by the end of summer). After that, a handful ripens for every 2 points, up to 3 waiting. Flowers, then green berries, then red.
+- **Runners (asexual):** in summer, a grown strawberry may root a **clone** in an empty spot (chance 0.3 × the time of day's growth). A toast names it as a clone, and the spot is marked "runner clone".
+
+**Model limits (added to "About the model").** The garden is sped up: a strawberry from seed takes about a year to fruit, and a real bed needs water every few days. Most gardeners start strawberries from runner plants. Energy is a 0–100 score, not kilojoules.
+
+**Files.** `food.js` holds the rules (no DOM). `foodui.js` holds the HUD chip, pack, Supplies tab, garden panel and garden drawing. The hooks are in `engine.js` (energy drain, speed, garden time, payday, Tend, the F key, the old-save backfill), `ui.js` (Supplies tab, F in the keys list), `draw.js` (the `garden` landmark) and `regions.js` (the landmark). Tests: `scripts/ranger/test_food.cjs` (rules: sweet spots beat both ends, the soil drifts and the jobs fix it, kept-up vs neglected timing, light and winter, runners, skipped time, pay) and `test_food_page.cjs` (flows by clicks and keys, an old save, layout at 1366, 1000 and 600 px).
+
 ## 14. The council and the endings (Coulee Bend)
 
 After Coulee Bend's main problem is solved and its RH ≥ 75 for 3 seasons, the county council meets.

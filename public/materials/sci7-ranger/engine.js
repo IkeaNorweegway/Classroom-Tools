@@ -4,7 +4,7 @@
    Loaded last; boots the game. */
 (function (root) {
   'use strict';
-  var VR = root.VR, D = VR.data, W = VR.world, M = VR.model;
+  var VR = root.VR, D = VR.data, W = VR.world, M = VR.model, F = VR.food;
   var SAVE_KEY = 'sci7-valley-ranger-v1';
   var SAVE_VERSION = 1;
 
@@ -26,7 +26,7 @@
       held: [1], gear: D.GEAR.filter(function (g) { return g.start; }).map(function (g) { return g.id; }),
       found: {}, clock: W.newClock(), model: M.newModel(seed),
       dials: {}, jobs: [], jobSeq: 0, lastReq: [], rares: {}, journal: {}, points: 0, log: [],
-      signs: {}, art: {}, flags: {},
+      signs: {}, art: {}, flags: {}, food: F.newFood(),
       strip: 'ghost', x: 12.62, facing: -1, mode: 'foot', tracked: 'main',
       tutorialDone: false, sessions: 0, lastSeason: null, boardSeen: 0,
       settings: { reduced: null }
@@ -52,6 +52,7 @@
       var s = JSON.parse(raw);
       if (!validShape(s)) return null;
       if (!s.signs) s.signs = {};
+      F.ensure(s);                 // saves from before the garden get a fresh pack and garden
       return s;
     } catch (e) { return null; }
   }
@@ -141,7 +142,8 @@
     return Math.max(lo, Math.min(hi, x));
   }
 
-  function speed() { return G.state.mode === 'canoe' ? D.MODES.canoe.speed : D.MODES.foot.speed; }
+  // Hungry rangers walk and paddle slower (food.js); nothing else is lost.
+  function speed() { return (G.state.mode === 'canoe' ? D.MODES.canoe.speed : D.MODES.foot.speed) * F.speedFactor(F.ensure(G.state)); }
 
   function step(dt) {
     var s = G.state;
@@ -176,7 +178,7 @@
         if (leg.mode === 'canoe' && s.mode !== 'canoe') { if (!launch(true)) { G.route = null; return; } }
         if (leg.mode === 'foot' && s.mode === 'canoe') land(true);
         var d = leg.to - s.x;
-        var v = (leg.mode === 'canoe' ? D.MODES.canoe.speed : D.MODES.foot.speed) * dt;
+        var v = (leg.mode === 'canoe' ? D.MODES.canoe.speed : D.MODES.foot.speed) * F.speedFactor(F.ensure(s)) * dt;
         if (Math.abs(d) <= v) { s.x = leg.to; nextLeg(); }
         else { s.x += Math.sign(d) * v; s.facing = Math.sign(d); G.moving = true; }
       }
@@ -189,6 +191,15 @@
     if (G.moving) G.walkT += dt;
     G.drawX = s.x;
     markFound();
+    burn(dt);
+  }
+
+  // Energy use for this slice of play (food.js). Driving burns only the idle amount.
+  function burn(dt) {
+    var s = G.state;
+    var what = G.act ? 'act' : G.moving && !G.drive ? (s.mode === 'canoe' ? 'canoe' : 'foot') : 'idle';
+    var crossed = F.drain(F.ensure(s), what, dt);
+    if (crossed) VR.foodui.hungerLine(crossed);
   }
 
   function nextLeg() {
@@ -263,6 +274,8 @@
       var l = lm[i];
       if (l.use === 'station') return { kind: 'station', label: 'Go inside', icon: '🏠', title: l.name };
     }
+    // the garden only answers close up, so the dock and nearby job spots keep their Space
+    for (var gi = 0; gi < lm.length; gi++) if (lm[gi].use === 'garden' && Math.abs(lm[gi].x - s.x) < W.NEAR * 0.6) return { kind: 'garden', label: 'Tend', icon: '🌱', title: lm[gi].name };
     for (var k = 0; k < lm.length; k++) {
       var m = lm[k];
       if (m.use === 'canoe' && W.hasGear(s, 'canoe') && W.docks(s, s.strip).indexOf(m) >= 0)
@@ -283,9 +296,10 @@
     else if (it.kind === 'launch') launch(false);
     else if (it.kind === 'land') land(false);
     else if (it.kind === 'truck') VR.ui.openTruck();
+    else if (it.kind === 'garden') { G.route = null; VR.foodui.openGarden(); }
     else if (it.kind === 'spot') {
       if (G.inPeek()) { VR.ui.toast('Not your patch yet. Nothing here can be logged.'); return; }
-      G.act = { job: it.job, i: it.i, t: 0, dur: 1.2, label: it.label };
+      G.act = { job: it.job, i: it.i, t: 0, dur: 1.2 * F.actFactor(F.ensure(G.state)), label: it.label };
     }
   };
 
@@ -315,23 +329,35 @@
 
   // ── time ──
   function tickClock(dt) {
+    var b = mark();
     var ev = W.advanceClock(G.state.clock, dt * FAST);
-    afterClock(ev);
+    afterClock(ev, b);
   }
-  function afterClock(ev) {
+  function mark() { return { season: G.state.clock.season, phase: G.state.clock.phase }; }
+  // The garden grows for every time of day that ended, including ones skipped by Camp or End the season.
+  function gardenTime(b) {
+    var c = G.state.clock;
+    if (!b || (b.season === c.season && b.phase === c.phase)) return;
+    var lines = F.passTime(F.ensure(G.state), b.season, b.phase, c.season, c.phase, G.rand);
+    lines.slice(0, 2).forEach(function (l) { VR.ui.toast(l); });
+  }
+  function afterClock(ev, b) {
+    gardenTime(b);
     if (ev.seasonEnded) seasonTick();
     if (ev.phaseEnded) { VR.ui.refresh(); save(); }
   }
   G.camp = function () {
     if (VR.ui.blocking() || G.drive) return;
     G.route = null; G.act = null;
+    var b = mark();
     var ev = W.skipPhase(G.state.clock);
     VR.ui.toast('Camped. It\'s ' + D.PHASES[G.state.clock.phase].toLowerCase() + ' now.');
-    afterClock(ev);
+    afterClock(ev, b);
   };
   G.endSeason = function () {
+    var b = mark();
     var ev = W.endSeason(G.state.clock);
-    afterClock(ev);
+    afterClock(ev, b);
   };
 
   // The season tick (design §5): the model runs one step, a season card shows.
@@ -348,6 +374,8 @@
       land(true); if (dk) s.x = dk.x;
       VR.ui.toast('Ice is forming. You pulled the canoe out at ' + (dk ? dk.name : 'the bank') + '.');
     }
+    var pay = F.payday(s);
+    VR.ui.toast('💵 Payday: +$' + pay + ' for the season.');
     var added = W.refillBoard(s, G.rand);
     s.newOnBoard = (s.newOnBoard || []).concat(added.map(function (j) { return j.uid; })).slice(-6);
     VR.ui.seasonCard(s.lastSeason);
@@ -358,7 +386,10 @@
   function onKey(e, down) {
     var k = e.key;
     var tag = (e.target && e.target.tagName) || '';
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+      if (down && k === 'Escape' && VR.ui.blocking()) VR.ui.closeTop();   // Esc still closes a panel from a slider
+      return;
+    }
     if (k === 'ArrowLeft' || k === 'a' || k === 'A') { G.keys.left = down; if (!VR.ui.blocking()) e.preventDefault(); }
     else if (k === 'ArrowRight' || k === 'd' || k === 'D') { G.keys.right = down; if (!VR.ui.blocking()) e.preventDefault(); }
     if (!down) return;
@@ -369,6 +400,7 @@
     }
     else if (k === 'm' || k === 'M') VR.ui.openMap();
     else if (k === 'j' || k === 'J') VR.ui.openBoard();
+    else if (k === 'f' || k === 'F') VR.foodui.openPack();
     else if (k === 't' || k === 'T') G.camp();
     else if (k === 'g' || k === 'G') VR.ui.go();
     else if (k === 'Escape') VR.ui.openPause();
@@ -435,6 +467,7 @@
     root.addEventListener('blur', function () { G.keys = {}; G.hold = 0; });
     document.addEventListener('visibilitychange', function () { if (document.hidden) save(); G.last = 0; });
     root.addEventListener('beforeunload', save);
+    VR.foodui.init(G);
     VR.ui.init(G, { first: first || !G.state.tutorialDone });
     if (DEBUG) exposeDebug();
     root.requestAnimationFrame(frame);
@@ -454,6 +487,8 @@
       see: function (id) { var sg = ((VR.signs && VR.signs.SIGNS) || []).filter(function (x) { return x.id === id; })[0]; return sg ? W.seeSign(G.state, sg) : null; },
       art: function (key, value) { G.state.art[key] = value; G.redraw(); return value; },
       flag: function (name, bool) { G.state.flags[name] = !!bool; G.redraw(); return !!bool; },
+      food: function () { return F.ensure(G.state); },
+      energy: function (v) { F.ensure(G.state).energy = v; VR.ui.refresh(); return v; },
       skip: function () { G.camp(); }, endSeason: function () { G.endSeason(); },
       // Run the model and world for n seasons with no page timing (headless tests).
       seasons: function (n) { for (var i = 0; i < n; i++) G.endSeason(); },
