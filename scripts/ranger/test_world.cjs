@@ -8,7 +8,7 @@ let pass = 0, fail = 0;
 const ok = (cond, msg) => { if (cond) pass++; else { fail++; console.log('FAIL ' + msg); } };
 
 function state(held, gear) {
-  const s = { held, gear: gear || ['fieldKit', 'canoe'], found: {}, clock: W.newClock(), jobs: [], jobSeq: 0, lastReq: [], rares: {}, journal: {} };
+  const s = { held, gear: gear || ['fieldKit', 'canoe'], found: {}, clock: W.newClock(), jobs: [], jobSeq: 0, lastReq: [], rares: {}, journal: {}, art: {}, flags: {} };
   return s;
 }
 const gearFor = n => ['fieldKit', 'canoe'].concat(D.GEAR.filter(g => g.region && g.region <= n).map(g => g.id));
@@ -212,6 +212,64 @@ SG.SIGNS.forEach(sg => {
 // Signs never sit on a travel point (dock, truck stop, station, helipad): the sign's hit would hide it.
 VR.signs.SIGNS.forEach(sg => sg.at.forEach(x => D.LANDMARKS.filter(l => l.use && l.strip === (sg.region === 7 ? 'coulee' : 'ghost')).forEach(l =>
   ok(Math.abs(l.x - x) >= 0.07, 'sign ' + sg.id + ' @' + x + ' clear of ' + l.name))));
+
+// ── state art (batch 3c) ──
+const SA = VR.stateArt;
+ok(SA && SA.STATE_ART.length === 15, '15 state-art items (stateart.js loaded)');
+SA.STATE_ART.forEach(item => {
+  const r = W.region(item.region);
+  item.at.forEach(x => ok(x >= r.x0 && x <= r.x1, 'art at inside its region: ' + item.id + ' @' + x));
+  (item.also || []).forEach(a => {
+    const ar = W.region(a.region);
+    a.at.forEach(x => ok(x >= ar.x0 && x <= ar.x1, 'art also at inside its region: ' + item.id + ' @' + x));
+  });
+});
+
+// Every state is selected by its own bound on its meter.
+SA.STATE_ART.forEach(item => {
+  item.states.forEach(st => {
+    const s2 = state([1]);
+    if (item.needs) s2.flags[item.needs] = true;
+    if (item.phase) s2.clock.phase = item.phase[0];
+    const value = st.min !== undefined ? st.min : st.max;
+    s2.art[st.meter || item.meter] = value;
+    ok(W.artState(s2, item) === st, 'state art picks ' + item.id + '/' + st.id + ' at ' + value);
+  });
+});
+
+// Meter precedence: model, then test override, then the v1 default.
+{
+  const s2 = state([1]);
+  ok(W.meter(s2, 'willow') === SA.DEFAULTS.willow, 'meter falls back to DEFAULTS');
+  s2.art.willow = 30;
+  ok(W.meter(s2, 'willow') === 30, 'meter reads the test override');
+  s2.model = { meters: { willow: 10 } };
+  ok(W.meter(s2, 'willow') === 10, 'meter reads the model first');
+}
+
+// A needed flag and a time-of-day phase both hide an item.
+{
+  const s2 = state([1]);
+  const camp = SA.STATE_ART.find(i => i.id === 'campground');
+  s2.art.campSetback = 40;
+  ok(W.artState(s2, camp) === null, 'campground hidden until campPlanned');
+  s2.flags.campPlanned = true;
+  ok(W.artState(s2, camp) && W.artState(s2, camp).id === 'edge', 'campground appears once planned');
+  const frogs = SA.STATE_ART.find(i => i.id === 'frogs');
+  s2.clock.phase = 1; s2.art.frogs = 40;
+  ok(W.artState(s2, frogs) === null, 'frogs hidden by day');
+  s2.clock.phase = 2;
+  ok(W.artState(s2, frogs) && W.artState(s2, frogs).id === 'loud', 'frogs visible at dusk');
+}
+
+// artItems lists every position on a strip, including the also entries.
+{
+  const ghostPairs = W.artItems(state([1]), 'ghost');
+  ok(ghostPairs.filter(p => p.item.id === 'willow').length === 5, 'willow has 5 positions on the home strip (3 + 2 also)');
+  ok(ghostPairs.every(p => W.region(p.item.region).strip === 'ghost' || (p.item.also || []).some(a => W.region(a.region).strip === 'ghost')), 'artItems only returns regions on its strip');
+  const couleePairs = W.artItems(state([1]), 'coulee');
+  ok(couleePairs.length > 0 && couleePairs.every(p => p.item.id === 'cottonwoods'), 'the coulee strip holds the cottonwoods only');
+}
 
 console.log((fail ? 'FAILED ' : 'ok ') + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

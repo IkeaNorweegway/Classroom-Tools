@@ -43,7 +43,7 @@
         { id: 'loud', min: 40, pop: 'The marsh is loud with frogs tonight.' },
         { id: 'few', min: 15, pop: 'Only a few frogs calling tonight.' },
         { id: 'quiet', min: 0, pop: 'Hardly a frog calling. The marsh is quiet.' }] },
-    { id: 'campground', name: 'The campground', region: 1, at: [12.75], meter: 'campSetback', needs: 'campPlanned',
+    { id: 'campground', name: 'The campground', region: 1, at: [12.66], meter: 'campSetback', needs: 'campPlanned',
       states: [
         { id: 'edge', max: 59, pop: 'Campsites right at the water\'s edge. The bank is trampled bare.' },
         { id: 'back', max: 150, pop: 'Campsites back from the water, with a strip of willow in between.' },

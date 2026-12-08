@@ -213,7 +213,7 @@
     { id: 'r1-frogs', region: 1, who: 'Sam', title: 'Listen for frogs calling at the marsh', verb: 'Listen', icon: '🐸', spots: [11.85, 12.1, 12.3], count: 1, phase: [2], done: 'Frog calls logged for the marsh survey.' },
     { id: 'r1-heron', region: 1, who: 'Pine Bend birders', title: 'Paddle the creek and watch for a heron', verb: 'Watch', icon: '🪶', spots: [10.2, 10.45, 10.7], count: 1, mode: 'canoe', phase: [0, 1], noWinter: true, done: 'Watch logged for the birders.' },
     { id: 'r1-signposts', region: 1, who: 'Sam', title: 'Check the marsh-edge signs are still standing', verb: 'Inspect', icon: '🪧', spots: [11.7, 12.35], count: 2, done: 'Both signs standing. One needed a new screw.' },
-    { id: 'r1-sample', region: 1, who: 'Sam', title: 'Take a water sample below the campground site', verb: 'Sample', icon: '🧪', spots: [12.2], count: 1, gear: 'waterKit', noWinter: true, done: 'Water sample taken.' },
+    { id: 'r1-sample', region: 1, who: 'Sam', title: 'Take a water sample below the campground site', verb: 'Sample', icon: '🧪', spots: [12.58], count: 1, gear: 'waterKit', noWinter: true, done: 'Water sample taken.' },
     { id: 'r1-dipnet', region: 1, who: 'Sam', title: 'Dip-net the creek for mayfly larvae', verb: 'Dip', icon: '🥅', spots: [10.25, 10.6], count: 1, gear: 'dipNet', noWinter: true, done: 'Creek bugs counted.' },
     // R2 Parkland
     { id: 'r2-burrows', region: 2, who: 'Ranger Okafor', title: 'Survey ground squirrel burrows in a hay field', verb: 'Count', icon: '🕳️', spots: [15.2, 15.5, 15.8], count: 2, done: 'Burrows counted.' },

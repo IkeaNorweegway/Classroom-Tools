@@ -289,8 +289,37 @@ async function signs() {
   await p.close();
 }
 
+// State art: every item and state draws, with a hit whose pop-up is that state's exact line.
+async function stateArt() {
+  const p = await open(PAGE + '?debug=1&seed=13', { w: 1366, h: 768 });
+  const E = e => p.eval(e);
+  await E('while(RANGER.VR.ui.blocking()) RANGER.VR.ui.closeTop(); document.querySelector("#vr-radio button").click(); document.querySelector("#vr-tut .vr-btn.ghost").click()');
+  await sleep(100);
+  const items = await E('RANGER.VR.stateArt.STATE_ART.map(i=>({id:i.id,name:i.name,region:i.region,at:i.at,meter:i.meter,needs:i.needs,phase:i.phase,states:i.states.map(s=>({id:s.id,min:s.min,max:s.max,meter:s.meter,pop:s.pop}))}))');
+  const regions = await E('RANGER.data.REGIONS.map(r=>({n:r.n,strip:r.strip}))');
+  ok(items.length === 15, 'the page loads 15 state-art items');
+  for (const item of items) {
+    const strip = (regions.find(r => r.n === item.region) || {}).strip;
+    for (const st of item.states) {
+      const meterKey = st.meter || item.meter;
+      const value = st.min !== undefined ? st.min : st.max;
+      await E('RANGER.state().art = {};');
+      if (item.needs) await E('RANGER.flag(' + JSON.stringify(item.needs) + ', true)');
+      if (item.phase) await E('RANGER.state().clock.phase = ' + item.phase[0] + '; RANGER.state().clock.t = 9');
+      await E('RANGER.place(' + item.at[0] + ', ' + JSON.stringify(strip) + ')');
+      await E('RANGER.art(' + JSON.stringify(meterKey) + ', ' + value + ')');
+      await E('RANGER.draw()');
+      const hit = await E('(()=>{const h=RANGER.G.hits.find(h=>h.kind==="art"&&h.ref.id===' + JSON.stringify(item.id) + ');return h?{name:h.name,pop:h.pop}:null})()');
+      if (st.pop === null) ok(!hit, 'state art keeps ' + item.id + '/' + st.id + ' undrawn (pop null)');
+      else ok(hit && hit.name === item.name && hit.pop === st.pop, 'state art hit for ' + item.id + '/' + st.id + ' has its name and exact pop-up');
+    }
+  }
+  ok(p.logs.length === 0, 'no console errors around state art: ' + p.logs.join(' | '));
+  await p.close();
+}
+
 (async () => {
-  await flows(); await saving(); await touch(); await layout(); await reduced(); await signs();
+  await flows(); await saving(); await touch(); await layout(); await reduced(); await signs(); await stateArt();
   console.log((fail ? 'FAILED ' : 'ok ') + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })();

@@ -154,6 +154,13 @@
       drawDecor(ctx, d, d.x * SW - left, W.groundY(strip, d.x) - (2 - d.d) * 8, season, t, strip);
     }
 
+    // 6b. State art (batch 3c): each symptom in the state its meter picks, before the landmarks.
+    W.artItems(s, strip).forEach(function (pair) {
+      var st = W.artState(s, pair.item);
+      if (!st || st.pop === null || st.pop === undefined) return;
+      drawStateArt(ctx, G, pair, st, strip, left, x0, x1, season, t, waterY, top);
+    });
+
     // 7. Landmarks
     W.landmarks(strip).forEach(function (l) {
       if (l.x < x0 - 0.2 || l.x > x1 + 0.2) return;
@@ -446,6 +453,359 @@
       }
     }
     ctx.restore();
+  }
+
+  // ── state art (batch 3c): one flat, outlined drawing per meter state ──
+  function drawStateArt(ctx, G, pair, st, strip, left, x0, x1, season, t, waterY, top) {
+    var item = pair.item, x = pair.x;
+    if (x < x0 - 0.35 || x > x1 + 0.35) return;
+    var sx = x * SW - left, gy = W.groundY(strip, x);
+    var wy = waterY - gy;
+    var v = W.meter(G.state, item.meter);
+    ctx.save();
+    ctx.translate(sx, gy);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    var box = [-200, -90, 400, 95];
+    var i, ox;
+
+    switch (item.id) {
+      case 'willow': {
+        var stem = season === 3 ? '#9a4a32' : '#6c5a3a';
+        for (i = 0; i < 7; i++) {
+          ox = -180 + i * 60;
+          if (st.id === 'full') {
+            drawDecor(ctx, { kind: 'willow', x: x + ox / SW, s: 1.05, d: 2, v: i / 7 }, ox, 0, season, t, strip);
+          } else if (st.id === 'browsed') {
+            artWillowStems(ctx, ox, 34, true, stem, season);
+          } else {
+            artWillowStems(ctx, ox, 15, false, season === 3 ? '#b0563a' : '#9a4a32', season);
+          }
+        }
+        box = [-205, -80, 410, 85];
+        break;
+      }
+      case 'pond': {
+        var px0 = (10.8 - x) * SW, px1 = (11.4 - x) * SW;
+        if (st.id === 'low') {
+          ctx.fillStyle = '#6b4a2a';
+          ctx.fillRect(px0, wy, px1 - px0, 20);
+          ctx.strokeStyle = '#4e3a24'; ctx.lineWidth = 2;
+          for (i = 1; i < (px1 - px0) / 54; i++) {
+            var mx = px0 + i * 54 + (i % 3) * 7;
+            ctx.beginPath(); ctx.moveTo(mx, wy + 3); ctx.lineTo(mx + 9, wy + 9); ctx.lineTo(mx + 3, wy + 16); ctx.stroke();
+          }
+          ctx.strokeStyle = INK; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(px0, wy + 20); ctx.lineTo(px1, wy + 20); ctx.stroke();
+        } else if (st.id === 'mud') {
+          ctx.fillStyle = '#8a6a45';
+          ctx.fillRect(px0, wy, px1 - px0, 680 - gy - wy);
+          ctx.fillStyle = '#4e3a24';
+          for (i = 0; i < 7; i++) {
+            var cx0 = px0 + 40 + i * 105, cy0 = wy + 24 + (i % 3) * 26;
+            ctx.beginPath(); ctx.moveTo(cx0, cy0); ctx.lineTo(cx0 + 26, cy0 + 8); ctx.lineTo(cx0 + 8, cy0 + 20); ctx.lineTo(cx0 + 38, cy0 + 28); ctx.lineTo(cx0 + 16, cy0 + 40);
+            ctx.strokeStyle = '#4e3a24'; ctx.lineWidth = 2; ctx.stroke();
+          }
+          ctx.strokeStyle = INK; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(px0, wy); ctx.lineTo(px1, wy); ctx.stroke();
+        }
+        box = [px0, wy - 8, px1 - px0, 120];
+        break;
+      }
+      case 'creek': {
+        var seg = W.waterAt(strip, x);
+        if (!seg) { ctx.restore(); return; }
+        var cx0 = (Math.max(seg.x0, x - 0.225) - x) * SW;
+        var cx1 = (Math.min(seg.x1, x + 0.225) - x) * SW;
+        if (st.id === 'muddy') {
+          ctx.fillStyle = 'rgba(130,92,48,0.62)';
+          ctx.fillRect(cx0, wy, cx1 - cx0, 680 - gy - wy);
+        } else if (st.id === 'warm') {
+          ctx.strokeStyle = 'rgba(236,214,170,0.9)'; ctx.lineWidth = 3;
+          for (i = 0; i < 5; i++) {
+            var sy = wy + 18 + i * 15, sxx = cx0 + 12 + (i % 2) * 18;
+            ctx.beginPath(); ctx.moveTo(sxx, sy); ctx.quadraticCurveTo(sxx + 26, sy - 3, sxx + 52, sy); ctx.stroke();
+          }
+        }
+        box = [cx0, wy - 8, cx1 - cx0, 100];
+        break;
+      }
+      case 'marsh': {
+        if (st.id === 'solid') {
+          var mx0 = (11.5 - x) * SW, mx1 = (12.6 - x) * SW;
+          for (ox = mx0; ox <= mx1; ox += 58) artSpike(ctx, ox, wy + 8, 48 + ((ox / 58) % 3) * 5, '#8b5fb0');
+          box = [mx0 - 10, wy - 60, mx1 - mx0 + 20, 90];
+        } else if (st.id === 'patches') {
+          [-120, 0, 120].forEach(function (px, k) {
+            for (var j = 0; j < 5; j++) artSpike(ctx, px - 24 + j * 12, wy + 8, 44 + ((j + k) % 3) * 5, '#8b5fb0');
+          });
+          box = [-200, wy - 60, 400, 90];
+        } else {
+          box = [-200, wy - 60, 400, 90];
+        }
+        break;
+      }
+      case 'frogs': {
+        var fx = 82, fy = wy - 128;
+        ctx.fillStyle = '#fdfaf0';
+        rr(ctx, fx - 48, fy, 96, 48, 14); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(fx - 6, fy + 46); ctx.lineTo(fx + 4, fy + 62); ctx.lineTo(fx + 14, fy + 46); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = INK; ctx.lineWidth = 3;
+        [-0.7, -0.35, 0].forEach(function (a, k) {
+          ctx.beginPath(); ctx.arc(fx - 8, fy + 24, 9 + k * 9, a, a + 1.2); ctx.stroke();
+        });
+        box = [fx - 56, fy - 6, 112, 76];
+        break;
+      }
+      case 'campground': {
+        // on the land between the station dock and the station (12.6-12.73), so the station doesn't hide it
+        if (st.id === 'edge') {                 // tents at the water, bank trampled bare
+          ctx.fillStyle = '#8a6a45';
+          ctx.beginPath(); ctx.ellipse(-66, 0, 24, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          artTent(ctx, -48, 0, 1); artTent(ctx, -4, 0, 0);
+        } else {                                // back or hill: a willow strip between the water and the tents
+          artWillowStems(ctx, -66, 30, true, season === 3 ? '#9a4a32' : '#6c5a3a', season);
+          artTent(ctx, -22, 0, 1); artTent(ctx, 22, 0, 0);
+        }
+        if (st.id === 'hill') {                 // the sites are up the hill: a path sign instead of a second tent
+          ctx.fillStyle = '#9b7a52'; ctx.fillRect(56, -40, 4, 40); ctx.strokeRect(56, -40, 4, 40);
+          ctx.beginPath(); ctx.moveTo(48, -44); ctx.lineTo(74, -44); ctx.lineTo(80, -38); ctx.lineTo(74, -32); ctx.lineTo(48, -32); ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else {
+          ctx.fillStyle = '#8a6a45'; ctx.fillRect(48, -18, 36, 6); ctx.strokeRect(48, -18, 36, 6);   // picnic table
+          ctx.fillRect(52, -12, 4, 12); ctx.fillRect(76, -12, 4, 12);
+          ctx.strokeRect(52, -12, 4, 12); ctx.strokeRect(76, -12, 4, 12);
+        }
+        box = [-90, -60, 178, 66];
+        break;
+      }
+      case 'perches': {
+        ctx.fillStyle = '#7a5a34'; ctx.fillRect(-3, -90, 6, 90); ctx.strokeRect(-3, -90, 6, 90);
+        ctx.fillRect(-14, -92, 28, 5); ctx.strokeRect(-14, -92, 28, 5);
+        if (st.id === 'hawk') {
+          ctx.fillStyle = '#6b4a2c';
+          ctx.beginPath(); ctx.ellipse(0, -100, 12, 7, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(10, -107, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(14, -107); ctx.lineTo(22, -105); ctx.lineTo(14, -103); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-10, -98); ctx.lineTo(-22, -94); ctx.lineTo(-10, -94); ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+        box = [-24, -116, 48, 120];
+        break;
+      }
+      case 'grass': {
+        var gcol = rgb(seasonTint(hex(strip === 'coulee' ? '#a7a05a' : '#7c9a48'), season, 'grass'));
+        var sway = t ? Math.sin(t * 1.4 + x * 5) * 3 : 0;
+        if (st.id === 'short') {
+          ctx.fillStyle = '#9a7a50';
+          ctx.beginPath(); ctx.ellipse(0, -2, 190, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          for (i = 0; i < 7; i++) artGrassTuft(ctx, -150 + i * 50, 0, 11 + (i % 3) * 4, '#8a6a3a', sway);
+        } else {
+          var tall = st.id === 'tall';
+          for (i = 0; i < 14; i++) {
+            if (!tall && i % 4 === 2) continue;
+            artGrassTuft(ctx, -182 + i * 28, 0, tall ? 50 + (i % 3) * 5 : 26 + (i % 3) * 5, gcol, sway);
+          }
+        }
+        box = [-200, -62, 400, 68];
+        break;
+      }
+      case 'fence': {
+        var bottom = -Math.max(0, Math.min(60, +v || 0)) * 1.2;
+        var postH = Math.max(64, -bottom + 48);
+        ctx.fillStyle = '#7a6040';
+        [-70, 70].forEach(function (px) { ctx.fillRect(px - 3, -postH, 6, postH); ctx.strokeRect(px - 3, -postH, 6, postH); });
+        ctx.strokeStyle = INK; ctx.lineWidth = 2;
+        [0, 16, 32].forEach(function (d) { ctx.beginPath(); ctx.moveTo(-130, bottom - d); ctx.lineTo(130, bottom - d); ctx.stroke(); });
+        box = [-140, -postH - 8, 280, postH + 12];
+        break;
+      }
+      case 'cutlines': {
+        // A pale clearing through the trees, with a flat dirt line on the ground.
+        ctx.fillStyle = rgb(shade(regionColour(strip, x, 'mid'), 0.45));
+        ctx.beginPath(); ctx.moveTo(-34, 0); ctx.lineTo(-22, -120); ctx.lineTo(22, -120); ctx.lineTo(34, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#8a6a45'; ctx.fillRect(-98, -8, 196, 8); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.strokeRect(-98, -8, 196, 8);
+        [-92, 92].forEach(function (tx) {
+          ctx.fillStyle = '#8a6a45'; ctx.fillRect(tx - 8, -10, 16, 10); ctx.strokeRect(tx - 8, -10, 16, 10);
+          ctx.fillStyle = '#c9a875'; ctx.beginPath(); ctx.ellipse(tx, -10, 8, 3, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        });
+        if (st.id === 'healing') {
+          [-20, 0, 20].forEach(function (tx, k) {
+            drawDecor(ctx, { kind: 'spruce', x: x + tx / SW, s: 0.34 + (k % 2) * 0.05, d: 2, v: k / 3 }, tx, 0, season, t, strip);
+          });
+        }
+        box = [-100, -130, 200, 138];
+        break;
+      }
+      case 'oldgrowth': {
+        if (st.id === 'old') {
+          drawDecor(ctx, { kind: 'spruce', x: x, s: 1.7, d: 2, v: 0.4 }, 0, 0, season, t, strip);
+          ctx.strokeStyle = '#c7cbc4'; ctx.lineWidth = 2;
+          for (i = 0; i < 9; i++) {
+            var lx = -46 + i * 12, ly = -112 - (i % 4) * 26;
+            ctx.beginPath(); ctx.moveTo(lx, ly); ctx.quadraticCurveTo(lx + 4, ly + 24, lx - 2, ly + 46); ctx.stroke();
+          }
+        } else {
+          [-80, -6].forEach(function (tx) {
+            ctx.fillStyle = '#8a6a45'; ctx.fillRect(tx - 11, -20, 22, 20); ctx.strokeRect(tx - 11, -20, 22, 20);
+            ctx.fillStyle = '#c9a875'; ctx.beginPath(); ctx.ellipse(tx, -20, 11, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          });
+          [38, 76, 114].forEach(function (tx, k) {
+            drawDecor(ctx, { kind: 'spruce', x: x + tx / SW, s: 0.32 + (k % 2) * 0.07, d: 2, v: k / 3 }, tx, 0, season, t, strip);
+          });
+        }
+        box = [-180, -278, 360, 288];
+        break;
+      }
+      case 'burn': {
+        if (st.id === 'mosaic') {
+          artGrassTuft(ctx, -120, 0, 24, rgb(seasonTint(hex('#7c9a48'), season, 'grass')), 0);
+          artGrassTuft(ctx, -70, 0, 20, rgb(seasonTint(hex('#7c9a48'), season, 'grass')), 0);
+          artAspen(ctx, -10, 0, 56, season, 0.8);
+          artAspen(ctx, 60, 0, 48, season, 0.7);
+          drawDecor(ctx, { kind: 'spruce', x: x + 130 / SW, s: 0.42, d: 2, v: 0.7 }, 130, 0, season, t, strip);
+        } else {
+          ctx.fillStyle = '#9a9a92'; ctx.fillRect(-190, -12, 380, 12);
+          ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-190, -12); ctx.lineTo(190, -12); ctx.stroke();
+          [-140, -70, 0, 76, 146].forEach(function (tx) {
+            ctx.fillStyle = '#2a2724'; ctx.beginPath(); ctx.moveTo(tx - 4, 0); ctx.lineTo(tx - 2, -118); ctx.lineTo(tx + 2, -118); ctx.lineTo(tx + 4, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(tx, -70); ctx.lineTo(tx - 20, -92); ctx.moveTo(tx, -88); ctx.lineTo(tx + 18, -108); ctx.stroke();
+          });
+          if (st.id === 'fireweed') {
+            [-110, -34, 40, 112].forEach(function (tx, k) { artSpike(ctx, tx, 0, 46 + (k % 2) * 8, '#d96fa8'); });
+          } else if (st.id === 'aspen') {
+            [-100, -24, 52].forEach(function (tx, k) { artAspen(ctx, tx, 0, 48 + (k % 2) * 10, season, 0.9); });
+          }
+        }
+        box = [-200, -130, 400, 140];
+        break;
+      }
+      case 'pines': {
+        if (st.id === 'dead') {
+          artDeadPine(ctx, -62, 0, 118); artDeadPine(ctx, 56, 0, 102);
+        } else {
+          [-62, 56].forEach(function (tx, k) {
+            drawDecor(ctx, { kind: 'whitebark', x: x + tx / SW, s: 1.1, d: 2, v: k / 2 }, tx, 0, season, t, strip);
+            if (st.id === 'rusty') {
+              ctx.fillStyle = '#d9772a';
+              [[-20, -78], [16, -88], [-2, -104]].forEach(function (c) {
+                ctx.beginPath(); ctx.arc(tx + c[0] * 1.1, c[1] * 1.1, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              });
+            }
+          });
+        }
+        box = [-160, -150, 320, 160];
+        break;
+      }
+      case 'trail': {
+        if (st.id === 'crowded') {
+          ctx.fillStyle = '#9a7a50';
+          ctx.beginPath(); ctx.ellipse(148, -2, 54, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          for (i = 0; i < 6; i++) artHiker(ctx, -120 + i * 48, 0, 0.9 + (i % 2) * 0.12);
+        } else {
+          artHiker(ctx, 0, 0, 1);
+        }
+        box = [-200, -66, 400, 74];
+        break;
+      }
+      case 'cottonwoods': {
+        [-80, 0, 80].forEach(function (tx, k) {
+          drawDecor(ctx, { kind: 'cottonwood', x: x + tx / SW, s: 1.15, d: 2, v: k / 3 }, tx, 0, season, t, strip);
+        });
+        if (st.id === 'young') {
+          [-120, -40, 40, 120].forEach(function (tx, k) {
+            drawDecor(ctx, { kind: 'cottonwood', x: x + tx / SW, s: 0.38, d: 2, v: k / 4 }, tx, 0, season, t, strip);
+          });
+        }
+        box = [-190, -190, 380, 200];
+        break;
+      }
+    }
+    ctx.restore();
+    G.hits.push({ kind: 'art', ref: item, x: sx + box[0], y: gy + box[1] - top, w: box[2], h: box[3], name: item.name, pop: st.pop });
+  }
+
+  function artWillowStems(ctx, x, height, leaves, colour, season) {
+    for (var n = -4; n <= 4; n++) {
+      var tipx = x + n * 12, tipy = -height - Math.abs(n) * 2;
+      ctx.strokeStyle = INK; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(x + n * 3, 0); ctx.quadraticCurveTo(x + n * 8, -height * 0.55, tipx, tipy); ctx.stroke();
+      ctx.strokeStyle = colour; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x + n * 3, 0); ctx.quadraticCurveTo(x + n * 8, -height * 0.55, tipx, tipy); ctx.stroke();
+    }
+    if (leaves && season !== 3) {
+      ctx.fillStyle = rgb(seasonTint(hex('#7fae58'), season, 'leaf'));
+      ctx.strokeStyle = INK; ctx.lineWidth = 2;
+      for (var i = 0; i < 4; i++) {
+        ctx.beginPath(); ctx.ellipse(x - 30 + i * 20, -height + 6, 6, 10, 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+    }
+  }
+
+  function artSpike(ctx, x, base, h, colour) {
+    ctx.strokeStyle = INK; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(x, base); ctx.quadraticCurveTo(x - 3, base - h * 0.6, x, base - h); ctx.stroke();
+    ctx.strokeStyle = '#4d7a3c'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x, base); ctx.quadraticCurveTo(x - 3, base - h * 0.6, x, base - h); ctx.stroke();
+    for (var i = 0; i < 5; i++) {
+      ctx.fillStyle = colour; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(x + (i % 2 ? 4 : -4), base - h + 8 + i * (h * 0.15), 3.5, 6, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
+  }
+
+  function artGrassTuft(ctx, x, base, h, colour, sway) {
+    for (var i = -3; i <= 3; i++) {
+      var tipx = x + i * 7 + (sway || 0) * (1 + (i & 1)), tipy = base - h + Math.abs(i) * 2;
+      ctx.strokeStyle = INK; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(x + i * 3, base); ctx.quadraticCurveTo(x + i * 4, base - h * 0.55, tipx, tipy); ctx.stroke();
+      ctx.strokeStyle = colour; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x + i * 3, base); ctx.quadraticCurveTo(x + i * 4, base - h * 0.55, tipx, tipy); ctx.stroke();
+    }
+  }
+
+  function artAspen(ctx, x, base, h, season, crown) {
+    ctx.fillStyle = '#eef0ea'; ctx.fillRect(x - 2, base - h, 4, h);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.strokeRect(x - 2, base - h, 4, h);
+    if (season !== 3) {
+      ctx.fillStyle = rgb(seasonTint(hex('#6fa44c'), season, 'leaf'));
+      ctx.strokeStyle = INK; ctx.lineWidth = 2;
+      [[-10, -6], [9, -12], [0, -24]].forEach(function (c) {
+        ctx.beginPath(); ctx.arc(x + c[0] * crown, base - h + c[1] * crown, 11 * crown, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+    } else {
+      ctx.strokeStyle = '#59524a'; ctx.lineWidth = 2;
+      [[-10, -10], [9, -14], [0, -24]].forEach(function (c) {
+        ctx.beginPath(); ctx.moveTo(x, base - h * 0.6); ctx.lineTo(x + c[0] * crown, base - h + c[1] * crown); ctx.stroke();
+      });
+    }
+  }
+
+  function artDeadPine(ctx, x, base, h) {
+    ctx.fillStyle = '#8a8a84';
+    ctx.beginPath(); ctx.moveTo(x - 4, base); ctx.lineTo(x - 2, base - h); ctx.lineTo(x + 2, base - h); ctx.lineTo(x + 4, base); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+    for (var i = 0; i < 5; i++) {
+      var yy = base - h * (0.45 + i * 0.11);
+      ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + (i % 2 ? 1 : -1) * (22 - i * 2), yy - 16); ctx.stroke();
+    }
+  }
+
+  function artHiker(ctx, x, base, sc) {
+    ctx.save(); ctx.translate(x, base); ctx.scale(sc, sc);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.fillStyle = '#9b6b3a'; ctx.fillRect(-10, -24, 5, 11); ctx.strokeRect(-10, -24, 5, 11);
+    ctx.fillStyle = '#3e7a52'; ctx.fillRect(-3, -22, 7, 13); ctx.strokeRect(-3, -22, 7, 13);
+    ctx.fillStyle = '#c98f63'; ctx.beginPath(); ctx.arc(0, -28, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = INK;
+    ctx.beginPath(); ctx.moveTo(0, -9); ctx.lineTo(-5, 0); ctx.moveTo(0, -9); ctx.lineTo(5, 0); ctx.stroke();
+    ctx.restore();
+  }
+
+  function artTent(ctx, x, base, colour) {
+    ctx.fillStyle = colour ? '#c4572e' : '#d9c7a3';
+    ctx.beginPath(); ctx.moveTo(x - 22, base); ctx.lineTo(x, base - 30); ctx.lineTo(x + 22, base); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#4a3a28';
+    ctx.beginPath(); ctx.moveTo(x - 6, base); ctx.lineTo(x, base - 16); ctx.lineTo(x + 6, base); ctx.closePath(); ctx.fill();
   }
 
   // ── animal sign markers: flat shapes, 2 px outline, about 18 px across ──
