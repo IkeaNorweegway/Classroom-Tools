@@ -94,7 +94,7 @@
   function truckStops(state, strip, all) {
     var range = walkRange(state, strip);
     return landmarks(strip).filter(function (l) {
-      if (!(l.use === 'truck' || l.truck)) return false;
+      if (!(l.use === 'truck' || l.truck || (l.plane && hasGear(state, 'floatplane')))) return false;
       if (!range || l.x < range[0] || l.x > range[1]) return false;
       return all || l.kind === 'station' || !!state.found[lmId(l)];
     });
@@ -110,6 +110,9 @@
   function seasonOf(clock) { return clock.season % 4; }
   function canCanoe(state) { return hasGear(state, 'canoe') && seasonOf(state.clock) !== 3; }
   function canTruck(state) { return hasGear(state, 'truck'); }
+  // On land the ranger rides once the horse is earned (design §13: fast land travel); H gets down.
+  function riding(state) { return hasGear(state, 'horse') && state.riding !== false && state.mode !== 'canoe'; }
+  function footSpeed(state) { return riding(state) ? D.MODES.horse.speed : D.MODES.foot.speed; }
 
   // ── Travel planning (design v1 §4, "Tap to travel") ───────
   // Returns the fastest plan: { mode, seconds, legs: [{ mode, from, to, sec, stop? }] }.
@@ -117,7 +120,7 @@
   function travelPlan(state, strip, from, to, opts) {
     opts = opts || {};
     var plans = [];
-    var foot = D.MODES.foot.speed;
+    var foot = footSpeed(state);
     if (!opts.inCanoe) plans.push({ mode: 'foot', legs: [{ mode: 'foot', from: from, to: to, sec: Math.abs(to - from) / foot }] });
 
     if (canTruck(state) && !opts.inCanoe) {
@@ -175,6 +178,7 @@
       p.legs = p.legs.filter(function (l) { return l.sec > 1e-3 || l.mode === 'truck'; });
       p.seconds = p.legs.reduce(function (s, l) { return s + l.sec; }, 0);
     });
+    if (riding(state)) plans.forEach(function (p) { p.riding = true; });
     plans.sort(function (a, b) { return a.seconds - b.seconds; });
     return plans[0] || null;
   }
@@ -195,7 +199,7 @@
   function describePlan(p) {
     if (!p) return '';
     var sec = Math.max(1, Math.round(p.seconds));
-    return sec + ' s ' + D.MODES[p.mode].name;
+    return sec + ' s ' + (p.mode === 'foot' && p.riding ? D.MODES.horse.name : D.MODES[p.mode].name);
   }
 
   // ── Clock (design §5) ─────────────────────────────────────
@@ -637,6 +641,7 @@
   var WORLD = { PEEK: PEEK, NEAR: NEAR, region: region, regionAt: regionAt, isHeld: isHeld, heldSpan: heldSpan,
     walkRange: walkRange, isPeek: isPeek, groundY: groundY, waterAt: waterAt, landmarks: landmarks, lmId: lmId,
     truckStops: truckStops, docks: docks, hasGear: hasGear, seasonOf: seasonOf, canCanoe: canCanoe, canTruck: canTruck,
+    riding: riding, footSpeed: footSpeed,
     travelPlan: travelPlan, crossTime: crossTime, describePlan: describePlan,
     newClock: newClock, advanceClock: advanceClock, skipPhase: skipPhase, endSeason: endSeason, clockLabel: clockLabel,
     MAX_REQUESTS: MAX_REQUESTS, requestAvailable: requestAvailable, refillBoard: refillBoard, reqOf: reqOf,

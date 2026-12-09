@@ -239,8 +239,119 @@ async function tasks() {
   await p.close();
 }
 
+const hitOf = (p, expr) => p.eval('(()=>{const k=RANGER.G.view.k;const H=RANGER.G.hits;const top=(x,y)=>{for(let i=H.length-1;i>=0;i--){const q=H[i];if(x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h)return q;}return null};' +
+  'const h=H.find(h=>(' + expr + ')&&h.x*k>10&&(h.x+h.w)*k<1356&&top(h.x+h.w/2,h.y+h.h/2)===h);return h?[(h.x+h.w/2)*k,(h.y+h.h/2)*k,h.name,h.pop,h.ref.ref?h.ref.ref.id:h.ref.id]:null})()');
+
+// batch 5c: finds in the world (specimens, field notes, rare finds), photos, the museum and album, horse and floatplane
+async function collect() {
+  const p = await ready(PAGE + '?debug=1&seed=41');
+  const E = e => p.eval(e);
+  await E('RANGER.hold(2); RANGER.hold(3); RANGER.hold(4); RANGER.findAll(); RANGER.VR.ui.refresh()');
+  // a specimen on the ground: the cattail head in the fall
+  await E('RANGER.time(1, 2); RANGER.place(12.1, "ghost"); RANGER.draw()'); await sleep(80);
+  let hb = await hitOf(p, 'h.kind==="find"&&h.ref.ref.id==="cattailHead"');
+  ok(hb, 'the cattail head lies on the ground in the fall');
+  await shot(p, 'find-specimen');
+  if (hb) {
+    await p.move(hb[0], hb[1]); await sleep(120);
+    ok(await E('document.getElementById("vr-pop").textContent.length') > 5, 'a find has a hover pop-up');
+    await p.click(hb[0], hb[1]); await sleep(120);
+    ok(await E('!!document.getElementById("vr-p-find")'), 'clicking a find opens its card');
+    ok(await E('RANGER.G.paused()'), 'the clock stops while the card is open');
+    const pts = await E('RANGER.state().points');
+    await E('document.querySelector("#vr-p-find .vr-btn.big").click()'); await sleep(80);
+    ok(await E('!!RANGER.state().museum.cattailHead') && await E('RANGER.state().points') === pts + 5, 'Collect puts it in the museum, +5');
+    await E('RANGER.draw()');
+    ok(await E('!RANGER.G.hits.some(h=>h.kind==="find"&&h.ref.ref.id==="cattailHead")'), 'and it leaves the ground');
+  }
+  await E(closeAll);
+  // field notes: 3 earn the soil probe
+  await E('RANGER.time(1, 1); RANGER.place(8.04, "ghost"); RANGER.draw()'); await sleep(60);
+  ok(await E('RANGER.G.hits.some(h=>h.kind==="find"&&h.ref.kind==="fieldNote")'), 'the slime mould shows on its log in summer');
+  await E('["millipede","carrionBeetle"].forEach(id=>RANGER.VR.collect.logFieldNote(RANGER.state(), id))');
+  await E('RANGER.VR.collectui.openFind(RANGER.VR.collect.finds(RANGER.state(),"ghost").find(f=>f.ref.id==="slimeMould"))'); await sleep(60);
+  await shot(p, 'find-fieldnote');
+  await E('document.querySelector("#vr-p-find .vr-btn.big").click()'); await sleep(80);
+  ok(await E('RANGER.state().gear.includes("soilProbe")'), 'the third field note earns the soil probe');
+  ok(await E('[...document.querySelectorAll(".vr-toast")].some(t=>/soil probe/i.test(t.textContent))'), 'with a toast');
+  await E(closeAll);
+  // a rare find: the lynx kits need the night camera and enough hares; force the visit with a sure roll
+  await E('RANGER.give("nightCam"); RANGER.state().model.reg[4].a.hare = 70; RANGER.time(3, 1); RANGER.place(7.82, "ghost")');
+  await E('RANGER.state().rareVisits = {}; RANGER.VR.collect.visit(RANGER.state(), 7.82, "ghost", ()=>0); RANGER.draw()'); await sleep(60);
+  hb = await hitOf(p, 'h.kind==="find"&&h.ref.kind==="rare"');
+  ok(hb, 'a rare find that appeared is drawn and clickable');
+  await shot(p, 'find-rare');
+  if (hb) {
+    await p.click(hb[0], hb[1]); await sleep(120);
+    ok(await E('/Something unusual/.test(document.getElementById("vr-p-find").textContent)'), 'the rare card opens');
+    await shot(p, 'rare-card');
+    const pts = await E('RANGER.state().points');
+    await E('document.querySelector("#vr-p-find .vr-btn.big").click()'); await sleep(80);
+    ok(await E('!!RANGER.state().rares.lynxKits') && await E('RANGER.state().points') === pts + 10, 'Photograph logs the rare find, +10');
+  }
+  await E(closeAll);
+  // a photo from a species card
+  await E('RANGER.log(["caribou"]); RANGER.time(1, 3); RANGER.VR.ui.openSpeciesCard({id:"caribou",region:4})'); await sleep(80);
+  ok(await E('!!document.querySelector("#vr-p-species .vr-photo button")'), 'a logged species card has a photo button');
+  const p0 = await E('RANGER.state().points');
+  await E('document.querySelector("#vr-p-species .vr-photo button").click()'); await sleep(60);
+  const st = await E('RANGER.state().album.caribou && RANGER.state().album.caribou.stars');
+  ok(st >= 2 && /digging for lichen/.test(await E('document.querySelector("#vr-p-species .vr-photosay").textContent')), 'a winter-day caribou photo shows behaviour: ' + st + ' stars');
+  ok(await E('RANGER.state().points') === p0 + st, 'the first photo earns a point a star');
+  await shot(p, 'photo');
+  await E(closeAll);
+  // station tabs
+  await E('RANGER.VR.ui.openStation("museum")'); await sleep(80);
+  const mus = await E('document.getElementById("vr-p-station").textContent');
+  ok(/1 of 30 specimens/.test(mus) && /Cattail seed head/.test(mus), 'the museum shelf shows the cattail head, 1 of 30');
+  await E('document.querySelector("#vr-p-station .vr-shelf .vr-jcell:not(.got)").click()'); await sleep(40);
+  ok(/Not found yet\. Somewhere in the/.test(await E('document.querySelector("#vr-p-station .vr-jdet").textContent')), 'an empty shelf gives a clue');
+  await shot(p, 'museum');
+  await E(closeAll);
+  await E('RANGER.VR.ui.openStation("album")'); await sleep(80);
+  const alb = await E('document.getElementById("vr-p-station").textContent');
+  ok(/Rare finds · 1 of 16/.test(alb) && /1 three-star photo so far/.test(alb) && /Woodland caribou/.test(alb), 'the album lists the caribou photo and 1 rare find');
+  await shot(p, 'album');
+  await E(closeAll);
+  await E('RANGER.VR.ui.openJournal()'); await sleep(60);
+  ok(/Field notes · 3 of 4/.test(await E('document.getElementById("vr-p-journal").textContent')), 'the journal shows 3 of 4 field notes');
+  await E(closeAll);
+  // the horse: faster on land, H gets off and on
+  ok(await E('RANGER.state().gear.includes("horse")'), 'the horse comes with the prairie');
+  await E('RANGER.time(1, 1); RANGER.place(17.2, "ghost")');
+  const ride = await E('RANGER.world.footSpeed(RANGER.state())');
+  await p.key('h', 'down'); await p.key('h', 'up'); await sleep(40);
+  const walk = await E('RANGER.world.footSpeed(RANGER.state())');
+  ok(ride > walk && await E('RANGER.state().riding === false'), 'H gets off the horse: ' + ride + ' → ' + walk);
+  await p.key('h', 'down'); await p.key('h', 'up'); await sleep(40);
+  ok(await E('RANGER.world.footSpeed(RANGER.state())') === ride, 'H again gets back on');
+  await E('RANGER.draw()'); await shot(p, 'horse');
+  // the floatplane: the lake docks become truck stops
+  await E('RANGER.place(12.8, "ghost"); RANGER.VR.ui.openTruck()'); await sleep(80);
+  const tr = await E('document.getElementById("vr-p-truck") ? document.getElementById("vr-p-truck").textContent : ""');
+  ok(/Long Lake dock/.test(tr) && !/Headwaters dock/.test(tr) && /✈️/.test(tr), 'the truck panel lists the held plane dock, not the foothills one');
+  await E(closeAll);
+  // layouts
+  for (const [w, hgt] of [[1366, 768], [1000, 700], [600, 800]]) {
+    await p.resize(w, hgt); await E(closeAll);
+    for (const tab of ['museum', 'album']) {
+      await E('RANGER.VR.ui.openStation("' + tab + '")'); await sleep(80);
+      ok(/^(ok|small)/.test(await fits(p, 'vr-p-station')) && !/^outside/.test(await fits(p, 'vr-p-station')), tab + ' fits at ' + w + ': ' + await fits(p, 'vr-p-station'));
+      if (w === 600) await shot(p, tab + '-600');
+      await E(closeAll);
+    }
+    await E('RANGER.VR.collectui.openFind(RANGER.VR.collect.finds(RANGER.state(),"ghost")[0])'); await sleep(60);
+    ok(await fits(p, 'vr-p-find') === 'ok', 'the find card fits at ' + w + ': ' + await fits(p, 'vr-p-find'));
+    await E(closeAll);
+  }
+  ok(p.logs.length === 0, 'no console errors (collect): ' + p.logs.join(' | '));
+  await p.close();
+}
+
 (async () => {
-  await prairie(); await boreal(); await tasks();
+  const only = process.argv.includes('--collect');
+  if (!only) { await prairie(); await boreal(); await tasks(); }
+  await collect();
   console.log((fail ? 'FAILED ' : 'ok ') + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

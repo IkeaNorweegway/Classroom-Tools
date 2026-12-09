@@ -141,13 +141,13 @@
     { strip: 'ghost', x: 2.6, kind: 'trailhead', name: 'Rockies trailhead', pop: 'Rockies trailhead. The gravel road ends here.', use: 'truck' },
     // Foothills 3–6
     { strip: 'ghost', x: 4.0, kind: 'barn', name: 'Box K ranch', pop: 'Box K ranch. Dale runs cattle here.' },
-    { strip: 'ghost', x: 4.95, kind: 'dock', name: 'Headwaters dock', pop: 'The creek starts near here. The water is cold and clear.', use: 'canoe' },
+    { strip: 'ghost', x: 4.95, kind: 'dock', name: 'Headwaters dock', pop: 'The creek starts near here. The water is cold and clear.', use: 'canoe', plane: true },
     { strip: 'ghost', x: 5.5, kind: 'trailhead', name: 'Foothills trailhead', pop: 'Foothills trailhead, beside the Box K gate.', use: 'truck' },
     // Boreal 6–10
     { strip: 'ghost', x: 7.0, kind: 'oldgrowth', name: 'Old spruce forest', pop: 'Old spruce. The ground under them is covered in pale lichen.' },
     { strip: 'ghost', x: 7.8, kind: 'sign', name: 'Caribou range sign', pop: '"Caribou range. Keep vehicles on the road."' },
     { strip: 'ghost', x: 8.5, kind: 'trailhead', name: 'Cut-line road', pop: 'A gravel pull-out where an old cut line meets the road.', use: 'truck' },
-    { strip: 'ghost', x: 9.5, kind: 'dock', name: 'Long Lake dock', pop: 'Long Lake. Deep enough for a floatplane.', use: 'canoe' },
+    { strip: 'ghost', x: 9.5, kind: 'dock', name: 'Long Lake dock', pop: 'Long Lake. Deep enough for a floatplane.', use: 'canoe', plane: true },
     // Wetland 10–13
     { strip: 'ghost', x: 11.0, kind: 'pond', name: 'Beaver pond', pop: 'The beaver pond. Still, deep water with plants all along the edge.' },
     { strip: 'ghost', x: 11.38, kind: 'dam', name: 'Beaver dam', pop: 'A beaver dam of sticks and mud. It holds the pond back.' },

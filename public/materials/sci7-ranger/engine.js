@@ -4,7 +4,7 @@
    Loaded last; boots the game. */
 (function (root) {
   'use strict';
-  var VR = root.VR, D = VR.data, W = VR.world, M = VR.model, F = VR.food, T = VR.tasks;
+  var VR = root.VR, D = VR.data, W = VR.world, M = VR.model, F = VR.food, T = VR.tasks, C = VR.collect;
   var SAVE_KEY = 'sci7-valley-ranger-v1';
   var SAVE_VERSION = 1;
 
@@ -36,6 +36,7 @@
     var r = M.rng(seed ^ 0x5bd1e995);
     T.sync(s);                       // the wetland survey (regional task) goes on the board first
     W.refillBoard(s, r);
+    C.ensure(s);
     return s;
   }
 
@@ -76,6 +77,9 @@
       var from = W.region(p.region), to = W.region(p.next);
       s.held.push(p.next);
       D.GEAR.forEach(function (g) { if (g.region === p.next && s.gear.indexOf(g.id) < 0) s.gear.push(g.id); });
+      var pg = C.PROMO_GEAR[p.region];      // batch 5: the drone (out of R3), the scope (R4), the sound recorder (R5)
+      if (pg && s.gear.indexOf(pg) < 0) { s.gear.push(pg); then.push(function () { G.gearToast(pg); }); }
+      if (p.next === 3) then.push(function () { G.gearToast('horse'); });
       s.promotions.push({ region: p.region, season: s.clock.season, step: s.model.step });
       s.tracked = 'main';
       if (p.next === 4) { s.flags.pondRises = true; then.push(function () { VR.ui.toast('Sam: "The beavers have raised the dam. The pond is creeping toward the road. The leveller is on the wetland dials now."', 'big'); }); }
@@ -108,6 +112,7 @@
       ensureB4(s);
       F.ensure(s);                 // saves from before the garden get a fresh pack and garden
       T.sync(s);                   // saves from before the regional tasks get their jobs
+      C.ensure(s);                 // batch 5: museum, album, rare finds, field notes
       return s;
     } catch (e) { return null; }
   }
@@ -198,7 +203,7 @@
   }
 
   // Hungry rangers walk and paddle slower (food.js); nothing else is lost.
-  function speed() { return (G.state.mode === 'canoe' ? D.MODES.canoe.speed : D.MODES.foot.speed) * F.speedFactor(F.ensure(G.state)); }
+  function speed() { return (G.state.mode === 'canoe' ? D.MODES.canoe.speed : W.footSpeed(G.state)) * F.speedFactor(F.ensure(G.state)); }
 
   function step(dt) {
     var s = G.state;
@@ -226,14 +231,14 @@
       var leg = G.route.legs[G.route.i];
       if (!leg) { G.route = null; }
       else if (leg.mode === 'truck') {
-        G.drive = { from: s.x, to: leg.to, t: 0, dur: D.MODES.truck.drive, dir: leg.to > s.x ? 1 : -1, name: leg.stop };
-        VR.ui.toast('Driving to ' + leg.stop + '…');
+        G.drive = { from: s.x, to: leg.to, t: 0, dur: D.MODES.truck.drive, dir: leg.to > s.x ? 1 : -1, name: leg.stop, plane: !!leg.plane };
+        VR.ui.toast((leg.plane ? 'Flying to ' : 'Driving to ') + leg.stop + '…');
         return;
       } else {
         if (leg.mode === 'canoe' && s.mode !== 'canoe') { if (!launch(true)) { G.route = null; return; } }
         if (leg.mode === 'foot' && s.mode === 'canoe') land(true);
         var d = leg.to - s.x;
-        var v = (leg.mode === 'canoe' ? D.MODES.canoe.speed : D.MODES.foot.speed) * F.speedFactor(F.ensure(s)) * dt;
+        var v = (leg.mode === 'canoe' ? D.MODES.canoe.speed : W.footSpeed(s)) * F.speedFactor(F.ensure(s)) * dt;
         if (Math.abs(d) <= v) { s.x = leg.to; nextLeg(); }
         else { s.x += Math.sign(d) * v; s.facing = Math.sign(d); G.moving = true; }
       }
@@ -247,7 +252,26 @@
     G.drawX = s.x;
     markFound();
     burn(dt);
+    rareVisit();
   }
+
+  // Rare finds (batch 5): near a rare find's place at the right time, each time of day rolls its chance.
+  function rareVisit() {
+    var s = G.state;
+    if (G.inPeek()) return;
+    var rr = C.visit(s, s.x, s.strip, G.rand);
+    if (rr) { VR.ui.toast('Something unusual near ' + rr.where + '. Take a look.', 'big'); G.redraw(); }
+  }
+  // One toast for a piece of gear just earned, with what it opens (design §13).
+  G.gearToast = function (id) {
+    var g = D.GEAR.filter(function (x) { return x.id === id; })[0];
+    if (!g) return;
+    var opens = { dipNet: 'Dip-net the creek for mayfly larvae.', soilProbe: 'Probe the soil under the old spruce.', nightCam: 'Night finds now show on your camera.',
+      drone: 'Count herds from above.', scope: 'Far, shy animals: a grouse dance, a wolverine.', hydrophone: 'Record calls: pikas, frogs, owls at night.',
+      horse: 'Fast land travel. H to get on or off.', floatplane: 'Fly between the lake docks.' }[id] || '';
+    VR.ui.toast('New gear: ' + g.icon + ' ' + g.name + '. ' + opens, 'big');
+  };
+  G.checkGear = function () { C.earnGear(G.state).forEach(function (id) { G.gearToast(id); }); };
 
   // Energy use for this slice of play (food.js). Driving burns only the idle amount.
   function burn(dt) {
@@ -381,6 +405,8 @@
       } else if (finished) {
         VR.ui.toast(q.done);
         G.addPoints(5, 'Field request');
+        C.ensure(G.state).reqDone[j.region] = (G.state.reqDone[j.region] || 0) + 1;
+        G.checkGear();
         if (G.state.tracked === j.uid) G.state.tracked = 'main';
         G.state.jobs = G.state.jobs.filter(function (x) { return !x.done || x.uid > G.state.jobSeq - 12; });
         var added = W.refillBoard(G.state, G.rand);
@@ -482,6 +508,10 @@
     else if (k === 'n' || k === 'N') VR.ui.openJournal();
     else if (k === 'f' || k === 'F') VR.foodui.openPack();
     else if (k === 't' || k === 'T') G.camp();
+    else if ((k === 'h' || k === 'H') && W.hasGear(G.state, 'horse')) {
+      if (G.state.mode === 'canoe') VR.ui.toast('The horse waits on the bank.');
+      else { G.state.riding = G.state.riding === false; VR.ui.toast(G.state.riding ? '🐎 Back in the saddle.' : 'On foot. H to ride again.'); G.redraw(); }
+    }
     else if (k === 'g' || k === 'G') VR.ui.go();
     else if (k === 'Escape') VR.ui.openPause();
   }

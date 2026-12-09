@@ -227,6 +227,31 @@
       });
     }
 
+    // 9a2. Finds (batch 5): museum specimens, field notes and rare finds that have shown.
+    if (VR.collect) {
+      VR.collect.finds(s, strip).forEach(function (fd) {
+        if (fd.x < x0 - 0.1 || fd.x > x1 + 0.1) return;
+        var fx = fd.x * SW - left, gy = W.groundY(strip, fd.x), box;
+        if (fd.kind === 'rare') {
+          if (VR.art) VR.art.rare(ctx, fd.ref.id, fx, gy - 2, 0.9);
+          box = [fx - 60, gy - 90, 120, 94];
+          drawGlint(ctx, fx + 48, gy - 84, anim ? t : 0, '#f59e0b');
+        } else if (fd.kind === 'fieldNote') {
+          if (VR.art) VR.art.fieldNote(ctx, fd.ref.id, fx, gy - 2, 2.2);
+          box = [fx - 22, gy - 30, 44, 34];
+          drawGlint(ctx, fx + 14, gy - 24, anim ? t : 0, '#fde68a');
+        } else {
+          drawSpecimen(ctx, fd.ref, fx, gy);
+          box = [fx - 22, gy - 34, 44, 38];
+          drawGlint(ctx, fx + 12, gy - 26, anim ? t : 0, '#fde68a');
+        }
+        var peekF = !W.isHeld(s, fd.region);
+        var nm = fd.kind === 'rare' ? 'Something unusual' : fd.kind === 'fieldNote' ? 'Something small' : 'Something on the ground';
+        var pp = fd.kind === 'rare' ? 'Something I\'ve never seen before. Click to look closer.' : fd.ref.look + (peekF ? ' Not my patch yet.' : ' Click to look closer.');
+        G.hits.push({ kind: 'find', ref: fd, x: box[0], y: box[1] - top, w: box[2], h: box[3], name: nm, pop: pp });
+      });
+    }
+
     // 9b. Animal signs (design §8): flat markers on the ground, one per sighting type.
     var signList = (VR.signs && VR.signs.SIGNS) || [];
     signList.forEach(function (sign) {
@@ -254,11 +279,14 @@
     var rx = G.drawX * SW - left;
     if (G.drive) {
       var dy = W.groundY(strip, G.drawX);
-      drawTruck(ctx, rx, dy, G.drive.dir, t);
+      if (G.drive.plane) drawPlane(ctx, rx, dy - 150 - 90 * Math.sin(Math.PI * Math.min(1, G.drive.t / G.drive.dur)), G.drive.dir);
+      else drawTruck(ctx, rx, dy, G.drive.dir, t);
     } else if (s.mode === 'canoe') {
       drawCanoe(ctx, rx, waterY + 34, s.facing, t, G.moving);
     } else {
-      drawRanger(ctx, rx, W.groundY(strip, G.drawX), s.facing, G.moving ? G.walkT : 0, G.reduced);
+      var gyR = W.groundY(strip, G.drawX);
+      if (W.riding(s)) { drawHorse(ctx, rx, gyR, s.facing, G.moving ? G.walkT : 0, G.reduced); drawRanger(ctx, rx - 4 * s.facing, gyR - 42, s.facing, 0, true, true); }
+      else drawRanger(ctx, rx, gyR, s.facing, G.moving ? G.walkT : 0, G.reduced);
     }
 
     // 11. Front scenery
@@ -273,7 +301,7 @@
     if (oa > 0.01) { ctx.fillStyle = 'rgba(' + (oc[0] | 0) + ',' + (oc[1] | 0) + ',' + (oc[2] | 0) + ',' + oa.toFixed(3) + ')'; ctx.fillRect(0, 0, LW, VH); }
     // A soft light around the ranger at night, so the path stays readable.
     if (clock.phase === 3) {
-      var ry = (s.mode === 'canoe' ? waterY + 34 : W.groundY(strip, G.drawX)) - 40 - top;
+      var ry = (s.mode === 'canoe' ? waterY + 34 : W.groundY(strip, G.drawX) - (W.riding(s) ? 30 : 0)) - 40 - top;
       var lg = ctx.createRadialGradient(rx, ry, 10, rx, ry, 260);
       lg.addColorStop(0, 'rgba(255,240,200,0.28)'); lg.addColorStop(1, 'rgba(255,240,200,0)');
       ctx.fillStyle = lg; ctx.fillRect(rx - 260, ry - 260, 520, 520);
@@ -1181,15 +1209,16 @@
   }
 
   // ── the ranger: flat-brim hat, green shirt, pack; 2 px outline ──
-  function drawRanger(ctx, x, y, facing, walkT, reduced) {
+  function drawRanger(ctx, x, y, facing, walkT, reduced, seated) {
     ctx.save(); ctx.translate(x, y); ctx.scale(facing, 1);
     ctx.strokeStyle = INK; ctx.lineWidth = 2;
     var sw = reduced ? 0 : Math.sin(walkT * 9) * 0.5;
     var bob = reduced ? 0 : Math.abs(Math.sin(walkT * 9)) * 2;
     ctx.translate(0, -bob);
-    // legs
+    // legs (seated on the horse: one leg forward over its side)
     ctx.fillStyle = '#6b5a3e';
-    leg(ctx, -5, sw); leg(ctx, 5, -sw);
+    if (seated) { ctx.save(); ctx.translate(0, -32); ctx.rotate(-0.5); rr(ctx, -4, 0, 8, 30, 3); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#3a2a1a'; rr(ctx, -4, 26, 12, 6, 2); ctx.fill(); ctx.restore(); ctx.fillStyle = '#6b5a3e'; }
+    else { leg(ctx, -5, sw); leg(ctx, 5, -sw); }
     // pack
     ctx.fillStyle = '#9b6b3a'; rr(ctx, -24, -62, 14, 30, 4); ctx.fill(); ctx.stroke();
     // body
@@ -1207,6 +1236,64 @@
     ctx.fillStyle = '#8a6a3e';
     ctx.beginPath(); ctx.ellipse(2, -84, 18, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(-8, -85); ctx.lineTo(-6, -97); ctx.lineTo(10, -97); ctx.lineTo(12, -85); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+  // The horse (batch 5): a bay with a dark mane, in the ranger's flat style. The ranger sits at y − 42.
+  function drawHorse(ctx, x, y, facing, walkT, reduced) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(facing, 1);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    var sw = reduced ? 0 : Math.sin(walkT * 7) * 0.35;
+    var coat = '#8a5a34', dark = '#3a2618';
+    function hleg(lx, a) { ctx.save(); ctx.translate(lx, -38); ctx.rotate(a); ctx.fillStyle = coat; rr(ctx, -4, 0, 8, 36, 3); ctx.fill(); ctx.stroke(); ctx.fillStyle = dark; rr(ctx, -5, 32, 10, 6, 2); ctx.fill(); ctx.stroke(); ctx.restore(); }
+    hleg(-26, -sw); hleg(22, sw);                 // far legs
+    // tail
+    ctx.fillStyle = dark; ctx.beginPath(); ctx.moveTo(-36, -60); ctx.quadraticCurveTo(-52, -40, -46, -18); ctx.lineTo(-40, -22); ctx.quadraticCurveTo(-42, -42, -32, -54); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // body
+    ctx.fillStyle = coat; ctx.beginPath(); ctx.ellipse(-2, -54, 38, 17, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // neck and head
+    ctx.beginPath(); ctx.moveTo(22, -64); ctx.lineTo(38, -92); ctx.lineTo(50, -88); ctx.lineTo(36, -52); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(36, -96); ctx.lineTo(60, -82); ctx.quadraticCurveTo(64, -76, 58, -74); ctx.lineTo(42, -80); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = dark; ctx.beginPath(); ctx.moveTo(38, -96); ctx.lineTo(41, -104); ctx.lineTo(44, -95); ctx.closePath(); ctx.fill(); ctx.stroke();   // ear
+    ctx.beginPath(); ctx.moveTo(36, -94); ctx.lineTo(20, -66); ctx.lineTo(25, -64); ctx.lineTo(40, -90); ctx.closePath(); ctx.fill();               // mane
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(47, -86, 1.6, 0, Math.PI * 2); ctx.fill();
+    // saddle blanket
+    ctx.fillStyle = '#2f6b4a'; rr(ctx, -16, -72, 26, 14, 3); ctx.fill(); ctx.stroke();
+    hleg(-18, sw); hleg(28, -sw);                 // near legs
+    ctx.restore();
+  }
+  // The floatplane (batch 5), flying a lake-to-lake hop.
+  function drawPlane(ctx, x, y, dir) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(dir, 1);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+    ctx.fillStyle = '#f4f1e8'; ctx.beginPath(); ctx.ellipse(0, 0, 44, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#c2410c'; ctx.fillRect(-14, -14, 40, 5); ctx.strokeRect(-14, -14, 40, 5);
+    ctx.beginPath(); ctx.moveTo(-40, -2); ctx.lineTo(-48, -18); ctx.lineTo(-38, -18); ctx.lineTo(-30, -4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#9fc3d9'; rr(ctx, 14, -7, 14, 7, 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(-10, 9); ctx.lineTo(-14, 20); ctx.moveTo(14, 9); ctx.lineTo(18, 20); ctx.stroke();
+    ctx.fillStyle = '#e5e7eb'; rr(ctx, -30, 18, 62, 6, 3); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(44, -8); ctx.lineTo(44, 8); ctx.stroke();
+    ctx.restore();
+  }
+  // A museum specimen lying on the ground: a small object, by kind (its icon picks the shape).
+  function drawSpecimen(ctx, sp, x, y) {
+    ctx.save(); ctx.translate(x, y); ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    var k = sp.icon;
+    if (k === '🪶') { ctx.fillStyle = '#9aa3ad'; ctx.beginPath(); ctx.moveTo(-16, -4); ctx.quadraticCurveTo(0, -20, 16, -10); ctx.quadraticCurveTo(0, -4, -16, -4); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-18, -2); ctx.lineTo(14, -10); ctx.stroke(); }
+    else if (k === '🦌') { ctx.strokeStyle = '#e8dcc0'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-18, -3); ctx.quadraticCurveTo(0, -6, 16, -20); ctx.moveTo(-2, -6); ctx.lineTo(2, -22); ctx.moveTo(8, -11); ctx.lineTo(16, -26); ctx.stroke(); ctx.strokeStyle = INK; ctx.lineWidth = 1.2; ctx.stroke(); }
+    else if (k === '🪵') { ctx.fillStyle = '#d9c39a'; rr(ctx, -18, -9, 36, 8, 3); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-18, -9); ctx.lineTo(-14, -5); ctx.lineTo(-18, -1); ctx.stroke(); }
+    else if (k === '🌾' || k === '🌿' || k === '🌸') { ctx.strokeStyle = k === '🌿' ? '#7c9a7a' : '#8a7a40'; ctx.lineWidth = 2; for (var i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(i * 2, -1); ctx.lineTo(i * 6, -22); ctx.stroke(); } if (k === '🌸') { ctx.fillStyle = '#d98ac0'; ctx.beginPath(); ctx.arc(0, -24, 5, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.2; ctx.stroke(); } }
+    else if (k === '🌲' || k === '🌰') { ctx.fillStyle = '#7a5434'; ctx.beginPath(); ctx.ellipse(0, -7, k === '🌲' ? 6 : 14, k === '🌲' ? 12 : 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+    else if (k === '🐚') { ctx.fillStyle = '#e8d9b8'; ctx.beginPath(); ctx.arc(0, -8, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(1, -8, 4, 0, Math.PI * 1.6); ctx.stroke(); }
+    else if (k === '🍄') { ctx.fillStyle = '#c9a46a'; ctx.beginPath(); ctx.ellipse(0, -6, 13, 6, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    else { ctx.fillStyle = k === '⚫' ? '#2a2a2a' : k === '🤍' || k === '☁️' ? '#f8f8f4' : k === '🧶' ? '#d8b88a' : k === '🦗' ? '#c9d6a0' : k === '🐾' ? '#a08a68' : '#9a9a90';
+      ctx.beginPath(); ctx.ellipse(0, -5, 11, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+    ctx.restore();
+  }
+  // A small twinkle that says "something to pick up here" (still when motion is reduced).
+  function drawGlint(ctx, x, y, t, col) {
+    var r = 6 + (t ? Math.sin(t * 3) * 1.5 : 0);
+    ctx.save(); ctx.translate(x, y); ctx.fillStyle = col; ctx.strokeStyle = INK; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r * 0.3, -r * 0.3); ctx.lineTo(r, 0); ctx.lineTo(r * 0.3, r * 0.3); ctx.lineTo(0, r); ctx.lineTo(-r * 0.3, r * 0.3); ctx.lineTo(-r, 0); ctx.lineTo(-r * 0.3, -r * 0.3); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.restore();
   }
   function leg(ctx, x, a) { ctx.save(); ctx.translate(x, -32); ctx.rotate(a); rr(ctx, -4, 0, 8, 32, 3); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#3a2a1a'; rr(ctx, -4, 28, 12, 6, 2); ctx.fill(); ctx.restore(); ctx.fillStyle = '#6b5a3e'; }

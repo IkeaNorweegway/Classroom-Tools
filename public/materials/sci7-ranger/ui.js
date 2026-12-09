@@ -144,7 +144,7 @@
     var act = $('vr-act');
     if ((it || G.act) && vw && !blocking()) {
       var ax = (G.drawX * VR.draw.SW - vw.left) * vw.k;
-      var ay = ((s.mode === 'canoe' ? D.STRIPS[s.strip].waterY - 76 : W.groundY(s.strip, G.drawX) - 106) - vw.top) * vw.k - 48;
+      var ay = ((s.mode === 'canoe' ? D.STRIPS[s.strip].waterY - 76 : W.groundY(s.strip, G.drawX) - 106 - (W.riding(s) ? 46 : 0)) - vw.top) * vw.k - 48;
       set(act, 'hidden', false);
       set(act, 'transform', 'translate(' + Math.round(ax) + 'px,' + Math.round(ay) + 'px)');
       if (G.act) {
@@ -235,11 +235,13 @@
         if (e.pointerType === 'mouse') {
           if (b.kind === 'sign') { openSignCard(b.ref); return; }
           if (b.kind === 'species') { openSpeciesCard(b.ref); return; }
+          if (b.kind === 'find' && VR.collectui) { VR.collectui.openFind(b.ref); return; }
           showPop(b); return;
         }
         if (tapHit && (tapHit.kind === 'sign' ? tapHit.ref === b.ref && tapHit.x === b.x : tapHit.name === b.name)) {
           tapHit = null;
-          if (b.kind === 'sign') openSignCard(b.ref); else if (b.kind === 'species') openSpeciesCard(b.ref); else openCard(b);
+          if (b.kind === 'sign') openSignCard(b.ref); else if (b.kind === 'species') openSpeciesCard(b.ref);
+          else if (b.kind === 'find' && VR.collectui) VR.collectui.openFind(b.ref); else openCard(b);
           return;
         }
         tapHit = b; showPop(b); return;
@@ -299,9 +301,11 @@
           }
           render(); G.redraw(); refresh();
         } })]));
+        if (VR.collectui) body.appendChild(VR.collectui.photoRow(f));
         return;
       }
       body.appendChild(speciesFacts(e, f.region));
+      if (VR.collectui) body.appendChild(VR.collectui.photoRow(f));
     }
     render();
     openPanel('species', spById(f.id) && s.journal[f.id] ? e.name : 'A closer look', body, { icon: '🔎', cls: 'small',
@@ -346,6 +350,7 @@
       });
       wrap.appendChild(grid);
     });
+    if (VR.collectui) wrap.appendChild(VR.collectui.fieldNotesBlock());
     wrap.appendChild(h('div', { class: 'vr-jdet', 'aria-live': 'polite' }));
     return wrap;
   }
@@ -543,7 +548,7 @@
   // ── station ──
   function openStation(tab) {
     var s = G.state;
-    var tabs = [['board', '📋 Board'], ['dials', '🎚️ Dials'], ['season', '🗓️ Season'], ['gear', '🎒 Gear'], ['signs', '🐾 Signs'], ['journal', '📓 Journal'], ['supplies', '🛒 Supplies']];
+    var tabs = [['board', '📋 Board'], ['dials', '🎚️ Dials'], ['season', '🗓️ Season'], ['gear', '🎒 Gear'], ['signs', '🐾 Signs'], ['journal', '📓 Journal'], ['museum', '🏛️ Museum'], ['album', '📷 Album'], ['supplies', '🛒 Supplies']];
     if (VR.tasks && VR.tasks.webStatus(s).open) tabs.splice(5, 0, ['web', '🕸️ Food web']);
     var body = h('div', { class: 'vr-station' });
     var bar = h('div', { class: 'vr-tabs', role: 'tablist' });
@@ -562,6 +567,8 @@
       if (id === 'signs') pane.appendChild(signsBody());
       if (id === 'journal') pane.appendChild(journalBody());
       if (id === 'supplies') pane.appendChild(VR.foodui.suppliesBody());
+      if (id === 'museum') pane.appendChild(VR.collectui.museumBody());
+      if (id === 'album') pane.appendChild(VR.collectui.albumBody());
       if (id === 'web') pane.appendChild(VR.tasksui.webTab());
     }
     openPanel('station', 'Ghost Pine ranger station', body, { icon: '🏠', cls: 'wide' });
@@ -694,13 +701,13 @@
   function openTruck() {
     var s = G.state;
     var stops = W.truckStops(s, s.strip).filter(function (l) { return Math.abs(l.x - s.x) > W.NEAR; });
-    var body = h('div', {}, [h('p', { class: 'vr-lead', text: 'Drive to a stop you\'ve already reached. Every drive takes 2 s.' })]);
+    var body = h('div', {}, [h('p', { class: 'vr-lead', text: 'Drive to a stop you\'ve already reached. Every trip takes ' + D.MODES.truck.drive + ' s.' + (W.hasGear(s, 'floatplane') ? ' The floatplane lands at the lake docks (✈️).' : '') })]);
     if (!stops.length) body.appendChild(h('p', { class: 'vr-muted', text: 'No other stops yet. Walk to a trailhead to add it.' }));
     stops.forEach(function (l) {
       body.appendChild(h('button', { class: 'vr-btn wide', onclick: function () {
         closeAll();
-        G.route = { legs: [{ mode: 'truck', from: s.x, to: l.x, sec: 2, stop: l.name }], i: 0, plan: { mode: 'truck', seconds: 2, legs: [] } };
-      } }, ['🛻 ' + l.name + ' · ' + W.regionAt(s.strip, l.x).short]));
+        G.route = { legs: [{ mode: 'truck', from: s.x, to: l.x, sec: D.MODES.truck.drive, stop: l.name, plane: !!l.plane && !(l.use === 'truck' || l.truck) }], i: 0, plan: { mode: 'truck', seconds: D.MODES.truck.drive, legs: [] } };
+      } }, [(l.plane && !(l.use === 'truck' || l.truck) ? '✈️ ' : '🛻 ') + l.name + ' · ' + W.regionAt(s.strip, l.x).short]));
     });
     openPanel('truck', 'Truck', body, { icon: '🛻', cls: 'small' });
   }
@@ -858,7 +865,7 @@
       ]),
       h('label', { class: 'vr-check', for: 'vr-rm' }, [rm, ' Less motion (no sway, parallax or snow)']),
       h('h3', { text: 'Keys' }),
-      h('p', { class: 'vr-meta', text: '← → or A D walk or paddle · Space use · F eat (pack) · G go to goal · J job board · M map · N journal · T camp · Esc menu' }),
+      h('p', { class: 'vr-meta', text: '← → or A D walk or paddle · Space use · F eat (pack) · H get on or off the horse · G go to goal · J job board · M map · N journal · T camp · Esc menu' }),
       h('div', { class: 'vr-row end' }, [h('button', { class: 'vr-btn danger', text: 'New game', onclick: confirmNew })])
     ]);
     openPanel('pause', 'Valley Ranger', body, { icon: '☰' });
