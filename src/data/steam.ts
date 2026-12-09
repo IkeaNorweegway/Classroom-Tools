@@ -1,5 +1,6 @@
-// STEAM (Grades 5–9) materials manifest. Each grade has four projects (units).
-// `steam` is grade-level: one entry per grade, its path the four projects, read
+// STEAM (Grades 5–9) materials manifest. Each grade has four projects (units),
+// and may have special projects after them (not part of the year plan).
+// `steam` is grade-level: one entry per grade, its path the projects, read
 // by the parent guides and the viewer. `steamUnits` is project-level: one entry
 // per unit, read by the grade and unit pages. Files are flat in public/materials/.
 import { homeSheets, type CourseManifest, type CourseUnit, type Doc } from './manifest';
@@ -56,6 +57,17 @@ const projects: Record<number, Project[]> = {
   ],
 };
 
+// Extra projects outside the year plan: unnumbered, no parent guide, home sheets or keys.
+const specialLabel = 'Special project';
+const specials: Record<number, Project[]> = {
+  8: [
+    ['cyberdeck', 'Cyberdeck', [
+      { label: 'Build Guide', doc: 'steam8-cyberdeck-guide-v1', type: 'project' },
+      { label: 'Wiring, Setup and Games', doc: 'steam8-cyberdeck-wiring-v1', type: 'reference' },
+    ]],
+  ],
+};
+
 const homeSheetNames: Record<number, [string, string][]> = {
   5: [['algorithms', 'Writing algorithms'], ['design-cycle', 'The design cycle']],
   6: [['circuits', 'Simple circuits'], ['bridges', 'Strong shapes in bridges']],
@@ -70,7 +82,10 @@ function gradeUnit(g: number): CourseUnit {
   return {
     slug: `grade-${g}`,
     label: `Grade ${g}`,
-    path: projects[g].map(([, title, items], i) => ({ title: `Unit ${i + 1} · ${title}`, items })),
+    path: [
+      ...projects[g].map(([, title, items], i) => ({ title: `Unit ${i + 1} · ${title}`, items })),
+      ...(specials[g] ?? []).map(([, title, items]) => ({ title: `${specialLabel} · ${title}`, items })),
+    ],
     extras: [],
     keys: [],
     home: homeSheets('steam', `grade-${g}`, homeSheetNames[g]),
@@ -95,6 +110,19 @@ function projectUnit(g: number, [slug, title, items]: Project): CourseUnit {
   };
 }
 
+// A special project's page: its documents as steps, in the order listed.
+function specialUnit(g: number, [slug, title, items]: Project): CourseUnit {
+  return {
+    slug: `${g}-${slug}`,
+    label: title,
+    special: specialLabel,
+    path: items.map((d) => ({ items: [d] })),
+    extras: [],
+    keys: [],
+    home: [],
+  };
+}
+
 export const steam: CourseManifest = {
   course: 'steam',
   noun: 'grade',
@@ -113,7 +141,10 @@ export const splitSteamSlug = (slug: string) => {
 export const steamUnits: CourseManifest = {
   course: 'steam',
   noun: 'unit',
-  units: steamGrades.flatMap((g) => projects[g].map((p) => projectUnit(g, p))),
+  units: steamGrades.flatMap((g) => [
+    ...projects[g].map((p) => projectUnit(g, p)),
+    ...(specials[g] ?? []).map((p) => specialUnit(g, p)),
+  ]),
   studentHref: (slug) => {
     const { grade, unit } = splitSteamSlug(slug);
     return `steam/materials/grade-${grade}/${unit}`;

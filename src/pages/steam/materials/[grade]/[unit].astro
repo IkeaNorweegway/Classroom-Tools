@@ -25,10 +25,10 @@ const base = import.meta.env.BASE_URL;
   manifest={m}
   unit={u}
   title={`Grade ${g} ${u.label} — STEAM Materials`}
-  eyebrow={`STEAM Grade ${g} · Unit ${i + 1}`}
+  eyebrow={`STEAM Grade ${g} · ${u.special ?? `Unit ${i + 1}`}`}
   back={{ href: `${base}steam/materials/grade-${g}`, label: `STEAM Grade ${g}` }}
   intro={entry.data}
   Content={Content}
   prev={units[i - 1]}
-  next={units[i + 1]}
+  next={units[i + 1]?.special ? undefined : units[i + 1]}
 />

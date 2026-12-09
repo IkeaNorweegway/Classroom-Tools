@@ -7,6 +7,7 @@ Current state only, one line per item. Keep it under 130 lines: put session deta
 
 ## Workspace
 
+- **STEAM 8 Cyberdeck special project** (2026-12-09, `master`, not pushed): build guide and wiring/setup/games sheet, labelled prototype draft; sources in `steam/grade-8/cyberdeck/`, render with `scripts/render_steam_project.py`. Design comes from the private `pi-handheld` repo (build info only: no prices, scripts or STLs). Hardware untested: update steps, pins and pictures after the Phase 1–3 bench tests. Parent Grade 8 guide still says "four projects" and now lists the two Cyberdeck documents too.
 - **UX findings U-001 to U-409 fixed** (2026-12-07, `master`): site and materials; site build passes. Realm/Godot parts (`godot/`) still uncommitted and untested. Re-run `scripts/apply_material_ux.py` after new renders. Leftovers listed in `_ux-review/findings.md`.
 - **Grade 5 ELA anchor notes, pills layout** (2026-12-07, `master`): all six units live in editions A, B, C and key (info report v3, others v2); site build not run locally.
 - **Course landing pages: link pills** (2026-12-03, `master`): Math 9, Science 7 and Science 6 (`/materials/`) show unit cards in two columns on the left and the action links as accent-tinted editorial pills on the right (`links` prop on TopicList, `EditorialLinkPills.astro`, "Course landing" block in `editorial.css`). Courses with no links are unchanged. Build passes; not checked on a real phone at 390 px.

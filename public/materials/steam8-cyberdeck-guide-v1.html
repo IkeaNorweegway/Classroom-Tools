@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyberdeck — Build Guide | STEAM Grade 8</title>
+<style>
+  /* ── Fonts (site faces, shared from /fonts/; system fallbacks print fine offline) ── */
+  @font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: normal; font-weight: 200 800; font-display: swap; src: url('../fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2-variations'); }
+  @font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: italic; font-weight: 200 800; font-display: swap; src: url('../fonts/atkinson-hyperlegible-next-latin-wght-italic.woff2') format('woff2-variations'); }
+  @font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../fonts/fraunces-latin-wght-normal.woff2') format('woff2-variations'); }
+  :root {
+    --font-body:    'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --font-mono:    Consolas, 'Courier New', monospace;
+  }
+  body { font-kerning: normal; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-body);
+    font-size: 11pt;
+    line-height: 1.55;
+    color: #1f1d1a;
+    background: #fff;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 28px 32px 48px;
+  }
+  :root {
+    --accent: #6650c2;
+    --accent-light: #efecf9;
+    --accent-mid: #6650c2;
+  }
+  h1 { font-family: var(--font-display); font-size: 22pt; font-weight: 600; color: #1f1d1a; margin-bottom: 4px; }
+  h2 { font-family: var(--font-display); font-size: 14pt; font-weight: 600; color: var(--accent); margin: 28px 0 10px; border-bottom: 2px solid var(--accent-light); padding-bottom: 4px; }
+  h3 { font-size: 11pt; font-weight: 700; color: #3f3b35; margin: 18px 0 6px; text-transform: uppercase; letter-spacing: .04em; }
+  p { margin-bottom: 8px; }
+  ul, ol { margin: 6px 0 10px 20px; }
+  li { margin-bottom: 4px; }
+  strong { font-weight: 700; }
+  em { font-style: italic; color: #3f3b35; }
+
+  .b { display: inline-block; border-bottom: 1.5px solid #3f3b35; vertical-align: bottom; }
+  .b-sm { width: 60px; } .b-md { width: 110px; } .b-lg { width: 170px; } .b-xl { width: 240px; }
+
+  .al { display: block; border-bottom: 1.25px solid #6b665d; height: 1.8rem; margin: 6px 0; }
+
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 10.5pt; }
+  th { background: var(--accent-light); color: var(--accent); font-weight: 700; text-align: left; padding: 7px 10px; border: 1px solid var(--accent-light); }
+  td { padding: 8px 10px; border: 1px solid #c9c4b9; vertical-align: top; }
+  tr:nth-child(even) td { background: #faf9f6; }
+
+  .misconception { border-left: 4px solid #dc2626; background: #fef2f2; padding: 10px 14px; margin: 14px 0; border-radius: 0 6px 6px 0; }
+  .misconception .label { font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #b91c1c; margin-bottom: 4px; }
+
+  .connection { border-left: 4px solid #f97316; background: #fff7ed; padding: 10px 14px; margin: 14px 0; border-radius: 0 6px 6px 0; }
+  .connection .label { font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #c2410c; margin-bottom: 4px; }
+
+  .newword { border-left: 4px solid #059669; background: #ecfdf5; padding: 10px 14px; margin: 14px 0; border-radius: 0 6px 6px 0; }
+  .newword .label { font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #047857; margin-bottom: 4px; }
+
+  .howto-box { background: var(--accent-light); border-radius: 8px; padding: 10px 16px; margin: 0 0 20px; font-size: 10pt; font-style: italic; color: #3f3b35; }
+
+  .retrieval { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 14px 18px; margin: 18px 0; }
+  .retrieval-header { font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: #6650c2; margin-bottom: 10px; }
+  .retrieval ol { margin-left: 18px; }
+  .retrieval li { margin-bottom: 14px; }
+
+  .learning-target { font-size: 10pt; font-style: italic; color: #3f3b35; margin-bottom: 12px; padding: 6px 12px; border-left: 3px solid var(--accent-mid); background: var(--accent-light); }
+
+  .section-break { border: none; border-top: 2px dashed #c9c4b9; margin: 28px 0; }
+
+  .header-strip { border-left: 5px solid var(--accent); padding: 10px 16px; margin-bottom: 24px; background: var(--accent-light); border-radius: 0 8px 8px 0; }
+  .header-strip .course-label { font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-mid); margin-bottom: 4px; }
+
+  .name-row { display: flex; gap: 24px; margin: 16px 0 24px; font-size: 10.5pt; }
+  .name-row span { color: #544f47; }
+  .name-row .b { flex: 1; }
+
+  .pre-knowledge { border: 1px solid var(--accent-light); border-radius: 8px; padding: 16px 20px; margin: 16px 0 24px; background: var(--accent-light); }
+  .pre-knowledge .pk-label { font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--accent); margin-bottom: 8px; }
+
+  .synthesis { margin: 24px 0; }
+  .synthesis-item { margin-bottom: 20px; }
+  .synthesis-item strong { display: block; color: var(--accent); font-size: 10.5pt; margin-bottom: 6px; }
+
+  @media print {
+    body { padding: 18px 22px 32px; font-size: 10.5pt; }
+    .section-break { margin: 18px 0; }
+    h2 { margin: 20px 0 8px; }
+    .section { break-before: page; }
+    .question, .retrieval, .misconception, .connection, .newword, .self-check, .worked-example, .learning-target, .name-row, table, figure { break-inside: avoid; }
+    h2, h3, h4 { break-after: avoid; }
+    p { orphans: 3; widows: 3; }
+  }
+</style>
+<style data-ux="phone">
+@media screen and (max-width: 640px) {
+  body { overflow-wrap: break-word; }
+  img, svg[viewBox] { max-width: 100% !important; }
+  img[width], svg[viewBox][width] { height: auto !important; }
+  table { max-width: 100% !important; min-width: 0 !important; font-size: .85em; }
+  th, td { width: auto !important; min-width: 0 !important; padding-left: 4px !important; padding-right: 4px !important; overflow-wrap: anywhere; white-space: normal !important; }
+  pre { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+  .name-row, .name-line { flex-wrap: wrap !important; row-gap: 10px; }
+  .name-row .b, .b, .blank, [class*="blank"] { max-width: 100% !important; }
+  th .b, td .b, td [class*="blank"] { width: 2.5em !important; min-width: 0 !important; }
+  th > .b:only-child, td > .b:only-child { width: 100% !important; }
+  .blank[style] { min-width: 4em !important; }
+  table[style*="margin-left"] { margin-left: 0 !important; }
+  .ch, .ch > :not(.ch-l) { min-width: 0 !important; overflow-wrap: anywhere; }
+  .q-body, .question > *, .t-main { min-width: 0 !important; }
+  .student-line, .name-date-row { flex-wrap: wrap !important; }
+  .student-line span, .name-date-row label { white-space: normal !important; max-width: 100%; }
+  .choices { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; flex-wrap: wrap !important; }
+  .choices > *, .qgrid > * { min-width: 0 !important; }
+}
+</style>
+<style>
+  /* ── Special project pages ── */
+  .draft-box { border: 2px dashed #b45309; background: #fffbeb; border-radius: 8px; padding: 10px 14px; margin: 14px 0; }
+  .safety-box { border: 2px solid #dc2626; border-left-width: 6px; background: #fef2f2; border-radius: 6px; padding: 10px 14px; margin: 14px 0; }
+  .draft-box p, .safety-box p { margin: 0; }
+  code { font-family: var(--font-mono); font-size: .92em; background: #f4f2ed; border-radius: 3px; padding: 0 3px; overflow-wrap: anywhere; }
+  pre { font-family: Consolas, 'DejaVu Sans Mono', Menlo, 'Courier New', monospace; font-size: 9.5pt; line-height: 1.25; background: #faf9f6; border: 1px solid #c9c4b9; border-radius: 8px; padding: 12px 14px; margin: 10px 0 14px; white-space: pre; overflow-x: auto; max-width: 100%; }
+  pre code { font-family: inherit; font-size: inherit; background: none; padding: 0; overflow-wrap: normal; }
+  figure { margin: 12px 0; }
+  figure img { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto; }
+  .b.fill { width: 90px; }
+  td.empty { height: 2.6rem; }
+  @media screen and (max-width: 640px) {
+    body { padding: 18px 14px 32px; }
+    pre { white-space: pre !important; overflow-wrap: normal !important; font-size: 8pt; padding: 10px 8px; }
+  }
+  @media print {
+    pre { overflow: visible; font-size: 9pt; }
+    pre, .draft-box, .safety-box, figure, tr { break-inside: avoid; }
+    .draft-box, .safety-box, th, td, pre { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    figure img { max-width: 540px; }
+    table.long { break-inside: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header-strip">
+  <div class="course-label">STEAM · Grade 8 · Special Project</div>
+  <h1>Cyberdeck — Build Guide</h1>
+</div>
+
+<div class="name-row">
+  <span>Name:</span><span class="b b-lg">&nbsp;</span>
+  <span>Date:</span><span class="b b-lg">&nbsp;</span>
+  <span>Team:</span><span class="b b-lg">&nbsp;</span>
+</div>
+<div class="draft-box"><p>⚠️ <strong>PROTOTYPE DRAFT:</strong> Nobody has finished this build yet. Sizes, wiring and software are still being tested. Check each step with your teacher before you do it.</p></div>
+<hr class="section-break">
+<h2>What you're building</h2>
+<p>A handheld game console that runs on a <strong>Raspberry Pi 5</strong> and plays games you write in <strong>Python</strong>. It has a 5-inch screen, a D-pad, A/B/X/Y, Start and Select, a speaker, a headphone jack, a rechargeable battery and a 3D-printed shell (about 258 × 114 × 36 mm).</p>
+<figure><img src="steam8-cyberdeck-assembled-front.jpg" alt="Draft 3D model of the finished shell, front view"></figure>
+<figure><img src="steam8-cyberdeck-exploded.jpg" alt="Draft 3D model pulled apart: shell pieces, button caps, and green blocks standing in for the electronics"></figure>
+<p><strong>How to use this guide:</strong> do the steps in order. Don't start a step until the last <strong>Check it works</strong> has passed and your teacher has initialled it.</p>
+<hr class="section-break">
+<h2>Before we start</h2>
+<p><em>No notes. Write your first thinking.</em></p>
+<ol>
+<li>Draw a circuit with a battery, a switch and something that uses power. Show what has to be true for it to work.</li>
+</ol>
+<div class="al"></div>
+<div class="al"></div>
+<ol start="2">
+<li>A button is not a keyboard. How do you think a computer knows you pressed it?</li>
+</ol>
+<div class="al"></div>
+<hr class="section-break">
+<h2>Team roles</h2>
+<p>Teams of 3–4. Change roles at every step.</p>
+<table>
+<thead><tr><th>Role</th><th>Job</th></tr></thead>
+<tbody>
+<tr><td>Builder</td><td>Handles the parts and tools</td></tr>
+<tr><td>Wiring checker</td><td>Compares every wire with the table before power goes on</td></tr>
+<tr><td>Tester</td><td>Runs the Check it works test</td></tr>
+<tr><td>Recorder</td><td>Writes the build log (with 3 people, the checker also records)</td></tr>
+</tbody>
+</table>
+<hr class="section-break">
+<h2>Safety rules</h2>
+<div class="safety-box"><p>⚠️ <strong>SAFETY: soldering iron.</strong> It is hot enough to burn instantly. Wear safety glasses, work with ventilation, put the iron back in its stand every time, and never reach across it.</p></div>
+<div class="safety-box"><p>⚠️ <strong>SAFETY: lithium-ion battery.</strong> Never puncture, bend, short or reverse it. <strong>Your teacher handles the cells and checks which side is + before anyone connects them.</strong> Don't use a pack that is dented, swollen or warm. Never leave it charging with nobody there.</p></div>
+<div class="safety-box"><p>⚠️ <strong>SAFETY: hot printer and glue.</strong> The nozzle, bed and hot glue all burn. Let prints cool before you take them off.</p></div>
+<div class="safety-box"><p>⚠️ <strong>SAFETY: cutting tools.</strong> Cut away from your hands and wear glasses when snipping wire.</p></div>
+<p><strong>Power rule:</strong> unplug the Pi and disconnect the battery before you add, move or solder any wire. A 5 V wire that touches a GPIO pin can destroy that pin.</p>
+<hr class="section-break">
+<h2>Parts check</h2>
+<p>Tick each part before you start.</p>
+<table class="long">
+<thead><tr><th>✓</th><th>Part</th><th>How many</th></tr></thead>
+<tbody>
+<tr><td>☐</td><td>Raspberry Pi 5 (4 GB) with official active cooler</td><td>1 each</td></tr>
+<tr><td>☐</td><td>microSD card, 32 GB or more (A1 or A2)</td><td>1</td></tr>
+<tr><td>☐</td><td>Waveshare 5-inch DSI LCD (D) screen</td><td>1</td></tr>
+<tr><td>☐</td><td>Display ribbon cable that fits the Pi 5 (22-pin end)</td><td>1</td></tr>
+<tr><td>☐</td><td>Tactile switches, 12 × 12 mm, with caps</td><td>10</td></tr>
+<tr><td>☐</td><td>Perfboard, 50 × 70 mm</td><td>2</td></tr>
+<tr><td>☐</td><td>PCM5102A sound board (DAC)</td><td>1</td></tr>
+<tr><td>☐</td><td>PAM8403 amplifier board</td><td>1</td></tr>
+<tr><td>☐</td><td>Speaker, 28 mm, 8 Ω, 1–2 W</td><td>1</td></tr>
+<tr><td>☐</td><td>Headphone jack, 3.5 mm, switched (PJ-307 or similar)</td><td>1</td></tr>
+<tr><td>☐</td><td>SunFounder PiPower 5 power board with its battery pack</td><td>1</td></tr>
+<tr><td>☐</td><td>Momentary push button (power)</td><td>1</td></tr>
+<tr><td>☐</td><td>USB-C charger, 32 W or more</td><td>1</td></tr>
+<tr><td>☐</td><td>M2.5 and M3 screws, standoffs and heat-set inserts</td><td>1 set</td></tr>
+<tr><td>☐</td><td>26 AWG wire, small connectors, heat-shrink</td><td class="empty"></td></tr>
+</tbody>
+</table>
+<p><strong>Bench tools:</strong> breadboard, jumper wires, soldering iron and stand, solder, wire strippers, screwdrivers, multimeter, calipers, safety glasses.</p>
+<hr class="section-break">
+<h2>Step 1 — Print the shell</h2>
+<p><strong>Parts:</strong> class print files (from your teacher), MakerBot Sketch, PLA.</p>
+<p>The shell is six pieces (centre, left grip and right grip, each with a front and a back) plus the button caps. Printing takes a long time, so start early and do Steps 2 and 3 while you wait.</p>
+<ol>
+<li>Check with your teacher which print files are the current ones.</li>
+<li>Print the fit test pieces first (screen corner and button group).</li>
+<li>Hold the real parts against the test pieces. Report anything that doesn't fit.</li>
+<li>Print the front halves face down.</li>
+<li>Print the back halves with the inside facing up.</li>
+<li>Print the button caps with the flange down.</li>
+</ol>
+<p><strong>Check it works:</strong> each front half meets its back half with no gap. Teacher: <span class="b fill">&nbsp;</span></p>
+<hr class="section-break">
+<h2>Step 2 — Set up the Raspberry Pi</h2>
+<p><strong>Parts:</strong> Pi 5, cooler, microSD, charger, monitor, keyboard.</p>
+<ol>
+<li>Fit the active cooler to the Pi.</li>
+<li>Use Raspberry Pi Imager to put <strong>Raspberry Pi OS (64-bit), desktop</strong> on the microSD.</li>
+<li>In the Imager settings, give the Pi the name <code>handheld</code> and make a user.</li>
+<li>Put the card in the Pi, then plug in the monitor and keyboard.</li>
+<li>Plug in power and finish the first start-up.</li>
+<li>Add the settings from the <strong>Wiring, Setup and Games</strong> sheet.</li>
+</ol>
+<p><strong>Check it works:</strong> the desktop appears and the Pi restarts without errors. Teacher: <span class="b fill">&nbsp;</span></p>
+<hr class="section-break">
+<h2>Step 3 — Test everything on the breadboard</h2>
+<p><strong>Parts:</strong> Pi 5, screen and ribbon, 10 switches, sound board, amplifier, speaker, breadboard, jumpers, class test scripts.</p>
+<p>Test <strong>before</strong> you solder. A wrong wire on a breadboard takes seconds to fix.</p>
+<ol>
+<li>With power off, connect the ribbon from the screen to the Pi port marked <strong>CAM/DISP 1</strong>. Open the latch gently, slide the ribbon in, close the latch.</li>
+<li>Power on. The screen starts sideways (portrait): set it to landscape in <strong>Preferences → Screen Configuration</strong>.</li>
+<li>Power off. Put the 10 switches on the breadboard, each across the centre gap.</li>
+<li>Wire one corner leg of each switch to <strong>GND</strong> and the opposite corner leg to its GPIO pin.</li>
+<li>Run the button test script from your teacher and press all 10.</li>
+<li>Power off. Wire the sound board, amplifier and speaker using the sound diagram.</li>
+<li>Turn the volume low, take headphones off your ears, and run the sound test.</li>
+</ol>
+<p><strong>Check it works:</strong> all 10 buttons register once per press. Headphones in the sound board's jack play "front left" then "front right"; the speaker plays only "front left", because it uses one channel. Teacher: <span class="b fill">&nbsp;</span></p>
+<p><strong>Explain:</strong> why do we test on a breadboard before soldering?</p>
+<div class="al"></div>
+<hr class="section-break">
+<h2>Step 4 — Solder the buttons</h2>
+<p><strong>Parts:</strong> 2 perfboards, 10 switches, wire, soldering gear.</p>
+<p><strong>Predict first:</strong> each grip board has 5 buttons. How many wires go from one board back to the Pi? My prediction: <span class="b fill">&nbsp;</span> because <span class="b b-xl">&nbsp;</span></p>
+<ol>
+<li>Practise one solder joint on scrap before touching the real board.</li>
+<li>Place Up, Down, Left, Right and Select on the left board.</li>
+<li>Place A, B, X, Y and Start on the right board.</li>
+<li>Solder the switches in place.</li>
+<li>On each board, join one leg of every switch to a shared ground wire.</li>
+<li>Add one signal wire per button and label it with the button name.</li>
+<li>With power off, test each button with the multimeter on beep (continuity).</li>
+</ol>
+<p><strong>Check it works:</strong> each button beeps only while pressed. Connect to the Pi and run the button test again. Teacher: <span class="b fill">&nbsp;</span></p>
+<hr class="section-break">
+<h2>Step 5 — Build the sound</h2>
+<p><strong>Parts:</strong> sound board (DAC), switched jack, amplifier, speaker.</p>
+<ol>
+<li>Find the jack's switch pins with the multimeter: they beep with no plug and stop when a plug goes in.</li>
+<li>Solder the sound board to the jack.</li>
+<li>Wire the jack's switch pins to the amplifier input.</li>
+<li>Connect the speaker to <strong>one</strong> amplifier channel, <strong>L+ and L−</strong>.</li>
+<li><strong>Never</strong> connect a speaker wire to ground.</li>
+<li>Cover every bare joint with heat-shrink.</li>
+</ol>
+<p><strong>Check it works:</strong> sound comes from the speaker, and moves to the headphones when you plug them in. Teacher: <span class="b fill">&nbsp;</span></p>
+<hr class="section-break">
+<h2>Step 6 — Mount the screen</h2>
+<p><strong>Parts:</strong> centre front, screen, ribbon, Pi, standoffs, M2.5 screws.</p>
+<ol>
+<li>Screw the Pi to the back of the screen on its standoffs, chips facing away from the screen.</li>
+<li>Connect the ribbon and check it isn't creased or pinched.</li>
+<li>Set the screen into the pocket in the centre front.</li>
+<li>Check that you can still reach the microSD card.</li>
+</ol>
+<p><strong>Check it works:</strong> the picture fills the window and the ribbon sits flat. Teacher: <span class="b fill">&nbsp;</span></p>
+<hr class="section-break">
+<h2>Step 7 — Add the power</h2>
+<div class="safety-box"><p>⚠️ <strong>SAFETY:</strong> teacher-supervised step. The teacher connects the battery.</p></div>
+<p><strong>Parts:</strong> PiPower 5, battery pack, power button, wire.</p>
+<p><em>How the power board joins the Pi is still being confirmed. Use only the connection your teacher gives you.</em></p>
+<ol>
+<li>With the battery disconnected, put the <strong>SDSIG jumper</strong> on <strong>PI3V3</strong>.</li>
+<li>Connect the power board to the Pi as your teacher shows.</li>
+<li>Move the amplifier's power wires to the power board's 5 V output.</li>
+<li>Connect the power button.</li>
+<li>Have your teacher check polarity, then connect the battery.</li>
+<li>Press the button to start. Set <strong>raspi-config → Advanced → Shutdown Behaviour → Full power off</strong>.</li>
+</ol>
+<p><strong>Check it works:</strong> it starts from the battery, charges from USB-C, and holding the button for 2 seconds shuts it down safely. Teacher: <span class="b fill">&nbsp;</span></p>
+<hr class="section-break">
+<h2>Step 8 — Close the shell</h2>
+<p><strong>Parts:</strong> all shell pieces, caps, screws, inserts.</p>
+<ol>
+<li>Disconnect the battery.</li>
+<li>Your teacher sets the heat-set inserts.</li>
+<li>Drop the button caps into the front halves.</li>
+<li>Screw the button boards to the grip fronts.</li>
+<li>Route the wires so none are pinched or crossing a screw hole.</li>
+<li>Bolt each grip back to the centre back.</li>
+<li>Screw each front half to its back half.</li>
+</ol>
+<figure><img src="steam8-cyberdeck-inside-front-removed.jpg" alt="Draft 3D model with the front removed, showing where the parts sit"></figure>
+<p><strong>Check it works:</strong> nothing rattles, every button clicks and springs back, and nothing gets hot. Teacher: <span class="b fill">&nbsp;</span></p>
+<hr class="section-break">
+<h2>Step 9 — Load your game</h2>
+<ol>
+<li>Make or finish your game in microStudio (see <strong>Wiring, Setup and Games</strong>).</li>
+<li>Export it as HTML5 and unzip it into its own folder.</li>
+<li>Shut the console down and take out the microSD.</li>
+<li>Copy the folder into <code>GAMES/games/</code>.</li>
+<li>Put the card back and switch on.</li>
+</ol>
+<p><strong>Check it works:</strong> your game is in the list, runs with Wi-Fi off, and every button you use responds. Teacher: <span class="b fill">&nbsp;</span></p>
+<hr class="section-break">
+<h2>When it doesn't work</h2>
+<p>Change <strong>one</strong> thing at a time, then test again.</p>
+<table>
+<thead><tr><th>Problem</th><th>Try this</th></tr></thead>
+<tbody>
+<tr><td>Screen stays black</td><td>Power off and reseat the ribbon. Check the latch and the port.</td></tr>
+<tr><td>Picture is sideways</td><td>Set the orientation to landscape and restart.</td></tr>
+<tr><td>One button never works</td><td>Check its GPIO pin. Use two opposite corner legs.</td></tr>
+<tr><td>No sound at all</td><td>Check the sound board's solder pads and the three sound wires.</td></tr>
+<tr><td>Headphones work, speaker doesn't</td><td>Check the jack's switch pins and the amplifier power.</td></tr>
+<tr><td>Game is silent or pictures are missing</td><td>Open it from the console's game list, not by double-clicking the file.</td></tr>
+</tbody>
+</table>
+<hr class="section-break">
+<h2>Build log</h2>
+<table>
+<thead><tr><th>Step</th><th>What went wrong</th><th>What we changed</th><th>How we knew it was fixed</th></tr></thead>
+<tbody>
+<tr><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td></tr>
+<tr><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td></tr>
+<tr><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td></tr>
+</tbody>
+</table>
+<hr class="section-break">
+<h2>Look back</h2>
+<ol>
+<li>Go back to your two answers in <strong>Before we start</strong>. What would you change, and why?</li>
+</ol>
+<div class="al"></div>
+<ol start="2">
+<li>Pick one fault your team fixed. Explain how you worked out where the problem was.</li>
+</ol>
+<div class="al"></div>
+<ol start="3">
+<li>I could wire a button to a Pi without the guide: ☐ yes ☐ not yet</li>
+</ol>
+
+</body>
+</html>

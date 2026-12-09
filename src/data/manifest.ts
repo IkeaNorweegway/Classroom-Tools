@@ -33,6 +33,8 @@ export interface HomeSheet {
 export interface CourseUnit {
   slug: string;
   label: string;
+  /** Set on a unit outside the numbered sequence (STEAM): shown instead of a number. */
+  special?: string;
   path: PathStep[];
   extras: { heading: string; items: Doc[] }[];
   keys: Doc[];

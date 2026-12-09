@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyberdeck — Wiring, Setup and Games | STEAM Grade 8</title>
+<style>
+  /* ── Fonts (site faces, shared from /fonts/; system fallbacks print fine offline) ── */
+  @font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: normal; font-weight: 200 800; font-display: swap; src: url('../fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2-variations'); }
+  @font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: italic; font-weight: 200 800; font-display: swap; src: url('../fonts/atkinson-hyperlegible-next-latin-wght-italic.woff2') format('woff2-variations'); }
+  @font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../fonts/fraunces-latin-wght-normal.woff2') format('woff2-variations'); }
+  :root {
+    --font-body:    'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --font-mono:    Consolas, 'Courier New', monospace;
+  }
+  body { font-kerning: normal; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-body);
+    font-size: 11pt;
+    line-height: 1.55;
+    color: #1f1d1a;
+    background: #fff;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 28px 32px 48px;
+  }
+  :root {
+    --accent: #6650c2;
+    --accent-light: #efecf9;
+    --accent-mid: #6650c2;
+  }
+  h1 { font-family: var(--font-display); font-size: 22pt; font-weight: 600; color: #1f1d1a; margin-bottom: 4px; }
+  h2 { font-family: var(--font-display); font-size: 14pt; font-weight: 600; color: var(--accent); margin: 28px 0 10px; border-bottom: 2px solid var(--accent-light); padding-bottom: 4px; }
+  h3 { font-size: 11pt; font-weight: 700; color: #3f3b35; margin: 18px 0 6px; text-transform: uppercase; letter-spacing: .04em; }
+  p { margin-bottom: 8px; }
+  ul, ol { margin: 6px 0 10px 20px; }
+  li { margin-bottom: 4px; }
+  strong { font-weight: 700; }
+  em { font-style: italic; color: #3f3b35; }
+
+  .b { display: inline-block; border-bottom: 1.5px solid #3f3b35; vertical-align: bottom; }
+  .b-sm { width: 60px; } .b-md { width: 110px; } .b-lg { width: 170px; } .b-xl { width: 240px; }
+
+  .al { display: block; border-bottom: 1.25px solid #6b665d; height: 1.8rem; margin: 6px 0; }
+
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 10.5pt; }
+  th { background: var(--accent-light); color: var(--accent); font-weight: 700; text-align: left; padding: 7px 10px; border: 1px solid var(--accent-light); }
+  td { padding: 8px 10px; border: 1px solid #c9c4b9; vertical-align: top; }
+  tr:nth-child(even) td { background: #faf9f6; }
+
+  .misconception { border-left: 4px solid #dc2626; background: #fef2f2; padding: 10px 14px; margin: 14px 0; border-radius: 0 6px 6px 0; }
+  .misconception .label { font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #b91c1c; margin-bottom: 4px; }
+
+  .connection { border-left: 4px solid #f97316; background: #fff7ed; padding: 10px 14px; margin: 14px 0; border-radius: 0 6px 6px 0; }
+  .connection .label { font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #c2410c; margin-bottom: 4px; }
+
+  .newword { border-left: 4px solid #059669; background: #ecfdf5; padding: 10px 14px; margin: 14px 0; border-radius: 0 6px 6px 0; }
+  .newword .label { font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #047857; margin-bottom: 4px; }
+
+  .howto-box { background: var(--accent-light); border-radius: 8px; padding: 10px 16px; margin: 0 0 20px; font-size: 10pt; font-style: italic; color: #3f3b35; }
+
+  .retrieval { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 14px 18px; margin: 18px 0; }
+  .retrieval-header { font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: #6650c2; margin-bottom: 10px; }
+  .retrieval ol { margin-left: 18px; }
+  .retrieval li { margin-bottom: 14px; }
+
+  .learning-target { font-size: 10pt; font-style: italic; color: #3f3b35; margin-bottom: 12px; padding: 6px 12px; border-left: 3px solid var(--accent-mid); background: var(--accent-light); }
+
+  .section-break { border: none; border-top: 2px dashed #c9c4b9; margin: 28px 0; }
+
+  .header-strip { border-left: 5px solid var(--accent); padding: 10px 16px; margin-bottom: 24px; background: var(--accent-light); border-radius: 0 8px 8px 0; }
+  .header-strip .course-label { font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-mid); margin-bottom: 4px; }
+
+  .name-row { display: flex; gap: 24px; margin: 16px 0 24px; font-size: 10.5pt; }
+  .name-row span { color: #544f47; }
+  .name-row .b { flex: 1; }
+
+  .pre-knowledge { border: 1px solid var(--accent-light); border-radius: 8px; padding: 16px 20px; margin: 16px 0 24px; background: var(--accent-light); }
+  .pre-knowledge .pk-label { font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--accent); margin-bottom: 8px; }
+
+  .synthesis { margin: 24px 0; }
+  .synthesis-item { margin-bottom: 20px; }
+  .synthesis-item strong { display: block; color: var(--accent); font-size: 10.5pt; margin-bottom: 6px; }
+
+  @media print {
+    body { padding: 18px 22px 32px; font-size: 10.5pt; }
+    .section-break { margin: 18px 0; }
+    h2 { margin: 20px 0 8px; }
+    .section { break-before: page; }
+    .question, .retrieval, .misconception, .connection, .newword, .self-check, .worked-example, .learning-target, .name-row, table, figure { break-inside: avoid; }
+    h2, h3, h4 { break-after: avoid; }
+    p { orphans: 3; widows: 3; }
+  }
+</style>
+<style data-ux="phone">
+@media screen and (max-width: 640px) {
+  body { overflow-wrap: break-word; }
+  img, svg[viewBox] { max-width: 100% !important; }
+  img[width], svg[viewBox][width] { height: auto !important; }
+  table { max-width: 100% !important; min-width: 0 !important; font-size: .85em; }
+  th, td { width: auto !important; min-width: 0 !important; padding-left: 4px !important; padding-right: 4px !important; overflow-wrap: anywhere; white-space: normal !important; }
+  pre { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+  .name-row, .name-line { flex-wrap: wrap !important; row-gap: 10px; }
+  .name-row .b, .b, .blank, [class*="blank"] { max-width: 100% !important; }
+  th .b, td .b, td [class*="blank"] { width: 2.5em !important; min-width: 0 !important; }
+  th > .b:only-child, td > .b:only-child { width: 100% !important; }
+  .blank[style] { min-width: 4em !important; }
+  table[style*="margin-left"] { margin-left: 0 !important; }
+  .ch, .ch > :not(.ch-l) { min-width: 0 !important; overflow-wrap: anywhere; }
+  .q-body, .question > *, .t-main { min-width: 0 !important; }
+  .student-line, .name-date-row { flex-wrap: wrap !important; }
+  .student-line span, .name-date-row label { white-space: normal !important; max-width: 100%; }
+  .choices { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; flex-wrap: wrap !important; }
+  .choices > *, .qgrid > * { min-width: 0 !important; }
+}
+</style>
+<style>
+  /* ── Special project pages ── */
+  .draft-box { border: 2px dashed #b45309; background: #fffbeb; border-radius: 8px; padding: 10px 14px; margin: 14px 0; }
+  .safety-box { border: 2px solid #dc2626; border-left-width: 6px; background: #fef2f2; border-radius: 6px; padding: 10px 14px; margin: 14px 0; }
+  .draft-box p, .safety-box p { margin: 0; }
+  code { font-family: var(--font-mono); font-size: .92em; background: #f4f2ed; border-radius: 3px; padding: 0 3px; overflow-wrap: anywhere; }
+  pre { font-family: Consolas, 'DejaVu Sans Mono', Menlo, 'Courier New', monospace; font-size: 9.5pt; line-height: 1.25; background: #faf9f6; border: 1px solid #c9c4b9; border-radius: 8px; padding: 12px 14px; margin: 10px 0 14px; white-space: pre; overflow-x: auto; max-width: 100%; }
+  pre code { font-family: inherit; font-size: inherit; background: none; padding: 0; overflow-wrap: normal; }
+  figure { margin: 12px 0; }
+  figure img { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto; }
+  .b.fill { width: 90px; }
+  td.empty { height: 2.6rem; }
+  @media screen and (max-width: 640px) {
+    body { padding: 18px 14px 32px; }
+    pre { white-space: pre !important; overflow-wrap: normal !important; font-size: 8pt; padding: 10px 8px; }
+  }
+  @media print {
+    pre { overflow: visible; font-size: 9pt; }
+    pre, .draft-box, .safety-box, figure, tr { break-inside: avoid; }
+    .draft-box, .safety-box, th, td, pre { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    figure img { max-width: 540px; }
+    table.long { break-inside: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header-strip">
+  <div class="course-label">STEAM · Grade 8 · Special Project</div>
+  <h1>Cyberdeck — Wiring, Setup and Games</h1>
+</div>
+
+<div class="draft-box"><p>⚠️ <strong>PROTOTYPE DRAFT:</strong> These settings and pin numbers have not been tested on the finished build. Your teacher may change them.</p></div>
+<div class="safety-box"><p>⚠️ <strong>SAFETY:</strong> unplug the Pi and disconnect the battery before you add or move any wire.</p></div>
+<hr class="section-break">
+<h2>Pin table</h2>
+<p>"GPIO" is the pin's name in code. "Header pin" is its position on the board. They are <strong>not</strong> the same number.</p>
+<table class="long">
+<thead><tr><th>Job</th><th>GPIO</th><th>Header pin</th></tr></thead>
+<tbody>
+<tr><td>D-pad Up</td><td>5</td><td>29</td></tr>
+<tr><td>D-pad Down</td><td>6</td><td>31</td></tr>
+<tr><td>D-pad Left</td><td>13</td><td>33</td></tr>
+<tr><td>D-pad Right</td><td>26</td><td>37</td></tr>
+<tr><td>A</td><td>16</td><td>36</td></tr>
+<tr><td>B</td><td>12</td><td>32</td></tr>
+<tr><td>X</td><td>25</td><td>22</td></tr>
+<tr><td>Y</td><td>24</td><td>18</td></tr>
+<tr><td>Start</td><td>23</td><td>16</td></tr>
+<tr><td>Select</td><td>22</td><td>15</td></tr>
+<tr><td>Sound: BCK</td><td>18</td><td>12</td></tr>
+<tr><td>Sound: LCK</td><td>19</td><td>35</td></tr>
+<tr><td>Sound: DIN</td><td>21</td><td>40</td></tr>
+<tr><td>Power board data: SDA</td><td>2</td><td>3</td></tr>
+<tr><td>Power board clock: SCL</td><td>3</td><td>5</td></tr>
+</tbody>
+</table>
+<p><strong>Check yourself:</strong> your friend wires "GPIO 5" to header pin 5. What goes wrong, and which pin should they use?</p>
+<div class="al"></div>
+<hr class="section-break">
+<h2>Buttons</h2>
+<p>Each button connects its GPIO pin to ground (GND). The Pi holds the pin <strong>high</strong>. Pressing the button pulls it <strong>low</strong>, and the Pi reads that change. No resistors are needed.</p>
+<pre><code>GPIO pin ──── [ button ] ──── GND</code></pre>
+<p><strong>Explain:</strong> all five buttons on one grip can share one ground wire. Why can't they share one signal wire?</p>
+<div class="al"></div>
+<hr class="section-break">
+<h2>Sound</h2>
+<pre><code>Pi (GPIO 18, 19, 21) ──&gt; sound board (DAC) ──&gt; switched headphone jack
+                                                  │              │
+                                          no plug │              │ plug in
+                                                  v              v
+                                              amplifier      headphones
+                                                  │
+                                               speaker</code></pre>
+<table>
+<thead><tr><th>Sound board pin</th><th>Goes to</th></tr></thead>
+<tbody>
+<tr><td>VIN</td><td>5 V</td></tr>
+<tr><td>GND</td><td>GND</td></tr>
+<tr><td>BCK</td><td>GPIO 18</td></tr>
+<tr><td>LCK</td><td>GPIO 19</td></tr>
+<tr><td>DIN</td><td>GPIO 21</td></tr>
+<tr><td>SCK</td><td>GND, or bridge the SCK solder pad</td></tr>
+</tbody>
+</table>
+<p>Many sound boards have solder pads that must be bridged. With your teacher: front <strong>SCK</strong> pad to GND; if the back has pads 1–4, set 1 to L, 2 to L, 3 to H and 4 to L.</p>
+<hr class="section-break">
+<h2>Power</h2>
+<pre><code>USB-C charger (32 W or more) ──&gt; power board &lt;── battery pack
+                                      │      └── power button
+                                     5 V
+                              ┌───────┴───────┐
+                              v               v
+                         Raspberry Pi      amplifier
+                              │
+                           screen (powered by the Pi)</code></pre>
+<p>Press the button to turn on. Hold it 2 seconds to shut down safely. Holding it more than 5 seconds cuts the power at once, so only do that if it has frozen. Battery time is estimated at a little over 1 hour.</p>
+<hr class="section-break">
+<h2>Pi settings</h2>
+<p>Add these lines to <code>/boot/firmware/config.txt</code>, then restart:</p>
+<pre><code>dtparam=audio=off
+dtoverlay=hifiberry-dac
+dtparam=i2c_arm=on</code></pre>
+<p>The first two lines send sound to your sound board. The third lets the Pi read the battery level from the power board.</p>
+<p>The button, launcher and test programs are still being written. Your teacher gives you the current versions.</p>
+<hr class="section-break">
+<h2>Make a game</h2>
+<p>Games are made in <strong>microStudio</strong> (microstudio.dev) using <strong>Python</strong>. Ask your teacher before making an account.</p>
+<ol>
+<li>Make a new project and set its language to <strong>Python</strong>.</li>
+<li>Build one small thing first: a shape that moves with the D-pad.</li>
+<li>Add a goal and a way to win or lose.</li>
+<li>Choose <strong>Export → HTML5</strong> and unzip the file.</li>
+<li>Name the folder with lowercase letters and hyphens, like <code>space-dodge</code>.</li>
+<li>Check that <code>index.html</code> is right inside that folder.</li>
+<li>Copy it to <code>GAMES/games/</code> on the microSD.</li>
+</ol>
+<p><strong>Rules that will save you time:</strong></p>
+<ul>
+<li>Don't use <code>time.sleep()</code>: it doesn't work in a browser. Count frames inside <code>update()</code>.</li>
+<li>Keep your code in microStudio's own files. Importing your own modules can fail.</li>
+<li>Don't use microStudio's networking: the console runs games offline.</li>
+</ul>
+<hr class="section-break">
+<h2>Controls</h2>
+<table>
+<thead><tr><th>Button</th><th>In microStudio</th><th>Keyboard key</th></tr></thead>
+<tbody>
+<tr><td>D-pad</td><td><code>gamepad.UP</code>, <code>DOWN</code>, <code>LEFT</code>, <code>RIGHT</code></td><td>Arrow keys</td></tr>
+<tr><td>A</td><td><code>gamepad.A</code></td><td>Z</td></tr>
+<tr><td>B</td><td><code>gamepad.B</code></td><td>X</td></tr>
+<tr><td>X</td><td><code>gamepad.X</code></td><td>A</td></tr>
+<tr><td>Y</td><td><code>gamepad.Y</code></td><td>S</td></tr>
+<tr><td>Start</td><td><code>gamepad.START</code></td><td>Enter</td></tr>
+<tr><td>Select</td><td><code>gamepad.SELECT</code></td><td>Esc</td></tr>
+</tbody>
+</table>
+<p>Select + Start together will quit to the game list, so don't use that pair in your game.</p>
+<hr class="section-break">
+<h2>Play on a TV (planned)</h2>
+<p>The plan: plug an HDMI cable from the console into a TV, and the game moves to the TV while the console becomes the controller. This needs an extra part (a panel-mount micro-HDMI to HDMI extension) and has not been tested yet. Keep the charger plugged in while using a TV.</p>
+
+</body>
+</html>

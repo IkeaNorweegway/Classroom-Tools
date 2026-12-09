@@ -1,5 +1,5 @@
 ---
-// One STEAM grade: its four units, each built around a project.
+// One STEAM grade: its four units, each built around a project, then any special project.
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import CourseHero from '../../../../components/CourseHero.astro';
 import TopicList from '../../../../components/TopicList.astro';
@@ -30,7 +30,7 @@ const units = steamUnitsInGrade(g);
     heading="Units"
     items={units.map((u) => {
       const e = entries[`grade-${g}/${splitSteamSlug(u.slug).unit}`];
-      return { art: `steam-${splitSteamSlug(u.slug).unit}`, href: `${base}${m.studentHref(u.slug)}`, title: u.label, description: e?.hook, meta: e?.topics };
+      return { art: `steam-${splitSteamSlug(u.slug).unit}`, href: `${base}${m.studentHref(u.slug)}`, title: u.label, kicker: u.special, description: e?.hook, meta: e?.topics };
     })}
   />
 </BaseLayout>

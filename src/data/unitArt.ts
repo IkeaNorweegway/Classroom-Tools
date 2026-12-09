@@ -673,6 +673,14 @@ export const unitArt: Record<string, UnitArt> = {
       <circle class="u-d" cx="54" cy="52" r="2.2"/>
       <g class="u-m"><rect class="u-s" x="9" y="28" width="9" height="9" rx="2" style="fill: white"/><circle class="u-d" cx="15.5" cy="32.5" r="1.3"/></g>`,
   },
+  'steam-cyberdeck': {
+    m: 'float',
+    svg: `<g class="u-m"><rect class="u-s u-f" x="4" y="18" width="56" height="30" rx="7"/>
+      <rect class="u-s" x="21" y="23" width="22" height="16" rx="2" style="fill: white"/>
+      <path class="u-s" d="M12 27v10M7 32h10"/>
+      <circle class="u-d" cx="52" cy="28" r="2.4"/><circle class="u-d" cx="48" cy="36" r="2.4"/>
+      <path class="u-s" d="M28 44h8" opacity=".6"/></g>`,
+  },
   'steam-rev-robotics': {
     m: 'tilt',
     svg: `<path class="u-s u-f" d="M8 56v-6a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v6Z"/>
