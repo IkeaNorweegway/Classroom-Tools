@@ -171,10 +171,10 @@
 
   // ── Travel modes (design v1 §4; speeds in screens per second) ──
   var MODES = {
-    foot:  { name: 'on foot', speed: 1 },
+    foot:  { name: 'on foot', speed: 1.5 },
     canoe: { name: 'by canoe', speed: 3, gear: 'canoe' },
     horse: { name: 'by horse', speed: 3, gear: 'horse' },
-    truck: { name: 'by truck', drive: 2, gear: 'truck' }
+    truck: { name: 'by truck', drive: 1, gear: 'truck' }
   };
 
   // ── Gear (design §13). "fieldKit" is the notebook + binoculars. ──
