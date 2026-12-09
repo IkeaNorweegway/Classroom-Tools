@@ -161,5 +161,75 @@ const state = (held) => ({ held: held || [1], jobs: [], jobSeq: 0, gear: ['field
   ok(right / tries < 0.25, 'a random arrow is right under a quarter of the time: ' + (100 * right / tries).toFixed(1) + '%');
 }
 
+// ── batch 5: R3 grass plots and the prairie pyramid ──
+{
+  const r3 = W.region(3), r4 = W.region(4), r1 = W.region(1);
+  ok(T.PLOTS.length === 3 && T.PLOTS.every(p => p.x >= r3.x0 && p.x <= r3.x1), '3 grass plots, all on the prairie');
+  ok(T.BIO_PLOTS[0].x >= r1.x0 && T.BIO_PLOTS[0].x <= r1.x1 && T.BIO_PLOTS[1].x >= r4.x0 && T.BIO_PLOTS[1].x <= r4.x1, 'the pond plot is in the wetland, the ditch in the boreal');
+  const uses = D.LANDMARKS.filter(l => l.strip === 'ghost' && l.use);
+  ok([...T.PLOTS, ...T.BIO_PLOTS].every(p => !uses.some(l => Math.abs(l.x - p.x) < W.NEAR)), 'no plot sits within reach of a dock, stop or the station');
+  const s = state([1, 2]);
+  T.sync(s);
+  ok(!s.jobs.some(j => j.req === 'task-plots' || j.req === 'task-bio'), 'no prairie or boreal tasks before those regions are held');
+  s.held = [1, 2, 3]; T.sync(s);
+  const pj = s.jobs.find(j => j.req === 'task-plots');
+  ok(pj && pj.spots.length === 3 && pj.region === 3, 'the prairie holds a 3-plot job');
+  ok(!T.pyrStatus(s).open, 'the pyramid waits for the plots');
+  T.clipPlot(s, 0); T.clipPlot(s, 1);
+  ok(!T.pyrStatus(s).open, 'two plots are not enough');
+  ok(T.clipPlot(s, 2).all && T.pyrStatus(s).open, 'the third plot opens the pyramid');
+  ok(T.parseNum('1 000') === 1000 && T.parseNum('1,000') === 1000 && isNaN(T.parseNum('a thousand')), 'typed numbers: spaces and commas are fine');
+  ok(T.pyrAnswer(s, 'cattle', 'lots').bad && !T.ensure(s).pyr.rows.cattle.tries, 'a non-number costs no try');
+  let r = T.pyrAnswer(s, 'cattle', '1000');
+  ok(r.ok && r.firstTry, 'cattle: 1 000 right first try');
+  r = T.pyrAnswer(s, 'coyote', '1000');
+  ok(!r.ok && !r.closed && /10% of that/.test(r.hint), 'coyote: 1 000 is wrong, with a hint about the extra step');
+  r = T.pyrAnswer(s, 'coyote', '100');
+  ok(r.ok && !r.firstTry, 'coyote: 100 right on the second try');
+  ok(T.pyrStatus(s).rowsDone && !T.pyrStatus(s).perfect, 'rows done, not a perfect pyramid');
+  ok(!T.pyrFinish(s), 'can\'t pin it up before the follow-up question');
+  const w = T.pyrFollow(s, T.PYR.follow.wrong[1][0]);
+  ok(!w.ok && /matter/.test(w.why), 'the "decomposers recycle energy" pick gets the matter-not-energy line');
+  ok(T.pyrFollow(s, T.PYR.follow.right).ok, 'used for living and lost as heat is right');
+  ok(T.pyrFinish(s) && !T.pyrFinish(s), 'the pyramid finishes once');
+  // two wrong answers close the box and show the answer
+  const s2 = state([1, 2, 3]); T.sync(s2); [0, 1, 2].forEach(i => T.clipPlot(s2, i));
+  T.pyrAnswer(s2, 'cattle', '9000'); r = T.pyrAnswer(s2, 'cattle', '100');
+  ok(!r.ok && r.closed && /1,000|1 000/.test(r.why), 'two wrong tries show the answer: ' + r.why);
+  ok(T.pyrAnswer(s2, 'cattle', '1000').already, 'and the box is closed after that');
+  // a perfect run
+  const s3 = state([1, 2, 3]); [0, 1, 2].forEach(i => T.clipPlot(s3, i));
+  T.pyrAnswer(s3, 'cattle', '1,000'); T.pyrAnswer(s3, 'coyote', '100');
+  ok(T.pyrStatus(s3).perfect, 'both right first try is a perfect pyramid (badge)');
+}
+
+// ── batch 5: R4 biodiversity survey ──
+{
+  ok(T.plotKinds(T.BIO_PLOTS[0]) === 9 && T.plotTotal(T.BIO_PLOTS[0]) === 16, 'the pond plot: 9 kinds, 16 living things');
+  ok(T.plotKinds(T.BIO_PLOTS[1]) === 3 && T.plotTotal(T.BIO_PLOTS[1]) === 21, 'the ditch plot: 3 kinds, 21 living things');
+  ok(T.plotTotal(T.BIO_PLOTS[1]) > T.plotTotal(T.BIO_PLOTS[0]) && T.plotKinds(T.BIO_PLOTS[1]) < T.plotKinds(T.BIO_PLOTS[0]), 'the ditch has more living things but fewer kinds (the misconception test)');
+  ok(T.BIO_PLOTS.every(p => p.items.every(it => !it.sp || SP.some(x => x.id === it.sp))), 'every plot picture is a journal species or an icon');
+  ok(T.BIO_EXAMPLE.kinds === T.BIO_EXAMPLE.items.length && T.BIO_EXAMPLE.total === T.BIO_EXAMPLE.items.reduce((t, x) => t + x.n, 0), 'the worked example adds up');
+  const s = state([1, 2, 3, 4]); T.sync(s);
+  const bj = s.jobs.find(j => j.req === 'task-bio');
+  ok(bj && bj.spots.length === 2, 'the boreal holds a 2-plot survey job');
+  let r = T.bioAnswer(s, 'pond', 'kinds', '16');
+  ok(!r.ok && /each different kind once/.test(r.hint), 'counting every animal as a kind gets the hint');
+  ok(T.bioAnswer(s, 'pond', 'kinds', '9').ok, 'pond kinds: 9');
+  ok(T.bioAnswer(s, 'pond', 'total', '16').firstTry, 'pond total: 16, first try');
+  ok(!T.bioPlotsDone(s), 'one plot is not the survey');
+  T.bioAnswer(s, 'ditch', 'kinds', '3'); T.bioAnswer(s, 'ditch', 'total', '20'); r = T.bioAnswer(s, 'ditch', 'total', '19');
+  ok(r.closed && /21/.test(r.why), 'two wrong totals close the box with the answer');
+  ok(T.bioPlotsDone(s), 'both plots counted');
+  ok(!T.bioFinish(s), 'can\'t send it in before the comparison');
+  r = T.bioCompare(s, 'ditch');
+  ok(!r.ok && /kinds of living things, not how many/.test(r.why), 'picking the ditch (more individuals) gets the kinds-not-numbers line');
+  ok(T.bioCompare(s, 'pond').ok && T.bioFinish(s) && !T.bioFinish(s), 'the pond is right; the survey finishes once');
+  // saves from batch 4 get the new task state
+  const old = { tasks: { tags: {}, sort: { runs: [], passed: false } } };
+  T.ensure(old);
+  ok(old.tasks.pyr && old.tasks.bio && old.tasks.cams && old.tasks.web, 'older saves get the pyramid and survey state');
+}
+
 console.log((fail ? 'FAILED ' : 'ok ') + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

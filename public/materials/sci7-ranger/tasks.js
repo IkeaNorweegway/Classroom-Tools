@@ -6,6 +6,13 @@
    R2 (§2, 7-1-02): 4 camera traps (2 in the wetland, 2 in the parkland). They record through one night;
      each camera's clips show 2 feeding links. Then the food-web board: draw arrows from the food to the
      eater. All 8 camera links plus 4 of your own earns the trail camera.
+   R3 (§3, 7-1-02, batch 5): clip 3 grass plots on the lease, then the prairie pyramid: type the energy
+     that reaches the cattle and the coyotes from 10 000 units of grass (no timer; 2 tries a box; a worked
+     example first, on the creek willow), then say where the rest of the energy went.
+   R4 (§4, 7-1-03, batch 5): the biodiversity survey: count the kinds and the living things in a plot at
+     the beaver pond and in a drained roadside ditch (2 tries each; a worked example first), then say which
+     has more biodiversity. The ditch has more living things but fewer kinds (misconception: more
+     individuals = more biodiversity).
    Content is the main session's (do not change the wording in a build). Biotic = living, abiotic =
    non-living, as in the notes. Dead things (a fallen log, dead leaves) are left out of the tags on
    purpose: the notes don't say how to class them (teacher to decide; see _status.md). */
@@ -146,6 +153,51 @@
 
   var PRODUCERS = { cattail: 1, willow: 1, aspen: 1, fescue: 1 };
 
+  // ── R3: the grass plots and the prairie pyramid (batch 5) ──
+  var PLOTS = [
+    { id: 'p1', x: 16.62, name: 'Plot by the north fence', grams: 'about 180 grams of grass' },
+    { id: 'p2', x: 17.78, name: 'Plot on the flats', grams: 'about 210 grams of grass' },
+    { id: 'p3', x: 19.12, name: 'Plot by the coulee rim', grams: 'about 150 grams of grass' }
+  ];
+  // the worked example uses a different food chain and a different number, so it shows the method only
+  var PYR_EXAMPLE = { rows: [['Creek willow', '2 000'], ['Beavers', '200']], note: 'Only about 10% of the energy passes up each step: 2 000 × 0.1 = 200.' };
+  var PYR = {
+    base: { name: 'Rough fescue (the lease\'s grass)', value: 10000, sp: 'fescue' },
+    rows: [
+      { id: 'cattle', name: 'Cattle (eat the grass)', answer: 1000, icon: '🐄',
+        hint: 'About 10% of the grass\'s energy reaches what eats it: 10 000 × 0.1.',
+        why: 'The cattle get about 10% of 10 000 = 1 000 units.' },
+      { id: 'coyote', name: 'Coyotes (eat ground squirrels, which eat the grass)', answer: 100, sp: 'coyote',
+        hint: 'Ground squirrels get about 1 000 units, like the cattle. Then 10% of that reaches the coyotes.',
+        why: 'Ground squirrels get about 1 000; the coyotes get about 10% of that = 100 units.' }
+    ],
+    follow: { q: 'The grass had 10 000 units. Where did most of it go before it reached the cattle?',
+      right: 'The grass and the cattle used it for living (growing, moving, keeping warm), and most of it was lost as heat.',
+      wrong: [['It is stored in the cattle and passed on later.', 'Only about a tenth is stored in the cattle\'s bodies. The rest is used up for living and lost as heat.'],
+        ['Decomposers recycle it back to the grass.', 'Decomposers recycle matter (nutrients), not energy. Energy comes into the prairie only as sunlight.']] }
+  };
+  // Parse a typed number: "1000", "1 000" and "1,000" all count.
+  function parseNum(t) { var v = String(t || '').replace(/[\s,]/g, ''); return /^\d+(\.\d+)?$/.test(v) ? +v : NaN; }
+
+  // ── R4: the biodiversity survey (batch 5) ──
+  // Each plot lists its living things: sp draws the journal picture; icon otherwise. n is how many.
+  var BIO_EXAMPLE = { items: [{ name: 'Trembling aspen', sp: 'aspen', n: 2 }, { name: 'Moose', sp: 'moose', n: 1 }], kinds: 2, total: 3,
+    note: '2 aspens and 1 moose: 2 kinds, 3 living things. Each different kind is counted once, however many there are.' };
+  var BIO_PLOTS = [
+    { id: 'pond', x: 11.12, name: 'Beaver pond plot', look: 'A square of pond edge: water, cattails and the willow on the bank.',
+      items: [{ name: 'Cattail', sp: 'cattail', n: 4 }, { name: 'Willow', sp: 'willow', n: 2 }, { name: 'Mallard', sp: 'mallard', n: 2 },
+        { name: 'Northern leopard frog', sp: 'leopardFrog', n: 1 }, { name: 'Beaver', sp: 'beaver', n: 1 }, { name: 'Mayfly larva', sp: 'mayfly', n: 3 },
+        { name: 'Yellow warbler', sp: 'warbler', n: 1 }, { name: 'Great blue heron', sp: 'heron', n: 1 }, { name: 'Shelf fungus', sp: 'fungi', n: 1 }] },
+    { id: 'ditch', x: 8.62, name: 'Drained ditch plot', look: 'A roadside ditch, drained and seeded with hay grass when the cut-line road was built.',
+      items: [{ name: 'Smooth brome (a planted hay grass)', icon: '🌾', n: 10 }, { name: 'Canada thistle', icon: '🌿', n: 5 }, { name: 'Grasshopper', sp: 'grasshopper', n: 6 }] }
+  ];
+  function plotKinds(p) { return p.items.length; }
+  function plotTotal(p) { return p.items.reduce(function (t, x) { return t + x.n; }, 0); }
+  var BIO_COMPARE = { q: 'Which plot has more biodiversity?',
+    opts: [{ id: 'pond', t: 'The beaver pond plot: it has more kinds of living things.', ok: true },
+      { id: 'ditch', t: 'The ditch plot: it has more living things in all.', why: 'Biodiversity counts the kinds of living things, not how many of each. The ditch has more living things, but only 3 kinds.' },
+      { id: 'same', t: 'They\'re the same: both are full of life.', why: 'Count the kinds: 9 at the pond, 3 in the ditch.' }] };
+
   function nodeOf(id) { for (var i = 0; i < NODES.length; i++) if (NODES[i].id === id) return NODES[i]; return null; }
   function spOf(id) {
     var S = (root.VR && root.VR.species && root.VR.species.SPECIES) || [];
@@ -175,8 +227,12 @@
     if (!t.sort) t.sort = { runs: [], passed: false };
     if (!t.cams) t.cams = { set: {}, setAt: null, checked: {} };
     if (!t.web) t.web = { links: {}, wrong: [], done: false, open: false };
+    if (!t.pyr) t.pyr = { plots: {}, open: false, rows: {}, follow: null, done: false };   // rows: id → { tries, ok (first try), typed: [] }
+    if (!t.bio) t.bio = { plots: {}, compare: null, done: false };                      // plots: id → { kinds: {tries, ok}, total: {tries, ok} }
     return t;
   }
+  function pyrPlotsDone(s) { var t = ensure(s); return PLOTS.every(function (p) { return !!t.pyr.plots[p.id]; }); }
+  function bioPlotsDone(s) { var t = ensure(s); return BIO_PLOTS.every(function (p) { var e = t.bio.plots[p.id]; return e && e.kinds && e.kinds.done && e.total && e.total.done; }); }
   function tagsDone(s) { var t = ensure(s); return TAGS.every(function (g) { return !!t.tags[g.id]; }); }
   function camsAllSet(s) { var t = ensure(s); return CAMS.every(function (c) { return !!t.cams.set[c.id]; }); }
   function camsAllChecked(s) { var t = ensure(s); return CAMS.every(function (c) { return !!t.cams.checked[c.id]; }); }
@@ -196,7 +252,13 @@
       spotPop: function (i) { return CAMS[i] ? CAMS[i].name + ': set a camera here' : 'Camera spot'; } },
     'task-camcheck': { id: 'task-camcheck', region: 2, who: 'Ranger Okafor', title: 'Check the camera traps', verb: 'Check', icon: '📼',
       done: 'All 4 cameras checked. The food-web board is ready at the station.', task: true,
-      spotPop: function (i) { return CAMS[i] ? CAMS[i].name + ': check the clips' : 'Camera'; } }
+      spotPop: function (i) { return CAMS[i] ? CAMS[i].name + ': check the clips' : 'Camera'; } },
+    'task-plots': { id: 'task-plots', region: 3, who: 'Ranger Tamsin', title: 'Clip and weigh 3 grass plots', verb: 'Clip', icon: '✂️',
+      done: 'All 3 plots clipped and weighed. The pyramid board is ready.', task: true,
+      spotPop: function (i) { return PLOTS[i] ? PLOTS[i].name + ': clip and weigh the grass' : 'Grass plot'; } },
+    'task-bio': { id: 'task-bio', region: 4, who: 'Ranger Lindqvist', title: 'Biodiversity survey: 2 plots', verb: 'Survey', icon: '🔢',
+      done: 'Both plots counted.', task: true,
+      spotPop: function (i) { return BIO_PLOTS[i] ? BIO_PLOTS[i].name + ': count the kinds and the living things' : 'Survey plot'; } }
   };
   function reqOf(job) { return REQ[job.req] || null; }
 
@@ -217,6 +279,10 @@
       if (camsAllSet(s) && !camsAllChecked(s) && !hasJob(s, 'task-camcheck'))
         added.push(makeJob(s, 'task-camcheck', 2, CAMS.map(function (c) { return c.x; }), CAMS.map(function (c) { return !!t.cams.checked[c.id]; })));
     }
+    if (s.held.indexOf(3) >= 0 && !pyrPlotsDone(s) && !hasJob(s, 'task-plots'))
+      added.push(makeJob(s, 'task-plots', 3, PLOTS.map(function (p) { return p.x; }), PLOTS.map(function (p) { return !!t.pyr.plots[p.id]; })));
+    if (s.held.indexOf(4) >= 0 && !bioPlotsDone(s) && !hasJob(s, 'task-bio'))
+      added.push(makeJob(s, 'task-bio', 4, BIO_PLOTS.map(function (p) { return p.x; }), BIO_PLOTS.map(function (p) { var e = t.bio.plots[p.id]; return !!(e && e.kinds && e.kinds.done && e.total && e.total.done); })));
     return added;
   }
 
@@ -322,12 +388,90 @@
       done: camDrawn >= cam.length && extra >= WEB_EXTRA, open: !!t.web.open, finished: !!t.web.done, wrong: t.web.wrong.length };
   }
 
+  // ── R3: plots and the pyramid ──
+  function clipPlot(s, i) {
+    var t = ensure(s), p = PLOTS[i];
+    t.pyr.plots[p.id] = { season: s.clock.season };
+    if (pyrPlotsDone(s)) t.pyr.open = true;
+    return { plot: p, all: pyrPlotsDone(s) };
+  }
+  // One typed answer for a pyramid row. Two tries; the second wrong shows the answer and its why.
+  // Returns { ok, firstTry, hint (after a first wrong), why (after the second), closed (no more tries) }.
+  function pyrAnswer(s, rowId, typed) {
+    var t = ensure(s), row = PYR.rows.filter(function (r) { return r.id === rowId; })[0];
+    if (!row) return null;
+    var e = t.pyr.rows[rowId] || (t.pyr.rows[rowId] = { tries: 0, ok: false, done: false, typed: [] });
+    if (e.done) return { ok: e.right, closed: true, already: true };
+    var v = parseNum(typed);
+    if (isNaN(v)) return { ok: false, bad: true, hint: 'Type a number, like 500.' };
+    e.tries++; e.typed.push(typed);
+    if (Math.abs(v - row.answer) < 1e-6) { e.done = true; e.right = true; e.ok = e.tries === 1; return { ok: true, firstTry: e.ok, why: row.why, closed: true }; }
+    if (e.tries >= 2) { e.done = true; e.right = false; return { ok: false, why: 'The answer is ' + row.answer.toLocaleString('en-CA').replace(/,/g, '\u00a0') + '. ' + row.why, closed: true }; }
+    return { ok: false, hint: row.hint };
+  }
+  function pyrFollow(s, pick) {
+    var t = ensure(s);
+    if (t.pyr.follow && t.pyr.follow.done) return { already: true };
+    var f = t.pyr.follow || (t.pyr.follow = { tries: 0, picks: [], done: false });
+    f.tries++; f.picks.push(pick);
+    var ok = pick === PYR.follow.right;
+    if (ok) { f.done = true; f.ok = f.tries === 1; }
+    var w = PYR.follow.wrong.filter(function (x) { return x[0] === pick; })[0];
+    return { ok: ok, firstTry: ok && f.tries === 1, why: w ? w[1] : null };
+  }
+  function pyrStatus(s) {
+    var t = ensure(s);
+    var rowsDone = PYR.rows.every(function (r) { return t.pyr.rows[r.id] && t.pyr.rows[r.id].done; });
+    var perfect = PYR.rows.every(function (r) { return t.pyr.rows[r.id] && t.pyr.rows[r.id].ok; });
+    var fol = !!(t.pyr.follow && t.pyr.follow.done);
+    return { plots: PLOTS.filter(function (p) { return t.pyr.plots[p.id]; }).length, open: !!t.pyr.open, rowsDone: rowsDone,
+      follow: fol, ready: rowsDone && fol, finished: !!t.pyr.done, perfect: rowsDone && perfect };
+  }
+  function pyrFinish(s) { var t = ensure(s), st = pyrStatus(s); if (!st.ready || t.pyr.done) return false; t.pyr.done = true; t.pyr.perfect = st.perfect; return true; }
+
+  // ── R4: the biodiversity survey ──
+  // One typed count for a plot: which = 'kinds' or 'total'. Two tries, as the pyramid.
+  function bioAnswer(s, plotId, which, typed) {
+    var t = ensure(s), p = BIO_PLOTS.filter(function (q) { return q.id === plotId; })[0];
+    if (!p) return null;
+    var e = t.bio.plots[plotId] || (t.bio.plots[plotId] = {});
+    var f = e[which] || (e[which] = { tries: 0, ok: false, done: false, typed: [] });
+    if (f.done) return { ok: f.right, closed: true, already: true };
+    var v = parseNum(typed);
+    if (isNaN(v)) return { ok: false, bad: true, hint: 'Type a number, like 4.' };
+    var answer = which === 'kinds' ? plotKinds(p) : plotTotal(p);
+    f.tries++; f.typed.push(typed);
+    var hint = which === 'kinds' ? 'Count each different kind once, however many of it there are.' : 'Count every living thing, including each one of the same kind.';
+    if (v === answer) { f.done = true; f.right = true; f.ok = f.tries === 1; return { ok: true, firstTry: f.ok, closed: true }; }
+    if (f.tries >= 2) { f.done = true; f.right = false; return { ok: false, closed: true, why: 'There ' + (answer === 1 ? 'is ' : 'are ') + answer + (which === 'kinds' ? ' kinds here.' : ' living things here.') }; }
+    return { ok: false, hint: hint };
+  }
+  function bioCompare(s, id) {
+    var t = ensure(s);
+    var c = t.bio.compare || (t.bio.compare = { tries: 0, picks: [], done: false });
+    if (c.done) return { already: true };
+    var o = BIO_COMPARE.opts.filter(function (x) { return x.id === id; })[0];
+    c.tries++; c.picks.push(id);
+    if (o && o.ok) { c.done = true; c.ok = c.tries === 1; }
+    return { ok: !!(o && o.ok), firstTry: !!(o && o.ok) && c.tries === 1, why: o && o.why };
+  }
+  function bioStatus(s) {
+    var t = ensure(s);
+    return { plots: BIO_PLOTS.filter(function (p) { var e = t.bio.plots[p.id]; return e && e.kinds && e.kinds.done && e.total && e.total.done; }).length,
+      plotsDone: bioPlotsDone(s), compare: !!(t.bio.compare && t.bio.compare.done), finished: !!t.bio.done };
+  }
+  function bioFinish(s) { var t = ensure(s), st = bioStatus(s); if (!st.plotsDone || !st.compare || t.bio.done) return false; t.bio.done = true; return true; }
+
   var TASKS = { TAGS: TAGS, TAG_EXAMPLES: TAG_EXAMPLES, SORT: SORT, SORT_CARDS: SORT_CARDS, SORT_PASS: SORT_PASS, SORT_SECONDS: SORT_SECONDS,
     CAMS: CAMS, NODES: NODES, RIGHT: RIGHT, DECOMPOSER: DECOMPOSER, EXAMPLE_LINK: EXAMPLE_LINK, WEB_EXTRA: WEB_EXTRA, MSG: MSG, REQ: REQ,
     ensure: ensure, sync: sync, reqOf: reqOf, blocked: blocked, tag: tag, tagsDone: tagsDone, r1Status: r1Status,
     newSort: newSort, sortAnswer: sortAnswer, sortFinish: sortFinish,
     setCam: setCam, checkCam: checkCam, camsAllSet: camsAllSet, camsAllChecked: camsAllChecked, camsReady: camsReady, seenLinks: seenLinks,
-    isRight: isRight, checkLink: checkLink, addLink: addLink, webStatus: webStatus, nameOf: nameOf, lc: lc, nodeOf: nodeOf };
+    isRight: isRight, checkLink: checkLink, addLink: addLink, webStatus: webStatus, nameOf: nameOf, lc: lc, nodeOf: nodeOf,
+    PLOTS: PLOTS, PYR: PYR, PYR_EXAMPLE: PYR_EXAMPLE, parseNum: parseNum, clipPlot: clipPlot, pyrAnswer: pyrAnswer, pyrFollow: pyrFollow,
+    pyrStatus: pyrStatus, pyrFinish: pyrFinish, pyrPlotsDone: pyrPlotsDone,
+    BIO_PLOTS: BIO_PLOTS, BIO_EXAMPLE: BIO_EXAMPLE, BIO_COMPARE: BIO_COMPARE, plotKinds: plotKinds, plotTotal: plotTotal,
+    bioAnswer: bioAnswer, bioCompare: bioCompare, bioStatus: bioStatus, bioFinish: bioFinish, bioPlotsDone: bioPlotsDone };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = TASKS;
   else { root.VR = root.VR || {}; root.VR.tasks = TASKS; }

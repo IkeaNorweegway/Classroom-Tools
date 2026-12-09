@@ -1,6 +1,7 @@
 /* Valley Ranger · tasksui.js
-   The panels for the R1–R2 regional tasks (rules in tasks.js): the survey tag card, the sort round,
-   the camera clips and the food-web board, plus their part of the job board and the station.
+   The panels for the regional tasks (rules in tasks.js): R1 the survey tag card and the sort round,
+   R2 the camera clips and the food-web board, R3 the grass plots and the prairie pyramid (batch 5),
+   R4 the biodiversity survey plots (batch 5), plus their part of the job board and the station.
    Every panel stops the clock (ui.js openPanel). */
 (function (root) {
   'use strict';
@@ -192,6 +193,14 @@
         if (add.length) s.tracked = add[0].uid;
         U().radio('Ranger Okafor', 'Four cameras out. They film whatever comes by, day and night. Camp through the night, then check each one for who ate what.');
       }
+    } else if (job.req === 'task-plots') {
+      var pr = T.clipPlot(s, i);
+      U().toast('✂️ ' + pr.plot.name + ': ' + pr.plot.grams + '.' + (finished ? '' : ' ' + job.got.filter(Boolean).length + ' of 3.'));
+      if (finished) {
+        if (s.tracked === job.uid) s.tracked = 'main';
+        U().radio('Ranger Tamsin', 'Scaled up, the lease grows about 10 000 units of energy in grass a year. Let\'s see how much of it reaches the cattle and the coyotes. The pyramid board is on the job board.',
+          function () { openPyramid(); });
+      }
     } else if (job.req === 'task-camcheck') {
       var c = T.checkCam(s, i);
       openClips(c.cam, function () {
@@ -342,6 +351,162 @@
     root.requestAnimationFrame(draw);
   }
 
+  // ── a typed-number row with a Check button and a line for the reply (pyramid and survey) ──
+  function numRow(label, picEl, done, check) {
+    var inp = h('input', { type: 'text', inputmode: 'numeric', class: 'vr-num', 'aria-label': label, autocomplete: 'off' });
+    var say = h('p', { class: 'vr-numsay', 'aria-live': 'polite' });
+    var btn = h('button', { class: 'vr-btn', text: 'Check', onclick: function () { go(); } });
+    function go() {
+      var r = check(inp.value);
+      if (!r) return;
+      if (r.bad) { say.className = 'vr-numsay vr-signwrong'; say.textContent = r.hint; return; }
+      if (r.ok) { say.className = 'vr-numsay vr-whyok'; say.textContent = 'Right.' + (r.firstTry ? ' First try.' : '') + (r.why ? ' ' + r.why : ''); }
+      else if (r.closed) { say.className = 'vr-numsay vr-signwrong'; say.textContent = 'Not quite. ' + (r.why || ''); }
+      else { say.className = 'vr-numsay vr-signwrong'; say.textContent = 'Not quite. ' + r.hint + ' One more try.'; }
+      if (r.closed) { inp.disabled = true; btn.disabled = true; }
+    }
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); go(); } });
+    if (done) { inp.value = done.value; inp.disabled = true; btn.disabled = true; say.className = 'vr-numsay ' + (done.right ? 'vr-whyok' : 'vr-signwrong'); say.textContent = done.right ? 'Right.' : 'Answer: ' + done.value + '.'; }
+    return h('div', { class: 'vr-numrow' }, [picEl || '', h('label', { text: label }), h('div', { class: 'vr-numin' }, [inp, btn]), say]);
+  }
+
+  // ── R3: the prairie pyramid ──
+  function openPyramid() {
+    var s = game().state, body = h('div', { class: 'vr-pyr' });
+    function render() {
+      body.innerHTML = '';
+      var st = T.pyrStatus(s), t = T.ensure(s);
+      body.appendChild(h('p', { class: 'vr-lead', text: 'Energy pyramid for the grazing lease. Type how much energy reaches each level. No timer; two tries a box.' }));
+      var ex = h('div', { class: 'vr-example' }, [h('b', { text: 'Example' })]);
+      T.PYR_EXAMPLE.rows.slice().reverse().forEach(function (r) { ex.appendChild(h('p', { text: r[0] + ': ' + r[1] + ' units' })); });
+      ex.appendChild(h('p', { class: 'vr-meta', text: T.PYR_EXAMPLE.note }));
+      body.appendChild(ex);
+      var pyr = h('div', { class: 'vr-pyrstack', role: 'group', 'aria-label': 'Energy pyramid, top level first' });
+      T.PYR.rows.slice().reverse().forEach(function (r, k) {
+        var e = t.pyr.rows[r.id];
+        var done = e && e.done ? { value: r.answer.toLocaleString('en-CA').replace(/,/g, '\u00a0'), right: e.right } : null;
+        var row = numRow(r.name + ': energy units', pic(r.sp || null, r.icon, 52, 44), done, function (v) {
+          var res = T.pyrAnswer(s, r.id, v);
+          if (res && res.ok && res.firstTry && !res.already) game().addPoints(5, 'Pyramid: ' + r.id);
+          if (res && res.closed) setTimeout(render, 900);
+          return res;
+        });
+        row.classList.add('lvl' + (T.PYR.rows.length - k));
+        pyr.appendChild(row);
+      });
+      pyr.appendChild(h('div', { class: 'vr-numrow lvl0' }, [pic(T.PYR.base.sp, null, 52, 44), h('label', { text: T.PYR.base.name }), h('b', { class: 'vr-pyrbase', text: T.PYR.base.value.toLocaleString('en-CA').replace(/,/g, '\u00a0') + ' units' })]));
+      body.appendChild(pyr);
+      body.appendChild(h('p', { class: 'vr-meta', text: 'The bars are not to scale: drawn to scale, the top bar would be a hundredth of the bottom one.' }));
+      if (st.rowsDone) {
+        var f = T.PYR.follow, live = h('p', { class: 'vr-signwrong', 'aria-live': 'polite' });
+        body.appendChild(h('h3', { text: f.q }));
+        var opts = [{ t: f.right, ok: true }].concat(f.wrong.map(function (w) { return { t: w[0] }; }));
+        var r0 = VR.model.rng(s.seed + 303);
+        for (var i = opts.length - 1; i > 0; i--) { var k = Math.floor(r0() * (i + 1)); var tmp = opts[i]; opts[i] = opts[k]; opts[k] = tmp; }
+        var list = h('div', { class: 'vr-why' });
+        opts.forEach(function (o) {
+          var done = t.pyr.follow && t.pyr.follow.done;
+          list.appendChild(h('button', { class: 'vr-btn ghost vr-whyopt' + (done && o.ok ? ' right' : ''), text: o.t, disabled: done && !o.ok ? true : null, onclick: function (ev) {
+            if (t.pyr.follow && t.pyr.follow.done) return;
+            var r = T.pyrFollow(s, o.t);
+            if (r.ok) { ev.currentTarget.classList.add('right'); live.className = 'vr-whyok'; live.textContent = 'Right.' + (r.firstTry ? ' +5 for the first try.' : ''); if (r.firstTry) game().addPoints(5, 'Pyramid: where the energy went'); setTimeout(render, 900); }
+            else { ev.currentTarget.classList.add('wrong'); ev.currentTarget.disabled = true; live.textContent = 'Not quite. ' + r.why; }
+          } }));
+        });
+        body.appendChild(list); body.appendChild(live);
+      }
+      var row2 = h('div', { class: 'vr-row end' });
+      if (st.ready && !st.finished) row2.appendChild(h('button', { class: 'vr-btn big', text: '✓ Pin it up', onclick: function () {
+        if (T.pyrFinish(s)) {
+          game().addPoints(10, 'Prairie pyramid');
+          U().toast(T.ensure(s).pyr.perfect ? 'Prairie pyramid done, every value right first try.' : 'Prairie pyramid done.', 'big');
+          game().save();
+        }
+        U().closeById('pyramid'); U().refresh();
+      } }));
+      else row2.appendChild(h('button', { class: 'vr-btn ghost', text: st.finished ? 'Close' : 'Later (it\'s on the board)', onclick: function () { U().closeById('pyramid'); } }));
+      body.appendChild(row2);
+    }
+    render();
+    U().openPanel('pyramid', 'Prairie pyramid', body, { icon: '🔺', cls: 'wide' });
+  }
+
+  // ── R4: one biodiversity survey plot ──
+  function openPlot(job, i) {
+    var s = game().state, p = T.BIO_PLOTS[i];
+    if (!p) return;
+    var body = h('div', { class: 'vr-bioplot' });
+    function render() {
+      body.innerHTML = '';
+      var t = T.ensure(s), e = t.bio.plots[p.id] || {};
+      body.appendChild(h('p', { class: 'vr-lead', text: p.look }));
+      if (!Object.keys(t.bio.plots).length) {
+        var ex = h('div', { class: 'vr-example' }, [h('b', { text: 'Example' })]);
+        var exg = h('div', { class: 'vr-biogrid small' });
+        T.BIO_EXAMPLE.items.forEach(function (it) { for (var n = 0; n < it.n; n++) exg.appendChild(pic(it.sp || null, it.icon, 46, 40)); });
+        ex.appendChild(exg); ex.appendChild(h('p', { class: 'vr-meta', text: T.BIO_EXAMPLE.note }));
+        body.appendChild(ex);
+      }
+      // the plot: every living thing, in a seeded jumble
+      var tiles = [];
+      p.items.forEach(function (it) { for (var n = 0; n < it.n; n++) tiles.push(it); });
+      var r = VR.model.rng(s.seed + i * 977);
+      for (var k = tiles.length - 1; k > 0; k--) { var j = Math.floor(r() * (k + 1)); var tmp = tiles[k]; tiles[k] = tiles[j]; tiles[j] = tmp; }
+      var grid = h('div', { class: 'vr-biogrid', role: 'img', 'aria-label': p.name + ': ' + p.items.map(function (it) { return it.n + ' ' + it.name; }).join(', ') });
+      tiles.forEach(function (it) { var c = pic(it.sp || null, it.icon, 64, 54); c.setAttribute('title', it.name); grid.appendChild(c); });
+      body.appendChild(grid);
+      ['kinds', 'total'].forEach(function (which) {
+        var f = e[which];
+        var ans = which === 'kinds' ? T.plotKinds(p) : T.plotTotal(p);
+        var done = f && f.done ? { value: String(ans), right: f.right } : null;
+        body.appendChild(numRow(which === 'kinds' ? 'How many kinds of living things?' : 'How many living things in all?', null, done, function (v) {
+          var res = T.bioAnswer(s, p.id, which, v);
+          if (res && res.ok && res.firstTry && !res.already) game().addPoints(2, 'Survey count');
+          if (res && res.closed) setTimeout(after, 900);
+          return res;
+        }));
+      });
+      function after() {
+        var t2 = T.ensure(s), e2 = t2.bio.plots[p.id] || {};
+        if (e2.kinds && e2.kinds.done && e2.total && e2.total.done && !job.got[i]) {
+          W.completeSpot(job, i);
+          if (job.done && s.tracked === job.uid) s.tracked = 'main';
+          U().toast(T.bioPlotsDone(s) ? 'Both plots counted.' : p.name + ' counted. One plot to go.');
+          game().save();
+        }
+        render();
+      }
+      if (T.bioPlotsDone(s)) compare(body);
+      var row = h('div', { class: 'vr-row end' });
+      var st = T.bioStatus(s);
+      if (st.plotsDone && st.compare && !st.finished) row.appendChild(h('button', { class: 'vr-btn big', text: '✓ Send in the survey', onclick: function () {
+        if (T.bioFinish(s)) { game().addPoints(10, 'Biodiversity survey'); U().toast('Biodiversity survey sent to Ranger Lindqvist.', 'big'); game().save(); }
+        U().closeById('bioplot'); U().refresh();
+      } }));
+      else row.appendChild(h('button', { class: 'vr-btn ghost', text: 'Close', onclick: function () { U().closeById('bioplot'); } }));
+      body.appendChild(row);
+    }
+    function compare(into) {
+      var t = T.ensure(s), c = T.BIO_COMPARE, live = h('p', { class: 'vr-signwrong', 'aria-live': 'polite' });
+      var counts = T.BIO_PLOTS.map(function (q) { return q.name + ': ' + T.plotKinds(q) + ' kinds, ' + T.plotTotal(q) + ' living things'; }).join(' · ');
+      into.appendChild(h('h3', { text: c.q }));
+      into.appendChild(h('p', { class: 'vr-meta', text: counts }));
+      var list = h('div', { class: 'vr-why' });
+      c.opts.forEach(function (o) {
+        var done = t.bio.compare && t.bio.compare.done;
+        list.appendChild(h('button', { class: 'vr-btn ghost vr-whyopt' + (done && o.ok ? ' right' : ''), text: o.t, disabled: done && !o.ok ? true : null, onclick: function (ev) {
+          if (t.bio.compare && t.bio.compare.done) return;
+          var r = T.bioCompare(s, o.id);
+          if (r.ok) { ev.currentTarget.classList.add('right'); live.className = 'vr-whyok'; live.textContent = 'Right.' + (r.firstTry ? ' +5 for the first try.' : ''); if (r.firstTry) game().addPoints(5, 'Biodiversity: kinds, not numbers'); setTimeout(render, 900); }
+          else { ev.currentTarget.classList.add('wrong'); ev.currentTarget.disabled = true; live.textContent = 'Not quite. ' + r.why; }
+        } }));
+      });
+      into.appendChild(list); into.appendChild(live);
+    }
+    render();
+    U().openPanel('bioplot', p.name, body, { icon: '🔢', cls: 'wide' });
+  }
+
   // ── the job board's "Regional tasks" items with no field spot (the sort round, the web board) ──
   function boardItems(onDone) {
     var s = game().state, out = [];
@@ -351,6 +516,12 @@
     var w = T.webStatus(s);
     if (w.open && !w.finished) out.push(item('🕸️', 'Build the food web', 'Ranger Okafor', 'Draw the 8 camera links and 4 of your own: from the food to the eater. ' + (w.camDrawn + Math.min(w.extra, w.extraNeed)) + ' of 12 so far.',
       '▶ Open', function () { onDone(); openWeb(); }));
+    var py = T.pyrStatus(s);
+    if (py.open && !py.finished) out.push(item('🔺', 'Prairie pyramid', 'Ranger Tamsin', 'How much of the grass\'s 10 000 units of energy reaches the cattle and the coyotes? No timer.',
+      '▶ Open', function () { onDone(); openPyramid(); }));
+    var bs = T.bioStatus(s);
+    if (bs.plotsDone && !bs.finished) out.push(item('🔢', 'Biodiversity survey: compare the plots', 'Ranger Lindqvist', 'Both plots are counted. Which has more biodiversity?',
+      '▶ Open', function () { onDone(); var j = s.jobs.filter(function (q) { return q.req === 'task-bio'; }).pop(); openPlot(j || { got: [true, true], spots: [], done: true }, 1); }));
     return out;
   }
   function item(icon, title, who, text, label, fn) {
@@ -362,7 +533,8 @@
   }
   function count() {
     var s = game().state, r1 = T.r1Status(s), w = T.webStatus(s);
-    return (r1.sortOpen ? 1 : 0) + (w.open && !w.finished ? 1 : 0);
+    var py = T.pyrStatus(s), bs = T.bioStatus(s);
+    return (r1.sortOpen ? 1 : 0) + (w.open && !w.finished ? 1 : 0) + (py.open && !py.finished ? 1 : 0) + (bs.plotsDone && !bs.finished ? 1 : 0);
   }
 
   // The station's food-web tab: once the cameras are checked.
@@ -375,6 +547,6 @@
     return box;
   }
 
-  VR.tasksui = { openTag: openTag, openSort: openSort, afterStep: afterStep, openClips: openClips, openWeb: openWeb,
+  VR.tasksui = { openTag: openTag, openSort: openSort, afterStep: afterStep, openClips: openClips, openWeb: openWeb, openPyramid: openPyramid, openPlot: openPlot,
     boardItems: boardItems, count: count, webTab: webTab };
 })(this);

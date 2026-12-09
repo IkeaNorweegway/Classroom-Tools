@@ -29,7 +29,8 @@ async function flows() {
   await p.key('ArrowLeft', 'down'); await sleep(500); await p.key('ArrowLeft', 'up'); await sleep(100);
   ok(x0 - await E('RANGER.state().x') > 0.25, 'arrow key walks the ranger');
   ok(/Point at things/.test(await E('document.querySelector("#vr-tut p").textContent')), 'tutorial step 2 after walking');
-  // 2: hover something on screen
+  // 2: hover something on screen (snap the camera first: it eases after the walk, which moves the hit boxes)
+  await E('RANGER.draw()'); await sleep(50);
   const hb = await E('(()=>{const k=RANGER.G.view.k;const H=RANGER.G.hits;const top=(x,y)=>{for(let i=H.length-1;i>=0;i--){const q=H[i];if(x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h)return q;}return null};const b=H.find(h=>h.kind==="landmark"&&h.x*k>20&&(h.x+h.w)*k<1340&&h.y*k>80&&top(h.x+h.w/2,h.y+h.h/2)===h);return b&&[(b.x+b.w/2)*k,(b.y+b.h/2)*k,b.name]})()');
   ok(hb, 'a landmark is hoverable on screen');
   await p.move(hb[0], hb[1]); await sleep(150);

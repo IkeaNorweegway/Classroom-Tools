@@ -357,6 +357,7 @@
     else if (it.kind === 'spot') {
       if (G.inPeek()) { VR.ui.toast('Not your patch yet. Nothing here can be logged.'); return; }
       if (it.job.req === 'task-tags') { G.route = null; VR.tasksui.openTag(it.job, it.i); return; }
+      if (it.job.req === 'task-bio') { G.route = null; VR.tasksui.openPlot(it.job, it.i); return; }
       G.act = { job: it.job, i: it.i, t: 0, dur: 1.2 * F.actFactor(F.ensure(G.state)), label: it.label };
     }
   };

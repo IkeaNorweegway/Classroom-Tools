@@ -146,8 +146,101 @@ async function boreal() {
   await p.close();
 }
 
+// Type into a focused input by setting its value (the game's Enter handler is tested once by key).
+const typeIn = (p, sel, v) => p.eval('(()=>{const i=document.querySelectorAll(' + JSON.stringify(sel) + ');const el=[...i].find(x=>!x.disabled);if(!el)return false;el.value=' + JSON.stringify(v) + ';el.focus();return true})()');
+const checkBtn = p => p.eval('(()=>{const b=[...document.querySelectorAll(".vr-numrow button")].find(x=>!x.disabled&&x.textContent==="Check");if(!b)return false;b.click();return true})()');
+const fits = (p, id) => p.eval('(()=>{const e=document.getElementById(' + JSON.stringify(id) + ');if(!e)return "missing";const r=e.getBoundingClientRect();if(r.left<0||r.right>innerWidth+1||r.top<0||r.bottom>innerHeight+1)return "outside "+JSON.stringify([r.left,r.top,r.right,r.bottom]);const bad=[...e.querySelectorAll("button,input")].filter(b=>b.offsetParent&&(b.getBoundingClientRect().height<44));return bad.length?"small: "+bad.map(b=>b.textContent||b.className).join(","):"ok"})()');
+
+async function tasks() {
+  const p = await ready(PAGE + '?debug=1&seed=33');
+  const E = e => p.eval(e);
+  const txt = () => E('(document.querySelector(".vr-panel:last-of-type")||document.body).textContent');
+  await E('RANGER.hold(2); RANGER.hold(3); RANGER.findAll(); RANGER.VR.tasks.sync(RANGER.state()); RANGER.VR.ui.refresh()');
+  const job = await E('(()=>{const j=RANGER.state().jobs.find(j=>j.req==="task-plots");return j&&{uid:j.uid,spots:j.spots}})()');
+  ok(job && job.spots.length === 3, 'the prairie has the grass-plot job');
+  await E('RANGER.VR.ui.openBoard()'); await sleep(60);
+  ok(/Clip and weigh 3 grass plots/.test(await txt()), 'the board lists the grass plots');
+  await E(closeAll);
+  // Clip each plot: Space at the spot, a short hold, then the step counts.
+  for (let i = 0; i < 3; i++) {
+    await E('RANGER.place(' + job.spots[i] + '); RANGER.state().tracked=' + job.uid + '; RANGER.draw()');
+    const it = await E('JSON.stringify(RANGER.G.interaction())');
+    ok(/"label":"Clip"/.test(it), 'Space at plot ' + (i + 1) + ' says Clip');
+    await p.key(' '); await sleep(30); await E('RANGER.tick(0.1, 14)');
+  }
+  ok(await E('RANGER.VR.tasks.pyrStatus(RANGER.state()).open'), 'three plots open the pyramid');
+  ok(await E('!document.getElementById("vr-radio").hidden && /10 000 units/.test(document.getElementById("vr-radio").textContent)'), 'Ranger Tamsin radios the 10 000 units');
+  await E('document.querySelector("#vr-radio button").click()'); await sleep(120);
+  ok(await E('!!document.getElementById("vr-p-pyramid")'), 'the pyramid board opens after the radio');
+  ok(await E('RANGER.G.paused()'), 'the clock stops on the pyramid board');
+  ok(/Creek willow: 2 000/.test(await txt()) && /2 000 × 0.1 = 200/.test(await txt()), 'the worked example comes first, on a different chain');
+  await shot(p, 'pyramid');
+  ok(await fits(p, 'vr-p-pyramid') === 'ok', 'the pyramid fits at 1366 with 44 px controls: ' + await fits(p, 'vr-p-pyramid'));
+  // The top box is the coyotes, the next the cattle (top level first). Answer cattle by the Enter key.
+  const pts0 = await E('RANGER.state().points');
+  await typeIn(p, '#vr-p-pyramid .lvl1 input', '1 000'); await p.key('Enter'); await sleep(60);
+  ok(/Right\. First try/.test(await E('document.querySelector("#vr-p-pyramid .lvl1 .vr-numsay").textContent')), 'cattle 1 000 by Enter: right first try');
+  ok(await E('RANGER.state().points') === pts0 + 5, '+5 for a first-try value');
+  await typeIn(p, '#vr-p-pyramid .lvl2 input', '1000'); await checkBtn(p); await sleep(60);
+  ok(/One more try/.test(await E('document.querySelector("#vr-p-pyramid .lvl2 .vr-numsay").textContent')), 'coyotes 1000: not quite, one more try');
+  await typeIn(p, '#vr-p-pyramid .lvl2 input', '100'); await checkBtn(p); await sleep(1100);
+  ok(await E('document.querySelectorAll("#vr-p-pyramid .vr-whyopt").length') === 3, 'the follow-up question shows once both rows are done');
+  await E('[...document.querySelectorAll("#vr-p-pyramid .vr-whyopt")].find(b=>/recycle/.test(b.textContent)).click()'); await sleep(50);
+  ok(/matter/.test(await txt()), 'the recycle pick gets the matter-not-energy line');
+  await E('[...document.querySelectorAll("#vr-p-pyramid .vr-whyopt")].find(b=>/lost as heat/.test(b.textContent)).click()'); await sleep(1100);
+  const pts1 = await E('RANGER.state().points');
+  await E('[...document.querySelectorAll("#vr-p-pyramid button")].find(b=>/Pin it up/.test(b.textContent)).click()'); await sleep(60);
+  ok(await E('RANGER.state().points') === pts1 + 10 && await E('RANGER.VR.tasks.pyrStatus(RANGER.state()).finished'), 'Pin it up: +10, the pyramid is done');
+  ok(!(await E('RANGER.VR.tasks.pyrStatus(RANGER.state()).perfect')), 'one second try: not a perfect pyramid');
+  // R4: the survey plots
+  await E(closeAll);
+  await E('RANGER.hold(4); RANGER.VR.tasks.sync(RANGER.state()); RANGER.VR.ui.refresh()');
+  const bj = await E('(()=>{const j=RANGER.state().jobs.find(j=>j.req==="task-bio");return j&&{uid:j.uid,spots:j.spots}})()');
+  ok(bj && bj.spots.length === 2, 'the boreal has the 2-plot survey');
+  await E('RANGER.time(1, 1); RANGER.place(' + bj.spots[0] + '); RANGER.state().tracked=' + bj.uid + '; RANGER.draw()');
+  ok(/"label":"Survey"/.test(await E('JSON.stringify(RANGER.G.interaction())')), 'Space at the pond plot says Survey');
+  await p.key(' '); await sleep(120);
+  ok(await E('!!document.getElementById("vr-p-bioplot")'), 'Space opens the plot');
+  ok(/2 kinds, 3 living things/.test(await txt()), 'the worked example comes first');
+  ok(await E('document.querySelectorAll("#vr-p-bioplot .vr-biogrid:not(.small) > *").length') === 16, 'the pond plot shows 16 living things');
+  await shot(p, 'bioplot-pond');
+  ok(await fits(p, 'vr-p-bioplot') === 'ok', 'the plot fits at 1366: ' + await fits(p, 'vr-p-bioplot'));
+  await typeIn(p, '#vr-p-bioplot .vr-numrow input', '16'); await checkBtn(p); await sleep(60);
+  ok(/each different kind once/.test(await txt()), 'kinds 16 (every animal a kind) gets the hint');
+  await typeIn(p, '#vr-p-bioplot .vr-numrow input', '9'); await checkBtn(p); await sleep(1000);
+  await typeIn(p, '#vr-p-bioplot .vr-numrow input', '16'); await checkBtn(p); await sleep(1100);
+  ok(await E('RANGER.state().jobs.find(j=>j.req==="task-bio").got[0]'), 'both counts done: the pond plot is ticked off');
+  await E(closeAll);
+  await E('RANGER.place(' + bj.spots[1] + '); RANGER.draw()'); await p.key(' '); await sleep(120);
+  ok(await E('!/2 kinds, 3 living things/.test(document.getElementById("vr-p-bioplot").textContent)'), 'the example shows only before the first plot');
+  ok(await E('document.querySelectorAll("#vr-p-bioplot .vr-biogrid > *").length') === 21, 'the ditch plot shows 21 living things');
+  await typeIn(p, '#vr-p-bioplot .vr-numrow input', '3'); await checkBtn(p); await sleep(1000);
+  await typeIn(p, '#vr-p-bioplot .vr-numrow input', '21'); await checkBtn(p); await sleep(1100);
+  ok(await E('document.querySelectorAll("#vr-p-bioplot .vr-whyopt").length') === 3, 'with both plots counted, the comparison shows');
+  await E('[...document.querySelectorAll("#vr-p-bioplot .vr-whyopt")].find(b=>/more living things in all/.test(b.textContent)).click()'); await sleep(50);
+  ok(/not how many of each/.test(await txt()), 'picking the ditch gets the kinds-not-numbers line');
+  await E('[...document.querySelectorAll("#vr-p-bioplot .vr-whyopt")].find(b=>/more kinds/.test(b.textContent)).click()'); await sleep(1100);
+  await shot(p, 'bioplot-compare');
+  const pts2 = await E('RANGER.state().points');
+  await E('[...document.querySelectorAll("#vr-p-bioplot button")].find(b=>/Send in the survey/.test(b.textContent)).click()'); await sleep(60);
+  ok(await E('RANGER.state().points') === pts2 + 10 && await E('RANGER.VR.tasks.bioStatus(RANGER.state()).finished'), 'Send in the survey: +10, done');
+  // small screens: both panels fit, with 44 px controls
+  for (const [w, hgt] of [[1000, 700], [600, 800]]) {
+    await p.resize(w, hgt); await E(closeAll);
+    await E('RANGER.VR.tasksui.openPyramid()'); await sleep(80);
+    ok(await fits(p, 'vr-p-pyramid') === 'ok', 'the pyramid fits at ' + w + ': ' + await fits(p, 'vr-p-pyramid'));
+    await E(closeAll);
+    await E('RANGER.VR.tasksui.openPlot(RANGER.state().jobs.find(j=>j.req==="task-bio")||{got:[true,true],spots:[]}, 0)'); await sleep(80);
+    ok(await fits(p, 'vr-p-bioplot') === 'ok', 'the plot fits at ' + w + ': ' + await fits(p, 'vr-p-bioplot'));
+    if (w === 600) await shot(p, 'bioplot-600');
+    await E(closeAll);
+  }
+  ok(p.logs.length === 0, 'no console errors (tasks): ' + p.logs.join(' | '));
+  await p.close();
+}
+
 (async () => {
-  await prairie(); await boreal();
+  await prairie(); await boreal(); await tasks();
   console.log((fail ? 'FAILED ' : 'ok ') + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
