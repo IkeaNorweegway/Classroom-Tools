@@ -553,6 +553,40 @@
         box = [px0, wy - 8, px1 - px0, 120];
         break;
       }
+      case 'pondroad': {
+        // a gravel road edge on the bank; water over it when the pond backs up
+        ctx.fillStyle = '#a08a68'; ctx.fillRect(-60, -6, 120, 8); ctx.strokeRect(-60, -6, 120, 8);
+        if (st.id !== 'dry') {
+          ctx.fillStyle = 'rgba(90,140,170,0.85)';
+          if (st.id === 'flooded') { ctx.beginPath(); ctx.ellipse(0, -5, 68, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+          else [-34, 6, 38].forEach(function (px) { ctx.beginPath(); ctx.ellipse(px, -4, 11, 3, 0, 0, Math.PI * 2); ctx.fill(); });
+        }
+        if (st.id === 'flooded') {
+          // a road-closed barrier: two legs and a striped bar
+          ctx.fillStyle = '#5a4632'; ctx.fillRect(-34, -40, 4, 36); ctx.fillRect(30, -40, 4, 36);
+          ctx.fillStyle = '#f4f1e8'; ctx.fillRect(-40, -48, 80, 12); ctx.strokeRect(-40, -48, 80, 12);
+          ctx.fillStyle = '#c2410c';
+          for (i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(-36 + i * 20, -36); ctx.lineTo(-28 + i * 20, -48); ctx.lineTo(-20 + i * 20, -48); ctx.lineTo(-28 + i * 20, -36); ctx.closePath(); ctx.fill(); }
+        }
+        box = [-70, -54, 140, 62];
+        break;
+      }
+      case 'leveller': {
+        // a pipe through the dam at the dial's depth, caged on the pond side
+        var depth = Math.max(0, Math.min(100, +v || 0));
+        var py = wy + 4 + depth * 0.85;
+        ctx.fillStyle = '#6b7280'; ctx.fillRect(-70, py - 5, 120, 10); ctx.strokeRect(-70, py - 5, 120, 10);
+        ctx.strokeStyle = '#374151'; ctx.lineWidth = 1.5;
+        ctx.strokeRect(-96, py - 16, 28, 32);
+        for (i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(-96 + i * 7, py - 16); ctx.lineTo(-96 + i * 7, py + 16); ctx.stroke(); }
+        for (i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(-96, py - 16 + i * 8); ctx.lineTo(-68, py - 16 + i * 8); ctx.stroke(); }
+        if (st.id !== 'high') {
+          ctx.strokeStyle = 'rgba(120,170,200,0.9)'; ctx.lineWidth = st.id === 'deep' ? 5 : 3;
+          ctx.beginPath(); ctx.moveTo(50, py); ctx.quadraticCurveTo(66, py + 4, 70, py + 26); ctx.stroke();
+        }
+        box = [-100, py - 22, 176, 54];
+        break;
+      }
       case 'creek': {
         var seg = W.waterAt(strip, x);
         if (!seg) { ctx.restore(); return; }

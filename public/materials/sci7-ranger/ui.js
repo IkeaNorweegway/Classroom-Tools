@@ -784,6 +784,7 @@
   function arrow(d) { return h('span', { class: 'vr-arrow ' + (d > 0.4 ? 'up' : d < -0.4 ? 'down' : 'flat'), text: d > 0.4 ? '▲ ' + d.toFixed(1) : d < -0.4 ? '▼ ' + Math.abs(d).toFixed(1) : '● steady' }); }
   function biggestLine(ls) {
     var b = ls.biggest;
+    if (ls.event) return ls.event + (b.text && b.text.indexOf('quiet') < 0 ? ' ' + b.text : '');
     if (b.text) return b.text;
     var reg = W.region(b.region);
     return (b.delta > 0 ? 'The ' + reg.short.toLowerCase() + ' did best: health up ' : 'The ' + reg.short.toLowerCase() + ' slipped: health down ') + Math.abs(b.delta).toFixed(1) + '.';

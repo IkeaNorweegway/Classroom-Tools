@@ -236,6 +236,7 @@
   function requestAvailable(req, state) {
     if (!isHeld(state, req.region)) return false;
     if (req.gear && !hasGear(state, req.gear)) return false;
+    if (req.opens && !isHeld(state, req.opens)) return false;
     if (req.noWinter && seasonOf(state.clock) === 3) return false;
     if (req.mode === 'canoe' && !hasGear(state, 'canoe')) return false;
     return true;
@@ -455,6 +456,9 @@
   function meter(state, key) {
     if (state.art && state.art[key] !== undefined) return state.art[key];
     if (key === 'campSetback' && state.dials) return state.dials.setback;
+    if (key === 'wireHeight' && state.dials) return state.dials.wire;
+    if (key === 'levellerDepth' && state.dials) return state.dials.leveller;
+    if (key === 'roadFlood' && state.model && state.model.reg && state.model.reg[1]) return state.model.reg[1].mt.roadFlood || 0;
     if (state.model && state.model.meters && state.model.meters[key] !== undefined) return state.model.meters[key];
     var dflt = stateArtData().DEFAULTS || {};
     return dflt[key];
@@ -510,7 +514,17 @@
     coyote: { ph: [0, 2, 3] },
     magpie: { ph: [0, 1, 2] },
     elk: { ph: [0, 2] },
-    muleDeer: { ph: [0, 2, 3] }
+    muleDeer: { ph: [0, 2, 3] },
+    // batch 5: prairie and boreal (teacher to confirm, with design §20)
+    pronghorn: { ph: [0, 1, 2] },
+    sharptail: { ph: [0, 1] },
+    burrowingOwl: { ph: [2, 3], away: [2, 3], why: 'Burrowing owls fly south in the fall and come back to the burrows in spring.' },
+    ferruginous: { ph: [1], away: [2, 3], why: 'Ferruginous hawks leave the prairie in the fall and winter in the southern United States.' },
+    caribou: { ph: [0, 1, 2] },
+    hare: { ph: [0, 2, 3] },
+    lynx: { ph: [2, 3] },
+    wolf: { ph: [0, 2, 3] },
+    redSquirrel: { ph: [0, 1] }
   };
   function activeOf(id) { return ACTIVE[id] || {}; }
   // Is this species out now? Returns null if yes, or the reason it isn't.

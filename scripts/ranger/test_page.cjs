@@ -37,7 +37,9 @@ async function flows() {
   const overlap = await E('(()=>{const p=document.getElementById("vr-pop").getBoundingClientRect();const k=RANGER.G.view.k;const b=RANGER.G.hits.find(h=>h.name===' + JSON.stringify(hb[2]) + ');const bx=b.x*k,by=b.y*k,bw=b.w*k,bh=b.h*k;return !(p.right<bx||p.left>bx+bw||p.bottom<by||p.top>by+bh)})()');
   ok(!overlap, 'the pop-up never covers the thing it describes');
   await shot(p, '01-hover');
-  await p.move(5, 400); await sleep(100);
+  // move to a spot with nothing hoverable under it (the camera may still be easing after the walk)
+  const empty = await E('(()=>{const k=RANGER.G.view.k;const H=RANGER.G.hits;const hit=(x,y)=>H.some(q=>x>=q.x*k-4&&x<=(q.x+q.w)*k+4&&y>=q.y*k-4&&y<=(q.y+q.h)*k+4);for(let y=160;y<600;y+=20)for(let x=10;x<1300;x+=30)if(!hit(x,y))return [x,y];return [5,400]})()');
+  await p.move(empty[0], empty[1]); await sleep(100);
   ok(await E('document.getElementById("vr-pop").hidden'), 'pop-up hides when the mouse leaves');
   ok(/job board/.test(await E('document.querySelector("#vr-tut p").textContent')), 'tutorial step 3 after hovering');
   // 3: board by click
@@ -297,7 +299,7 @@ async function stateArt() {
   await sleep(100);
   const items = await E('RANGER.VR.stateArt.STATE_ART.map(i=>({id:i.id,name:i.name,region:i.region,at:i.at,meter:i.meter,needs:i.needs,phase:i.phase,states:i.states.map(s=>({id:s.id,min:s.min,max:s.max,meter:s.meter,pop:s.pop}))}))');
   const regions = await E('RANGER.data.REGIONS.map(r=>({n:r.n,strip:r.strip}))');
-  ok(items.length === 15, 'the page loads 15 state-art items');
+  ok(items.length === 17, 'the page loads 17 state-art items (15 + the pond road and leveller, batch 5)');
   for (const item of items) {
     const strip = (regions.find(r => r.n === item.region) || {}).strip;
     for (const st of item.states) {

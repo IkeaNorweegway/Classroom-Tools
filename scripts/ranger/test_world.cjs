@@ -215,7 +215,7 @@ VR.signs.SIGNS.forEach(sg => sg.at.forEach(x => D.LANDMARKS.filter(l => l.use &&
 
 // ── state art (batch 3c) ──
 const SA = VR.stateArt;
-ok(SA && SA.STATE_ART.length === 15, '15 state-art items (stateart.js loaded)');
+ok(SA && SA.STATE_ART.length === 17, '17 state-art items (stateart.js loaded; batch 5 adds the pond road and the leveller)');
 SA.STATE_ART.forEach(item => {
   const r = W.region(item.region);
   item.at.forEach(x => ok(x >= r.x0 && x <= r.x1, 'art at inside its region: ' + item.id + ' @' + x));

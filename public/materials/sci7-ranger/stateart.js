@@ -14,7 +14,7 @@
   var DEFAULTS = {
     willow: 75, water: 70, creekTemp: 35, waterQuality: 75, loosestrife: 0, campSetback: 40, campSites: 60,
     grassHeight: 40, perchPoles: 2, hawksOnPoles: 0, wireHeight: 20, lines: 20, cover: 80, burnStage: 0,
-    rust: 30, visitors: 900, frogs: 40, cottonYoung: 10
+    rust: 30, visitors: 900, frogs: 40, cottonYoung: 10, roadFlood: 0, levellerDepth: 0
   };
 
   var STATE_ART = [
@@ -28,6 +28,17 @@
         { id: 'full', min: 60, pop: 'The pond is full, right up to the top of the dam.' },
         { id: 'low', min: 30, pop: 'The pond is low. A ring of mud shows around the edge.' },
         { id: 'mud', min: 0, pop: 'The pond has drained to mud. The bottom is cracked and dry.' }] },
+    // batch 5: once the boreal is held, the beavers raise the dam and the pond backs up towards the road
+    { id: 'pondroad', name: 'Road by the beaver pond', region: 1, at: [11.49], meter: 'roadFlood', needs: 'pondRises',
+      states: [
+        { id: 'flooded', min: 30, pop: 'Water right across the road. The county has put up a "Road closed" sign.' },
+        { id: 'wet', min: 5, pop: 'Puddles on the road by the pond. The water is close to spilling over.' },
+        { id: 'dry', min: 0, pop: 'The road by the pond is dry. The pond sits just below it.' }] },
+    { id: 'leveller', name: 'Pond leveller', region: 1, at: [11.38], meter: 'levellerDepth', needs: 'pondRises',
+      states: [
+        { id: 'high', max: 25, pop: 'The leveller pipe sits high in the dam. The pond fills to the top before any water reaches it.' },
+        { id: 'mid', max: 55, pop: 'The leveller pipe sits partway down the dam, with a fence cage so the beavers can\'t plug it.' },
+        { id: 'deep', min: 56, pop: 'The leveller pipe sits deep in the dam. Water pours out of it all day.' }] },
     { id: 'creek', name: 'The creek', region: 1, at: [10.15, 10.6], meter: 'creekTemp', also: [{ region: 5, at: [4.9] }],
       states: [
         { id: 'muddy', meter: 'waterQuality', max: 49, pop: 'The creek is low and muddy here.' },
@@ -63,7 +74,7 @@
         { id: 'low', min: 0, pop: 'The bottom wire sits close to the ground.' }] },
     { id: 'cutlines', name: 'Cut lines', region: 4, at: [8.2, 8.7], meter: 'lines',
       states: [
-        { id: 'open', min: 15, pop: 'A straight cut line through the spruce, wide enough to drive.' },
+        { id: 'open', min: 30, pop: 'A straight cut line through the spruce, wide enough to drive.' },
         { id: 'healing', min: 0, pop: 'An old cut line, replanted with small spruce.' }] },
     { id: 'oldgrowth', name: 'Old forest', region: 4, at: [6.9, 7.3], meter: 'cover',
       states: [

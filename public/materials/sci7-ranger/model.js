@@ -1,4 +1,4 @@
-/* Valley Ranger · model.js  (batch 4: the real model for R1 and R2; R3–R7 hold a steady stub)
+/* Valley Ranger · model.js  (batch 4: R1 and R2; batch 5: R3, R4 and the wetland's beaver pond; R5–R7 hold a steady stub)
    No DOM; runs in Node. Every random draw uses the seeded generator below.
 
    One season, for each held region that has a model (design §6.2):
@@ -16,7 +16,10 @@
        side (people are part of the ecosystem, so a dial that ignores the town costs health too).
      Integrity: 1 − damage (lagged), × the share of species still present.
    Unheld regions do not step ("another ranger" keeps them steady). Regions without a model yet
-   (R3–R7 until batches 5–6) keep the batch 2 stub: a fixed start with a seeded drift of ±2.
+   (R5–R7 until batches 6–7) keep the batch 2 stub: a fixed start with a seeded drift of ±2.
+   Batch 5: R3 prairie (cattle stocking, fence wire), R4 boreal (cut lines, old-growth set-aside),
+   and once the boreal is held, the wetland's beaver pond floods the road (pond leveller) and a
+   drought hits the first summer after (design §6.5): the pond's stored water carries the marsh through.
 
    Limits (design §18): scores 0–100, not counts; 10% is a fixed share; a lost species returns
    only by restoration; events are scheduled; sweet spots are simplified; costs show as support. */
@@ -34,6 +37,8 @@
     };
   }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  // 1 inside [b, c], falling to 0 at a and at d (a habitat that needs "not too much, not too little")
+  function band(v, a, b, c, d) { return v < a || v > d ? 0 : v < b ? (v - a) / (b - a) : v > c ? (d - v) / (d - c) : 1; }
   function r1(v) { return Math.round(v * 10) / 10; }
 
   var START_RH = { 1: 62, 2: 64, 3: 66, 4: 63, 5: 65, 6: 66, 7: 52 };
@@ -46,7 +51,10 @@
     insects: 1, grasshopper: 1, mayfly: 1, moose: 1, beaver: 1, mallard: 1, elk: 1, muleDeer: 1,
     groundSquirrel: 1, smallMammals: 1,
     smallFish: 2, leopardFrog: 2, warbler: 2, bullTrout: 2, swainsons: 2, badger: 2, coyote: 2, magpie: 1.5,
-    heron: 3
+    heron: 3,
+    sage: 0, lichen: 0, spruce: 0, blackSpruce: 0,
+    pronghorn: 1, sharptail: 1, caribou: 1, hare: 1, redSquirrel: 1,
+    burrowingOwl: 2, ferruginous: 2, wolf: 2, lynx: 2
   };
 
   // ── Region models ─────────────────────────────────────────
@@ -63,7 +71,7 @@
     groups: ['algae', 'insects', 'smallFish'],
     start: { willow: 62, cattail: 58, moose: 50, beaver: 55, mallard: 55, mayfly: 60, bullTrout: 40, leopardFrog: 35,
       warbler: 58, heron: 45, fungi: 65, bacteria: 65, algae: 60, insects: 68, smallFish: 55 },
-    meters: { water: 70, creekTemp: 40, waterQuality: 66, nutrients: 66, edge: 60, damage: 25, loosestrife: 0 },
+    meters: { water: 70, creekTemp: 40, waterQuality: 66, nutrients: 66, edge: 60, damage: 25, loosestrife: 0, roadFlood: 0 },
     producers: {
       willow:  function (mt) { return 92 * Math.sqrt(mt.water / 100) * (1 - 0.35 * mt.damage / 100); },
       cattail: function (mt) { return 92 * mt.water / 100 * (1 - mt.loosestrife / 100) * (0.55 + 0.45 * mt.edge / 100) * (0.6 + 0.4 * mt.waterQuality / 100); },
@@ -84,20 +92,24 @@
     // who is eaten, and how hard (per unit of eater): the predation rate
     rate: { willow: 0.10, cattail: 0.05, algae: 0.05, insects: 0.08, mayfly: 0.10, smallFish: 0.10, leopardFrog: 0.06 },
     decomposers: ['fungi', 'bacteria'],
-    target: function (mt, a, d) {
+    target: function (mt, a, d, ev) {
       var runoff = clamp(1 - d.setback / 100, 0, 1);                       // sites near the water wash soil and litter in
       var trample = clamp((d.sites - 40) / 40, 0, 1) * (0.6 + 0.4 * runoff); // too many sites trample the banks
+      var p = pond(a, d, ev);
       return {
         edge: 100 * clamp(d.setback / 110, 0, 1),
         damage: 100 * (0.5 * runoff + 0.5 * trample),
         waterQuality: 88 - 32 * runoff - 30 * trample + 10 * (a.willow / 100 - 0.75),
         creekTemp: 22 + 32 * (1 - a.willow / 100) + 16 * (1 - mt.water / 100),
-        water: 38 + 0.6 * a.beaver,
+        water: p.water,
+        roadFlood: p.flood,
         nutrients: 40 + 0.4 * (a.fungi + a.bacteria) / 2
       };
     },
+    // a flooded road: the county traps beavers to stop it (removing the keystone species)
+    direct: function (mt, a, d) { return { beaver: 0.3 * mt.roadFlood / 100 }; },
     town: function (mt, a, d) {
-      return 92 - 0.9 * Math.max(0, d.setback - 140) - 1.6 * Math.max(0, 30 - d.sites);
+      return 92 - 0.9 * Math.max(0, d.setback - 140) - 1.6 * Math.max(0, 30 - d.sites) - 0.6 * mt.roadFlood;
     },
     services: function (mt, a, town) {
       var clean = (mt.waterQuality + a.willow + (100 - mt.creekTemp)) / 300;
@@ -106,6 +118,21 @@
     solved: function (mt, a) { return mt.waterQuality >= 70 && a.leopardFrog >= 30; },
     solvedText: 'Water quality 70 or more and leopard frogs 30 or more'
   };
+
+  // The beaver pond (design §7 R4 wetland dial, §6.5 drought). Before the boreal is held the dam
+  // holds the pond at 38 + 0.6 × beavers. Once it is held the beavers raise the dam (38 + 0.5 × beavers
+  // + 28) and the pond backs up over the road (above 90), unless the leveller pipe drains it (0.5 per
+  // cm of depth). In a drought the
+  // pond loses 30, but a full pond (its stored water) cuts that to 10.
+  function pond(a, d, ev) {
+    var level = 38 + 0.6 * a.beaver;
+    if (!ev || !ev.pond) return { water: level, flood: 0 };
+    level = 38 + 0.5 * a.beaver + 28 - 0.5 * (d.leveller || 0);
+    var flood = clamp((level - 90) * 6, 0, 100);
+    var water = Math.min(level, 90);
+    if (ev.drought) water -= 30 - 20 * clamp((level - 50) / 24, 0, 1);
+    return { water: water, flood: flood };
+  }
 
   // R2 Parkland and Pine Bend · ground squirrels (bait, perches)
   R[2] = {
@@ -157,12 +184,121 @@
     solvedText: 'Poison out of the food web (20 or less), Swainson\'s hawks 50 or more, badgers 35 or more, ground squirrels 60 or less'
   };
 
+  // R3 Prairie · the grazing lease (cattle stocking, fence bottom wire)
+  // grassHeight is in cm (the state art: tall ≥ 46, mixed 15–45, short < 15). Cattle graze a share
+  // of the fescue each season (1.1% per head per section), so the grass sets how many it can feed.
+  // Burrowing owls and pronghorn need some short grass; sharp-tailed grouse need some cover.
+  // Pronghorn crawl under fences (they don't jump): the bottom wire sets their access to winter range.
+  R[3] = {
+    species: ['fescue', 'sage', 'grasshopper', 'groundSquirrel', 'pronghorn', 'sharptail', 'burrowingOwl', 'ferruginous', 'badger', 'coyote', 'bacteria'],
+    risk: { burrowingOwl: 1, ferruginous: 1 },
+    groups: ['smallMammals'],
+    start: { fescue: 30, sage: 62, grasshopper: 70, groundSquirrel: 62, pronghorn: 38, sharptail: 40, burrowingOwl: 24, ferruginous: 34,
+      badger: 42, coyote: 52, bacteria: 58, smallMammals: 50 },
+    meters: { grassHeight: 10, nutrients: 55, access: 30, damage: 50 },
+    producers: {
+      fescue: function (mt) { return 30 + 70 * mt.nutrients / 100; },
+      sage:   function (mt, a, d) { return 40 + 0.8 * d.stocking; }        // cattle leave the sage: it spreads where grass is grazed down
+    },
+    consumers: {
+      grasshopper:    { eats: { fescue: 1 }, hab: function (mt) { return 0.5 + 0.4 * (1 - Math.min(1, mt.grassHeight / 60)); }, need: 45 },
+      groundSquirrel: { eats: { fescue: 1 }, hab: function (mt) { return 0.45 + 0.45 * (1 - Math.min(1, mt.grassHeight / 70)); }, need: 40, fast: 0.7 },
+      smallMammals:   { eats: { fescue: 1 }, hab: function (mt) { return 0.3 + 0.6 * Math.min(1, mt.grassHeight / 40); }, need: 45 },
+      pronghorn:      { eats: { fescue: 0.6, sage: 0.4 }, hab: function (mt) { return (0.15 + 0.85 * mt.access / 100) * (0.35 + 0.65 * band(mt.grassHeight, 4, 16, 45, 80)); }, need: 45 },
+      sharptail:      { eats: { fescue: 0.5, sage: 0.3, grasshopper: 0.2 }, hab: function (mt) { return 0.25 + 0.65 * band(mt.grassHeight, 6, 25, 60, 95); }, need: 45 },
+      burrowingOwl:   { eats: { grasshopper: 0.6, smallMammals: 0.4 }, hab: function (mt, a) { return (0.3 + 0.7 * Math.min(1, a.groundSquirrel / 45)) * (0.2 + 0.8 * band(mt.grassHeight, 2, 10, 35, 60)); }, need: 40, fast: 0.3 },
+      ferruginous:    { eats: { groundSquirrel: 0.85, smallMammals: 0.15 }, hab: function () { return 0.75; }, need: 40, fast: 0.25 },
+      badger:         { eats: { groundSquirrel: 0.9, smallMammals: 0.1 }, hab: function () { return 0.8; }, need: 45, fast: 0.25 },
+      coyote:         { eats: { groundSquirrel: 0.3, smallMammals: 0.5, pronghorn: 0.2 }, hab: function () { return 0.8; }, need: 45, fast: 0.3 }
+    },
+    rate: { fescue: 0.05, sage: 0.04, grasshopper: 0.08, groundSquirrel: 0.25, smallMammals: 0.1, pronghorn: 0.03 },
+    decomposers: ['bacteria'],
+    direct: function (mt, a, d) { return { fescue: 0.011 * d.stocking }; },
+    target: function (mt, a, d) {
+      return {
+        grassHeight: 0.8 * a.fescue - 0.7 * d.stocking + 8,
+        access: 100 * clamp((d.wire - 8) / 36, 0, 1),
+        damage: clamp((d.stocking - 18) * 4.5, 0, 100) + 0.3 * clamp(20 - d.wire, 0, 20),
+        nutrients: 38 + 0.35 * a.bacteria - 0.15 * mt.damage
+      };
+    },
+    // ranch income falls with few cattle; calves slip under a high wire; thin cattle on bare ground cost the ranch too
+    town: function (mt, a, d) {
+      return 92 - 3 * Math.max(0, 15 - d.stocking) - 3 * Math.max(0, d.wire - 48) - 0.6 * Math.max(0, 15 - mt.grassHeight);
+    },
+    services: function (mt, a, town) {
+      var forage = Math.min(1, mt.grassHeight / 35), soil = mt.nutrients / 100;
+      return 0.25 * forage + 0.25 * soil + 0.5 * town / 100;
+    },
+    solved: function (mt, a) { return mt.grassHeight >= 15 && mt.grassHeight <= 50 && a.pronghorn >= 45 && a.burrowingOwl >= 30; },
+    solvedText: 'Grass 15–50 cm (take half, leave half), pronghorn 45 or more, burrowing owls 30 or more'
+  };
+
+  // R4 Boreal forest · caribou and the cut lines (line restoration, old-growth set-aside), and back
+  // in the wetland the beaver pond (pond leveller). New lines are cut each year for wells and roads,
+  // so the restoration rate sets where the lines settle. Wolves travel the open lines into the
+  // caribou range: their hunting there × (1 + 2 × lines/100) (design §6.2). Moose like the young
+  // forest on cutblocks and lines, so more moose feed more wolves.
+  R[4] = {
+    species: ['spruce', 'blackSpruce', 'aspen', 'lichen', 'moose', 'hare', 'caribou', 'redSquirrel', 'wolf', 'lynx', 'fungi', 'bacteria'],
+    risk: { caribou: 1 },
+    groups: [],
+    start: { spruce: 58, blackSpruce: 60, aspen: 66, lichen: 42, moose: 58, hare: 62, caribou: 30, redSquirrel: 58, wolf: 52, lynx: 44,
+      fungi: 60, bacteria: 60 },
+    meters: { cover: 46, lines: 70, nutrients: 60, damage: 60 },
+    producers: {
+      spruce:      function (mt) { return 30 + 0.65 * mt.cover; },
+      blackSpruce: function (mt) { return 35 + 0.6 * mt.cover; },
+      aspen:       function (mt) { return 40 + 0.4 * (100 - mt.cover) + 0.2 * mt.lines; },
+      lichen:      function (mt) { return 12 + 0.85 * mt.cover; }
+    },
+    consumers: {
+      hare:        { eats: { aspen: 1 }, hab: function () { return 0.85; }, need: 50, fast: 0.6 },
+      moose:       { eats: { aspen: 1 }, hab: function (mt) { return 0.45 + 0.35 * (1 - mt.cover / 100) + 0.15 * mt.lines / 100; }, need: 55 },
+      caribou:     { eats: { lichen: 1 }, hab: function (mt) { return 0.25 + 0.75 * mt.cover / 100; }, need: 50, fast: 0.25 },
+      redSquirrel: { eats: { spruce: 0.7, blackSpruce: 0.3 }, hab: function () { return 0.85; }, need: 50 },
+      wolf:        { eats: { moose: 0.55, caribou: 0.15, hare: 0.3 }, hab: function () { return 0.8; }, need: 45, fast: 0.3 },
+      lynx:        { eats: { hare: 1 }, hab: function (mt) { return 0.45 + 0.4 * mt.cover / 100; }, need: 45, fast: 0.3 }
+    },
+    rate: { aspen: 0.06, spruce: 0.03, blackSpruce: 0.03, lichen: 0.06, hare: 0.12, moose: 0.08, caribou: 0.08, redSquirrel: 0.05 },
+    decomposers: ['fungi', 'bacteria'],
+    // wolves hunting along the lines: the extra caribou they take each season
+    direct: function (mt, a) { return { caribou: 0.06 * (a.wolf / 50) * (1 + 2 * mt.lines / 100) }; },
+    target: function (mt, a, d) {
+      return {
+        lines: 88 * (1 - 0.88 * clamp(d.lineRestore / 12, 0, 1)),
+        cover: 28 + 64 * clamp(d.setAside / 80, 0, 1),
+        damage: 0.5 * mt.lines + 0.5 * (100 - mt.cover),
+        nutrients: 40 + 0.4 * (a.fungi + a.bacteria) / 2
+      };
+    },
+    // forestry and oil field jobs: restoring past ~12 km or setting aside past ~80% costs support
+    town: function (mt, a, d) {
+      return 92 - 2.8 * Math.max(0, d.lineRestore - 12) - 1.5 * Math.max(0, d.setAside - 80);
+    },
+    services: function (mt, a, town) {
+      var forest = (mt.cover + (100 - mt.lines)) / 200;
+      return 0.5 * forest + 0.5 * town / 100;
+    },
+    // the wetland is part of this problem: the road dry and the pond holding water
+    solved: function (mt, a, m) {
+      var w = m && m.reg && m.reg[1] ? m.reg[1].mt : { roadFlood: 0, water: 60 };
+      return a.caribou >= 40 && mt.lines <= 35 && w.roadFlood <= 15 && w.water >= 45;
+    },
+    solvedText: 'Caribou 40 or more, cut lines 35 or less, and in the wetland the road dry (flooding 15 or less) and the pond 45 or more'
+  };
+
   // Which meters each dial moves (the station shows their last 4 seasons). Abundances or meters.
   var DIAL_METERS = {
     setback: [['waterQuality', 'Water quality'], ['leopardFrog', 'Leopard frogs']],
     sites: [['waterQuality', 'Water quality'], ['town', 'Town support']],
     bait: [['swainsons', 'Swainson\'s hawks'], ['groundSquirrel', 'Ground squirrels']],
-    perches: [['swainsons', 'Swainson\'s hawks'], ['groundSquirrel', 'Ground squirrels']]
+    perches: [['swainsons', 'Swainson\'s hawks'], ['groundSquirrel', 'Ground squirrels']],
+    stocking: [['grassHeight', 'Grass height'], ['burrowingOwl', 'Burrowing owls']],
+    wire: [['pronghorn', 'Pronghorn'], ['town', 'Town support']],
+    lineRestore: [['lines', 'Cut lines'], ['caribou', 'Caribou']],
+    setAside: [['lichen', 'Lichen'], ['caribou', 'Caribou']],
+    leveller: [['water', 'Pond water'], ['roadFlood', 'Road flooding']]
   };
 
   // ── State ─────────────────────────────────────────────────
@@ -209,20 +345,30 @@
     var d = dialsFor(dials || {});
     var before = {}, after = {}, prevA = {};
     var winter = hardWinter(m, held, season);
+    var ev = pondEvents(m, held, season);
     for (var i = 0; i < held.length; i++) {
       var n = held[i];
       before[n] = m.rh[n];
       if (R[n]) {
         var rs = m.reg[n];
         prevA[n] = snapshot(rs);
-        stepRegion(R[n], rs, d, winter);
+        stepRegion(R[n], rs, d, winter, n === 1 ? ev : null);
         rs.since++;
         m.rh[n] = r1(health(m, n, rs.town));
-        var cfg = R[n];
-        rs.solvedRun = cfg.solved(rs.mt, rs.a) ? rs.solvedRun + 1 : 0;
       } else {
         m.rh[n] = r1(clamp(m.rh[n] + (rand() * 4 - 2), 0, 100));
       }
+    }
+    // solved after every region has stepped (R4's problem reads the wetland)
+    for (var j = 0; j < held.length; j++) {
+      var nn = held[j];
+      if (R[nn]) {
+        var rj = m.reg[nn];
+        rj.solvedRun = R[nn].solved(rj.mt, rj.a, m) ? rj.solvedRun + 1 : 0;
+      }
+    }
+    for (i = 0; i < held.length; i++) {
+      n = held[i];
       var tgt = targetOf(n);
       var rsx = m.reg[n];
       if (rsx) rsx.streak = m.rh[n] >= tgt ? rsx.streak + 1 : 0;
@@ -235,7 +381,27 @@
     held.forEach(function (n) { if (R[n]) rec.mt[n] = snapshot(m.reg[n]); });
     m.history.push(rec);
     if (m.history.length > 400) m.history.shift();
-    return { before: before, after: after, biggest: biggestChange(m, before, after, prevA, held), winter: winter };
+    if (ev.droughtEnd) m.events.droughtEndWater = r1(m.reg[1].mt.water);
+    return { before: before, after: after, biggest: biggestChange(m, before, after, prevA, held), winter: winter,
+      drought: ev.drought, droughtNext: droughtNext(m, held, season), droughtEnd: ev.droughtEnd };
+  }
+
+  // The beaver pond and the drought (design §6.5: "1 summer in R4, always"). The pond backs up once
+  // the boreal is held. The drought is the first summer at least one season later, and lasts the
+  // summer and the fall. Seasons: 0 spring, 1 summer, 2 fall, 3 winter (the season being stepped).
+  function pondEvents(m, held, season) {
+    var e = m.events;
+    if (held.indexOf(4) < 0) return { pond: false, drought: false };
+    if (e.r4At === undefined) e.r4At = m.step;
+    if (!e.droughtDone && season === 1 && m.step >= e.r4At + 1) { e.droughtDone = true; e.droughtLeft = 2; e.droughtAt = m.step; }
+    var dr = e.droughtLeft > 0;
+    if (dr) e.droughtLeft--;
+    return { pond: true, drought: dr, droughtEnd: dr && e.droughtLeft === 0 };
+  }
+  // Will next season be the drought's first? (the forecast on the season card and the news)
+  function droughtNext(m, held, season) {
+    var e = m.events;
+    return held.indexOf(4) >= 0 && !e.droughtDone && (season + 1) % 4 === 1 && m.step >= (e.r4At === undefined ? m.step : e.r4At) + 1;
   }
 
   function snapshot(rs) {
@@ -245,10 +411,10 @@
     return o;
   }
 
-  function stepRegion(c, rs, d, winter) {
+  function stepRegion(c, rs, d, winter, ev) {
     var a = rs.a, mt = rs.mt, k;
     // 1. abiotic first
-    var tg = c.target(mt, a, d);
+    var tg = c.target(mt, a, d, ev);
     for (k in tg) mt[k] = clamp(mt[k] + 0.5 * (clamp(tg[k], 0, 100) - mt[k]), 0, 100);
     // eaten this season (computed from last season's numbers, so the order of species doesn't matter)
     var loss = {};
@@ -262,13 +428,13 @@
       }
     }
     var next = {};
-    // 2. producers: logistic growth towards K from the meters
+    var direct = c.direct ? c.direct(mt, a, d) : {};
+    // 2. producers: logistic growth towards K from the meters (cattle grazing comes off directly)
     for (var pr in c.producers) {
       var K = clamp(c.producers[pr](mt, a, d), 0, 100);
-      next[pr] = a[pr] + 0.6 * a[pr] * (1 - a[pr] / Math.max(1, K)) - (loss[pr] || 0);
+      next[pr] = a[pr] + 0.6 * a[pr] * (1 - a[pr] / Math.max(1, K)) - (loss[pr] || 0) - (direct[pr] || 0) * a[pr];
     }
     // 3–5. consumers: K from habitat × food energy (10% rule), predation, poison
-    var direct = c.direct ? c.direct(mt, a, d) : {};
     for (var cn in c.consumers) {
       var co = c.consumers[cn];
       var food = 0;
@@ -397,7 +563,19 @@
     magpie: ['More magpies around town.', 'Fewer magpies around town.'],
     elk: ['More elk at the field edges.', 'Fewer elk at the field edges.'],
     waterQuality: ['The creek water is cleaner.', 'The creek water is muddier.'],
-    water: ['The pond is fuller.', 'The pond is lower.']
+    water: ['The pond is fuller.', 'The pond is lower.'],
+    roadFlood: ['The beaver pond is creeping over the road.', 'The road by the beaver pond is drying out.'],
+    grassHeight: ['The prairie grass is growing taller.', 'The prairie grass is grazed shorter.'],
+    pronghorn: ['More pronghorn on the flats.', 'Fewer pronghorn on the flats.'],
+    burrowingOwl: ['More burrowing owls at the old burrows.', 'Fewer burrowing owls at the old burrows.'],
+    sharptail: ['More sharp-tailed grouse on the prairie.', 'Fewer sharp-tailed grouse on the prairie.'],
+    ferruginous: ['More ferruginous hawks over the prairie.', 'Fewer ferruginous hawks over the prairie.'],
+    caribou: ['More caribou in the old spruce.', 'Fewer caribou in the old spruce.'],
+    lichen: ['The lichen is thickening under the old spruce.', 'The lichen is thinning under the spruce.'],
+    lines: ['More cut lines are open through the forest.', 'More of the old cut lines are growing back in.'],
+    hare: ['More snowshoe hares in the forest.', 'Fewer snowshoe hares in the forest.'],
+    wolf: ['More wolf tracks along the cut lines.', 'Fewer wolf tracks along the cut lines.'],
+    moose: ['More moose browsing the young forest.', 'Fewer moose in the young forest.']
   };
   function biggestChange(m, before, after, prevA, held) {
     var best = null, bd = 0;

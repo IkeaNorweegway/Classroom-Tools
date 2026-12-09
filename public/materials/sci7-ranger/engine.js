@@ -78,6 +78,7 @@
       D.GEAR.forEach(function (g) { if (g.region === p.next && s.gear.indexOf(g.id) < 0) s.gear.push(g.id); });
       s.promotions.push({ region: p.region, season: s.clock.season, step: s.model.step });
       s.tracked = 'main';
+      if (p.next === 4) { s.flags.pondRises = true; then.push(function () { VR.ui.toast('Sam: "The beavers have raised the dam. The pond is creeping toward the road. The leveller is on the wetland dials now."', 'big'); }); }
       T.sync(s);                     // the new region's regional task (R2: camera traps)
       W.refillBoard(s, G.rand);
       then.push(function () {
@@ -429,9 +430,11 @@
     var s = G.state;
     var prevSeason = (s.clock.season - 1) % 4;
     s.flags.campPlanned = true;            // the campground is built with whatever plan is set at the first tick
+    s.flags.pondRises = s.held.indexOf(4) >= 0;   // batch 5: the beavers raise the dam once the boreal is held
     var sum = M.stepSeason(s.model, s.dials, { held: s.held.slice(), season: prevSeason });
     s.lastSeason = { season: s.clock.season - 1, before: sum.before, after: sum.after, biggest: sum.biggest,
-      at: Date.now() };
+      at: Date.now(), event: eventLine(sum) };
+    if (s.lastSeason.event) VR.ui.toast(s.lastSeason.event, 'big');
     // A frozen creek closes canoe jobs' steps until spring (they stay on the board).
     if (s.mode === 'canoe' && W.seasonOf(s.clock) === 3) {
       var seg = W.waterAt(s.strip, s.x);
@@ -447,6 +450,14 @@
     VR.ui.seasonCard(s.lastSeason);
     then.forEach(function (f) { f(); });
     save();
+  }
+
+  // The season's event in one line (design §6.5): the drought's forecast, the drought, its end.
+  function eventLine(sum) {
+    if (sum.droughtEnd) return G.state.model.reg[1].mt.water >= 50 ? 'The drought is over, and the marsh kept its water.' : 'The drought is over. The marsh dried out badly.';
+    if (sum.drought) return 'Drought: no rain for weeks, and the creek is dropping. The beaver pond is the marsh\'s water store.';
+    if (sum.droughtNext) return 'Dry summer coming: no rain in the long-range forecast. Check the beaver pond before it starts.';
+    return null;
   }
 
   // ── input ──
@@ -546,7 +557,7 @@
     root.RANGER = {
       G: G, VR: VR, data: D, world: W, model: M,
       state: function () { return G.state; },
-      hold: function (n) { if (G.state.held.indexOf(n) < 0) G.state.held.push(n); D.GEAR.forEach(function (g) { if (g.region && g.region <= Math.max.apply(null, G.state.held) && G.state.gear.indexOf(g.id) < 0) G.state.gear.push(g.id); }); W.refillBoard(G.state, G.rand); VR.ui.refresh(); },
+      hold: function (n) { if (G.state.held.indexOf(n) < 0) G.state.held.push(n); if (n === 4) G.state.flags.pondRises = true; D.GEAR.forEach(function (g) { if (g.region && g.region <= Math.max.apply(null, G.state.held) && G.state.gear.indexOf(g.id) < 0) G.state.gear.push(g.id); }); W.refillBoard(G.state, G.rand); VR.ui.refresh(); },
       give: function (id) { if (G.state.gear.indexOf(id) < 0) G.state.gear.push(id); VR.ui.refresh(); },
       findAll: function () { D.LANDMARKS.forEach(function (l) { G.state.found[W.lmId(l)] = true; }); },
       place: function (x, strip) { if (strip) G.state.strip = strip; G.state.x = G.drawX = G.cam.x = x; G.redraw(); },
