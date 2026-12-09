@@ -128,7 +128,7 @@ The deck is too big to print in one piece. The tray prints as three parts (left,
 
 1. Fit the active cooler to the Pi.
 2. Use Raspberry Pi Imager to put **Raspberry Pi OS (64-bit), desktop** on the microSD.
-3. In the Imager settings, give the Pi the name `handheld` and make a user.
+3. In the Imager settings, give the Pi the name `cyberdeck` and make a user.
 4. Put the card in the Pi, then plug in the monitor and keyboard.
 5. Plug in power and finish the first start-up.
 6. Add the settings from the **Wiring, Setup and Games** sheet.
