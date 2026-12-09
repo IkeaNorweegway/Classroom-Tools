@@ -675,11 +675,12 @@ export const unitArt: Record<string, UnitArt> = {
   },
   'steam-cyberdeck': {
     m: 'float',
-    svg: `<g class="u-m"><rect class="u-s u-f" x="4" y="18" width="56" height="30" rx="7"/>
-      <rect class="u-s" x="21" y="23" width="22" height="16" rx="2" style="fill: white"/>
-      <path class="u-s" d="M12 27v10M7 32h10"/>
-      <circle class="u-d" cx="52" cy="28" r="2.4"/><circle class="u-d" cx="48" cy="36" r="2.4"/>
-      <path class="u-s" d="M28 44h8" opacity=".6"/></g>`,
+    svg: `<g class="u-m"><path class="u-s u-f" d="M34 36V14a3 3 0 0 1 3-3h18a3 3 0 0 1 3 3v22"/>
+      <rect class="u-s" x="38" y="15" width="16" height="12" rx="1.5" style="fill: white"/>
+      <path class="u-s u-f" d="M12 36V22h14v14"/><path class="u-s" d="M15 28h8" opacity=".6"/>
+      <rect class="u-s u-f" x="4" y="36" width="56" height="20" rx="4"/>
+      <rect class="u-s" x="9" y="40" width="46" height="12" rx="2" style="fill: white"/>
+      <path class="u-s" d="M14 44h1M22 44h1M30 44h1M38 44h1M46 44h1M20 48h24" opacity=".6"/></g>`,
   },
   'steam-rev-robotics': {
     m: 'tilt',

@@ -127,8 +127,6 @@
   code { font-family: var(--font-mono); font-size: .92em; background: #f4f2ed; border-radius: 3px; padding: 0 3px; overflow-wrap: anywhere; }
   pre { font-family: Consolas, 'DejaVu Sans Mono', Menlo, 'Courier New', monospace; font-size: 9.5pt; line-height: 1.25; background: #faf9f6; border: 1px solid #c9c4b9; border-radius: 8px; padding: 12px 14px; margin: 10px 0 14px; white-space: pre; overflow-x: auto; max-width: 100%; }
   pre code { font-family: inherit; font-size: inherit; background: none; padding: 0; overflow-wrap: normal; }
-  figure { margin: 12px 0; }
-  figure img { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto; }
   .b.fill { width: 90px; }
   td.empty { height: 2.6rem; }
   @media screen and (max-width: 640px) {
@@ -137,9 +135,8 @@
   }
   @media print {
     pre { overflow: visible; font-size: 9pt; }
-    pre, .draft-box, .safety-box, figure, tr { break-inside: avoid; }
+    pre, .draft-box, .safety-box, tr { break-inside: avoid; }
     .draft-box, .safety-box, th, td, pre { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    figure img { max-width: 540px; }
     table.long { break-inside: auto; }
   }
 </style>
@@ -159,9 +156,18 @@
 <div class="draft-box"><p>⚠️ <strong>PROTOTYPE DRAFT:</strong> Nobody has finished this build yet. Sizes, wiring and software are still being tested. Check each step with your teacher before you do it.</p></div>
 <hr class="section-break">
 <h2>What you're building</h2>
-<p>A handheld game console that runs on a <strong>Raspberry Pi 5</strong> and plays games you write in <strong>Python</strong>. It has a 5-inch screen, a D-pad, A/B/X/Y, Start and Select, a speaker, a headphone jack, a rechargeable battery and a 3D-printed shell (about 258 × 114 × 36 mm).</p>
-<figure><img src="steam8-cyberdeck-assembled-front.jpg" alt="Draft 3D model of the finished shell, front view"></figure>
-<figure><img src="steam8-cyberdeck-exploded.jpg" alt="Draft 3D model pulled apart: shell pieces, button caps, and green blocks standing in for the electronics"></figure>
+<p>A <strong>cyberdeck</strong>: a game console built into a keyboard deck, running on a <strong>Raspberry Pi 5</strong>. A small keyboard sits across the front and is your controller. A 5-inch screen stands on a raised block at the back, next to a slot for <strong>game cartridges</strong>. It has a speaker, a headphone jack and a rechargeable battery, and it plays games you write in <strong>Python</strong>. The 3D-printed deck will be about 310 mm wide and 145 mm deep.</p>
+<pre><code>Top view (a sketch, not to scale)
+
+ +---------------------------------------------+
+ |  [cartridge slot]            [   screen   ] |
+ |   card reader                [ Pi 5 below ] |
+ |         battery and power board             |
+ | +-----------------------------------------+ |
+ | |                keyboard                 | |
+ | +-----------------------------------------+ |
+ +---------------------------------------------+
+                  (you sit here)</code></pre>
 <p><strong>How to use this guide:</strong> do the steps in order. Don't start a step until the last <strong>Check it works</strong> has passed and your teacher has initialled it.</p>
 <hr class="section-break">
 <h2>Before we start</h2>
@@ -172,7 +178,7 @@
 <div class="al"></div>
 <div class="al"></div>
 <ol start="2">
-<li>A button is not a keyboard. How do you think a computer knows you pressed it?</li>
+<li>A game cartridge doesn't need to hold the game to start it. How could that work?</li>
 </ol>
 <div class="al"></div>
 <hr class="section-break">
@@ -204,12 +210,15 @@
 <tr><td>☐</td><td>microSD card, 32 GB or more (A1 or A2)</td><td>1</td></tr>
 <tr><td>☐</td><td>Waveshare 5-inch DSI LCD (D) screen</td><td>1</td></tr>
 <tr><td>☐</td><td>Display ribbon cable that fits the Pi 5 (22-pin end)</td><td>1</td></tr>
-<tr><td>☐</td><td>Tactile switches, 12 × 12 mm, with caps</td><td>10</td></tr>
-<tr><td>☐</td><td>Perfboard, 50 × 70 mm</td><td>2</td></tr>
+<tr><td>☐</td><td>60% wired USB keyboard with a detachable cable (red or silent switches)</td><td>1</td></tr>
+<tr><td>☐</td><td>Short USB-C to USB-A cable, 25–30 cm</td><td>1</td></tr>
+<tr><td>☐</td><td>PN532 NFC reader board</td><td>1</td></tr>
+<tr><td>☐</td><td>NTAG215 NFC tags, 25 mm</td><td>1 per cartridge</td></tr>
 <tr><td>☐</td><td>PCM5102A sound board (DAC)</td><td>1</td></tr>
 <tr><td>☐</td><td>PAM8403 amplifier board</td><td>1</td></tr>
 <tr><td>☐</td><td>Speaker, 28 mm, 8 Ω, 1–2 W</td><td>1</td></tr>
 <tr><td>☐</td><td>Headphone jack, 3.5 mm, switched (PJ-307 or similar)</td><td>1</td></tr>
+<tr><td>☐</td><td>Perfboard, 50 × 70 mm (for the sound parts)</td><td>1</td></tr>
 <tr><td>☐</td><td>SunFounder PiPower 5 power board with its battery pack</td><td>1</td></tr>
 <tr><td>☐</td><td>Momentary push button (power)</td><td>1</td></tr>
 <tr><td>☐</td><td>USB-C charger, 32 W or more</td><td>1</td></tr>
@@ -219,18 +228,18 @@
 </table>
 <p><strong>Bench tools:</strong> breadboard, jumper wires, soldering iron and stand, solder, wire strippers, screwdrivers, multimeter, calipers, safety glasses.</p>
 <hr class="section-break">
-<h2>Step 1 — Print the shell</h2>
+<h2>Step 1 — Print the deck</h2>
 <p><strong>Parts:</strong> class print files (from your teacher), MakerBot Sketch, PLA.</p>
-<p>The shell is six pieces (centre, left grip and right grip, each with a front and a back) plus the button caps. Printing takes a long time, so start early and do Steps 2 and 3 while you wait.</p>
+<p>The deck is too big to print in one piece. The tray prints as three parts (left, centre, right), with separate prints for the screen frame, the blocks and the cartridges. Printing takes a long time, so start early and do Steps 2 and 3 while you wait.</p>
 <ol>
 <li>Check with your teacher which print files are the current ones.</li>
-<li>Print the fit test pieces first (screen corner and button group).</li>
+<li>Print the fit test pieces first.</li>
 <li>Hold the real parts against the test pieces. Report anything that doesn't fit.</li>
-<li>Print the front halves face down.</li>
-<li>Print the back halves with the inside facing up.</li>
-<li>Print the button caps with the flange down.</li>
+<li>Print the three tray parts.</li>
+<li>Print the screen frame and the two blocks.</li>
+<li>Print one cartridge shell for each game.</li>
 </ol>
-<p><strong>Check it works:</strong> each front half meets its back half with no gap. Teacher: <span class="b fill">&nbsp;</span></p>
+<p><strong>Check it works:</strong> the three tray parts meet with no gap, and the keyboard drops into its well. Teacher: <span class="b fill">&nbsp;</span></p>
 <hr class="section-break">
 <h2>Step 2 — Set up the Raspberry Pi</h2>
 <p><strong>Parts:</strong> Pi 5, cooler, microSD, charger, monitor, keyboard.</p>
@@ -244,41 +253,43 @@
 </ol>
 <p><strong>Check it works:</strong> the desktop appears and the Pi restarts without errors. Teacher: <span class="b fill">&nbsp;</span></p>
 <hr class="section-break">
-<h2>Step 3 — Test everything on the breadboard</h2>
-<p><strong>Parts:</strong> Pi 5, screen and ribbon, 10 switches, sound board, amplifier, speaker, breadboard, jumpers, class test scripts.</p>
+<h2>Step 3 — Test the screen, keyboard and sound</h2>
+<p><strong>Parts:</strong> Pi 5, screen and ribbon, keyboard and short cable, sound board, amplifier, speaker, breadboard, jumpers.</p>
 <p>Test <strong>before</strong> you solder. A wrong wire on a breadboard takes seconds to fix.</p>
 <ol>
 <li>With power off, connect the ribbon from the screen to the Pi port marked <strong>CAM/DISP 1</strong>. Open the latch gently, slide the ribbon in, close the latch.</li>
 <li>Power on. The screen starts sideways (portrait): set it to landscape in <strong>Preferences → Screen Configuration</strong>.</li>
-<li>Power off. Put the 10 switches on the breadboard, each across the centre gap.</li>
-<li>Wire one corner leg of each switch to <strong>GND</strong> and the opposite corner leg to its GPIO pin.</li>
-<li>Run the button test script from your teacher and press all 10.</li>
+<li>Plug the keyboard into the Pi with the short cable.</li>
+<li>Run <code>sudo evtest</code>, pick the keyboard, and press the arrows, Z, X, A, S, Enter and Esc.</li>
+<li>Hold Left + Up + Z together. All three must show as held.</li>
 <li>Power off. Wire the sound board, amplifier and speaker using the sound diagram.</li>
 <li>Turn the volume low, take headphones off your ears, and run the sound test.</li>
 </ol>
-<p><strong>Check it works:</strong> all 10 buttons register once per press. Headphones in the sound board's jack play "front left" then "front right"; the speaker plays only "front left", because it uses one channel. Teacher: <span class="b fill">&nbsp;</span></p>
-<p><strong>Explain:</strong> why do we test on a breadboard before soldering?</p>
+<p><strong>Check it works:</strong> every game key shows one press and one release. Headphones in the sound board's jack play "front left" then "front right"; the speaker plays only "front left", because it uses one channel. Teacher: <span class="b fill">&nbsp;</span></p>
+<p><strong>Explain:</strong> why must three keys register at once in a game?</p>
 <div class="al"></div>
 <hr class="section-break">
-<h2>Step 4 — Solder the buttons</h2>
-<p><strong>Parts:</strong> 2 perfboards, 10 switches, wire, soldering gear.</p>
-<p><strong>Predict first:</strong> each grip board has 5 buttons. How many wires go from one board back to the Pi? My prediction: <span class="b fill">&nbsp;</span> because <span class="b b-xl">&nbsp;</span></p>
+<h2>Step 4 — Add the cartridge reader</h2>
+<p><strong>Parts:</strong> PN532 reader, 4 jumper wires, 1 NFC tag.</p>
+<p><strong>Predict first:</strong> how much printed plastic can the reader read a tag through? My prediction: <span class="b fill">&nbsp;</span> mm because <span class="b b-xl">&nbsp;</span></p>
 <ol>
-<li>Practise one solder joint on scrap before touching the real board.</li>
-<li>Place Up, Down, Left, Right and Select on the left board.</li>
-<li>Place A, B, X, Y and Start on the right board.</li>
-<li>Solder the switches in place.</li>
-<li>On each board, join one leg of every switch to a shared ground wire.</li>
-<li>Add one signal wire per button and label it with the button name.</li>
-<li>With power off, test each button with the multimeter on beep (continuity).</li>
+<li>With power off, set the reader's two small switches to <strong>I2C</strong> (a table is printed on the board).</li>
+<li>If the header pins aren't soldered on, solder them with your teacher.</li>
+<li>Wire VCC to <strong>3.3 V</strong> (pin 1), GND to GND, SDA to GPIO 2 and SCL to GPIO 3.</li>
+<li>Power on and run <code>i2cdetect -y 1</code>.</li>
+<li>Write <code>game:test</code> on one tag and run the tag test from your teacher.</li>
+<li>Try the tag behind 2 mm and then 3 mm of printed plastic, and beside the battery pack.</li>
 </ol>
-<p><strong>Check it works:</strong> each button beeps only while pressed. Connect to the Pi and run the button test again. Teacher: <span class="b fill">&nbsp;</span></p>
+<p><strong>Check it works:</strong> <code>24</code> shows in the grid, and the tag reads <code>game:test</code> every time through 3 mm of plastic. Teacher: <span class="b fill">&nbsp;</span></p>
+<p><strong>Explain:</strong> what did the battery pack do to the range, and what does that mean for where the slot goes?</p>
+<div class="al"></div>
 <hr class="section-break">
 <h2>Step 5 — Build the sound</h2>
-<p><strong>Parts:</strong> sound board (DAC), switched jack, amplifier, speaker.</p>
+<p><strong>Parts:</strong> sound board (DAC), switched jack, amplifier, speaker, perfboard, soldering gear.</p>
 <ol>
+<li>Practise one solder joint on scrap before touching a real board.</li>
 <li>Find the jack's switch pins with the multimeter: they beep with no plug and stop when a plug goes in.</li>
-<li>Solder the sound board to the jack.</li>
+<li>Solder the sound board, jack and amplifier to the perfboard.</li>
 <li>Wire the jack's switch pins to the amplifier input.</li>
 <li>Connect the speaker to <strong>one</strong> amplifier channel, <strong>L+ and L−</strong>.</li>
 <li><strong>Never</strong> connect a speaker wire to ground.</li>
@@ -287,12 +298,13 @@
 <p><strong>Check it works:</strong> sound comes from the speaker, and moves to the headphones when you plug them in. Teacher: <span class="b fill">&nbsp;</span></p>
 <hr class="section-break">
 <h2>Step 6 — Mount the screen</h2>
-<p><strong>Parts:</strong> centre front, screen, ribbon, Pi, standoffs, M2.5 screws.</p>
+<p><strong>Parts:</strong> screen frame, screen block, screen, ribbon, Pi, standoffs, M2.5 screws.</p>
 <ol>
 <li>Screw the Pi to the back of the screen on its standoffs, chips facing away from the screen.</li>
 <li>Connect the ribbon and check it isn't creased or pinched.</li>
-<li>Set the screen into the pocket in the centre front.</li>
-<li>Check that you can still reach the microSD card.</li>
+<li>Set the screen into its frame.</li>
+<li>Lower the Pi into the block at the back right, and run the ribbon inside.</li>
+<li>Check that you can still reach the microSD card from the side.</li>
 </ol>
 <p><strong>Check it works:</strong> the picture fills the window and the ribbon sits flat. Teacher: <span class="b fill">&nbsp;</span></p>
 <hr class="section-break">
@@ -310,29 +322,29 @@
 </ol>
 <p><strong>Check it works:</strong> it starts from the battery, charges from USB-C, and holding the button for 2 seconds shuts it down safely. Teacher: <span class="b fill">&nbsp;</span></p>
 <hr class="section-break">
-<h2>Step 8 — Close the shell</h2>
-<p><strong>Parts:</strong> all shell pieces, caps, screws, inserts.</p>
+<h2>Step 8 — Close the deck</h2>
+<p><strong>Parts:</strong> all printed parts, screws, inserts, keyboard.</p>
 <ol>
 <li>Disconnect the battery.</li>
 <li>Your teacher sets the heat-set inserts.</li>
-<li>Drop the button caps into the front halves.</li>
-<li>Screw the button boards to the grip fronts.</li>
+<li>Join the three tray parts with M3 screws.</li>
+<li>Fix the reader flat against the back wall of the cartridge slot, at least 10 mm from any metal.</li>
+<li>Fit the battery and power board along the back, then the two blocks.</li>
 <li>Route the wires so none are pinched or crossing a screw hole.</li>
-<li>Bolt each grip back to the centre back.</li>
-<li>Screw each front half to its back half.</li>
+<li>Plug in the short cable and drop the keyboard into its well.</li>
 </ol>
-<figure><img src="steam8-cyberdeck-inside-front-removed.jpg" alt="Draft 3D model with the front removed, showing where the parts sit"></figure>
-<p><strong>Check it works:</strong> nothing rattles, every button clicks and springs back, and nothing gets hot. Teacher: <span class="b fill">&nbsp;</span></p>
+<p><strong>Check it works:</strong> nothing rattles, the keyboard sits flat, a cartridge slides into the slot, and nothing gets hot. Teacher: <span class="b fill">&nbsp;</span></p>
 <hr class="section-break">
-<h2>Step 9 — Load your game</h2>
+<h2>Step 9 — Make your cartridge</h2>
 <ol>
 <li>Make or finish your game in microStudio (see <strong>Wiring, Setup and Games</strong>).</li>
 <li>Export it as HTML5 and unzip it into its own folder.</li>
-<li>Shut the console down and take out the microSD.</li>
-<li>Copy the folder into <code>GAMES/games/</code>.</li>
-<li>Put the card back and switch on.</li>
+<li>Shut the console down, take out the microSD and copy the folder into <code>GAMES/games/</code>.</li>
+<li>Write <code>game:</code> and your folder name on a tag, for example <code>game:space-dodge</code>.</li>
+<li>Stick the tag in the cartridge shell's pocket and close the shell.</li>
+<li>Add your label, put the card back and switch on.</li>
 </ol>
-<p><strong>Check it works:</strong> your game is in the list, runs with Wi-Fi off, and every button you use responds. Teacher: <span class="b fill">&nbsp;</span></p>
+<p><strong>Check it works:</strong> pushing your cartridge in starts your game with Wi-Fi off, and pulling it out goes back to the game list. Teacher: <span class="b fill">&nbsp;</span></p>
 <hr class="section-break">
 <h2>When it doesn't work</h2>
 <p>Change <strong>one</strong> thing at a time, then test again.</p>
@@ -341,10 +353,12 @@
 <tbody>
 <tr><td>Screen stays black</td><td>Power off and reseat the ribbon. Check the latch and the port.</td></tr>
 <tr><td>Picture is sideways</td><td>Set the orientation to landscape and restart.</td></tr>
-<tr><td>One button never works</td><td>Check its GPIO pin. Use two opposite corner legs.</td></tr>
+<tr><td>Three keys at once don't all show</td><td>Try other keys, then ask your teacher about the keyboard.</td></tr>
+<tr><td>Reader doesn't show in <code>i2cdetect</code></td><td>Check the two switches say I2C, then check the four wires.</td></tr>
+<tr><td>Tag reads in your hand but not in the slot</td><td>Move the reader away from metal and check the wall thickness.</td></tr>
 <tr><td>No sound at all</td><td>Check the sound board's solder pads and the three sound wires.</td></tr>
 <tr><td>Headphones work, speaker doesn't</td><td>Check the jack's switch pins and the amplifier power.</td></tr>
-<tr><td>Game is silent or pictures are missing</td><td>Open it from the console's game list, not by double-clicking the file.</td></tr>
+<tr><td>Cartridge says the game isn't on this console</td><td>Check the folder name on the tag matches the folder on the card.</td></tr>
 </tbody>
 </table>
 <hr class="section-break">
@@ -368,7 +382,7 @@
 </ol>
 <div class="al"></div>
 <ol start="3">
-<li>I could wire a button to a Pi without the guide: ☐ yes ☐ not yet</li>
+<li>I could wire the cartridge reader without the guide: ☐ yes ☐ not yet</li>
 </ol>
 
 </body>

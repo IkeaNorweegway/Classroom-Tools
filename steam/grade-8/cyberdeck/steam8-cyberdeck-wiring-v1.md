@@ -13,37 +13,40 @@ STEAM · Grade 8 · Special Project
 
 | Job | GPIO | Header pin |
 |---|---|---|
-| D-pad Up | 5 | 29 |
-| D-pad Down | 6 | 31 |
-| D-pad Left | 13 | 33 |
-| D-pad Right | 26 | 37 |
-| A | 16 | 36 |
-| B | 12 | 32 |
-| X | 25 | 22 |
-| Y | 24 | 18 |
-| Start | 23 | 16 |
-| Select | 22 | 15 |
 | Sound: BCK | 18 | 12 |
 | Sound: LCK | 19 | 35 |
 | Sound: DIN | 21 | 40 |
-| Power board data: SDA | 2 | 3 |
-| Power board clock: SCL | 3 | 5 |
+| Data (SDA): power board and card reader | 2 | 3 |
+| Clock (SCL): power board and card reader | 3 | 5 |
 
-**Check yourself:** your friend wires "GPIO 5" to header pin 5. What goes wrong, and which pin should they use?
+**Check yourself:** your friend wires "GPIO 18" to header pin 18. What goes wrong, and which pin should they use?
 
 _______________________________________________
 
 ---
 
-## Buttons
+## Keyboard
 
-Each button connects its GPIO pin to ground (GND). The Pi holds the pin **high**. Pressing the button pulls it **low**, and the Pi reads that change. No resistors are needed.
+The keyboard plugs into one of the Pi's USB ports with the short cable inside the deck. No pins and no soldering.
+
+---
+
+## Cartridge reader
 
 ```
-GPIO pin ──── [ button ] ──── GND
+Pi 3.3 V (pin 1)  ──── VCC   PN532
+Pi GND   (pin 9)  ──── GND
+Pi GPIO 2 (pin 3) ──── SDA
+Pi GPIO 3 (pin 5) ──── SCL
 ```
 
-**Explain:** all five buttons on one grip can share one ground wire. Why can't they share one signal wire?
+- Set the reader's two switches to **I2C**.
+- Use **3.3 V**, not 5 V.
+- Keep the wires under 20 cm and the reader away from metal.
+
+The reader and the power board share SDA and SCL. Each has its own **address** (the reader is 24, the power board 5c), so the Pi can tell them apart.
+
+**Explain:** why can two parts share the same two wires without mixing up their messages?
 
 _______________________________________________
 
@@ -87,7 +90,7 @@ USB-C charger (32 W or more) ──> power board <── battery pack
                            screen (powered by the Pi)
 ```
 
-Press the button to turn on. Hold it 2 seconds to shut down safely. Holding it more than 5 seconds cuts the power at once, so only do that if it has frozen. Battery time is estimated at a little over 1 hour.
+Press the button to turn on. Hold it 2 seconds to shut down safely. Holding it more than 5 seconds cuts the power at once, so only do that if it has frozen. Battery time is estimated at about 1 hour.
 
 ---
 
@@ -101,9 +104,27 @@ dtoverlay=hifiberry-dac
 dtparam=i2c_arm=on
 ```
 
-The first two lines send sound to your sound board. The third lets the Pi read the battery level from the power board.
+The first two lines send sound to your sound board. The third turns on the two wires the card reader and power board use.
 
-The button, launcher and test programs are still being written. Your teacher gives you the current versions.
+For the card reader, install:
+
+```
+sudo apt install i2c-tools
+sudo pip3 install --break-system-packages
+  adafruit-blinka adafruit-circuitpython-pn532
+```
+
+Type the last command on one line. The launcher and cartridge programs are still being written. Your teacher gives you the current versions.
+
+---
+
+## How cartridges work
+
+The games stay on the console's microSD card. A cartridge only holds an **NFC tag** with one line of text, such as `game:space-dodge`. The reader reads it through the plastic, and the console starts the game in the folder with that name. Pull the cartridge out and you're back at the game list. With no cartridge, pick a game with the arrow keys and Enter.
+
+- Write a tag with a phone app such as NFC Tools (Write → Add a record → Text). Ask your teacher first.
+- Don't "lock" the tag, so it can be reused.
+- A cartridge only works on a console that has the same game folder.
 
 ---
 
@@ -112,7 +133,7 @@ The button, launcher and test programs are still being written. Your teacher giv
 Games are made in **microStudio** (microstudio.dev) using **Python**. Ask your teacher before making an account.
 
 1. Make a new project and set its language to **Python**.
-2. Build one small thing first: a shape that moves with the D-pad.
+2. Build one small thing first: a shape that moves with the arrow keys.
 3. Add a goal and a way to win or lose.
 4. Choose **Export → HTML5** and unzip the file.
 5. Name the folder with lowercase letters and hyphens, like `space-dodge`.
@@ -128,20 +149,21 @@ Games are made in **microStudio** (microstudio.dev) using **Python**. Ask your t
 
 ## Controls
 
-| Button | In microStudio | Keyboard key |
-|---|---|---|
-| D-pad | `gamepad.UP`, `DOWN`, `LEFT`, `RIGHT` | Arrow keys |
-| A | `gamepad.A` | Z |
-| B | `gamepad.B` | X |
-| X | `gamepad.X` | A |
-| Y | `gamepad.Y` | S |
-| Start | `gamepad.START` | Enter |
-| Select | `gamepad.SELECT` | Esc |
+Read keys in microStudio with `keyboard.UP`, `keyboard.Z` and so on. Use these so every class game feels the same.
 
-Select + Start together will quit to the game list, so don't use that pair in your game.
+| Job | Key |
+|---|---|
+| Move | Arrow keys |
+| Main action | Z |
+| Second action | X |
+| Extra actions | A, S |
+| Start or pause | Enter |
+| Back | Esc |
+
+You can use other keys too. **Esc + Enter** together will quit to the game list, so don't use that pair in your game.
 
 ---
 
 ## Play on a TV (planned)
 
-The plan: plug an HDMI cable from the console into a TV, and the game moves to the TV while the console becomes the controller. This needs an extra part (a panel-mount micro-HDMI to HDMI extension) and has not been tested yet. Keep the charger plugged in while using a TV.
+The plan: plug an HDMI cable from the deck into a TV, and the game moves to the TV while the keyboard stays your controller. This needs an extra part (a panel-mount micro-HDMI to HDMI extension) and has not been tested yet. Keep the charger plugged in while using a TV.
