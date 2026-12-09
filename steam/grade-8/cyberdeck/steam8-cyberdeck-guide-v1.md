@@ -11,6 +11,10 @@ STEAM · Grade 8 · Special Project
 
 A **cyberdeck**: a game console built into a keyboard deck, running on a **Raspberry Pi 5**. A small keyboard sits across the front and is your controller. A 5-inch screen stands on a raised block at the back, next to a slot for **game cartridges**. It has a speaker, a headphone jack and a rechargeable battery, and it plays games you write in **Python**. The 3D-printed deck will be about 310 mm wide and 145 mm deep.
 
+![Early concept drawing of the keyboard deck: a backlit keyboard across the front, a vented block at the back left and the screen on a riser at the back right](concept-keyboard-deck.svg)
+
+*Early concept drawing, made before game cartridges were added. The finished deck will look different: the cartridge slot goes at the back left, as in the sketch below.*
+
 ```
 Top view (a sketch, not to scale)
 

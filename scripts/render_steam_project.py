@@ -3,16 +3,21 @@
 
 The other STEAM notes and journals were made by hand and have no renderer, so
 this takes its <style> blocks from one of them (TEMPLATE) and adds only what the
-special-project pages need: warning boxes and code diagrams. No packages
+special-project pages need: warning boxes, code diagrams, pictures. No packages
 needed. It reads only the markdown these sources use: # title, a subtitle line,
-## / ### headings, ---, > boxes, fenced code, tables, lists, **bold**,
+## / ### headings, ---, > boxes, fenced code, tables, lists, images, **bold**,
 *italic*, `code` and ____ write-on blanks.
+
+Pictures: PICTURES maps a bare file name used in the markdown (kept beside the
+source) to its published name in public/materials/, and the renderer copies it
+there. An all-italic line under a picture becomes its caption.
 
 Usage: python scripts/render_steam_project.py   (from the repo root)
 """
 import html
 import os
 import re
+import shutil
 import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -22,6 +27,7 @@ SOURCES = [
     "steam/grade-8/cyberdeck/steam8-cyberdeck-guide-v1.md",
     "steam/grade-8/cyberdeck/steam8-cyberdeck-wiring-v1.md",
 ]
+PICTURES = {"concept-keyboard-deck.svg": "steam8-cyberdeck-concept-v1.svg"}
 
 EXTRA = """<style>
   /* ── Special project pages ── */
@@ -31,6 +37,9 @@ EXTRA = """<style>
   code { font-family: var(--font-mono); font-size: .92em; background: #f4f2ed; border-radius: 3px; padding: 0 3px; overflow-wrap: anywhere; }
   pre { font-family: Consolas, 'DejaVu Sans Mono', Menlo, 'Courier New', monospace; font-size: 9.5pt; line-height: 1.25; background: #faf9f6; border: 1px solid #c9c4b9; border-radius: 8px; padding: 12px 14px; margin: 10px 0 14px; white-space: pre; overflow-x: auto; max-width: 100%; }
   pre code { font-family: inherit; font-size: inherit; background: none; padding: 0; overflow-wrap: normal; }
+  figure { margin: 12px 0; }
+  figure img { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto; }
+  figcaption { margin-top: 6px; text-align: center; font-size: 9.5pt; }
   .b.fill { width: 90px; }
   td.empty { height: 2.6rem; }
   @media screen and (max-width: 640px) {
@@ -39,9 +48,10 @@ EXTRA = """<style>
   }
   @media print {
     pre { overflow: visible; font-size: 9pt; }
-    pre, .draft-box, .safety-box, tr { break-inside: avoid; }
+    pre, .draft-box, .safety-box, figure, tr { break-inside: avoid; }
     .draft-box, .safety-box, th, td, pre { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     table.long { break-inside: auto; }
+    figure img { max-width: 540px; }
   }
 </style>"""
 
@@ -70,7 +80,15 @@ def table(rows):
     return "\n".join(out + ["</tbody>", "</table>"])
 
 
-def convert(lines):
+def picture(alt, name, folder, caption):
+    if name not in PICTURES:
+        sys.exit("picture has no published name in PICTURES: " + name)
+    shutil.copyfile(os.path.join(folder, name), os.path.join(OUT, PICTURES[name]))
+    cap = "<figcaption>%s</figcaption>" % inline(caption) if caption else ""
+    return '<figure><img src="%s" alt="%s">%s</figure>' % (PICTURES[name], html.escape(alt), cap)
+
+
+def convert(lines, folder):
     out, i, n = [], 0, len(lines)
     while i < n:
         line = lines[i].rstrip()
@@ -100,6 +118,13 @@ def convert(lines):
                 j += 1
             out.append(table(lines[i:j]))
             i = j
+        elif m := re.match(r"!\[(.*?)\]\((.*?)\)$", line):
+            j = i + 1
+            while j < n and not lines[j].strip():
+                j += 1
+            caption = lines[j].strip() if j < n and re.fullmatch(r"\*[^*].*[^*]\*", lines[j].strip()) else ""
+            out.append(picture(m.group(1), m.group(2), folder, caption))
+            i = j + 1 if caption else i + 1
         elif re.fullmatch(r"_{20,}", line):
             out.append('<div class="al"></div>')
             i += 1
@@ -154,7 +179,7 @@ def render(src, styles):
 
 </body>
 </html>
-""" % (html.escape(title, quote=False), styles, EXTRA, inline(label), inline(title), name_row, convert(rest))
+""" % (html.escape(title, quote=False), styles, EXTRA, inline(label), inline(title), name_row, convert(rest, os.path.dirname(os.path.join(ROOT, src))))
     dest = os.path.join(OUT, name + ".html")
     with open(dest, "w", encoding="utf-8", newline="\n") as f:
         f.write(page)
