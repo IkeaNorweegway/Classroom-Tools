@@ -64,6 +64,12 @@ export const science7: CourseManifest = {
             { label: 'Say It, Trace It (say, trace and read the key words)', doc: 'sci7-interactions-ecosystems-say-trace-trainer-v1', type: 'interactive', ...nonReader },
           ],
         },
+        {
+          heading: 'Simulations and games',
+          items: [
+            { label: 'Valley Ranger (Ecosystems Ranger Game)', doc: 'sci7-valley-ranger-game-v1', badge: 'Game', type: 'interactive' },
+          ],
+        },
       ]),
     unit('plants-food-fibre', 'Plants for Food and Fibre',
       [['photosynthesis', 'Photosynthesis'], ['plant-parts', 'Plant parts and their jobs']],
