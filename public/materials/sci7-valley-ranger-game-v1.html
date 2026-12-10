@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valley Ranger — Grade 7 Science</title>
+<!-- Valley Ranger · Grade 7 Science · Interactions and Ecosystems · LO 7-1-01 to 7-1-05.
+     An open side-scrolling ranger game for the whole unit. The parts live in sci7-ranger/
+     (header comment with the model in ranger.css). Design: _courses/grade-7-science/
+     interactions-ecosystems/valley-ranger-design-v2.md. Test hook: ?debug=1 (window.RANGER, no saving). -->
+<link rel="stylesheet" href="sci7-ranger/ranger.css">
+</head>
+<body>
+<div id="vr-app">
+  <div id="vr-stage">
+    <canvas id="vr-canvas" aria-label="Ghost Pine Valley, side view. Use the arrow keys to walk; Space to use; M for the map; J for the job board."></canvas>
+
+    <div class="vr-hud">
+      <div>
+        <div class="vr-chip" id="vr-clock" role="group" aria-label="Season clock">
+          <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+            <circle cx="20" cy="20" r="18" fill="#fff" stroke="#d8dfd9" stroke-width="4"/>
+            <circle id="vr-ring" cx="20" cy="20" r="18" fill="none" stroke="#059669" stroke-width="4" stroke-dasharray="113.1" stroke-dashoffset="113.1" transform="rotate(-90 20 20)"/>
+            <text id="vr-clock-ico" x="20" y="26" text-anchor="middle" font-size="16">🌱</text>
+          </svg>
+          <span class="vr-ctext"><b id="vr-season">Spring · Day</b><small id="vr-year">Year 1</small></span>
+        </div>
+        <div class="vr-chip vr-rh" id="vr-rh" role="group">
+          <span class="vr-rht"><span id="vr-rh-name">Wetland health</span><b id="vr-rh-val">62</b></span>
+          <span class="vr-track"><span class="vr-fill" id="vr-rh-fill"></span><span class="vr-target" id="vr-rh-target"></span></span>
+        </div>
+      </div>
+      <div>
+        <span class="vr-chip" id="vr-rank" aria-label="Ranger Rank and points">Trainee · 0</span>
+        <button class="vr-hb" id="vr-b-board" aria-label="Job board (J)">📋 <span class="vr-lbl">Board</span><span class="vr-n" id="vr-board-n">3</span></button>
+        <button class="vr-hb" id="vr-b-map" aria-label="Map (M)">🗺️ <span class="vr-lbl">Map</span></button>
+        <button class="vr-hb" id="vr-b-journal" aria-label="Field journal (N)">📓 <span class="vr-lbl">Journal</span></button>
+        <button class="vr-hb" id="vr-b-camp" aria-label="Camp: skip to the next time of day (T)">⛺ <span class="vr-lbl">Camp</span></button>
+        <button class="vr-hb" id="vr-b-menu" aria-label="Menu (Esc)">☰</button>
+      </div>
+    </div>
+
+    <div class="vr-goal" id="vr-goal" role="group" aria-label="Current goal">
+      <span class="vr-gi" id="vr-goal-ico" aria-hidden="true">📻</span>
+      <span class="vr-gt"><b id="vr-goal-t">The new campground</b><span id="vr-goal-s"></span></span>
+      <button class="vr-btn" id="vr-go" aria-label="Go to the goal (G)">➜ Go</button>
+    </div>
+
+    <div class="vr-edge" id="vr-edge" hidden><span id="vr-edge-t"></span></div>
+    <button class="vr-act" id="vr-act" hidden><span id="vr-act-t"></span><kbd id="vr-act-k">Space</kbd><span class="vr-bar" id="vr-act-bar"></span></button>
+    <div class="vr-pop" id="vr-pop" role="tooltip" hidden></div>
+    <div class="vr-toasts" id="vr-toasts" aria-live="polite"></div>
+    <div class="vr-card" id="vr-card" role="status" hidden></div>
+    <div class="vr-radio" id="vr-radio" role="status" aria-live="polite" hidden></div>
+    <div class="vr-tut" id="vr-tut" role="status" aria-live="polite" hidden></div>
+    <div id="vr-panels" hidden></div>
+  </div>
+</div>
+<script src="sci7-ranger/regions.js"></script>
+<script src="sci7-ranger/species.js"></script>
+<script src="sci7-ranger/signs.js"></script>
+<script src="sci7-ranger/stateart.js"></script>
+<script src="sci7-ranger/model.js"></script>
+<script src="sci7-ranger/world.js"></script>
+<script src="sci7-ranger/tasks.js"></script>
+<script src="sci7-ranger/alerts.js"></script>
+<script src="sci7-ranger/collect.js"></script>
+<script src="sci7-ranger/council.js"></script>
+<script src="sci7-ranger/badges.js"></script>
+<script src="sci7-ranger/report.js"></script>
+<script src="sci7-ranger/food.js"></script>
+<script src="sci7-ranger/draw.js"></script>
+<script src="sci7-ranger/art.js"></script>
+<script src="sci7-ranger/ui.js"></script>
+<script src="sci7-ranger/foodui.js"></script>
+<script src="sci7-ranger/tasksui.js"></script>
+<script src="sci7-ranger/collectui.js"></script>
+<script src="sci7-ranger/alertsui.js"></script>
+<script src="sci7-ranger/councilui.js"></script>
+<script src="sci7-ranger/engine.js"></script>
+</body>
+</html>
