@@ -123,8 +123,67 @@ async function coulee() {
   await p.close();
 }
 
+async function council() {
+  const p = await ready(PAGE + '?debug=1&seed=21');
+  const E = e => p.eval(e);
+  const panel = id => E('(document.getElementById("vr-p-' + id + '")||{}).textContent||""');
+  await E('[2,3,4,5,6,7].forEach(n=>RANGER.hold(n)); RANGER.findAll();' + SWEET + SWEET7);
+  await E('RANGER.log(RANGER.model.regionSpecies(7))');
+  // The council is called once Coulee Bend is solved and healthy: Delgado's radio.
+  let radio = '', readyAt = -1;
+  for (let i = 0; i < 30 && readyAt < 0; i++) {
+    await E('RANGER.endSeason()'); await sleep(10);
+    if (await E('!!(RANGER.state().council && RANGER.state().council.ready)')) { readyAt = i; radio = await E('(document.getElementById("vr-radio")||{}).textContent||""'); }
+    await E(closeAll); await E(closeAll);
+  }
+  ok(readyAt >= 0, 'the council is called with the sweet-spot plan (season ' + readyAt + ')');
+  ok(/county council/.test(radio) && /evidence/.test(radio), 'Delgado\'s radio calls the council: ' + radio.slice(0, 140));
+  ok(await E('RANGER.G.goal().kind') === 'council' && /council meets/.test(await E('document.getElementById("vr-goal-t").textContent')), 'the goal strip points at the council');
+  await E('RANGER.VR.ui.openBoard()'); await sleep(50);
+  ok(/The county council meets/.test(await panel('board')), 'the board shows the council first');
+  await E(closeAll);
+  await E('RANGER.place(12.75, "coulee"); RANGER.draw()');
+  ok(await E('(RANGER.G.interaction()||{}).label') === 'Meet the council', 'Space at the county hall: Meet the council');
+  await E('RANGER.G.interact()'); await sleep(60);
+  ok(await E('document.querySelectorAll("#vr-p-council .vr-claim").length') === 3, 'three claims');
+  ok(await E('document.querySelectorAll("#vr-p-council .vr-ecard").length') >= 10, 'a deck of evidence cards: ' + await E('document.querySelectorAll("#vr-p-council .vr-ecard").length'));
+  ok(await E('[...document.querySelectorAll("#vr-p-council button")].find(b=>/Present/.test(b.textContent)).disabled'), 'Present waits for three cards');
+  for (const [w, h] of [[1366, 768], [1000, 700], [600, 800]]) { await p.resize(w, h); await sleep(60); ok(await fits(p, 'vr-p-council') === 'ok', 'the council fits at ' + w + ': ' + await fits(p, 'vr-p-council')); }
+  await p.resize(1366, 768); await shot(p, 'council');
+  // Pick by clicks: claim 1 the flood reading, claim 2 the rattlesnake count, claim 3 the young-cottonwood graph.
+  const click = sel => E('document.querySelector(' + JSON.stringify(sel) + ').click()');
+  await click('#vr-p-council [data-card="read:floodPulse"]'); await sleep(20);
+  ok(await E('document.querySelector("#vr-p-council .vr-claim.on").dataset.claim') === 'biotic', 'after a pick the next claim is active');
+  await click('#vr-p-council [data-card="count:rattlesnake"]'); await sleep(20);
+  await click('#vr-p-council [data-card="trend:cottonYoung"]'); await sleep(20);
+  ok(await E('document.querySelector("#vr-p-council [data-card=\\"read:floodPulse\\"]").disabled'), 'a card used for one claim can\'t be used for another');
+  const pts = await E('RANGER.state().points');
+  await E('[...document.querySelectorAll("#vr-p-council button")].find(b=>/Present/.test(b.textContent)).click()'); await sleep(80);
+  const tx = await panel('ending');
+  ok(/Thriving Valley|Hard-won Balance/.test(tx) && (tx.match(/✓/g) || []).length === 3, 'three claims backed: ' + tx.slice(0, 120));
+  ok(/10 years later/.test(tx) && await E('document.querySelectorAll("#vr-p-ending .vr-epicard").length') === 7, '10 years later: 7 region cards');
+  ok(await E('RANGER.state().points') - pts >= 15, 'each backed claim is +5');
+  for (const [w, h] of [[1366, 768], [600, 800]]) { await p.resize(w, h); await sleep(60); ok(await fits(p, 'vr-p-ending') === 'ok', 'the ending fits at ' + w + ': ' + await fits(p, 'vr-p-ending')); }
+  await p.resize(1366, 768); await shot(p, 'ending');
+  ok((await E('JSON.stringify(RANGER.prestige())')).includes(await E('RANGER.state().ending.id')), 'the prestige record keeps the ending');
+  // Keep playing, then New Game+ from the confirm panel.
+  await E('[...document.querySelectorAll("#vr-p-ending button")].find(b=>/Keep playing/.test(b.textContent)).click()'); await sleep(40);
+  ok(!await E('RANGER.VR.ui.blocking()'), 'Keep playing closes the ending');
+  const gearBefore = await E('RANGER.state().gear.length'), journalBefore = await E('Object.keys(RANGER.state().journal).length');
+  await E('RANGER.VR.councilui.confirmPlus()'); await sleep(40);
+  ok(/prestige star \(★1\)/.test(await panel('plus')), 'New Game+ explains what is kept and the star');
+  await E('[...document.querySelectorAll("#vr-p-plus button")].find(b=>/Start New Game\+/.test(b.textContent)).click()'); await sleep(60);
+  await E(closeAll);
+  const st = await E('JSON.stringify({held:RANGER.state().held, prestige:RANGER.state().prestige, gear:RANGER.state().gear.length, journal:Object.keys(RANGER.state().journal).length, frogsGone:RANGER.model.isGone(RANGER.state().model,1,"leopardFrog")})');
+  const o = JSON.parse(st);
+  ok(o.held.join() === '1' && o.prestige === 1 && o.gear === gearBefore && o.journal === journalBefore && o.frogsGone, 'New Game+: back to the wetland, ★1, gear and journal kept, frogs gone: ' + st);
+  ok(/★1/.test(await E('document.getElementById("vr-rank").textContent')), 'the HUD shows the prestige star');
+  ok(p.logs.length === 0, 'no console errors (council): ' + p.logs.join(' | '));
+  await p.close();
+}
+
 (async () => {
-  await coulee();
+  await coulee(); await council();
   console.log((fail ? 'FAILED ' : 'ok ') + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

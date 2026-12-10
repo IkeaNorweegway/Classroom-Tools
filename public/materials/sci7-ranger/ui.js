@@ -108,7 +108,7 @@
     set($('vr-rh'), 'aria-label', peek ? r.name + ': not your region yet' : r.name + ' health ' + v + ' of 100, target ' + r.target);
     // rank and board
     var rk = W.rankOf(s.points);
-    set($('vr-rank'), 'text', rk.name + ' · ' + s.points);
+    set($('vr-rank'), 'text', (s.prestige ? '★' + s.prestige + ' ' : '') + rk.name + ' · ' + s.points);
     var open = s.jobs.filter(function (j) { return !j.done; }).length + 1 + (VR.tasksui ? VR.tasksui.count() : 0);
     set($('vr-board-n'), 'text', String(open));
     // goal strip
@@ -749,7 +749,7 @@
     svg += '<g transform="translate(' + s.x * px + ',16)"><path d="M0 0 L-9 -14 L9 -14 Z" fill="#ffd23f" stroke="#1f2a24" stroke-width="2"/></g>';
     svg += '</svg>';
     var body = h('div', { class: 'vr-map' });
-    body.appendChild(h('p', { class: 'vr-lead', text: 'Valley Health ' + M.valleyHealth(s.model, s.held.filter(function (n) { return n < 7; })) + ' · the average of the regions you hold.' }));
+    body.appendChild(h('p', { class: 'vr-lead', text: 'Valley Health ' + M.valleyHealth(s.model, s.held) + ' · the average of the regions you hold' + (s.held.indexOf(7) >= 0 ? ', in both valleys.' : '.') }));
     body.appendChild(h('div', { html: svg }));
     var range = W.walkRange(s, strip);
     var places = W.landmarks(strip).filter(function (l) { return l.use && l.x >= range[0] && l.x <= range[1]; });

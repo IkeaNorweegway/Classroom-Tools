@@ -4,7 +4,7 @@
    Loaded last; boots the game. */
 (function (root) {
   'use strict';
-  var VR = root.VR, D = VR.data, W = VR.world, M = VR.model, F = VR.food, T = VR.tasks, C = VR.collect;
+  var VR = root.VR, D = VR.data, W = VR.world, M = VR.model, F = VR.food, T = VR.tasks, C = VR.collect, K = VR.council;
   var SAVE_KEY = 'sci7-valley-ranger-v1';
   var SAVE_VERSION = 1;
 
@@ -133,6 +133,41 @@
     save();
   };
 
+  // ── the prestige record (design §15): endings seen and prestige stars, kept across new games ──
+  G.prestigeRec = null;
+  function loadPrestige() {
+    if (DEBUG) return G.prestigeRec;
+    try { var p = JSON.parse(root.localStorage.getItem(K.PRESTIGE_KEY) || 'null'); return p && typeof p === 'object' ? p : null; } catch (e) { return null; }
+  }
+  G.savePrestige = function () {
+    G.prestigeRec = K.prestigeFrom(G.state, G.prestigeRec || loadPrestige());
+    if (G.state.prestige) G.prestigeRec.stars = Math.max(G.prestigeRec.stars || 0, G.state.prestige);
+    if (!DEBUG) { try { root.localStorage.setItem(K.PRESTIGE_KEY, JSON.stringify(G.prestigeRec)); } catch (e) { /* blocked */ } }
+    return G.prestigeRec;
+  };
+  // New Game+ (design §15): a degraded Ghost Pine, with gear, journal, museum, album, signs, rare finds
+  // and badges kept, every truck stop open, and a prestige star.
+  G.newGamePlus = function () {
+    var old = G.state, rec = G.savePrestige();
+    var keep = K.carry(old), stars = (old.prestige || 0) + 1;
+    var seed = ((old.seed * 2654435761) ^ (stars * 7919)) >>> 0;
+    var s = newState(seed);
+    for (var k in keep) s[k] = keep[k];
+    s.prestige = stars;
+    s.tutorialDone = true;
+    s.sessions = old.sessions;
+    K.degrade(s.model);
+    s.model.rh = s.model.rh || {};
+    D.LANDMARKS.forEach(function (l) { s.found[W.lmId(l)] = true; });
+    C.ensure(s);
+    G.state = s;
+    G.drawX = G.cam.x = s.x;
+    rec.runs = (rec.runs || 0) + 1;
+    save();
+    VR.ui.refresh();
+    VR.ui.radio('Sam', 'Sam here. Welcome back to Ghost Pine, ranger ★' + stars + '. It\'s had a hard few years: the frogs are gone from the marsh. Start with the wetland again.', function () {});
+  };
+
   // ── helpers used by the UI ──
   G.rand = function () {
     var s = G.state;
@@ -167,7 +202,7 @@
     var newest = Math.max.apply(null, s.held);
     var reg = W.region(newest);
     var st = G.stationOn(reg.strip);
-    if (s.flags.councilReady && !s.ending) {          // batch 7b: the council is called
+    if (s.council && s.council.ready) {             // batch 7b: the council is called
       var hall = W.landmarks('coulee').filter(function (l) { return l.use === 'council'; })[0];
       return { kind: 'council', x: hall.x, strip: 'coulee', title: 'The county council meets', icon: '🏛️', region: reg, sub: 'Present your evidence at the county hall' };
     }
@@ -401,6 +436,7 @@
     for (var i = 0; i < lm.length; i++) {
       var l = lm[i];
       if (l.use === 'station') return { kind: 'station', label: 'Go inside', icon: '🏠', title: l.name };
+      if (l.use === 'council' && K.ensure(s).ready) return { kind: 'council', label: 'Meet the council', icon: '🏛️', title: l.name };
     }
     // the garden only answers close up, so the dock and nearby job spots keep their Space
     for (var gi = 0; gi < lm.length; gi++) if (lm[gi].use === 'garden' && Math.abs(lm[gi].x - s.x) < W.NEAR * 0.6) return { kind: 'garden', label: 'Tend', icon: '🌱', title: lm[gi].name };
@@ -427,6 +463,7 @@
     else if (it.kind === 'truck') VR.ui.openTruck();
     else if (it.kind === 'garden') { G.route = null; VR.foodui.openGarden(); }
     else if (it.kind === 'elder') { G.route = null; VR.tasksui.openElder(null, 0); }
+    else if (it.kind === 'council') { G.route = null; VR.councilui.openCouncil(); }
     else if (it.kind === 'spot') {
       if (G.inPeek()) { VR.ui.toast('Not your patch yet. Nothing here can be logged.'); return; }
       if (it.job.req === 'task-tags') { G.route = null; VR.tasksui.openTag(it.job, it.i); return; }
@@ -529,6 +566,12 @@
     s.newOnBoard = (s.newOnBoard || []).concat(added.map(function (j) { return j.uid; })).slice(-6);
     var promos = s.promotions.length;
     var then = afterModel();
+    // batch 7b: the council meets once Coulee Bend is solved and healthy; after the story, live events
+    if (K.check(s)) then.push(function () {
+      VR.ui.radio('Ranger Delgado', 'Delgado here. The county council will vote on the Coulee Bend plan. They\'ll meet at the county hall when you\'re ready. Bring your evidence: what you measured, counted and photographed.', function () {});
+    });
+    var live = K.liveEvent(s, G.rand);
+    if (live) { s.lastSeason.event = (s.lastSeason.event ? s.lastSeason.event + ' ' : '') + live.title + '.'; VR.ui.toast(live.title + '.', 'big'); }
     // batch 6c: a "What would help?" alert (never on a promotion's tick, which has its own radio)
     var al = s.promotions.length === promos ? VR.alerts.check(s, sum) : null;
     VR.ui.seasonCard(s.lastSeason);
@@ -651,6 +694,7 @@
     G.ctx = G.canvas.getContext('2d');
     var mq = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : null;
     var saved = load();
+    G.prestigeRec = loadPrestige();
     var first = !saved;
     if (saved) G.state = saved; else G.newGame();
     var pref = G.state.settings && G.state.settings.reduced;
@@ -691,6 +735,9 @@
       dial: function (id, v) { G.state.dials[id] = v; return v; },
       promotion: function () { return W.promotion(G.state); },
       tasks: function () { return T.ensure(G.state); },
+      // batch 7b: the council (ready it now, as if Coulee Bend were solved and healthy), and New Game+
+      councilNow: function () { var c = K.ensure(G.state); c.ready = true; G.state.flags.councilReady = true; VR.ui.refresh(); return c; },
+      prestige: function () { return G.prestigeRec; },
       alerts: function () { return VR.alerts.ensure(G.state); },
       // Open an alert of this kind now (page tests): its value as the model has it.
       alert: function (id) { var a = VR.alerts.ensure(G.state), k = VR.alerts.kind(id); a.open = { id: id, step: G.state.model.step, value: Math.round(VR.alerts.valueOf(G.state.model, k)), tries: 0, done: false };
