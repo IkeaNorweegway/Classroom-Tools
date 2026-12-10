@@ -343,7 +343,7 @@
   }
 
   // ── Promotion (design §3) ─────────────────────────────────
-  // The newest Ghost Pine region is promoted when (1) its main problem is solved (the target
+  // The newest region is promoted when (1) its main problem is solved (the target
   // meters held 2 seasons), (2) its Region Health has been at or above target 3 seasons in a row
   // (4 while town support is under 40), and (3) half its journal species are logged.
   function journalCount(state, n) {
@@ -352,10 +352,9 @@
     return { got: got, of: list.length, need: Math.ceil(list.length / 2) };
   }
   function promotion(state) {
-    var gp = state.held.filter(function (n) { return n < 7; });
-    var n = Math.max.apply(null, gp);
+    var n = Math.max.apply(null, state.held);
     var pr = M.problem(state.model, n);
-    if (!pr || n >= 6) return null;
+    if (!pr || n >= 7) return null;              // Coulee Bend ends at the council, not a promotion
     var need = state.model.support < 40 ? 4 : 3;
     var j = journalCount(state, n);
     return { region: n, next: n + 1, solved: pr.solved, solvedRun: pr.solvedRun, streak: pr.streak, need: need,
@@ -478,6 +477,7 @@
     if (key === 'wireHeight' && state.dials) return state.dials.wire;
     if (key === 'levellerDepth' && state.dials) return state.dials.leveller;
     if (key === 'visitors' && state.dials && state.dials.visitors !== undefined && isHeld(state, 6)) return state.dials.visitors;
+    if (key === 'crossings' && state.dials && state.dials.crossings !== undefined && isHeld(state, 7)) return state.dials.crossings;
     if (n && n !== 1 && isHeld(state, n) && M.modelled(n) && state.model && state.model.reg && state.model.reg[n]) {
       var rs = state.model.reg[n];
       if (rs.a[key] !== undefined) return rs.a[key];
@@ -555,7 +555,10 @@
     bighorn: { ph: [0, 1, 2] },
     pika: { ph: [0, 1], away: [3], why: 'Pikas stay under the snow in the rock piles all winter, eating the hay they stored in summer.' },
     nutcracker: { ph: [0, 1] },
-    goldenEagle: { ph: [1] }
+    goldenEagle: { ph: [1] },
+    // batch 7: Coulee Bend (teacher to confirm, with design §20)
+    rattlesnake: { ph: [1, 2], away: [3], why: 'Rattlesnakes spend the winter together in a den deep in the coulee slope, below the frost.' },
+    hornedLizard: { ph: [1], away: [3], why: 'Short-horned lizards dig into the soil of the slope and sleep through the winter.' }
   };
   function activeOf(id) { return ACTIVE[id] || {}; }
   // Is this species out now? Returns null if yes, or the reason it isn't.

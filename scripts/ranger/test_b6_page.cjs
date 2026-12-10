@@ -41,7 +41,7 @@ async function foothills() {
   const E = e => p.eval(e);
   const txt = () => E('(document.querySelector(".vr-panel:last-of-type")||document.body).textContent');
   await E('RANGER.hold(2); RANGER.hold(3); RANGER.hold(4); RANGER.hold(5); RANGER.findAll();' + SWEET14);
-  ok(await E('RANGER.model.modelled(5) && RANGER.model.modelled(6) && !RANGER.model.modelled(7)'), 'R5 and R6 have models, Coulee Bend not yet');
+  ok(await E('RANGER.model.modelled(5) && RANGER.model.modelled(6) && RANGER.model.modelled(7)'), 'R5, R6 and Coulee Bend (batch 7) have models');
   // Dials: the foothills' four and the wetland's boat wash, with their meters. No Rockies dials yet.
   await E('RANGER.VR.ui.openStation("dials")'); await sleep(80);
   const names = await E('[...document.querySelectorAll("#vr-p-station label")].map(l=>l.textContent).join("|")');
@@ -150,7 +150,7 @@ async function rockies() {
   await E('RANGER.place(1.5); RANGER.draw()');
   ok(/green crowns/.test(await artPop(p, 'pines') || ''), 'with resistant seedlings the pines read healthy: ' + await artPop(p, 'pines'));
   ok(await E('RANGER.model.problem(RANGER.state().model, 6).solved'), 'the Rockies problem is solved with the sweet-spot plan');
-  ok(await E('RANGER.promotion()') === null, 'no promotion out of the Rockies until Coulee Bend (batch 7)');
+  ok(await E('(RANGER.promotion()||{}).next') === 7 || await E('RANGER.state().held.indexOf(7) >= 0'), 'the Rockies promote to Coulee Bend (batch 7)');
   await shot(p, 'rockies-healed');
   // The Rockies helipad is a stop now.
   await E('RANGER.place(12.8); RANGER.VR.ui.openTruck()'); await sleep(80);

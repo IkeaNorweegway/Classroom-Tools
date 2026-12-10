@@ -594,6 +594,27 @@
         box = [px0, wy - 8, px1 - px0, 120];
         break;
       }
+      case 'culverts': {
+        // the road, a culvert mouth under it, and low guide fences angled towards it
+        ctx.fillStyle = '#8a7a62'; ctx.fillRect(-110, -8, 220, 9); ctx.strokeRect(-110, -8, 220, 9);
+        ctx.fillStyle = '#f2e7b0'; for (i = 0; i < 5; i++) ctx.fillRect(-96 + i * 44, -5, 20, 3);
+        if (st.id !== 'none') {
+          ctx.fillStyle = '#4b5563'; ctx.beginPath(); ctx.ellipse(0, 6, 15, 11, 0, Math.PI, 0); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#1f2a24'; ctx.beginPath(); ctx.ellipse(0, 6, 9, 7, 0, Math.PI, 0); ctx.fill();
+          if (st.id === 'built') {
+            ctx.strokeStyle = '#6b7280'; ctx.lineWidth = 3;
+            [[-100, -26, -18, 0], [100, -26, 18, 0]].forEach(function (f) { ctx.beginPath(); ctx.moveTo(f[0], f[1]); ctx.lineTo(f[2], f[3] - 4); ctx.stroke(); });
+            ctx.strokeStyle = INK; ctx.lineWidth = 2;
+          }
+        } else {
+          ctx.strokeStyle = '#6a5232'; ctx.lineWidth = 4;     // a flattened snake on the road
+          ctx.beginPath(); ctx.moveTo(-30, -4); ctx.quadraticCurveTo(-14, -9, 0, -4); ctx.quadraticCurveTo(14, 1, 28, -4); ctx.stroke();
+          ctx.strokeStyle = INK; ctx.lineWidth = 2;
+        }
+        box = [-112, -32, 224, 44];
+        break;
+      }
+      case 'riverroad':
       case 'pondroad': {
         // a gravel road edge on the bank; water over it when the pond backs up
         ctx.fillStyle = '#a08a68'; ctx.fillRect(-60, -6, 120, 8); ctx.strokeRect(-60, -6, 120, 8);
@@ -826,8 +847,8 @@
         [-80, 0, 80].forEach(function (tx, k) {
           drawDecor(ctx, { kind: 'cottonwood', x: x + tx / SW, s: 1.15, d: 2, v: k / 3 }, tx, 0, season, t, strip);
         });
-        if (st.id === 'young') {
-          [-120, -40, 40, 120].forEach(function (tx, k) {
+        if (st.id === 'young' || st.id === 'sprouting') {
+          (st.id === 'young' ? [-120, -40, 40, 120] : [-120, 120]).forEach(function (tx, k) {
             drawDecor(ctx, { kind: 'cottonwood', x: x + tx / SW, s: 0.38, d: 2, v: k / 4 }, tx, 0, season, t, strip);
           });
         }
@@ -1021,7 +1042,7 @@
         ctx.strokeRect(-92, -86, 44, 34); ctx.strokeRect(48, -86, 44, 34);
         ctx.fillStyle = '#f6f1de'; ctx.fillRect(-86, -150, 172, 24); ctx.strokeRect(-86, -150, 172, 24);
         ctx.fillStyle = INK; ctx.font = '700 13px system-ui, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('GHOST PINE RANGERS', 0, -133);
+        ctx.fillText(l.strip === 'coulee' ? 'COULEE BEND RANGERS' : 'GHOST PINE RANGERS', 0, -133);
         // flag + antenna
         ctx.beginPath(); ctx.moveTo(150, 0); ctx.lineTo(150, -210); ctx.stroke();
         ctx.fillStyle = '#059669'; ctx.beginPath(); ctx.moveTo(150, -210); ctx.lineTo(196 + (t ? Math.sin(t * 2) * 4 : 0), -198); ctx.lineTo(150, -186); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -1068,7 +1089,7 @@
         ctx.fillStyle = '#e8e1d0'; ctx.fillRect(-80, -120, 160, 120); ctx.strokeRect(-80, -120, 160, 120);
         ctx.fillStyle = '#7d6b58'; ctx.beginPath(); ctx.moveTo(-92, -118); ctx.lineTo(0, -160); ctx.lineTo(92, -118); ctx.closePath(); ctx.fill(); ctx.stroke();
         for (var c = -60; c <= 60; c += 30) { ctx.fillStyle = '#f6f1de'; ctx.fillRect(c - 4, -110, 8, 110); ctx.strokeRect(c - 4, -110, 8, 110); }
-        ctx.fillStyle = INK; ctx.font = '700 12px system-ui'; ctx.textAlign = 'center'; ctx.fillText('TOWN HALL', 0, -126);
+        ctx.fillStyle = INK; ctx.font = '700 12px system-ui'; ctx.textAlign = 'center'; ctx.fillText(l.strip === 'coulee' ? 'COUNTY HALL' : 'TOWN HALL', 0, -126);
         box = [x - 92, y - 160, 184, 160];
         break;
       }

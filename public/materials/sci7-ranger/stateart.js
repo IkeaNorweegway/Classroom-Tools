@@ -14,7 +14,7 @@
   var DEFAULTS = {
     willow: 75, water: 70, creekTemp: 35, waterQuality: 75, loosestrife: 0, campSetback: 40, campSites: 60,
     grassHeight: 40, perchPoles: 2, hawksOnPoles: 0, wireHeight: 20, lines: 20, cover: 80, burnStage: 0,
-    rust: 30, visitors: 900, frogs: 40, cottonYoung: 10, roadFlood: 0, levellerDepth: 0
+    rust: 30, visitors: 900, frogs: 40, cottonYoung: 6, roadFlood: 0, levellerDepth: 0, riverRoad: 0, crossings: 0
   };
 
   var STATE_ART = [
@@ -63,7 +63,7 @@
       states: [
         { id: 'hawk', min: 1, pop: 'A hawk on a perch pole, watching the field.' },
         { id: 'empty', min: 0, pop: 'The perch poles stand empty.' }] },
-    { id: 'grass', name: 'Prairie grass', region: 3, at: [16.6, 17.4, 18.4, 19.4], meter: 'grassHeight', unit: 'cm',
+    { id: 'grass', name: 'Prairie grass', region: 3, at: [16.6, 17.4, 18.4, 19.4], meter: 'grassHeight', unit: 'cm', also: [{ region: 7, at: [11.9, 15.0] }],
       states: [
         { id: 'tall', min: 46, pop: 'Tall, thick grass. I can hardly see the ground.' },
         { id: 'mixed', min: 15, pop: 'Grass about knee high, with short patches where the cattle grazed.' },
@@ -99,7 +99,19 @@
     { id: 'cottonwoods', name: 'Cottonwoods', region: 7, at: [9.4, 10.4, 11.2], meter: 'cottonYoung',
       states: [
         { id: 'young', min: 30, pop: 'Old cottonwoods with young ones growing up between them.' },
-        { id: 'old', min: 0, pop: 'Only old cottonwoods. No young trees anywhere.' }] }
+        { id: 'sprouting', min: 12, pop: 'Old cottonwoods, and a few knee-high young ones on the sand bars.' },
+        { id: 'old', min: 0, pop: 'Only old cottonwoods. No young trees anywhere.' }] },
+    // batch 7: Coulee Bend's riverside road (the flood release), the culverts (road crossings)
+    { id: 'riverroad', name: 'Riverside road', region: 7, at: [7.0], meter: 'riverRoad',
+      states: [
+        { id: 'flooded', min: 30, pop: 'The river is over the road. The county has closed it.' },
+        { id: 'wet', min: 5, pop: 'Mud and puddles on the road where the spring flood came up.' },
+        { id: 'dry', min: 0, pop: 'The riverside road is dry, a few metres above the river.' }] },
+    { id: 'culverts', name: 'Road crossing', region: 7, at: [5.35], meter: 'crossings',
+      states: [
+        { id: 'built', min: 4, pop: 'A culvert under the road, with low fences that guide the snakes into it.' },
+        { id: 'few', min: 1, pop: 'One culvert under the road. Most snakes still cross on top.' },
+        { id: 'none', min: 0, pop: 'A flattened snake on the road. Nothing gets them across safely.' }] }
   ];
 
   (root.VR = root.VR || {}).stateArt = { DEFAULTS: DEFAULTS, STATE_ART: STATE_ART };

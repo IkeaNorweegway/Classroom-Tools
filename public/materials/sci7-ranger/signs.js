@@ -118,7 +118,7 @@
     { id: 's-lizard', species: 'hornedLizard', type: 'track', region: 7, at: [4.2, 11.6], when: { season: [1, 2], phase: [1] },
       l1: 'Tiny tracks with a tail line through the sand.', l2: 'A reptile with legs.', l3: 'Greater short-horned lizard. It lives on warm, dry coulee slopes.',
       tell: 'Lizard tracks have a tail line between the feet.' },
-    { id: 's-eagle', species: 'goldenEagle', type: 'feather', region: 7, at: [6.8, 12.4],
+    { id: 's-eagle', species: 'goldenEagle', type: 'feather', region: 7, at: [6.8, 12.1],
       l1: 'A huge dark brown feather on a cliff ledge.', l2: 'A bird of prey, a very big one.', l3: 'Golden eagle. It hunts across the badlands, top of the food chain here.',
       tell: 'Golden eagle feathers are huge and dark brown.' },
 

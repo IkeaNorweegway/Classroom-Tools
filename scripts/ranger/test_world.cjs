@@ -33,8 +33,9 @@ Object.keys(D.DIALS).forEach(id => { const d = D.DIALS[id]; ok(d.start >= d.min 
 ok(D.RARES.length === 16, '16 rare finds');
 D.RARES.forEach(r => ok(r.rumour && !r.rumour.toLowerCase().includes(r.name.toLowerCase().split(' ')[0].toLowerCase()) || r.id === 'cottonSeedlings', 'rumour does not give away the name: ' + r.id));
 ok(D.GEAR.length === 14, '14 pieces of gear (design §16 Fully Kitted)');
-ok(D.LANDMARKS.filter(l => l.kind === 'station').length === 1, 'one station');
-const station = D.LANDMARKS.find(l => l.kind === 'station');
+ok(D.LANDMARKS.filter(l => l.kind === 'station' && l.strip === 'ghost').length === 1, 'one station in Ghost Pine');
+ok(D.LANDMARKS.filter(l => l.kind === 'station' && l.strip === 'coulee').length === 1, 'one ranger office in Coulee Bend (batch 7)');
+const station = D.LANDMARKS.find(l => l.kind === 'station' && l.strip === 'ghost');
 ok(W.regionAt('ghost', station.x).n === 1, 'the station is inside R1, so a new ranger can reach it');
 D.LANDMARKS.forEach(l => { ok(l.pop && l.pop.length < 120, 'landmark pop-up is short: ' + l.name); if (l.use === 'canoe') ok(W.waterAt(l.strip, l.x), 'dock on water: ' + l.name); });
 
@@ -87,6 +88,7 @@ for (let i = 0; i < 400; i++) {
   D.LANDMARKS.forEach(l => { if (rnd() < 0.6) st.found[W.lmId(l)] = true; });
   const r = W.walkRange(st, 'ghost');
   const a = r[0] + rnd() * (r[1] - r[0]), b = r[0] + rnd() * (r[1] - r[0]);
+  if (Math.abs(a - b) < 0.01) continue;        // already there: no legs to plan
   checkPlan(st, a, b, {}, 'random #' + i);
 }
 // winter: no canoe plans
@@ -215,7 +217,7 @@ VR.signs.SIGNS.forEach(sg => sg.at.forEach(x => D.LANDMARKS.filter(l => l.use &&
 
 // ── state art (batch 3c) ──
 const SA = VR.stateArt;
-ok(SA && SA.STATE_ART.length === 17, '17 state-art items (stateart.js loaded; batch 5 adds the pond road and the leveller)');
+ok(SA && SA.STATE_ART.length === 19, '19 state-art items (batch 5 adds the pond road and the leveller; batch 7 the river road and the culverts)');
 SA.STATE_ART.forEach(item => {
   const r = W.region(item.region);
   item.at.forEach(x => ok(x >= r.x0 && x <= r.x1, 'art at inside its region: ' + item.id + ' @' + x));
@@ -270,7 +272,7 @@ SA.STATE_ART.forEach(item => {
   ok(ghostPairs.filter(p => p.item.id === 'willow').length === 5, 'willow has 5 positions on the home strip (3 + 2 also)');
   ok(ghostPairs.every(p => W.region(p.item.region).strip === 'ghost' || (p.item.also || []).some(a => W.region(a.region).strip === 'ghost')), 'artItems only returns regions on its strip');
   const couleePairs = W.artItems(state([1]), 'coulee');
-  ok(couleePairs.length > 0 && couleePairs.every(p => p.item.id === 'cottonwoods'), 'the coulee strip holds the cottonwoods only');
+  ok(couleePairs.length > 0 && couleePairs.every(p => ['cottonwoods', 'riverroad', 'culverts', 'grass'].indexOf(p.item.id) >= 0), 'the coulee strip holds its own items (cottonwoods, river road, culverts, grass on the flats)');
 }
 
 console.log((fail ? 'FAILED ' : 'ok ') + pass + ' passed, ' + fail + ' failed');

@@ -25,7 +25,7 @@ const startDials = () => { const d = {}; for (const id in D.DIALS) d[id] = D.DIA
 // Push a kind past its line: its dial at the wrong end, the rest random; step until the alert fires.
 function findState(k, seed) {
   const rnd = M.rng(seed * 7919 + k.id.length);
-  const held = [1, 2, 3, 4, 5, 6];
+  const held = [1, 2, 3, 4, 5, 6, 7];
   const dials = startDials();
   for (const id in D.DIALS) { const d = D.DIALS[id]; dials[id] = Math.round(d.min + rnd() * (d.max - d.min)); }
   const dd = D.DIALS[k.dial[0]];

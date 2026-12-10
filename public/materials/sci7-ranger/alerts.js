@@ -74,6 +74,22 @@
               ['Wait for the pines to come back.', 'Without resistant trees, the rust keeps winning.']] }
   ];
 
+  // batch 7: the design's Coulee Bend row
+  KINDS.push({ id: 'cottonwood', n: 7, title: 'Cottonwoods not replacing themselves in Coulee Bend', key: 'cottonYoung', label: 'Young cottonwoods', below: 12, dial: ['flood', 70, 'up'], meter: true,
+    // the release only acts in spring, so this alert comes after the fall or winter tick, before the flood
+    after: [2, 3],
+    // with cattle crowding the flats, trampling is the bigger loss: the flats alert points there instead
+    skip: function (d) { return d.flatsGrazing > 24; },
+    right: 'Raise the spring flood release from the dam.',
+    why: 'Cottonwood seeds only grow on fresh, wet sand that a spring flood lays down along the river.',
+    wrong: [['Water the trees.', 'Seedlings need fresh flood-laid sand, not a hose.'],
+            ['Plant spruce along the river.', 'Wrong tree for a dry river valley.']] });
+  KINDS.push({ id: 'flats', n: 7, risk: true, title: 'Short-horned lizards below 20 on the river flats', key: 'hornedLizard', below: 20, dial: ['flatsGrazing', 12, 'down'],
+    right: 'Lower the grazing on the river flats.',
+    why: 'Too many cattle trample the warm slopes where the lizards live and lay their young, and the cottonwood seedlings with them.',
+    wrong: [['Bring in lizards from Saskatchewan.', 'They\'d meet the same trampled slopes.'],
+            ['Let the grass grow as tall as it can.', 'The lizards need some open ground. The problem is too many hooves, not too little grass.']] });
+
   var MAX_SHOWN = 4, RETIRE_FIRST = 2, POINTS = 5;
 
   function kind(id) { return KINDS.filter(function (k) { return k.id === id; })[0]; }
@@ -111,6 +127,9 @@
     var cands = [];
     KINDS.forEach(function (k) {
       if (s.held.indexOf(k.n) < 0 || !(k.dial[0] in s.dials) || (only && k.id !== only)) return;
+      var last = m.history && m.history[m.history.length - 1];
+      if (k.after && !(last && k.after.indexOf(last.season) >= 0)) return;
+      if (k.skip && k.skip(s.dials)) return;
       var v = valueOf(m, k);
       if (!isBad(k, v) || isFixed(k, s.dials)) return;
       var prev = previous(m, k);
@@ -183,7 +202,9 @@
     elk: { call: 'a bull elk bugling', seasons: [2] },
     pika: { call: 'a sharp eeep from the rock pile' },
     nutcracker: { call: 'a harsh kraaa from the pines' },
-    bighorn: { call: 'the crack of two rams clashing', seasons: [2] }
+    bighorn: { call: 'the crack of two rams clashing', seasons: [2] },
+    rattlesnake: { call: 'a dry buzzing rattle from the rocks' },
+    goldenEagle: { call: 'a thin, high yelp over the cliffs' }
   };
   function regionHas(m, n, id) { var rs = m.reg && m.reg[n]; return !!(rs && id in rs.a); }
   // Herd counts for a held region: [{ id, now, last }] (last is a season ago, or null).

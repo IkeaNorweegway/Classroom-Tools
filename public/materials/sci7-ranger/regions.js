@@ -121,9 +121,18 @@
       section: 'All sections', lo: ['7-1-01', '7-1-02', '7-1-03', '7-1-04', '7-1-05'], target: 75,
       ranger: 'Ranger Delgado', ground: 506,
       sky: ['#d8e7f2', '#f8ecd6'], far: '#c8a57c', mid: '#b98d5f', land: '#b7a46c', soil: '#7a5a3a',
-      problem: { title: 'A valley already in trouble', who: 'County council',
-        text: 'Below the dam, the old cottonwoods are dying and no young ones are growing. Rattlesnakes die on the road.',
-        dials: ['flood', 'flatsGrazing', 'crossings'] } }
+      problem: { title: 'A valley already in trouble', who: 'Ranger Delgado',
+        text: 'Below the dam, the old cottonwoods are dying and no young ones are growing. Cattle crowd the river flats, and rattlesnakes die on the road. Set the Coulee Bend plan at the ranger office.',
+        dials: ['flood', 'flatsGrazing', 'crossings'],
+        hints: ['Watch the young cottonwoods on the river flats, the riverside road, the grass on the flats, the lizards and the snakes on the road. Hover the trees, the road and the culvert.',
+          'The spring flood release from the dam is one dial: enough to lay down fresh sand, not so much it floods the road. The others are the grazing on the flats and the road crossings for the snakes.'],
+        consultant: { firm: 'Bradley & Moss Ecological', what: 'The cottonwoods along the river are all old, with no young trees. Cattle have the flats grazed short, and many rattlesnakes are killed on the road.',
+          cause: 'Plains cottonwood seeds only grow on bare, wet sand that a spring flood has just laid down. The dam holds the floods back, so no new trees start. Heavy grazing tramples the few seedlings and packs the lizards\' slopes. Snakes cross the road to reach their winter den.',
+          range: 'Release about 60–85% of a natural spring flood, keep grazing on the flats near 8–14 head per section, and build 4–6 road crossings.' },
+        why: { q: 'Why did the cottonwoods stop replacing themselves after the dam was built?',
+          right: 'Cottonwood seeds need fresh, wet sand from a spring flood. The dam held the floods back, so no new trees could start. The flood is a disturbance that renews their habitat.',
+          wrong: [['The old trees used up all the water, so the young ones died.', 'The river still has water. What is missing is the flood that lays down fresh sand for seeds.'],
+            ['Floods only destroy, so the dam protected the trees.', 'Without floods, the cottonwoods can\'t start new trees. Some disturbance keeps this habitat alive.']] } } }
   ];
 
   // ── Dials (design §7). Sweet spots live in model.js, never here. ──
@@ -194,6 +203,8 @@
     { strip: 'coulee', x: 6.5, kind: 'hoodoos', name: 'Hoodoos', pop: 'Sandstone pillars, each with a hard cap rock on top.' },
     { strip: 'coulee', x: 8.0, kind: 'dock', name: 'Middle landing', pop: 'A gravel bar where the river slows.', use: 'canoe' },
     { strip: 'coulee', x: 9.0, kind: 'trailhead', name: 'River flats road', pop: 'Where the road drops to the river flats.', use: 'truck' },
+    { strip: 'coulee', x: 12.35, kind: 'station', name: 'Coulee Bend ranger office', pop: 'Ranger Delgado\'s office. The Coulee Bend dials and the job board are inside.', use: 'station', truck: true, heli: true },
+    { strip: 'coulee', x: 12.75, kind: 'townhall', name: 'County hall', pop: 'The county hall. The council meets here.', use: 'council' },
     { strip: 'coulee', x: 13.0, kind: 'trailhead', name: 'Coulee Bend village', pop: 'Coulee Bend village. A gas station and a café.', use: 'truck' },
     { strip: 'coulee', x: 14.0, kind: 'dock', name: 'Lower landing', pop: 'The lower landing, by the bridge.', use: 'canoe' },
     { strip: 'coulee', x: 15.5, kind: 'trailhead', name: 'Badlands lookout', pop: 'The badlands lookout.', use: 'truck' }
@@ -320,7 +331,13 @@
     { id: 'r6-snow', region: 6, who: 'Ranger Moreau', title: 'Look for tracks on the snowfield', verb: 'Search', icon: '❄️', spots: [0.35, 0.55], count: 1, done: 'Tracks logged: hare, fox and something with five big toes.' },
     // R7 Coulee Bend
     { id: 'r7-seedlings', region: 7, who: 'Ranger Delgado', title: 'Count cottonwood seedlings', verb: 'Count', icon: '🌱', spots: [9.5, 10.2, 11.0], count: 2, done: 'Seedlings counted.' },
-    { id: 'r7-snakes', region: 7, who: 'Ranger Delgado', title: 'Snake survey at the culverts', verb: 'Survey', icon: '🐍', spots: [5.4, 9.3], count: 1, phase: [1], done: 'Snake survey logged.' }
+    { id: 'r7-snakes', region: 7, who: 'Ranger Delgado', title: 'Snake survey at the road', verb: 'Survey', icon: '🐍', spots: [5.55, 9.3], count: 1, phase: [1], noWinter: true, done: 'Snake survey logged.' },
+    { id: 'r7-yucca', region: 7, who: 'Ranger Delgado', title: 'Dig out a yucca seed pod for the seed bank', verb: 'Dig', icon: '🌵', spots: [10.7, 15.2], count: 1, noWinter: true, done: 'Seed pod bagged. Each seed has a tiny hole where a yucca moth larva ate its way out.' },
+    { id: 'r7-sand', region: 7, who: 'Ranger Delgado', title: 'Map the fresh sand bars after the spring flood', verb: 'Map', icon: '🏖️', spots: [7.4, 8.6, 13.4], count: 2, mode: 'canoe', noWinter: true, done: 'Sand bars mapped. New sand is where the next cottonwoods can start.' },
+    { id: 'r7-cattle', region: 7, who: 'A rancher on the flats', title: 'Count the cattle on the river flats', verb: 'Count', icon: '🐄', spots: [10.0, 11.5], count: 1, done: 'Cattle counted with the rancher.' },
+    { id: 'r7-lizard', region: 7, who: 'Ranger Delgado', title: 'Look for short-horned lizards on the warm slope', verb: 'Search', icon: '🦎', spots: [4.3, 11.7], count: 1, phase: [1], noWinter: true, done: 'Lizard search logged. They sit flat and still on the warm ground.' },
+    { id: 'r7-eagle', region: 7, who: 'Coulee Bend birders', title: 'Watch the cliffs for a golden eagle', verb: 'Watch', icon: '🦅', spots: [6.7, 15.5], count: 1, phase: [1], done: 'Eagle watch logged for the birders.' },
+    { id: 'r7-road', region: 7, who: 'County roads', title: 'Check the riverside road after the spring flood', verb: 'Inspect', icon: '🚧', spots: [6.9, 7.1], count: 1, done: 'Road checked and logged.' }
   ];
 
   // ── Things the ranger says (one line each) ──
@@ -329,6 +346,7 @@
     fieldNote: 'Name one thing you changed in the {region} and the evidence that it worked.',
     welcome: 'Sam here. Welcome to Ghost Pine, ranger. The creek and the wetland are yours. Learn them.',
     promote: 'Sam here. Council\'s noticed what you\'ve done with the {from}. The {to} is yours too. Your ranger keys are at the station.',
+    toCoulee: 'Sam here. Council\'s noticed what you\'ve done with the Rockies. The county has asked for you in Coulee Bend, the next valley over. Ranger Delgado meets you at the ranger office there. Take the truck from the station.',
     border: 'Not your patch yet. {ranger} looks after the {region}.',
     frozen: 'The creek is frozen. The canoe waits for spring.',
     noTruck: 'The truck comes with the parkland.',

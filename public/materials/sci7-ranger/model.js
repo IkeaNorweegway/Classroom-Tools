@@ -60,7 +60,8 @@
     pronghorn: 1, sharptail: 1, caribou: 1, hare: 1, redSquirrel: 1,
     burrowingOwl: 2, ferruginous: 2, wolf: 2, lynx: 2,
     fireweed: 0, berries: 0, whitebark: 0, meadow: 0,
-    bighorn: 1, pika: 1, nutcracker: 1, grizzly: 1.8, goldenEagle: 2
+    bighorn: 1, pika: 1, nutcracker: 1, grizzly: 1.8, goldenEagle: 2,
+    cottonwood: 0, grass: 0, rattlesnake: 2, hornedLizard: 2
   };
 
   // ── Region models ─────────────────────────────────────────
@@ -443,6 +444,87 @@
     solvedText: 'Blister rust 50% or less and falling, nutcrackers 35 or more, the alpine meadow trampled 25% or less, grizzlies 30 or more'
   };
 
+  // R7 Coulee Bend · a badlands river valley already in trouble (batch 7). The dam upstream holds back
+  // the spring flood. Plains cottonwoods only start on fresh, wet sand that a spring flood lays down,
+  // so with no flood the old trees die with no young ones to replace them (disturbance renews habitat).
+  //   Spring: the release (% of a natural flood) lays down fresh sand bars: (release − 30) × 1.4, more in
+  //   a seeded flood year (a big snowpack). Above 90% the riverside road floods (85% in a flood year).
+  //   Seedlings take on the fresh sand in spring and summer; cattle on the flats trample them (past
+  //   about 12 head per section), and 12% of the seedlings a season grow into young trees.
+  //   The old stand loses about 1 a season (old age) and is only renewed by young trees.
+  // Grazing on the flats: few cattle leave the grass tall and thick (the lizard needs open ground; the
+  // ranch loses income); many cattle graze it short, trample seedlings and spread sage (as R3).
+  // Road crossings (culverts with guide fences) cut the rattlesnakes killed on the road; past 6 they
+  // only cost the county.
+  R[7] = {
+    species: ['cottonwood', 'sage', 'rattlesnake', 'hornedLizard', 'goldenEagle', 'bacteria'],
+    // the lizard is at risk; the cottonwood also counts twice, because the riverside forest is the problem
+    risk: { hornedLizard: 1, cottonwood: 1 },
+    groups: ['grass', 'insects', 'smallMammals'],
+    start: { cottonwood: 52, sage: 60, rattlesnake: 34, hornedLizard: 26, goldenEagle: 40, bacteria: 55, grass: 40, insects: 60, smallMammals: 58 },
+    meters: { floodPulse: 10, sand: 4, seedlings: 2, cottonYoung: 6, oldStand: 66, grassHeight: 14, roadKill: 70, riverRoad: 0,
+      nutrients: 55, damage: 55, wetYear: 0 },
+    producers: {
+      cottonwood: function (mt) { return 18 + 0.5 * mt.oldStand + 0.6 * mt.cottonYoung; },
+      sage:       function (mt, a, d) { return 40 + 0.8 * (d.flatsGrazing === undefined ? 28 : d.flatsGrazing); },
+      grass:      function (mt) { return 30 + 70 * mt.nutrients / 100; }
+    },
+    consumers: {
+      insects:      { eats: { grass: 0.7, sage: 0.3 }, hab: function () { return 0.85; }, need: 45 },
+      smallMammals: { eats: { grass: 0.8, sage: 0.2 }, hab: function (mt) { return 0.4 + 0.5 * Math.min(1, mt.grassHeight / 30); }, need: 45 },
+      rattlesnake:  { eats: { smallMammals: 1 }, hab: function (mt) { return 0.9 * (1 - 0.75 * mt.roadKill / 100); }, need: 40, fast: 0.3 },
+      // open ground between the grass tufts, but not cattle trampling the slopes and their eggs
+      hornedLizard: { eats: { insects: 1 }, hab: function (mt, a, d) { var g = d.flatsGrazing === undefined ? 28 : d.flatsGrazing;
+        return (0.15 + 0.75 * band(mt.grassHeight, 4, 14, 40, 70)) * (1 - 0.8 * clamp((g - 14) / 16, 0, 1)); }, need: 40, fast: 0.3 },
+      goldenEagle:  { eats: { smallMammals: 0.85, rattlesnake: 0.15 }, hab: function () { return 0.8; }, need: 45, fast: 0.25 }
+    },
+    rate: { grass: 0.06, sage: 0.04, insects: 0.08, smallMammals: 0.1, rattlesnake: 0.03 },
+    decomposers: ['bacteria'],
+    events: function (mt, a, d, ev) {
+      var f = clamp(d.flood === undefined ? 10 : d.flood, 0, 100), g = d.flatsGrazing === undefined ? 28 : d.flatsGrazing;
+      var spring = ev && ev.season === 0, wet = !!(ev && ev.wetYear);
+      var trample = clamp((g - 12) / 20, 0, 1);
+      mt.wetYear = spring && wet ? 100 : 0;
+      if (spring) {
+        mt.floodPulse = f;
+        mt.sand = clamp(Math.max(mt.sand * 0.5, Math.min(70, (f - 30) * 1.4) * (wet ? 1.25 : 1)), 0, 100);
+        mt.riverRoad = clamp((f - (wet ? 85 : 90)) * 9, 0, 100);
+        // a flood far bigger than the valley floor can hold scours away the young seedlings on the bars
+        mt.seedlings *= 1 - clamp((f - 86) / 20, 0, 0.7);
+      } else {
+        mt.sand *= 0.6;                       // the bars dry out and grass over
+        mt.riverRoad *= 0.55;                 // the washed-out road takes the summer to repair
+      }
+      if (ev && (ev.season === 0 || ev.season === 1)) mt.seedlings = clamp(mt.seedlings + 0.4 * mt.sand * (1 - 0.8 * trample), 0, 100);
+      var grow = 0.12 * mt.seedlings;
+      mt.seedlings = clamp(mt.seedlings * (1 - 0.1 - 0.35 * trample) - grow, 0, 100);
+      mt.cottonYoung = clamp(mt.cottonYoung * (0.985 - 0.04 * trample) + grow, 0, 100);
+      mt.oldStand = clamp(mt.oldStand - 1 + 0.02 * mt.cottonYoung, 15, 100);
+    },
+    direct: function (mt, a, d) { return { grass: 0.011 * (d.flatsGrazing === undefined ? 28 : d.flatsGrazing) }; },
+    target: function (mt, a, d) {
+      var g = d.flatsGrazing === undefined ? 28 : d.flatsGrazing, c = d.crossings === undefined ? 0 : d.crossings;
+      return {
+        grassHeight: 0.85 * a.grass - 0.9 * g + 2,            // badlands grass is thinner than the fescue prairie
+        roadKill: 80 * (1 - clamp(c / 5, 0, 1)) + 6,
+        damage: 0.4 * (100 - mt.cottonYoung) * (mt.oldStand < 50 ? 1 : 0.6) + clamp((g - 14) * 3, 0, 60) + 0.15 * mt.roadKill + 0.3 * mt.riverRoad,
+        nutrients: 38 + 0.35 * a.bacteria + 0.12 * mt.sand
+      };
+    },
+    // ranch income falls with few cattle; a flooded riverside road; culverts past 6 cost the county
+    town: function (mt, a, d) {
+      var g = d.flatsGrazing === undefined ? 28 : d.flatsGrazing, c = d.crossings === undefined ? 0 : d.crossings;
+      return 92 - 3 * Math.max(0, 8 - g) - 0.9 * mt.riverRoad - 3 * Math.max(0, c - 6);
+    },
+    // shade and bank-holding roots by the river, forage on the flats, a road that stays open
+    services: function (mt, a, town) {
+      var river = (a.cottonwood + (100 - mt.riverRoad)) / 200, forage = Math.min(1, mt.grassHeight / 25);
+      return 0.35 * river + 0.15 * forage + 0.5 * town / 100;
+    },
+    solved: function (mt, a) { return mt.cottonYoung >= 30 && a.rattlesnake >= 40 && a.hornedLizard >= 30 && mt.riverRoad <= 10; },
+    solvedText: 'Young cottonwoods 30 or more, rattlesnakes 40 or more, short-horned lizards 30 or more, and the riverside road open (flooding 10 or less)'
+  };
+
   // Which meters each dial moves (the station shows their last 4 seasons). Abundances or meters.
   var DIAL_METERS = {
     setback: [['waterQuality', 'Water quality'], ['leopardFrog', 'Leopard frogs']],
@@ -460,7 +542,10 @@
     prescribed: [['fuel', 'Fire fuel'], ['muleDeer', 'Mule deer']],
     boatWash: [['loosestrife', 'Loosestrife'], ['cattail', 'Cattails']],
     visitors: [['trampled', 'Meadow trampled'], ['grizzly', 'Grizzlies']],
-    seedlings: [['rust', 'Blister rust'], ['whitebark', 'Whitebark pine']]
+    seedlings: [['rust', 'Blister rust'], ['whitebark', 'Whitebark pine']],
+    flood: [['cottonYoung', 'Young cottonwoods'], ['riverRoad', 'Road flooding']],
+    flatsGrazing: [['grassHeight', 'Grass height'], ['hornedLizard', 'Short-horned lizards']],
+    crossings: [['roadKill', 'Snakes killed on the road'], ['rattlesnake', 'Rattlesnakes']]
   };
 
   // ── State ─────────────────────────────────────────────────
@@ -517,6 +602,7 @@
     ev.season = season;
     ev.loose = held.indexOf(5) >= 0;          // loosestrife reaches the wetland with the foothills
     ev.fire = fe.fire;
+    ev.wetYear = wetYear(m, held, season);    // Coulee Bend's flood year (design §6.5)
     for (var i = 0; i < held.length; i++) {
       var n = held[i];
       before[n] = m.rh[n];
@@ -556,7 +642,8 @@
     if (fe.fire) { m.events.fires = (m.events.fires || []).concat([{ step: m.step, kind: fe.fire, share: fe.fire === 'big' ? 100 : d.burnShare }]); }
     return { before: before, after: after, biggest: biggestChange(m, before, after, prevA, held), winter: winter,
       drought: ev.drought, droughtNext: droughtNext(m, held, season), droughtEnd: ev.droughtEnd,
-      fire: fe.fire, fireNext: fireNext(m, held, season), loosestrifeFirst: fe.looseFirst };
+      fire: fe.fire, fireNext: fireNext(m, held, season), loosestrifeFirst: fe.looseFirst,
+      wetYear: ev.wetYear, wetNext: wetNext(m, held, season) };
   }
 
   // The lightning fire (design §6.5: "R5, always"): the first summer at least one season after the
@@ -578,6 +665,26 @@
     if (held.indexOf(5) < 0 || (season + 1) % 4 !== 1) return null;
     if (!e.lightningDone) return m.step >= (e.r5At === undefined ? m.step : e.r5At) + 1 ? 'lightning' : null;
     return m.reg[5] && m.reg[5].mt.fuel >= 80 ? 'big' : null;
+  }
+
+  // Coulee Bend's flood year (design §6.5, seeded): a big snowpack spring, the first one or two years
+  // after Coulee Bend is held, then every third year. A flood year lays down more sand, and the
+  // riverside road floods at a lower release (85% instead of 90%).
+  function wetYear(m, held, season) {
+    var e = m.events;
+    if (held.indexOf(7) < 0) return false;
+    if (e.r7At === undefined) { e.r7At = m.step; e.wetFirst = Math.floor(m.step / 4) + 1 + Math.floor(rng(m.seed ^ 0x7C0B)() * 2); }
+    if (season !== 0) return false;
+    var year = Math.floor(m.step / 4);
+    var hit = year >= e.wetFirst && (year - e.wetFirst) % 3 === 0;
+    if (hit) e.lastWet = m.step;
+    return hit;
+  }
+  function wetNext(m, held, season) {
+    var e = m.events;
+    if (held.indexOf(7) < 0 || e.wetFirst === undefined || (season + 1) % 4 !== 0) return false;
+    var year = Math.floor((m.step + 1) / 4);
+    return year >= e.wetFirst && (year - e.wetFirst) % 3 === 0;
   }
 
   // The beaver pond and the drought (design §6.5: "1 summer in R4, always"). The pond backs up once

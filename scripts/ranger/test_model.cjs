@@ -13,17 +13,17 @@ function ok(c, msg) { if (c) pass++; else { fail++; console.log('FAIL', msg); } 
 const SWEET = { setback: [100, 140], sites: [30, 45], bait: [0, 15], perches: [12, 20],
   stocking: [14, 20], wire: [40, 48], lineRestore: [8, 12], setAside: [60, 80], leveller: [30, 50],
   guard: [50, 70], wolfRemoval: [0, 10], burnShare: [60, 80], prescribed: [10, 20], boatWash: [70, 90],
-  visitors: [250, 400], seedlings: [600, 1200] };
+  visitors: [250, 400], seedlings: [600, 1200], flood: [60, 85], flatsGrazing: [8, 14], crossings: [4, 6] };
 const MID = {}; for (const k in SWEET) MID[k] = (SWEET[k][0] + SWEET[k][1]) / 2;
 const REGION_DIALS = { 1: ['setback', 'sites'], 2: ['bait', 'perches'], 3: ['stocking', 'wire'], 4: ['lineRestore', 'setAside', 'leveller'],
-  5: ['guard', 'wolfRemoval', 'burnShare', 'prescribed', 'boatWash'], 6: ['visitors', 'seedlings'] };
+  5: ['guard', 'wolfRemoval', 'burnShare', 'prescribed', 'boatWash'], 6: ['visitors', 'seedlings'], 7: ['flood', 'flatsGrazing', 'crossings'] };
 // The region whose health a dial is judged by, and the regions held when it is tested. The pond
 // leveller is a wetland dial (R1's health) that only matters once the boreal (R4) is held.
 // Boat wash is the same: a wetland dial that matters once the foothills (R5) are held.
 const JUDGE = id => id === 'leveller' || id === 'boatWash' ? 1 : D.DIALS[id].region;
 const HELD_FOR_DIAL = id => id === 'leveller' ? [1, 2, 3, 4] : id === 'boatWash' ? [1, 2, 3, 4, 5] : heldFor(D.DIALS[id].region);
 const startDials = () => { const d = {}; for (const id in D.DIALS) d[id] = D.DIALS[id].start; return d; };
-const heldFor = n => [1, 2, 3, 4, 5, 6].slice(0, n);
+const heldFor = n => [1, 2, 3, 4, 5, 6, 7].slice(0, n);
 
 function runRH(n, dials, seasons, seed, held) {
   const m = M.newModel(seed);
@@ -35,13 +35,14 @@ function runRH(n, dials, seasons, seed, held) {
 {
   const m = M.newModel(7);
   ok(!M.STUB, 'model is no longer the stub');
-  ok([1, 2, 3, 4, 5, 6].every(n => M.modelled(n)) && !M.modelled(7), 'R1–R6 modelled, Coulee Bend not yet');
+  ok([1, 2, 3, 4, 5, 6, 7].every(n => M.modelled(n)), 'R1–R7 modelled (Coulee Bend in batch 7)');
   ok(m.rh[1] > 55 && m.rh[1] < 70, 'R1 starts below its target: ' + m.rh[1]);
   ok(m.rh[2] > 55 && m.rh[2] < 70, 'R2 starts below its target: ' + m.rh[2]);
   ok(m.rh[3] > 50 && m.rh[3] < 72, 'R3 starts below its target: ' + m.rh[3]);
   ok(m.rh[4] > 50 && m.rh[4] < 72, 'R4 starts below its target: ' + m.rh[4]);
   ok(m.rh[5] > 50 && m.rh[5] < 74, 'R5 starts below its target: ' + m.rh[5]);
   ok(m.rh[6] > 45 && m.rh[6] < 75, 'R6 starts below its target: ' + m.rh[6]);
+  ok(m.rh[7] > 45 && m.rh[7] < 75, 'R7 starts below its target: ' + m.rh[7]);
   ok(m.reg[1].mt.roadFlood === 0, 'the road is dry before the boreal is held');
   const sum = M.stepSeason(m, startDials(), { held: [1], season: 0 });
   ok(sum.before[1] !== undefined && sum.after[1] !== undefined && sum.biggest, 'stepSeason summary');
@@ -63,8 +64,8 @@ function runRH(n, dials, seasons, seed, held) {
     for (let i = 0; i < 24; i++) {
       const d = {};
       for (const id in D.DIALS) { const q = D.DIALS[id]; d[id] = q.min + Math.round(rnd() * (q.max - q.min) / q.step) * q.step; }
-      M.stepSeason(mm, d, { held: [1, 2, 3, 4, 5, 6], season: i % 4 });
-      for (const n of [1, 2, 3, 4, 5, 6]) {
+      M.stepSeason(mm, d, { held: [1, 2, 3, 4, 5, 6, 7], season: i % 4 });
+      for (const n of [1, 2, 3, 4, 5, 6, 7]) {
         const rs = mm.reg[n];
         for (const k in rs.a) if (!(rs.a[k] >= 0 && rs.a[k] <= 100)) inRange = false;
         for (const k in rs.mt) if (!(rs.mt[k] >= 0 && rs.mt[k] <= 100)) inRange = false;
@@ -107,7 +108,10 @@ const MISCON = [
   ['prescribed', 0, 'Fire only destroys: never burn on purpose'],
   ['boatWash', 0, 'Nature always recovers: the invader will sort itself out'],
   ['visitors', 1000, 'People aren\'t part of the ecosystem: no limit on hikers'],
-  ['seedlings', 0, 'Nature always recovers: the pines will come back on their own']
+  ['seedlings', 0, 'Nature always recovers: the pines will come back on their own'],
+  ['flood', 0, 'Floods only destroy: hold the whole flood back behind the dam'],
+  ['flatsGrazing', 40, 'More grass eaten means more cattle fed (and nothing else changes)'],
+  ['crossings', 0, 'A few snakes on the road don\'t matter to the ecosystem']
 ];
 for (const [id, v, why] of MISCON) {
   const n = JUDGE(id), held = HELD_FOR_DIAL(id);
@@ -244,6 +248,28 @@ for (const [id, v, why] of MISCON) {
   ok(old.reg[5] && old.reg[6] && old.reg[1].mt.beetles === 0 && !isNaN(old.rh[5]) && !isNaN(old.rh[1]), 'an older save gets the batch 6 regions and meters');
 }
 
+// ── 4c. R7 Coulee Bend (batch 7) ──
+{
+  const base = Object.assign(startDials(), MID);
+  const H7 = [1, 2, 3, 4, 5, 6, 7];
+  const flood = runRH(7, base, 12, 1, H7), dry = runRH(7, Object.assign({}, base, { flood: 0 }), 12, 1, H7);
+  ok(flood.reg[7].mt.cottonYoung > 40 && dry.reg[7].mt.cottonYoung < 8, 'R7: a spring flood brings young cottonwoods; none without it: ' + flood.reg[7].mt.cottonYoung.toFixed(0) + ' / ' + dry.reg[7].mt.cottonYoung.toFixed(0));
+  ok(dry.reg[7].mt.oldStand < flood.reg[7].mt.oldStand - 4, 'R7: with no young trees, the old stand thins');
+  const huge = runRH(7, Object.assign({}, base, { flood: 100 }), 12, 1, H7);
+  ok(huge.reg[7].town < flood.reg[7].town - 10, 'R7: a full flood floods the riverside road (town support): ' + huge.reg[7].town.toFixed(0) + ' vs ' + flood.reg[7].town.toFixed(0));
+  ok(huge.reg[7].mt.cottonYoung < flood.reg[7].mt.cottonYoung, 'R7: a flood too big scours the seedlings away');
+  const heavy = runRH(7, Object.assign({}, base, { flatsGrazing: 40 }), 12, 1, H7), none = runRH(7, Object.assign({}, base, { flatsGrazing: 0 }), 12, 1, H7);
+  ok(heavy.reg[7].mt.cottonYoung < flood.reg[7].mt.cottonYoung - 20, 'R7: heavy grazing tramples the cottonwood seedlings: ' + heavy.reg[7].mt.cottonYoung.toFixed(0));
+  ok(heavy.reg[7].a.hornedLizard < flood.reg[7].a.hornedLizard - 20 && none.reg[7].a.hornedLizard < flood.reg[7].a.hornedLizard - 20, 'R7: the lizard needs open ground, but not heavy trampling');
+  ok(none.reg[7].town < flood.reg[7].town - 10, 'R7: no cattle costs the ranch');
+  const noCulv = runRH(7, Object.assign({}, base, { crossings: 0 }), 12, 1, H7);
+  ok(noCulv.reg[7].a.rattlesnake < flood.reg[7].a.rattlesnake - 20, 'R7: with no crossings, rattlesnakes die on the road: ' + noCulv.reg[7].a.rattlesnake.toFixed(0) + ' vs ' + flood.reg[7].a.rattlesnake.toFixed(0));
+  // The flood year comes 1–2 years after Coulee Bend is held, then every third year.
+  const wm = M.newModel(4); let wet = [];
+  for (let i = 0; i < 28; i++) { const sm = M.stepSeason(wm, base, { held: H7, season: i % 4 }); if (sm.wetYear) wet.push(i); }
+  ok(wet.length >= 2 && wet.every(i => i % 4 === 0) && wet[1] - wet[0] === 12 && wet[0] >= 4 && wet[0] <= 8, 'R7: flood years in spring, every third year: ' + wet.join(','));
+}
+
 // ── 5. Bots (design §22) ──
 // A story state for the promotion rule; journal: the bot logs one species of its region a season.
 function story(seed, bot) {
@@ -257,7 +283,7 @@ function story(seed, bot) {
   const cap = bot === 'random' ? 60 : 200;
   for (let season = 0; season < cap; season++) {
     const n = Math.max(...st.held);
-    if (n >= 6 && M.problem(st.model, 6).solved) { out.promoted[6] = out.seasons; break; }   // R7 is batch 7: R6 ends at its problem solved
+    if (n >= 7 && M.problem(st.model, 7).solved) { out.promoted[7] = out.seasons; break; }   // the story ends when Coulee Bend's problem is solved (then the council)
     const ids = REGION_DIALS[n];
     if (bot === 'expert') ids.forEach(id => { st.dials[id] = MID[id]; });
     else if (bot === 'experimenter') {
@@ -311,6 +337,7 @@ const r3e = avg(runs.expert, r => span(r, 3)), r4e = avg(runs.expert, r => span(
 const r3x = avg(runs.experimenter, r => span(r, 3)), r4x = avg(runs.experimenter, r => span(r, 4));
 const r5e = avg(runs.expert, r => span(r, 5)), r6e = avg(runs.expert, r => span(r, 6));
 const r5x = avg(runs.experimenter, r => span(r, 5)), r6x = avg(runs.experimenter, r => span(r, 6));
+const r7e = avg(runs.expert, r => span(r, 7)), r7x = avg(runs.experimenter, r => span(r, 7));
 ok(done(runs.expert, 2) === 200, 'expert bot finishes R1 and R2 in every seed');
 ok(r1e >= 4 && r1e <= 8, 'expert: R1 in about 4–8 seasons (journal half takes 6): ' + r1e.toFixed(1));
 ok(r2e >= 4 && r2e <= 9, 'expert: R2 in about 4–9 seasons: ' + r2e.toFixed(1));
@@ -325,9 +352,13 @@ ok(r4e >= 4 && r4e <= 10, 'expert: R4 in about 4–10 seasons (through the droug
 ok(done(runs.experimenter, 4) >= 180, 'experimenter bot finishes R4 in most seeds: ' + done(runs.experimenter, 4));
 ok(r3x + r4x > r3e + r4e + 2, 'experimenter is slower than expert on R3–R4: ' + (r3x + r4x).toFixed(1) + ' vs ' + (r3e + r4e).toFixed(1));
 ok(done(runs.random, 3) <= 2, 'random bot almost never finishes R3 (≤ 1%): ' + done(runs.random, 3));
-ok(done(runs.expert, 6) === 200, 'expert bot finishes R5 and solves R6 in every seed');
+ok(done(runs.expert, 7) === 200, 'expert bot finishes the story (R7 solved) in every seed');
 ok(r5e >= 4 && r5e <= 10, 'expert: R5 in about 4–10 seasons (through the fire): ' + r5e.toFixed(1));
-ok(r6e >= 4 && r6e <= 10, 'expert: R6 solved in about 4–10 seasons (the pines take time): ' + r6e.toFixed(1));
+ok(r6e >= 4 && r6e <= 12, 'expert: R6 in about 4–12 seasons (the pines take time): ' + r6e.toFixed(1));
+ok(r7e >= 5 && r7e <= 14, 'expert: Coulee Bend solved in about 5–14 seasons (the cottonwoods take time): ' + r7e.toFixed(1));
+ok(done(runs.experimenter, 7) >= 150, 'experimenter bot solves Coulee Bend in most seeds: ' + done(runs.experimenter, 7));
+const storyE = avg(runs.expert, r => r.promoted[7] || 200);
+ok(storyE >= 30 && storyE <= 60, 'expert story in about 30–60 seasons (design: about 45): ' + storyE.toFixed(1));
 ok(done(runs.experimenter, 6) >= 160, 'experimenter bot gets through R6 in most seeds: ' + done(runs.experimenter, 6));
 ok(r5x + r6x > r5e + r6e + 2, 'experimenter is slower than expert on R5–R6: ' + (r5x + r6x).toFixed(1) + ' vs ' + (r5e + r6e).toFixed(1));
 if (REPORT) {
@@ -338,7 +369,8 @@ if (REPORT) {
     '| experimenter R4 done', done(runs.experimenter, 4), '| expert R1–R4 ≈', ((r1e + r2e + r3e + r4e) * 5).toFixed(0), 'min');
   console.log('expert R5', r5e.toFixed(1), 'R6', r6e.toFixed(1), '| experimenter R5', r5x.toFixed(1), 'R6', r6x.toFixed(1),
     '| experimenter R6 done', done(runs.experimenter, 6), '| expert R1–R6 ≈', ((r1e + r2e + r3e + r4e + r5e + r6e) * 5).toFixed(0), 'min',
-    '| expert story seasons', avg(runs.expert, r => r.promoted[6] || 99).toFixed(1));
+    '| expert R7', r7e.toFixed(1), 'experimenter R7', r7x.toFixed(1), 'done', done(runs.experimenter, 7), '| expert story seasons', storyE.toFixed(1),
+    '| experimenter story', avg(runs.experimenter, r => r.promoted[7] || 200).toFixed(1));
   // Real-clock estimate (design §22): seasons × 5 min.
   console.log('expert R1+R2 at the real clock ≈', ((r1e + r2e) * 5).toFixed(0), 'min');
 }

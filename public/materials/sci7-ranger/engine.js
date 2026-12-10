@@ -91,8 +91,8 @@
       W.refillBoard(s, G.rand);
       then.push(function () {
         G.addPoints(20, 'Promotion');
-        VR.ui.radio('Sam', D.LINES.promote.replace('{from}', from.short.toLowerCase()).replace('{to}', to.short.toLowerCase()),
-          function () { VR.ui.openPromotion(p.region); });
+        var line = p.next === 7 ? D.LINES.toCoulee : D.LINES.promote.replace('{from}', from.short.toLowerCase()).replace('{to}', to.short.toLowerCase());
+        VR.ui.radio('Sam', line, function () { VR.ui.openPromotion(p.region); });
       });
     }
     return then;
@@ -164,11 +164,37 @@
       }
       s.tracked = 'main';
     }
-    var newest = Math.max.apply(null, s.held.filter(function (n) { return n < 7 || s.strip === 'coulee'; }));
+    var newest = Math.max.apply(null, s.held);
     var reg = W.region(newest);
-    var st = W.landmarks('ghost').filter(function (l) { return l.kind === 'station'; })[0];
-    return { kind: 'main', x: st.x, strip: 'ghost', title: reg.problem.title, icon: '📻', region: reg,
-      sub: 'Set the plan at the station' };
+    var st = G.stationOn(reg.strip);
+    if (s.flags.councilReady && !s.ending) {          // batch 7b: the council is called
+      var hall = W.landmarks('coulee').filter(function (l) { return l.use === 'council'; })[0];
+      return { kind: 'council', x: hall.x, strip: 'coulee', title: 'The county council meets', icon: '🏛️', region: reg, sub: 'Present your evidence at the county hall' };
+    }
+    return { kind: 'main', x: st.x, strip: reg.strip, title: reg.problem.title, icon: '📻', region: reg,
+      sub: reg.strip === 'coulee' ? 'Set the plan at the ranger office' : 'Set the plan at the station' };
+  };
+  // The station (Ghost Pine) or the ranger office (Coulee Bend) on a strip.
+  G.stationOn = function (strip) { return W.landmarks(strip).filter(function (l) { return l.kind === 'station'; })[0]; };
+
+  // ── between the valleys (batch 7): the truck from one station to the other, about 3 s ──
+  G.VALLEY_DRIVE = 3;
+  // Legs from here to this strip's station, then the drive to the other valley's station. thenX: walk on.
+  G.valleyLegs = function (toStrip) {
+    var s = G.state, here = G.stationOn(s.strip), there = G.stationOn(toStrip);
+    var legs = [];
+    if (Math.abs(here.x - s.x) > W.NEAR) { var p = G.planTo(here.x); if (p) legs = p.legs.slice(); }
+    var edge = s.strip === 'ghost' ? D.STRIPS.ghost.screens - 0.2 : 0.2;   // Ghost Pine's prairie end meets Coulee Bend's dam end
+    legs.push({ mode: 'truck', from: here.x, to: edge, sec: G.VALLEY_DRIVE, stop: D.STRIPS[toStrip].name, valley: toStrip, toX: there.x });
+    return legs;
+  };
+  G.valleyTrip = function (toStrip, thenX) {
+    if (G.state.held.indexOf(7) < 0) { VR.ui.toast('Coulee Bend isn\'t yours yet.'); return null; }
+    var legs = G.valleyLegs(toStrip);
+    var secs = legs.reduce(function (a, l) { return a + l.sec; }, 0);
+    G.route = { legs: legs, i: 0, plan: { mode: 'truck', seconds: secs, legs: legs }, thenX: thenX };
+    G.act = null;
+    return G.route.plan;
   };
 
   G.planTo = function (x, opts) {
@@ -221,7 +247,18 @@
       var e = G.reduced ? (f < 1 ? 0 : 1) : f * f * (3 - 2 * f);
       G.drawX = dv.from + (dv.to - dv.from) * e;
       s.x = G.drawX;
-      if (f >= 1) { G.drive = null; s.x = G.drawX = dv.to; markFound(); nextLeg(); }
+      if (f >= 1) {
+        G.drive = null; s.x = G.drawX = dv.to;
+        if (dv.valley) {                    // arrive in the other valley, at its station
+          s.strip = dv.valley; s.x = G.drawX = G.cam.x = dv.toX; s.facing = 1;
+          VR.ui.toast('Welcome to ' + D.STRIPS[dv.valley].name + '.');
+          var thenX = G.route && G.route.thenX;
+          markFound(); nextLeg();
+          if (thenX !== undefined && thenX !== null && Math.abs(thenX - s.x) > W.NEAR) G.travel(thenX);
+          return;
+        }
+        markFound(); nextLeg();
+      }
       return;
     }
 
@@ -235,7 +272,9 @@
       var leg = G.route.legs[G.route.i];
       if (!leg) { G.route = null; }
       else if (leg.mode === 'truck') {
-        G.drive = { from: s.x, to: leg.to, t: 0, dur: D.MODES.truck.drive, dir: leg.to > s.x ? 1 : -1, name: leg.stop, plane: !!leg.plane, heli: !!leg.heli };
+        G.drive = { from: s.x, to: leg.to, t: 0, dur: leg.valley ? G.VALLEY_DRIVE : D.MODES.truck.drive, dir: leg.to > s.x ? 1 : -1, name: leg.stop, plane: !!leg.plane, heli: !!leg.heli,
+          valley: leg.valley, toX: leg.toX };
+        if (leg.valley) { if (s.mode === 'canoe') land(true); }
         if (leg.heli) { s.used = s.used || {}; s.used.helicopter = true; }
         VR.ui.toast((leg.plane || leg.heli ? 'Flying to ' : 'Driving to ') + leg.stop + '…');
         return;
@@ -501,13 +540,21 @@
 
   // The season's event in one line (design §6.5): the drought's forecast, the drought, its end.
   function eventLine(sum) {
-    var out = [droughtLine(sum), fireLine(sum)].filter(Boolean);
+    var out = [droughtLine(sum), fireLine(sum), floodLine(sum)].filter(Boolean);
     return out.length ? out.join(' ') : null;
   }
   function droughtLine(sum) {
     if (sum.droughtEnd) return G.state.model.reg[1].mt.water >= 50 ? 'The drought is over, and the marsh kept its water.' : 'The drought is over. The marsh dried out badly.';
     if (sum.drought) return 'Drought: no rain for weeks, and the creek is dropping. The beaver pond is the marsh\'s water store.';
     if (sum.droughtNext) return 'Dry summer coming: no rain in the long-range forecast. Check the beaver pond before it starts.';
+    return null;
+  }
+  // Batch 7: Coulee Bend's flood year (a big snowpack), and what the spring release did.
+  function floodLine(sum) {
+    var r7 = G.state.model.reg[7] && G.state.model.reg[7].mt;
+    if (sum.wetYear && r7) return r7.riverRoad > 30 ? 'Flood year in Coulee Bend: a big snowpack, and the release flooded the riverside road.' :
+      r7.sand > 40 ? 'Flood year in Coulee Bend: the spring release laid down fresh sand bars along the river.' : 'Flood year in Coulee Bend, but the dam held most of the water back. Little new sand.';
+    if (sum.wetNext) return 'Big snowpack in the mountains this year. Coulee Bend\'s spring flood could be a big one. Check the release.';
     return null;
   }
   // Batch 6: the lightning fire (design §6.5), what the fire plan did, and the big fire that years of

@@ -122,7 +122,7 @@
     else if (here) sub = g.kind === 'main' ? 'You\'re here. Go inside.' : 'You\'re here.';
     else {
       var p = g.strip === s.strip ? G.planTo(g.x, { canoe: g.canoe }) : null;
-      sub = (g.kind === 'job' && g.of > 1 ? 'Step ' + g.step + ' of ' + g.of + ' · ' : g.sub ? g.sub + ' · ' : '') + (p ? W.describePlan(p) : g.canoe ? (W.canCanoe(s) ? 'by canoe' : 'canoe: wait for open water') : '');
+      sub = (g.kind === 'job' && g.of > 1 ? 'Step ' + g.step + ' of ' + g.of + ' · ' : g.sub ? g.sub + ' · ' : '') + (p ? W.describePlan(p) : g.strip !== s.strip ? 'in ' + D.STRIPS[g.strip].name + ', by truck' : g.canoe ? (W.canCanoe(s) ? 'by canoe' : 'canoe: wait for open water') : '');
     }
     set($('vr-goal-s'), 'text', sub);
     set($('vr-go'), 'hidden', !!(here || G.route || G.drive));
@@ -432,14 +432,18 @@
   // ── ➜ Go ──
   function go() {
     var g = G.goal();
-    if (g.strip !== G.state.strip) { toast('That\'s in another valley.'); return; }
+    if (g.strip !== G.state.strip) {           // batch 7: drive to the other valley first
+      var vp = G.valleyTrip(g.strip, g.x);
+      if (vp) toast('About ' + Math.round(vp.seconds) + ' s to ' + D.STRIPS[g.strip].name + '.');
+      return;
+    }
     var p = G.travel(g.x, { canoe: g.canoe });
     if (p) toast(W.describePlan(p) + ' to ' + (g.kind === 'main' ? 'the station' : g.title.toLowerCase()) + '.');
     if (tut && tut.wantGo) tut.went = true;
   }
   function arrived() {
     var g = G.goal();
-    if (g.kind === 'main' && Math.abs(g.x - G.state.x) < W.NEAR) toast('At the station. Space or the button to go inside.');
+    if (g.kind === 'main' && g.strip === G.state.strip && Math.abs(g.x - G.state.x) < W.NEAR) toast((g.strip === 'coulee' ? 'At the ranger office.' : 'At the station.') + ' Space or the button to go inside.');
   }
 
   // ── job board ──
@@ -578,7 +582,7 @@
       if (id === 'album') pane.appendChild(VR.collectui.albumBody());
       if (id === 'web') pane.appendChild(VR.tasksui.webTab());
     }
-    openPanel('station', 'Ghost Pine ranger station', body, { icon: '🏠', cls: 'wide' });
+    openPanel('station', s.strip === 'coulee' ? 'Coulee Bend ranger office' : 'Ghost Pine ranger station', body, { icon: '🏠', cls: 'wide' });
     show(tab || 'board');
     if (tut && tut.wantStation) tut.stationed = true;
     void s;
@@ -711,7 +715,12 @@
     var s = G.state;
     var stops = W.truckStops(s, s.strip).filter(function (l) { return Math.abs(l.x - s.x) > W.NEAR; });
     var body = h('div', {}, [h('p', { class: 'vr-lead', text: 'Drive to a stop you\'ve already reached. Every trip takes ' + D.MODES.truck.drive + ' s.' + (W.hasGear(s, 'floatplane') ? ' The floatplane lands at the lake docks (✈️).' : '') + (W.hasGear(s, 'helicopter') ? ' The helicopter lands at the helipads (🚁).' : '') })]);
-    if (!stops.length) body.appendChild(h('p', { class: 'vr-muted', text: 'No other stops yet. Walk to a trailhead to add it.' }));
+    if (!stops.length && s.held.indexOf(7) < 0) body.appendChild(h('p', { class: 'vr-muted', text: 'No other stops yet. Walk to a trailhead to add it.' }));
+    if (s.held.indexOf(7) >= 0) {             // batch 7: the drive between the valleys, station to station
+      var other = s.strip === 'ghost' ? 'coulee' : 'ghost';
+      body.appendChild(h('button', { class: 'vr-btn wide', 'data-valley': other, onclick: function () { closeAll(); G.valleyTrip(other); } },
+        ['🛻 ' + D.STRIPS[other].name + ' · ' + G.stationOn(other).name + ' · about ' + G.VALLEY_DRIVE + ' s']));
+    }
     stops.forEach(function (l) {
       body.appendChild(h('button', { class: 'vr-btn wide', onclick: function () {
         closeAll();

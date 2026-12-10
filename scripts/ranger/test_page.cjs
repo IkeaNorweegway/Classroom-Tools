@@ -300,7 +300,7 @@ async function stateArt() {
   await sleep(100);
   const items = await E('RANGER.VR.stateArt.STATE_ART.map(i=>({id:i.id,name:i.name,region:i.region,at:i.at,meter:i.meter,needs:i.needs,phase:i.phase,states:i.states.map(s=>({id:s.id,min:s.min,max:s.max,meter:s.meter,pop:s.pop}))}))');
   const regions = await E('RANGER.data.REGIONS.map(r=>({n:r.n,strip:r.strip}))');
-  ok(items.length === 17, 'the page loads 17 state-art items (15 + the pond road and leveller, batch 5)');
+  ok(items.length === 19, 'the page loads 19 state-art items (15 + the pond road and leveller, batch 5; the river road and culverts, batch 7)');
   for (const item of items) {
     const strip = (regions.find(r => r.n === item.region) || {}).strip;
     for (const st of item.states) {
