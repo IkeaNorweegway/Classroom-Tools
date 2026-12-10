@@ -335,6 +335,28 @@
     }
     return box;
   }
+  // Batch 7c: the badge case (design §16). An unearned badge shows "?" with its clue and reward.
+  function badgesBody() {
+    var s = G.state, B = VR.badges, wrap = h('div', { class: 'vr-badges' });
+    var all = B.progress(s, G.prestigeRec);
+    var nE = B.earnedCount(s, G.prestigeRec);
+    wrap.appendChild(h('p', { class: 'vr-lead', text: nE + ' badge' + (nE === 1 ? '' : 's') + ' earned (a I–III badge counts once a tier). Every badge counts something you do in the valley; none of them is a race.' }));
+    var grid = h('div', { class: 'vr-bgrid' });
+    all.forEach(function (p) {
+      var got = B.best(s, p), rw = B.BADGES.filter(function (b) { return b.id === p.id; })[0].reward;
+      var nextRw = Array.isArray(rw) ? rw[Math.min(got, rw.length - 1)] : rw;
+      grid.appendChild(h('div', { class: 'vr-badge' + (got ? ' got' : ''), 'data-badge': p.id }, [
+        h('div', { class: 'vr-bicon', text: got ? '🏅' + (p.tiers > 1 ? ['', 'I', 'II', 'III'][got] : '') : '?' }),
+        h('div', {}, [
+          h('b', { text: got ? p.name : p.base + (p.tiers > 1 ? ' I' : '') }),
+          h('p', { class: 'vr-meta', text: p.clue }),
+          h('p', { class: 'vr-meta', text: (p.done ? 'Done.' : p.count + '/' + p.of) + (p.done && got ? '' : ' · reward: ' + nextRw) })
+        ])
+      ]));
+    });
+    wrap.appendChild(grid);
+    return wrap;
+  }
   function journalBody() {
     var s = G.state, wrap = h('div', { class: 'vr-journal' });
     wrap.appendChild(h('p', { class: 'vr-lead', text: 'Click an animal or plant in the valley to log it. Half of each region\'s species is its survey, and you need the survey for promotion.' }));
@@ -559,7 +581,7 @@
   // ── station ──
   function openStation(tab) {
     var s = G.state;
-    var tabs = [['board', '📋 Board'], ['dials', '🎚️ Dials'], ['season', '🗓️ Season'], ['gear', '🎒 Gear'], ['signs', '🐾 Signs'], ['journal', '📓 Journal'], ['museum', '🏛️ Museum'], ['album', '📷 Album'], ['supplies', '🛒 Supplies']];
+    var tabs = [['board', '📋 Board'], ['dials', '🎚️ Dials'], ['season', '🗓️ Season'], ['gear', '🎒 Gear'], ['signs', '🐾 Signs'], ['journal', '📓 Journal'], ['museum', '🏛️ Museum'], ['album', '📷 Album'], ['badges', '🏅 Badges'], ['supplies', '🛒 Supplies']];
     if (VR.tasks && VR.tasks.webStatus(s).open) tabs.splice(5, 0, ['web', '🕸️ Food web']);
     var body = h('div', { class: 'vr-station' });
     var bar = h('div', { class: 'vr-tabs', role: 'tablist' });
@@ -581,6 +603,7 @@
       if (id === 'museum') pane.appendChild(VR.collectui.museumBody());
       if (id === 'album') pane.appendChild(VR.collectui.albumBody());
       if (id === 'web') pane.appendChild(VR.tasksui.webTab());
+      if (id === 'badges') pane.appendChild(badgesBody());
     }
     openPanel('station', s.strip === 'coulee' ? 'Coulee Bend ranger office' : 'Ghost Pine ranger station', body, { icon: '🏠', cls: 'wide' });
     show(tab || 'board');
@@ -815,14 +838,14 @@
     var reg = W.region(b.region);
     return (b.delta > 0 ? 'The ' + reg.short.toLowerCase() + ' did best: health up ' : 'The ' + reg.short.toLowerCase() + ' slipped: health down ') + Math.abs(b.delta).toFixed(1) + '.';
   }
-  // The closest goal to done. Badges arrive in batch 7; until then, rank and the journal.
+  // The closest goal to done: the nearest badge, or the next rank if that is closer.
   function nearlyThere() {
-    var s = G.state, rk = W.rankOf(s.points);
-    var opts = [];
-    if (rk.next) opts.push({ left: rk.next.at - s.points, text: 'Ranger Rank: ' + s.points + '/' + rk.next.at + ' points for ' + rk.next.name + '.' });
-    var j = Object.keys(s.journal).length;
-    opts.push({ left: (15 - j) * 5, text: 'Journal: ' + j + '/15 for Field Guide I.' });
-    opts.sort(function (a, b) { return a.left - b.left; });
+    var s = G.state, rk = W.rankOf(s.points), opts = [];
+    if (rk.next) opts.push({ left: (rk.next.at - s.points) / rk.next.at, text: 'Ranger Rank: ' + s.points + '/' + rk.next.at + ' points for ' + rk.next.name + '.' });
+    var b = VR.badges && VR.badges.nearest(s, G.prestigeRec);
+    if (b) opts.push({ left: (b.need - b.count) / b.need, text: b.name + ': ' + b.count + '/' + b.of + '. ' + b.clue });
+    if (!opts.length) return 'Every rank reached. Check the badge case at the station.';
+    opts.sort(function (a, b2) { return a.left - b2.left; });
     return opts[0].text;
   }
 
@@ -880,7 +903,8 @@
       h('div', { class: 'vr-row' }, [
         h('button', { class: 'vr-btn big', text: '▶ Keep playing', onclick: function () { closeById('pause'); } }),
         h('button', { class: 'vr-btn ghost', text: '❓ How to play', onclick: function () { closeAll(); startTutorial(); } }),
-        h('button', { class: 'vr-btn ghost', text: '📖 About the model', onclick: openAbout })
+        h('button', { class: 'vr-btn ghost', text: '📖 About the model', onclick: openAbout }),
+        h('button', { class: 'vr-btn ghost', text: '🖨️ Teacher report', 'data-act': 'report', onclick: openTeacherReport })
       ]),
       h('label', { class: 'vr-check', for: 'vr-rm' }, [rm, ' Less motion (no sway, parallax or snow)']),
       h('h3', { text: 'Keys' }),
@@ -888,6 +912,32 @@
       h('div', { class: 'vr-row end' }, [h('button', { class: 'vr-btn danger', text: 'New game', onclick: confirmNew })])
     ]);
     openPanel('pause', 'Valley Ranger', body, { icon: '☰' });
+  }
+  // Batch 7c: the teacher report (design §17). One page that prints on its own.
+  function openTeacherReport() {
+    var s = G.state;
+    var name = h('input', { type: 'text', id: 'vr-rname', maxlength: 40, placeholder: 'Your name', value: (s.settings && s.settings.name) || '',
+      'aria-label': 'Your name for the report' });
+    var view = h('div', { class: 'vr-rpview' });
+    function draw() { view.innerHTML = VR.report.html(VR.report.build(s, G.prestigeRec)); }
+    name.addEventListener('input', function () { s.settings.name = name.value.trim(); draw(); G.save(); });
+    draw();
+    var body = h('div', { class: 'vr-tr' }, [
+      h('div', { class: 'vr-row' }, [name,
+        h('button', { class: 'vr-btn big', text: '🖨️ Print', 'data-act': 'print', onclick: function () { printReport(view.innerHTML); } })]),
+      view
+    ]);
+    openPanel('treport', 'Teacher report', body, { icon: '🖨️', cls: 'wide' });
+  }
+  // Printing: the report goes in its own top-level box, and print CSS hides everything else.
+  function printReport(markup) {
+    var box = document.getElementById('vr-print');
+    if (!box) { box = h('div', { id: 'vr-print' }); document.body.appendChild(box); }
+    box.innerHTML = markup;
+    document.body.classList.add('vr-printing');
+    var done = function () { document.body.classList.remove('vr-printing'); root.removeEventListener('afterprint', done); };
+    root.addEventListener('afterprint', done);
+    if (root.print && !G.debug) root.print(); else done();
   }
   function confirmNew() {
     openPanel('confirm', 'Start a new game?', h('div', {}, [
@@ -1077,5 +1127,5 @@
     openReport: openReport, openNews: openNews, seasonCard: seasonCard, arrived: arrived, go: go,
     tutorialHoldsClock: tutorialHoldsClock, isOpen: isOpen, startTutorial: startTutorial,
     radio: radio, openPromotion: openPromotion, openJournal: openJournal, openSpeciesCard: openSpeciesCard,
-    h: h, speciesPic: speciesPic, closeAll: closeAll };
+    h: h, speciesPic: speciesPic, closeAll: closeAll, openTeacherReport: openTeacherReport, badgesBody: badgesBody };
 })(this);

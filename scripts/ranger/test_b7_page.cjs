@@ -1,4 +1,4 @@
-// Valley Ranger · batch 7a page checks: Coulee Bend in play. Promotion out of the Rockies to Coulee
+// Valley Ranger · batch 7a–7c page checks (7c: badges and the teacher report at the end): Coulee Bend in play. Promotion out of the Rockies to Coulee
 // Bend (Sam's radio), the drive between the valleys (➜ Go and the truck panel), the ranger office and
 // its three dials, the state art (cottonwoods, the riverside road, the culverts, the grass on the
 // flats), the problem solved with the sweet-spot plan, the flood year's line, the cottonwood alert.
@@ -182,8 +182,60 @@ async function council() {
   await p.close();
 }
 
+// Batch 7c: badges (toasts, the badge case, "Nearly there") and the teacher report.
+async function badges() {
+  const p = await ready(PAGE + '?debug=1&seed=33');
+  const E = e => p.eval(e);
+  const panel = id => E('(document.getElementById("vr-p-' + id + '")||{}).textContent||""');
+  const toasts = () => E('document.getElementById("vr-toasts").textContent');
+  ok(await E('!!(RANGER.state().badges && RANGER.state().badges.counts)') && !/Badge/.test(await toasts()), 'the first look at the badges records quietly');
+  await E('RANGER.state().restored = 2; RANGER.G.addPoints(5, "Restoration")'); await sleep(30);
+  ok(/\+5 · Restoration — that's 2\/3 for Comeback Ranger/.test(await toasts()), 'a points toast names the badge it moved: ' + await toasts());
+  await E('RANGER.state().restored = 3; RANGER.G.addPoints(5, "Restoration")'); await sleep(30);
+  ok(/🏅 Badge: Comeback Ranger! Reward: Sprout patch/.test(await toasts()), 'a new badge gets a big toast with its reward');
+  ok(await E('document.querySelectorAll("#vr-toasts .vr-toast.big").length') >= 1, 'as a big toast');
+  await E('RANGER.G.addPoints(5, "Field request")'); await sleep(30);
+  ok((await toasts()).match(/Badge: Comeback/g).length === 1, 'and only once');
+  // All Aboard: the ways of travel in one season
+  await E('RANGER.G.ride("truck"); RANGER.G.ride("canoe"); RANGER.G.ride("truck")');
+  ok(await E('RANGER.state().aboardBest') === 2, 'All Aboard counts each way of travel once a season');
+  await E('RANGER.endSeason()'); await sleep(20); await E(closeAll); await E(closeAll);
+  await E('RANGER.G.ride("horse")');
+  ok(await E('RANGER.state().aboardBest') === 2 && await E('Object.keys(RANGER.state().aboard.modes).join()') === 'horse', 'a new season starts the count again');
+  // The badge case at the station
+  await E('RANGER.VR.ui.openStation("badges")'); await sleep(50);
+  ok(await E('document.querySelectorAll("#vr-p-station .vr-badge").length') === 32, 'the badge case shows all 32');
+  ok(await E('document.querySelectorAll("#vr-p-station .vr-badge.got").length') === 1, 'one earned');
+  const unearned = await E('document.querySelector("#vr-p-station .vr-badge:not(.got)").textContent');
+  ok(/^\?/.test(unearned) && /reward:/.test(unearned), 'an unearned badge shows "?", its clue and its reward: ' + unearned.slice(0, 90));
+  ok(/Comeback Ranger/.test(await E('document.querySelector("#vr-p-station .vr-badge.got").textContent')), 'Comeback Ranger shows as earned');
+  for (const [w, h] of [[1366, 768], [600, 800]]) { await p.resize(w, h); await sleep(60); ok(await fits(p, 'vr-p-station') === 'ok', 'the badge case fits at ' + w + ': ' + await fits(p, 'vr-p-station')); }
+  await p.resize(1366, 768); await shot(p, 'badges');
+  await E(closeAll);
+  // "Nearly there" in the news names the nearest badge or rank
+  await E('RANGER.state().journal = Object.assign({}, RANGER.state().journal); for (let i=0;i<13;i++) RANGER.state().journal["zz"+i]={}; RANGER.VR.ui.openNews()'); await sleep(40);
+  ok(/Field Guide I: 1\d\/15|Ranger Rank/.test(await panel('news')), 'Nearly there names the closest badge or rank');
+  await E(closeAll);
+  // The teacher report from the menu
+  await E('RANGER.VR.ui.openPause()'); await sleep(40);
+  await E('document.querySelector("#vr-p-pause [data-act=report]").click()'); await sleep(60);
+  let tx = await panel('treport');
+  ok(/teacher report/.test(tx) && /Time played/.test(tx) && /Wetland and creek/.test(tx), 'the report opens from the menu');
+  ok(/LO 7-1-02/.test(tx) && /Collections and badges/.test(tx) && /Comeback Ranger/.test(tx), 'keyed to the outcomes, with the badges');
+  await E('const i=document.getElementById("vr-rname"); i.value="Sam <i>T</i>"; i.dispatchEvent(new Event("input"))'); await sleep(30);
+  ok(await E('RANGER.state().settings.name') === 'Sam <i>T</i>' && /Sam <i>T<\/i>/.test(await panel('treport')) && !await E('!!document.querySelector("#vr-p-treport .rp i")'), 'the name goes in the report as text');
+  for (const [w, h] of [[1366, 768], [600, 800]]) { await p.resize(w, h); await sleep(60); ok(await fits(p, 'vr-p-treport') === 'ok', 'the report fits at ' + w + ': ' + await fits(p, 'vr-p-treport')); }
+  await p.resize(1366, 768); await shot(p, 'report');
+  await E('document.querySelector("#vr-p-treport [data-act=print]").click()'); await sleep(30);
+  ok(await E('!!document.querySelector("#vr-print .rp") && !document.body.classList.contains("vr-printing")'), 'Print puts the report in its own box (print skipped in debug)');
+  const css = fs.readFileSync(path.join(ROOT, 'public/materials/sci7-ranger/ranger.css'), 'utf8');
+  ok(/@media print \{[^]*body\.vr-printing > \*:not\(#vr-print\) \{ display: none/.test(css), 'print CSS hides everything but the report');
+  ok(p.logs.length === 0, 'no console errors (badges): ' + p.logs.join(' | '));
+  await p.close();
+}
+
 (async () => {
-  await coulee(); await council();
+  await coulee(); await council(); await badges();
   console.log((fail ? 'FAILED ' : 'ok ') + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

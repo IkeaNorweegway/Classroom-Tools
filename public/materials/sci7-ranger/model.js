@@ -634,7 +634,8 @@
     m.support = r1(supportOf(m, held));
     m.step++;
     flatMeters(m, held);
-    var rec = { step: m.step, season: season, rh: after, support: m.support, mt: {} };
+    var rec = { step: m.step, season: season, rh: after, support: m.support, mt: {}, dials: {} };
+    for (var dk in (dials || {})) if (typeof dials[dk] === 'number') rec.dials[dk] = dials[dk];   // batch 7c: the teacher report's dial history
     held.forEach(function (n) { if (R[n]) rec.mt[n] = snapshot(m.reg[n]); });
     m.history.push(rec);
     if (m.history.length > 400) m.history.shift();

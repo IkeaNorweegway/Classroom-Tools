@@ -121,6 +121,7 @@
     } catch (e) { return null; }
   }
   function save() {
+    if (G.state && G.state.badges && G.state.badges.counts) G.checkBadges();
     if (DEBUG || !G.state) return;
     try { root.localStorage.setItem(SAVE_KEY, JSON.stringify(G.state)); } catch (e) { /* storage full or blocked */ }
   }
@@ -181,9 +182,38 @@
     G.state.points += n;
     G.state.log.push({ season: G.state.clock.season, what: why, pts: n });
     if (G.state.log.length > 200) G.state.log.shift();
-    VR.ui.toast('+' + n + ' · ' + why);
+    var bd = G.checkBadges(true), line = '+' + n + ' · ' + why;
+    if (bd && bd.closer.length) {
+      var c = bd.closer[0];
+      line += ' — that\'s ' + c.count + '/' + c.of + ' for ' + c.base + (bd.closer.length > 1 ? ' (+' + (bd.closer.length - 1) + ' more)' : '');
+    }
+    VR.ui.toast(line);
     var after = W.rankOf(G.state.points).name;
     if (after !== before) VR.ui.toast('New rank: ' + after + '!', 'big');
+    badgeToasts(bd);
+  };
+  // Batch 7c: badges (design §16). checkBadges compares the counts with last time; a new tier gets a big
+  // toast with its reward. `held` returns the diff for addPoints to put the nearest badge in its toast.
+  G.checkBadges = function (held) {
+    if (!VR.badges || !G.state) return null;
+    var d = VR.badges.diff(G.state, G.prestigeRec);
+    if (!held) badgeToasts(d);
+    return d;
+  };
+  function badgeToasts(d) {
+    if (!d) return;
+    d.earned.forEach(function (p) {
+      var rw = p.rewards[p.rewards.length - 1];
+      VR.ui.toast('🏅 Badge: ' + p.name + '!' + (rw ? ' Reward: ' + rw + '.' : ''), 'big');
+    });
+  }
+  // All Aboard: the ways of travel used this season.
+  G.ride = function (mode) {
+    var s = G.state, n = s.clock.season;
+    if (!s.aboard || s.aboard.season !== n) s.aboard = { season: n, modes: {} };
+    if (s.aboard.modes[mode]) return;
+    s.aboard.modes[mode] = true;
+    s.aboardBest = Math.max(s.aboardBest || 0, Object.keys(s.aboard.modes).length);
   };
   G.paused = function () { return VR.ui.blocking() || (root.document && root.document.hidden); };
 
@@ -311,6 +341,7 @@
           valley: leg.valley, toX: leg.toX };
         if (leg.valley) { if (s.mode === 'canoe') land(true); }
         if (leg.heli) { s.used = s.used || {}; s.used.helicopter = true; }
+        G.ride(leg.heli ? 'heli' : leg.plane ? 'plane' : 'truck');
         VR.ui.toast((leg.plane || leg.heli ? 'Flying to ' : 'Driving to ') + leg.stop + '…');
         return;
       } else {
@@ -328,6 +359,7 @@
       s.x = nx;
     }
     if (G.moving) G.walkT += dt;
+    if (G.moving && (s.mode === 'canoe' || W.riding(s))) G.ride(s.mode === 'canoe' ? 'canoe' : 'horse');
     G.drawX = s.x;
     markFound();
     burn(dt);
@@ -485,6 +517,7 @@
       var finished = W.completeSpot(j, a.i);
       if (finished && j.restore) {
         M.restore(G.state.model, j.restore.n, j.restore.id);
+        G.state.restored = (G.state.restored || 0) + 1;      // batch 7c: Comeback Ranger
         VR.ui.toast(q.done);
         G.addPoints(5, 'Restoration');
         if (G.state.tracked === j.uid) G.state.tracked = 'main';
@@ -654,6 +687,7 @@
     var stopped = G.paused();
     G.animating = !stopped;
     if (!stopped && G.state) {
+      G.state.playMs = (G.state.playMs || 0) + dt * 1000;    // batch 7c: time played, for the teacher report
       step(dt);
       stepAct(dt);
       if (!VR.ui.tutorialHoldsClock()) tickClock(dt);
@@ -697,6 +731,7 @@
     G.prestigeRec = loadPrestige();
     var first = !saved;
     if (saved) G.state = saved; else G.newGame();
+    G.checkBadges(true);                   // batch 7c: the first look at the badges records quietly
     var pref = G.state.settings && G.state.settings.reduced;
     G.reduced = pref === null || pref === undefined ? !!(mq && mq.matches) : !!pref;
     G.drawX = G.cam.x = G.state.x;

@@ -56,7 +56,15 @@ export const science7: CourseManifest = {
   noun: 'unit',
   units: [
     unit('interactions-ecosystems', 'Interactions and Ecosystems',
-      [['food-webs', 'Food chains and food webs'], ['human-impact', 'Human impacts on ecosystems']]),
+      [['food-webs', 'Food chains and food webs'], ['human-impact', 'Human impacts on ecosystems']],
+      [
+        {
+          heading: 'Simulations and games',
+          items: [
+            { label: 'Valley Ranger (Ecosystems Ranger Game)', doc: 'sci7-valley-ranger-game-v1', badge: 'Game', type: 'interactive' },
+          ],
+        },
+      ]),
     unit('plants-food-fibre', 'Plants for Food and Fibre',
       [['photosynthesis', 'Photosynthesis'], ['plant-parts', 'Plant parts and their jobs']],
       [
