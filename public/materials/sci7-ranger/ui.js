@@ -662,7 +662,9 @@
       var has = W.hasGear(s, g.id);
       list.appendChild(h('li', { class: has ? 'has' : 'locked' }, [
         h('span', { class: 'vr-gi', 'aria-hidden': 'true', text: has ? g.icon : '🔒' }),
-        h('span', {}, [h('b', { text: g.name }), h('small', { text: has ? 'In your kit' : 'Earned by: ' + g.earn })])
+        h('span', {}, [h('b', { text: g.name }), h('small', { text: has ? 'In your kit' : 'Earned by: ' + g.earn })]),
+        has && VR.alertsui && (g.id === 'drone' || g.id === 'hydrophone') ? h('button', { class: 'vr-btn ghost', text: g.id === 'drone' ? 'Fly it (C)' : 'Record (R)',
+          onclick: function () { closeById('station'); if (g.id === 'drone') VR.alertsui.openDrone(); else VR.alertsui.openRecorder(); } }) : null
       ]));
     });
     return h('div', {}, [h('p', { class: 'vr-lead', text: s.gear.length + ' of ' + D.GEAR.length + ' pieces. Gear opens new finds; it never sets a dial for you.' }), list]);

@@ -240,8 +240,76 @@ async function changes() {
   await p.close();
 }
 
+// 6c: the "What would help?" alert by the season tick, the drone and the sound recorder.
+async function alerts() {
+  const p = await ready(PAGE + '?debug=1&seed=33');
+  const E = e => p.eval(e);
+  const panel = id => E('(document.getElementById("vr-p-' + id + '")||{}).textContent||""');
+  await E('RANGER.hold(2); RANGER.dial("bait", 100); RANGER.dial("setback", 120); RANGER.dial("sites", 35);'); await E(closeAll);
+  let got = null;
+  for (let i = 0; i < 24 && !got; i++) {
+    await E('RANGER.endSeason()');
+    got = await E('(()=>{const a=RANGER.alerts().open;return document.getElementById("vr-p-alert")&&a?a.id:null})()');
+    if (!got) await E(closeAll);
+  }
+  ok(got === 'hawks', 'with the bait at 100, the season tick brings the hawks alert: ' + got);
+  let tx = await panel('alert');
+  ok(/Hawks and badgers falling/.test(tx) && /What would help most/.test(tx), 'the alert names the problem and asks');
+  for (const [w, h] of [[1366, 768], [600, 800]]) { await p.resize(w, h); await sleep(60); ok(await fits(p, 'vr-p-alert') === 'ok', 'the alert fits at ' + w + ': ' + await fits(p, 'vr-p-alert')); }
+  await p.resize(1366, 768); await shot(p, 'alert');
+  await E('[...document.querySelectorAll("#vr-p-alert button")].find(b=>/perch poles/.test(b.textContent)).click()'); await sleep(30);
+  ok(/poisoned, not short of perches/.test(await panel('alert')), 'a wrong choice gets its one line');
+  const pts0 = await E('RANGER.state().points');
+  await E('[...document.querySelectorAll("#vr-p-alert button")].find(b=>/Lower the poison bait/.test(b.textContent)).click()'); await sleep(30);
+  tx = await panel('alert');
+  ok(/lower "Poison bait for ground squirrels" to about 10 \(it's 100 now\)/.test(tx), 'the right answer points at the dial: ' + tx.slice(-160));
+  ok(await E('RANGER.state().points') === pts0, 'no points on a second try');
+  ok(await E('RANGER.state().dials.bait') === 100, 'the alert never moves the dial');
+  await E('[...document.querySelectorAll("#vr-p-alert button")].find(b=>/Got it/.test(b.textContent)).click()'); await sleep(30);
+  ok(!await E('!!document.getElementById("vr-p-alert")'), 'Got it closes the alert');
+  await E(closeAll); await E('RANGER.endSeason()');
+  ok(!await E('!!document.getElementById("vr-p-alert")'), 'no alert the very next season');
+  await E(closeAll);
+  await E('RANGER.VR.ui.openBoard()'); await sleep(60);
+  ok(/Alert: Hawks and badgers falling/.test(await E('document.body.textContent')), 'the board keeps an Alerts line while it is past its line');
+  await E(closeAll);
+  // a first-try answer earns points (the debug hook opens one)
+  const pts1 = await E('RANGER.state().points');
+  await E('RANGER.alert("hawks")'); await sleep(30);
+  await E('[...document.querySelectorAll("#vr-p-alert button")].find(b=>/Lower the poison bait/.test(b.textContent)).click()'); await sleep(30);
+  ok(await E('RANGER.state().points') - pts1 === 5, 'a first-try answer: +5');
+  await E(closeAll);
+  // Not now
+  await E('RANGER.alert("hawks")'); await sleep(30);
+  await E('[...document.querySelectorAll("#vr-p-alert button")].find(b=>/Not now/.test(b.textContent)).click()'); await sleep(30);
+  ok(await E('RANGER.alerts().open === null && !document.getElementById("vr-p-alert")'), 'Not now closes it');
+  // The drone over the prairie, by C
+  await E('RANGER.hold(3); RANGER.give("drone"); RANGER.findAll()'); await E(closeAll);
+  await E('RANGER.place(17.4, "ghost"); RANGER.time(1)');
+  await E('dispatchEvent(new KeyboardEvent("keydown",{key:"c"}))'); await sleep(60);
+  tx = await panel('drone');
+  ok(/Pronghorn: \d+/.test(tx), 'C flies the drone: a pronghorn count: ' + tx.slice(0, 160));
+  await shot(p, 'drone');
+  await E(closeAll);
+  await E('RANGER.time(3); dispatchEvent(new KeyboardEvent("keydown",{key:"c"}))'); await sleep(40);
+  ok(!await E('!!document.getElementById("vr-p-drone")'), 'no drone flights at night');
+  // The sound recorder in the wetland on a spring dawn, by R
+  await E('RANGER.give("hydrophone"); RANGER.place(11.5, "ghost"); RANGER.time(0, 4)');
+  await E('dispatchEvent(new KeyboardEvent("keydown",{key:"r"}))'); await sleep(60);
+  tx = await panel('calls');
+  ok(/Northern leopard frog|Leopard frog/i.test(tx) && /snore/.test(tx), 'R records the calls: leopard frogs on a spring dawn: ' + tx.slice(0, 200));
+  await shot(p, 'calls');
+  await E(closeAll);
+  // from the gear tab too
+  await E('RANGER.place(12.85, "ghost"); RANGER.VR.ui.openStation("gear")'); await sleep(60);
+  ok(/Fly it \(C\)/.test(await panel('station')) && /Record \(R\)/.test(await panel('station')), 'the gear tab has Fly it and Record');
+  await E(closeAll);
+  ok(p.logs.length === 0, 'no console errors (alerts): ' + p.logs.join(' | '));
+  await p.close();
+}
+
 (async () => {
-  await foothills(); await rockies(); await changes();
+  await foothills(); await rockies(); await changes(); await alerts();
   console.log((fail ? 'FAILED ' : 'ok ') + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

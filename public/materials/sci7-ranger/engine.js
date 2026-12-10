@@ -272,7 +272,7 @@
     var g = D.GEAR.filter(function (x) { return x.id === id; })[0];
     if (!g) return;
     var opens = { dipNet: 'Dip-net the creek for mayfly larvae.', soilProbe: 'Probe the soil under the old spruce.', nightCam: 'Night finds now show on your camera.',
-      drone: 'Count herds from above.', scope: 'Far, shy animals: a grouse dance, a wolverine.', hydrophone: 'Record calls: pikas, frogs, owls at night.',
+      drone: 'Count the herds from above: press C (or use it from the gear tab).', scope: 'Far, shy animals: a grouse dance, a wolverine.', hydrophone: 'Record calls: pikas, frogs, owls at night. Press R (or use it from the gear tab).',
       horse: 'Fast land travel. H to get on or off.', floatplane: 'Fly between the lake docks.',
       helicopter: 'Fly between the helipads: the station, the fire base and the Rockies.' }[id] || '';
     VR.ui.toast('New gear: ' + g.icon + ' ' + g.name + '. ' + opens, 'big');
@@ -488,9 +488,14 @@
     var added = W.refillBoard(s, G.rand);
     added = added.concat(T.sync(s));       // batch 6: the change photos go on the board after the lightning fire
     s.newOnBoard = (s.newOnBoard || []).concat(added.map(function (j) { return j.uid; })).slice(-6);
+    var promos = s.promotions.length;
     var then = afterModel();
+    // batch 6c: a "What would help?" alert (never on a promotion's tick, which has its own radio)
+    var al = s.promotions.length === promos ? VR.alerts.check(s, sum) : null;
     VR.ui.seasonCard(s.lastSeason);
     then.forEach(function (f) { f(); });
+    if (al && al.note) VR.ui.toast('⚠️ ' + al.line);
+    else if (al) VR.alertsui.openAlert();
     save();
   }
 
@@ -547,6 +552,8 @@
       else { G.state.riding = G.state.riding === false; VR.ui.toast(G.state.riding ? '🐎 Back in the saddle.' : 'On foot. H to ride again.'); G.redraw(); }
     }
     else if (k === 'g' || k === 'G') VR.ui.go();
+    else if ((k === 'c' || k === 'C') && W.hasGear(G.state, 'drone')) VR.alertsui.openDrone();
+    else if ((k === 'r' || k === 'R') && W.hasGear(G.state, 'hydrophone')) VR.alertsui.openRecorder();
     else if (k === 'Escape') VR.ui.openPause();
   }
 
@@ -637,6 +644,10 @@
       dial: function (id, v) { G.state.dials[id] = v; return v; },
       promotion: function () { return W.promotion(G.state); },
       tasks: function () { return T.ensure(G.state); },
+      alerts: function () { return VR.alerts.ensure(G.state); },
+      // Open an alert of this kind now (page tests): its value as the model has it.
+      alert: function (id) { var a = VR.alerts.ensure(G.state), k = VR.alerts.kind(id); a.open = { id: id, step: G.state.model.step, value: Math.round(VR.alerts.valueOf(G.state.model, k)), tries: 0, done: false };
+        a.kinds[id] = a.kinds[id] || { shown: 0, firstTry: 0 }; a.kinds[id].shown++; VR.alertsui.openAlert(); },
       tagAll: function (wrongFirst) { var j = G.state.jobs.filter(function (q) { return q.req === 'task-tags' && !q.done; })[0]; if (!j) return 0;
         T.TAGS.forEach(function (g, i) { if (wrongFirst) T.tag(G.state, i, !g.b); T.tag(G.state, i, g.b); j.got[i] = true; }); j.done = true; VR.ui.refresh(); return T.r1Status(G.state); },
       energy: function (v) { F.ensure(G.state).energy = v; VR.ui.refresh(); return v; },

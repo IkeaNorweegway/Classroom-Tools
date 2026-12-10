@@ -739,6 +739,7 @@
     var pl = T.planStatus(s);
     if (sv.finished && !pl.finished) out.push(item('📜', 'Ghost Pine Stewardship Plan', 'Ranger Moreau', pl.ready ? 'Draft the plan from your own evidence, for the Pine Bend council.' : 'Opens after ' + pl.need + ' seasons of Rockies evidence: ' + Math.min(pl.since, pl.need) + ' of ' + pl.need + '.',
       pl.ready ? '▶ Open' : 'Waiting', pl.ready ? function () { onDone(); openPlan(); } : null));
+    if (VR.alertsui) out = out.concat(VR.alertsui.boardItems(item));     // batch 6c: alerts still past their line
     return out;
   }
   function item(icon, title, who, text, label, fn) {
