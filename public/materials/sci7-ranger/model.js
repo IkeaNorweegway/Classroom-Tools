@@ -1,4 +1,5 @@
-/* Valley Ranger · model.js  (batch 4: R1 and R2; batch 5: R3, R4 and the wetland's beaver pond; R5–R7 hold a steady stub)
+/* Valley Ranger · model.js  (batch 4: R1 and R2; batch 5: R3, R4 and the wetland's beaver pond;
+   batch 6: R5, R6 and the wetland's loosestrife; R7 holds a steady stub until batch 7)
    No DOM; runs in Node. Every random draw uses the seeded generator below.
 
    One season, for each held region that has a model (design §6.2):
@@ -20,6 +21,9 @@
    Batch 5: R3 prairie (cattle stocking, fence wire), R4 boreal (cut lines, old-growth set-aside),
    and once the boreal is held, the wetland's beaver pond floods the road (pond leveller) and a
    drought hits the first summer after (design §6.5): the pond's stored water carries the marsh through.
+   Batch 6: R5 foothills (guard dogs, wolf removal, the lightning fire, prescribed burns), R6 Rockies
+   (visitor limit, rust-resistant whitebark seedlings), and once the foothills are held, purple
+   loosestrife reaches the wetland on boats (boat wash; leaf beetles from a field job).
 
    Limits (design §18): scores 0–100, not counts; 10% is a fixed share; a lost species returns
    only by restoration; events are scheduled; sweet spots are simplified; costs show as support. */
@@ -54,7 +58,9 @@
     heron: 3,
     sage: 0, lichen: 0, spruce: 0, blackSpruce: 0,
     pronghorn: 1, sharptail: 1, caribou: 1, hare: 1, redSquirrel: 1,
-    burrowingOwl: 2, ferruginous: 2, wolf: 2, lynx: 2
+    burrowingOwl: 2, ferruginous: 2, wolf: 2, lynx: 2,
+    fireweed: 0, berries: 0, whitebark: 0, meadow: 0,
+    bighorn: 1, pika: 1, nutcracker: 1, grizzly: 1.8, goldenEagle: 2
   };
 
   // ── Region models ─────────────────────────────────────────
@@ -71,7 +77,7 @@
     groups: ['algae', 'insects', 'smallFish'],
     start: { willow: 62, cattail: 58, moose: 50, beaver: 55, mallard: 55, mayfly: 60, bullTrout: 40, leopardFrog: 35,
       warbler: 58, heron: 45, fungi: 65, bacteria: 65, algae: 60, insects: 68, smallFish: 55 },
-    meters: { water: 70, creekTemp: 40, waterQuality: 66, nutrients: 66, edge: 60, damage: 25, loosestrife: 0, roadFlood: 0 },
+    meters: { water: 70, creekTemp: 40, waterQuality: 66, nutrients: 66, edge: 60, damage: 25, loosestrife: 0, roadFlood: 0, beetles: 0, washLine: 0 },
     producers: {
       willow:  function (mt) { return 92 * Math.sqrt(mt.water / 100) * (1 - 0.35 * mt.damage / 100); },
       cattail: function (mt) { return 92 * mt.water / 100 * (1 - mt.loosestrife / 100) * (0.55 + 0.45 * mt.edge / 100) * (0.6 + 0.4 * mt.waterQuality / 100); },
@@ -108,8 +114,19 @@
     },
     // a flooded road: the county traps beavers to stop it (removing the keystone species)
     direct: function (mt, a, d) { return { beaver: 0.3 * mt.roadFlood / 100 }; },
+    // Purple loosestrife (batch 6, design §7 R5 wetland dial). Once the foothills are held, seeds
+    // arrive on boats at the launch: the boat wash stops most of them (8 points a season with no wash).
+    // It spreads by 20% a season in open marsh; thick cattails hold it back (a healthy marsh resists
+    // an invader), and released leaf beetles eat it down. Past 90% coverage the launch lines are long.
+    events: function (mt, a, d, ev) {
+      if (!ev || !ev.loose) { mt.washLine = 0; return; }
+      var L = mt.loosestrife, w = clamp((d.boatWash || 0) / 100, 0, 1);
+      var grow = 0.22 * (1 - 0.7 * w) * (1 - L / 100) - 0.2 * a.cattail / 100 - 0.16 * mt.beetles / 100;
+      mt.loosestrife = clamp(L + 8 * Math.pow(1 - w, 1.5) + grow * L, 0, 100);
+      mt.washLine = clamp((w * 100 - 90) * 10, 0, 100);
+    },
     town: function (mt, a, d) {
-      return 92 - 0.9 * Math.max(0, d.setback - 140) - 1.6 * Math.max(0, 30 - d.sites) - 0.6 * mt.roadFlood;
+      return 92 - 0.9 * Math.max(0, d.setback - 140) - 1.6 * Math.max(0, 30 - d.sites) - 0.6 * mt.roadFlood - 0.25 * mt.washLine;
     },
     services: function (mt, a, town) {
       var clean = (mt.waterQuality + a.willow + (100 - mt.creekTemp)) / 300;
@@ -288,6 +305,144 @@
     solvedText: 'Caribou 40 or more, cut lines 35 or less, and in the wetland the road dry (flooding 15 or less) and the pond 45 or more'
   };
 
+  // R5 Foothills · Box K's wolves (human change) and the lightning fire (natural change).
+  // Wolves: guard dogs and fencing keep calves safe; wolf removal saves a few calves but takes the
+  // fear away, so elk crowd the creek, trample its banks and browse the willow down (elk browsing on
+  // willow × (1 − 0.68 × fear), design §6.2), the creek warms and muddies, and the bull trout and
+  // mayflies fall (the cascade).
+  // Fire (events): the lightning fire comes the first summer after the foothills are held. The share
+  // left to burn sets the burn area and how much of the fuel it clears; past 80% it reaches the town
+  // edge. Fuel builds 2.5 a season; prescribed burns each spring take 1.8 per ha (up to 16 ha), and
+  // past about 20 ha the deer lose their cover for a season. Fully put out, the fuel builds until a
+  // big fire. Succession on the burn: fresh (1), fireweed (2), young aspen (3), mosaic (4).
+  R[5] = {
+    species: ['willow', 'aspen', 'spruce', 'fireweed', 'elk', 'muleDeer', 'mayfly', 'bullTrout', 'wolf', 'grizzly', 'bacteria'],
+    risk: { bullTrout: 1, grizzly: 1 },
+    groups: ['algae', 'berries'],
+    start: { willow: 56, aspen: 55, spruce: 72, fireweed: 16, elk: 58, muleDeer: 50, mayfly: 55, bullTrout: 36, wolf: 46, grizzly: 30,
+      bacteria: 60, algae: 55, berries: 32 },
+    meters: { creekTemp: 46, waterQuality: 70, nutrients: 60, fuel: 72, burnArea: 0, burnStage: 0, burnAge: 0, townEdge: 0,
+      calves: 45, fear: 100, coverLoss: 0, damage: 45 },
+    producers: {
+      willow:   function () { return 92; },
+      aspen:    function (mt) { return 46 + 40 * mt.burnArea / 100 * [0, 0.2, 0.5, 1, 0.8][mt.burnStage]; },
+      spruce:   function (mt) { return 86 - 0.25 * mt.burnArea - 0.9 * Math.max(0, mt.burnArea - 75); },
+      fireweed: function (mt) { return 12 + 82 * mt.burnArea / 100 * [0, 0.55, 1, 0.65, 0.45][mt.burnStage]; },
+      berries:  function (mt) { return 24 + 60 * mt.burnArea / 100 * [0, 0.2, 0.7, 1, 1][mt.burnStage]; },
+      algae:    function (mt) { return 30 + 0.5 * mt.nutrients; }
+    },
+    consumers: {
+      mayfly:    { eats: { algae: 1 }, hab: function (mt) { return mt.waterQuality / 100 * clamp((75 - mt.creekTemp) / 30, 0, 1); }, need: 45 },
+      elk:       { eats: { willow: 0.45, aspen: 0.2, fireweed: 0.35 }, hab: function () { return 0.78; }, need: 55 },
+      muleDeer:  { eats: { willow: 0.2, aspen: 0.4, fireweed: 0.4 }, hab: function (mt) { return 0.7 * (1 - 0.6 * mt.coverLoss / 100); }, need: 55 },
+      bullTrout: { eats: { mayfly: 1 }, hab: function (mt) { return clamp((62 - mt.creekTemp) / 22, 0, 1) * mt.waterQuality / 100; }, need: 45 },
+      wolf:      { eats: { elk: 0.7, muleDeer: 0.3 }, hab: function () { return 0.85; }, need: 45, fast: 0.3 },
+      grizzly:   { eats: { berries: 0.5, fireweed: 0.15, elk: 0.35 }, hab: function () { return 0.75; }, need: 45, fast: 0.2 }
+    },
+    rate: { willow: 1.5, aspen: 0.12, fireweed: 0.1, berries: 0.06, algae: 0.05, mayfly: 0.08, elk: 0.1, muleDeer: 0.08 },
+    // elk browse the creek willow freely when there are no wolves to fear (design §6.2 step 5)
+    boost: function (mt, eater, prey) { return eater === 'elk' && prey === 'willow' ? 1 - 0.68 * mt.fear / 100 : 1; },
+    decomposers: ['bacteria'],
+    events: function (mt, a, d, ev) {
+      var spring = ev && ev.season === 0;
+      mt.fear = 100 * clamp((a.wolf - 10) / 35, 0, 1);      // elk change where they feed as soon as the wolves change
+      mt.fuel = clamp(mt.fuel + 2.5, 0, 100);
+      mt.townEdge *= 0.85;
+      mt.coverLoss *= 0.5;
+      if (spring) {
+        var p = d.prescribed || 0;
+        mt.fuel = clamp(mt.fuel - 1.8 * Math.min(p, 16), 0, 100);
+        mt.coverLoss = Math.max(mt.coverLoss, clamp((p - 19) * 9, 0, 100));
+      }
+      if (ev && ev.fire) {
+        var big = ev.fire === 'big', share = big ? 100 : clamp(d.burnShare || 0, 0, 100);
+        var area = big ? 100 : 5 + 0.95 * share;
+        mt.fuel = clamp(mt.fuel * (1 - 0.92 * area / 100), 0, 100);
+        mt.burnArea = Math.max(area, mt.burnArea * 0.5);
+        mt.burnAge = 0;
+        mt.townEdge = big ? 100 : Math.max(mt.townEdge, clamp((share - 80) * 5, 0, 100));
+      } else if (mt.burnArea > 0) mt.burnAge = Math.min(40, mt.burnAge + 1);
+      mt.burnStage = mt.burnArea < 3 ? 0 : mt.burnAge < 2 ? 1 : mt.burnAge < 6 ? 2 : mt.burnAge < 12 ? 3 : 4;
+    },
+    direct: function (mt, a, d) { return { wolf: 0.9 * (d.wolfRemoval || 0) / 100 }; },
+    target: function (mt, a, d) {
+      var browse = clamp((60 - a.willow) * 2.2, 0, 100);
+      var risk = clamp((mt.fuel - 35) / 50, 0, 1) * 100;
+      var crowd = (1 - mt.fear / 100) * clamp(a.elk / 50, 0, 1) * 100;     // elk crowd the creek banks with no wolves about
+      return {
+        calves: 85 * clamp(a.wolf / 50, 0, 1) * (1 - 0.95 * clamp((d.guard || 0) / 55, 0, 1)),
+        creekTemp: 18 + 48 * (1 - a.willow / 100) + 0.15 * mt.townEdge,
+        waterQuality: 86 - 0.3 * browse - 0.3 * crowd - 0.4 * Math.max(0, mt.burnArea - 85) - 0.2 * mt.townEdge,
+        damage: 0.45 * risk + 0.25 * mt.townEdge + 0.3 * browse + 0.25 * crowd + 0.2 * mt.coverLoss,
+        nutrients: 40 + 0.35 * a.bacteria + 0.1 * mt.burnArea * (mt.burnStage >= 1 && mt.burnStage <= 2 ? 1 : 0)
+      };
+    },
+    // Dale counts his calves; guard dogs past ~70 cost more than they save; a fire at the town edge
+    town: function (mt, a, d) {
+      return 92 - 0.55 * mt.calves - 1.4 * Math.max(0, (d.guard || 0) - 70) - 0.55 * mt.townEdge;
+    },
+    services: function (mt, a, town) {
+      var clean = (mt.waterQuality + (100 - mt.creekTemp) + a.willow) / 300;
+      var safe = 1 - clamp((mt.fuel - 35) / 50, 0, 1);
+      return 0.25 * clean + 0.25 * safe + 0.5 * town / 100;
+    },
+    // the wetland's loosestrife is part of this problem (it arrived with the foothills)
+    solved: function (mt, a, m) {
+      var w = m && m.reg && m.reg[1] ? m.reg[1].mt : { loosestrife: 0 };
+      return mt.calves <= 15 && a.wolf >= 30 && a.willow >= 48 && mt.burnArea >= 40 && mt.townEdge <= 10 && mt.fuel <= 55 && w.loosestrife <= 20;
+    },
+    solvedText: 'Calves lost 15 or less with the wolves still there (30 or more), creek willow 48 or more, the fire left to burn 40% or more of the backcountry without reaching town, fuel 55 or less, and in the wetland loosestrife 20% or less'
+  };
+
+  // R6 Rockies · visitors and the whitebark pine. Blister rust spreads through the old pines; rust-
+  // resistant seedlings build a resistant stand (full rate from 800 a year; past ~1200 there aren't
+  // enough good sites, so the extra only costs). Clark's nutcrackers eat the seeds and cache them,
+  // which plants the next pines: each needs the other (mutualism). Visitors trample the alpine meadow,
+  // and grizzlies and bighorns keep away from busy trails; a low limit costs the town its tourism.
+  R[6] = {
+    species: ['whitebark', 'bighorn', 'pika', 'nutcracker', 'grizzly', 'goldenEagle', 'bacteria'],
+    risk: { whitebark: 1, grizzly: 1 },
+    groups: ['meadow', 'smallMammals'],
+    start: { whitebark: 46, bighorn: 50, pika: 48, nutcracker: 34, grizzly: 30, goldenEagle: 38, bacteria: 55, meadow: 48, smallMammals: 55 },
+    meters: { rust: 56, resist: 0, trampled: 70, disturb: 80, nutrients: 55, damage: 60 },
+    producers: {
+      whitebark: function (mt, a) { return (22 + 72 * (1 - mt.rust / 100)) * (0.5 + 0.5 * clamp(a.nutcracker / 50, 0, 1)); },
+      meadow:    function (mt) { return 92 - 0.65 * mt.trampled; }
+    },
+    consumers: {
+      nutcracker:   { eats: { whitebark: 1 }, hab: function (mt) { return 0.25 + 0.7 * (1 - mt.rust / 100); }, need: 45 },
+      pika:         { eats: { meadow: 1 }, hab: function (mt) { return 0.88 - 0.35 * mt.trampled / 100; }, need: 45 },
+      bighorn:      { eats: { meadow: 1 }, hab: function (mt) { return 0.82 - 0.3 * mt.disturb / 100; }, need: 50 },
+      smallMammals: { eats: { meadow: 0.7, whitebark: 0.3 }, hab: function () { return 0.8; }, need: 45 },
+      grizzly:      { eats: { whitebark: 0.4, meadow: 0.3, smallMammals: 0.3 }, hab: function (mt) { return 0.25 + 0.65 * (1 - mt.disturb / 100); }, need: 45, fast: 0.2 },
+      goldenEagle:  { eats: { smallMammals: 0.6, pika: 0.2, bighorn: 0.2 }, hab: function () { return 0.8; }, need: 45, fast: 0.25 }
+    },
+    rate: { whitebark: 0.04, meadow: 0.06, smallMammals: 0.1, pika: 0.06, bighorn: 0.03 },
+    decomposers: ['bacteria'],
+    events: function (mt, a, d) {
+      mt.resist = clamp(mt.resist + 9 * clamp((d.seedlings || 0) / 800, 0, 1), 0, 100);
+    },
+    target: function (mt, a, d) {
+      var v = d.visitors === undefined ? 900 : d.visitors;
+      return {
+        rust: 72 * (1 - 0.72 * mt.resist / 100),
+        trampled: clamp((v - 300) / 6.5, 0, 100),
+        disturb: clamp((v - 260) / 6, 0, 100),
+        damage: 0.5 * mt.trampled + 0.5 * mt.rust,
+        nutrients: 40 + 0.35 * a.bacteria
+      };
+    },
+    town: function (mt, a, d) {
+      var v = d.visitors === undefined ? 900 : d.visitors;
+      return 92 - 0.12 * Math.max(0, 275 - v) - 0.012 * Math.max(0, (d.seedlings || 0) - 1200);
+    },
+    services: function (mt, a, town) {
+      return 0.5 * (a.whitebark + a.meadow) / 200 + 0.5 * town / 100;
+    },
+    solved: function (mt, a) { return mt.rust <= 50 && a.nutcracker >= 35 && mt.trampled <= 25 && a.grizzly >= 30; },
+    solvedText: 'Blister rust 50% or less and falling, nutcrackers 35 or more, the alpine meadow trampled 25% or less, grizzlies 30 or more'
+  };
+
   // Which meters each dial moves (the station shows their last 4 seasons). Abundances or meters.
   var DIAL_METERS = {
     setback: [['waterQuality', 'Water quality'], ['leopardFrog', 'Leopard frogs']],
@@ -298,7 +453,14 @@
     wire: [['pronghorn', 'Pronghorn'], ['town', 'Town support']],
     lineRestore: [['lines', 'Cut lines'], ['caribou', 'Caribou']],
     setAside: [['lichen', 'Lichen'], ['caribou', 'Caribou']],
-    leveller: [['water', 'Pond water'], ['roadFlood', 'Road flooding']]
+    leveller: [['water', 'Pond water'], ['roadFlood', 'Road flooding']],
+    guard: [['calves', 'Calves lost'], ['town', 'Town support']],
+    wolfRemoval: [['wolf', 'Wolves'], ['willow', 'Creek willow']],
+    burnShare: [['fuel', 'Fire fuel'], ['fireweed', 'Fireweed']],
+    prescribed: [['fuel', 'Fire fuel'], ['muleDeer', 'Mule deer']],
+    boatWash: [['loosestrife', 'Loosestrife'], ['cattail', 'Cattails']],
+    visitors: [['trampled', 'Meadow trampled'], ['grizzly', 'Grizzlies']],
+    seedlings: [['rust', 'Blister rust'], ['whitebark', 'Whitebark pine']]
   };
 
   // ── State ─────────────────────────────────────────────────
@@ -323,7 +485,12 @@
     if (!m.reg) m.reg = {};
     if (!m.events) m.events = {};
     if (!m.meters) m.meters = {};
-    for (var n in R) if (!m.reg[n]) m.reg[n] = regionState(+n);
+    for (var n in R) {
+      if (!m.reg[n]) { m.reg[n] = regionState(+n); continue; }
+      var rs = m.reg[n], c = R[n];
+      for (var q in c.meters) if (rs.mt[q] === undefined) rs.mt[q] = c.meters[q];      // meters added in later batches
+      for (var k in c.start) if (rs.a[k] === undefined) rs.a[k] = c.start[k];
+    }
     return m;
   }
 
@@ -346,13 +513,17 @@
     var before = {}, after = {}, prevA = {};
     var winter = hardWinter(m, held, season);
     var ev = pondEvents(m, held, season);
+    var fe = fireEvents(m, held, season);
+    ev.season = season;
+    ev.loose = held.indexOf(5) >= 0;          // loosestrife reaches the wetland with the foothills
+    ev.fire = fe.fire;
     for (var i = 0; i < held.length; i++) {
       var n = held[i];
       before[n] = m.rh[n];
       if (R[n]) {
         var rs = m.reg[n];
         prevA[n] = snapshot(rs);
-        stepRegion(R[n], rs, d, winter, n === 1 ? ev : null);
+        stepRegion(R[n], rs, d, winter, ev);
         rs.since++;
         m.rh[n] = r1(health(m, n, rs.town));
       } else {
@@ -382,8 +553,31 @@
     m.history.push(rec);
     if (m.history.length > 400) m.history.shift();
     if (ev.droughtEnd) m.events.droughtEndWater = r1(m.reg[1].mt.water);
+    if (fe.fire) { m.events.fires = (m.events.fires || []).concat([{ step: m.step, kind: fe.fire, share: fe.fire === 'big' ? 100 : d.burnShare }]); }
     return { before: before, after: after, biggest: biggestChange(m, before, after, prevA, held), winter: winter,
-      drought: ev.drought, droughtNext: droughtNext(m, held, season), droughtEnd: ev.droughtEnd };
+      drought: ev.drought, droughtNext: droughtNext(m, held, season), droughtEnd: ev.droughtEnd,
+      fire: fe.fire, fireNext: fireNext(m, held, season), loosestrifeFirst: fe.looseFirst };
+  }
+
+  // The lightning fire (design §6.5: "R5, always"): the first summer at least one season after the
+  // foothills are held. After it, a summer with the fuel at 85 or more brings a big fire (what years
+  // of putting every fire out leads to). Seasons: 0 spring, 1 summer, 2 fall, 3 winter.
+  function fireEvents(m, held, season) {
+    var e = m.events;
+    if (held.indexOf(5) < 0) return { fire: null };
+    var first = false;
+    if (e.r5At === undefined) { e.r5At = m.step; first = true; }
+    var fire = null;
+    if (!e.lightningDone && season === 1 && m.step >= e.r5At + 1) { e.lightningDone = true; fire = 'lightning'; }
+    else if (e.lightningDone && season === 1 && m.reg[5] && m.reg[5].mt.fuel >= 85) fire = 'big';
+    return { fire: fire, looseFirst: first };
+  }
+  // Next season's fire forecast: 'lightning' (fire season coming), 'big' (fuel built up), or null.
+  function fireNext(m, held, season) {
+    var e = m.events;
+    if (held.indexOf(5) < 0 || (season + 1) % 4 !== 1) return null;
+    if (!e.lightningDone) return m.step >= (e.r5At === undefined ? m.step : e.r5At) + 1 ? 'lightning' : null;
+    return m.reg[5] && m.reg[5].mt.fuel >= 80 ? 'big' : null;
   }
 
   // The beaver pond and the drought (design §6.5: "1 summer in R4, always"). The pond backs up once
@@ -413,6 +607,8 @@
 
   function stepRegion(c, rs, d, winter, ev) {
     var a = rs.a, mt = rs.mt, k;
+    // 0. events that set meters outright (fire, loosestrife arriving, seedlings planted)
+    if (c.events) c.events(mt, a, d, ev);
     // 1. abiotic first
     var tg = c.target(mt, a, d, ev);
     for (k in tg) mt[k] = clamp(mt[k] + 0.5 * (clamp(tg[k], 0, 100) - mt[k]), 0, 100);
@@ -420,9 +616,10 @@
     var loss = {};
     for (var eater in c.consumers) {
       if (rs.gone[eater]) continue;
-      var e = c.consumers[eater], boost = c.boost ? c.boost(mt, eater) : 1;
+      var e = c.consumers[eater];
       for (var p in e.eats) {
         if (!(p in a) || rs.gone[p]) continue;
+        var boost = c.boost ? c.boost(mt, eater, p) : 1;
         var rate = (c.rate[p] || 0.06) * e.eats[p] * boost;
         loss[p] = (loss[p] || 0) + rate * (a[eater] / 100) * a[p] * (a[p] / (a[p] + 15));
       }
@@ -575,7 +772,26 @@
     lines: ['More cut lines are open through the forest.', 'More of the old cut lines are growing back in.'],
     hare: ['More snowshoe hares in the forest.', 'Fewer snowshoe hares in the forest.'],
     wolf: ['More wolf tracks along the cut lines.', 'Fewer wolf tracks along the cut lines.'],
-    moose: ['More moose browsing the young forest.', 'Fewer moose in the young forest.']
+    moose: ['More moose browsing the young forest.', 'Fewer moose in the young forest.'],
+    loosestrife: ['More purple loosestrife in the marsh.', 'Less purple loosestrife in the marsh.'],
+    calves: ['Dale is losing more calves to wolves.', 'Dale is losing fewer calves.'],
+    fireweed: ['Fireweed is spreading over the burn.', 'Less fireweed on the burn.'],
+    fuel: ['Dead wood and dry brush are building up in the foothills.', 'Less dead fuel on the forest floor.'],
+    bighorn: ['More bighorn sheep on the slopes.', 'Fewer bighorn sheep on the slopes.'],
+    pika: ['More pikas calling from the rock piles.', 'Fewer pikas calling from the rock piles.'],
+    nutcracker: ['More nutcrackers at the treeline.', 'Fewer nutcrackers at the treeline.'],
+    whitebark: ['More young whitebark pines at the treeline.', 'Fewer whitebark pines at the treeline.'],
+    rust: ['More rust on the whitebark pines.', 'Less rust on the whitebark pines.'],
+    trampled: ['The alpine meadow by the trail is more trampled.', 'The alpine meadow by the trail is growing back.'],
+    grizzly: ['More grizzly sign in the high country.', 'Less grizzly sign in the high country.']
+  };
+  // Region-specific wording where a species lives in more than one region.
+  var WORDS_IN = {
+    5: { elk: ['More elk along the creek in the foothills.', 'Fewer elk along the foothills creek.'],
+      willow: ['The foothills creek willow is growing back.', 'The foothills creek willow is browsed down.'],
+      wolf: ['More wolf tracks in the foothills.', 'Fewer wolf tracks in the foothills.'],
+      bullTrout: ['More bull trout in the headwaters.', 'Fewer bull trout in the headwaters.'],
+      grizzly: ['More grizzly sign in the foothills.', 'Less grizzly sign in the foothills.'] }
   };
   function biggestChange(m, before, after, prevA, held) {
     var best = null, bd = 0;
@@ -589,7 +805,10 @@
         if (Math.abs(dd) > Math.abs(bd)) { bd = dd; best = { region: n, key: k }; }
       }
     });
-    if (best && Math.abs(bd) >= 3) return { region: best.region, key: best.key, delta: r1(bd), text: WORDS[best.key][bd > 0 ? 0 : 1] };
+    if (best && Math.abs(bd) >= 3) {
+      var wd = (WORDS_IN[best.region] && WORDS_IN[best.region][best.key]) || WORDS[best.key];
+      return { region: best.region, key: best.key, delta: r1(bd), text: wd[bd > 0 ? 0 : 1] };
+    }
     var rb = null, rd = 0;
     for (var n in after) { var x = after[n] - before[n]; if (Math.abs(x) > Math.abs(rd)) { rd = x; rb = n; } }
     if (rb === null || Math.abs(rd) < 0.5) return { region: rb === null ? null : +rb, text: 'A quiet season. Nothing changed much.' };
@@ -644,7 +863,10 @@
     return key in rs.a ? rs.a[key] : rs.mt[key];
   }
 
-  var MODEL = { rng: rng, newModel: newModel, upgrade: upgrade, stepSeason: stepSeason, regionHealth: regionHealth,
+  // The leaf-beetle release (a field job, design §7 R5 wetland dial): beetles stay and eat loosestrife.
+  function releaseBeetles(m) { upgrade(m); m.reg[1].mt.beetles = 100; return true; }
+
+  var MODEL = { releaseBeetles: releaseBeetles, rng: rng, newModel: newModel, upgrade: upgrade, stepSeason: stepSeason, regionHealth: regionHealth,
     valleyHealth: valleyHealth, modelled: modelled, abundance: abundance, isGone: isGone, regionSpecies: regionSpecies,
     problem: problem, restorable: restorable, restore: restore, series: series, current: current, parts: parts,
     DIAL_METERS: DIAL_METERS, REGIONS: R, FLOOR: FLOOR, STUB: false };

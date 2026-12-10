@@ -94,10 +94,17 @@
   function truckStops(state, strip, all) {
     var range = walkRange(state, strip);
     return landmarks(strip).filter(function (l) {
-      if (!(l.use === 'truck' || l.truck || (l.plane && hasGear(state, 'floatplane')))) return false;
+      if (!(l.use === 'truck' || l.truck || (l.plane && hasGear(state, 'floatplane')) || (l.heli && hasGear(state, 'helicopter')))) return false;
       if (!range || l.x < range[0] || l.x > range[1]) return false;
       return all || l.kind === 'station' || !!state.found[lmId(l)];
     });
+  }
+  // A stop the truck can't reach is flown to: by helicopter (helipads, batch 6) or floatplane (lake docks).
+  function airKind(state, l) {
+    if (l.use === 'truck' || l.truck) return null;
+    if (l.heli && hasGear(state, 'helicopter')) return 'heli';
+    if (l.plane && hasGear(state, 'floatplane')) return 'plane';
+    return null;
   }
   function docks(state, strip) {
     var range = walkRange(state, strip);
@@ -130,7 +137,7 @@
         if (a !== b) {
           plans.push({ mode: 'truck', legs: [
             { mode: 'foot', from: from, to: a.x, sec: Math.abs(a.x - from) / foot },
-            { mode: 'truck', from: a.x, to: b.x, sec: D.MODES.truck.drive, stop: b.name },
+            { mode: 'truck', from: a.x, to: b.x, sec: D.MODES.truck.drive, stop: b.name, plane: airKind(state, b) === 'plane', heli: airKind(state, b) === 'heli' },
             { mode: 'foot', from: b.x, to: to, sec: Math.abs(to - b.x) / foot }] });
         }
       }
@@ -243,6 +250,12 @@
     if (req.opens && !isHeld(state, req.opens)) return false;
     if (req.noWinter && seasonOf(state.clock) === 3) return false;
     if (req.mode === 'canoe' && !hasGear(state, 'canoe')) return false;
+    // batch 6: one-time jobs, and jobs that wait for a model meter (the beetle release: loosestrife ≥ 10%)
+    if (req.once && state.reqOnce && state.reqOnce[req.id]) return false;
+    if (req.needs) {
+      var v = state.model ? M.current(state.model, req.needs.region, req.needs.key) : null;
+      if (v === null || v === undefined || (req.needs.min !== undefined && v < req.needs.min)) return false;
+    }
     return true;
   }
 
@@ -457,11 +470,19 @@
 
   // The meter a state reads: a test override (debug hook) first, then the model, then the
   // v1 starting value. campSetback reads the dial itself.
-  function meter(state, key) {
+  // n: the region the item stands in. A held, modelled region reads its own value first, so the
+  // foothills willow shows the foothills (batch 6), not the wetland's willow of the same name.
+  function meter(state, key, n) {
     if (state.art && state.art[key] !== undefined) return state.art[key];
     if (key === 'campSetback' && state.dials) return state.dials.setback;
     if (key === 'wireHeight' && state.dials) return state.dials.wire;
     if (key === 'levellerDepth' && state.dials) return state.dials.leveller;
+    if (key === 'visitors' && state.dials && state.dials.visitors !== undefined && isHeld(state, 6)) return state.dials.visitors;
+    if (n && n !== 1 && isHeld(state, n) && M.modelled(n) && state.model && state.model.reg && state.model.reg[n]) {
+      var rs = state.model.reg[n];
+      if (rs.a[key] !== undefined) return rs.a[key];
+      if (rs.mt[key] !== undefined) return rs.mt[key];
+    }
     if (key === 'roadFlood' && state.model && state.model.reg && state.model.reg[1]) return state.model.reg[1].mt.roadFlood || 0;
     if (state.model && state.model.meters && state.model.meters[key] !== undefined) return state.model.meters[key];
     var dflt = stateArtData().DEFAULTS || {};
@@ -469,12 +490,12 @@
   }
 
   // The first state whose meter bounds fit, or null while a flag or phase hides the item.
-  function artState(state, item) {
+  function artState(state, item, n) {
     if (item.needs && !(state.flags && state.flags[item.needs] === true)) return null;
     if (item.phase && (!state.clock || item.phase.indexOf(state.clock.phase) < 0)) return null;
     for (var i = 0; i < item.states.length; i++) {
       var st = item.states[i];
-      var v = meter(state, st.meter || item.meter);
+      var v = meter(state, st.meter || item.meter, n || item.region);
       if (st.min !== undefined && !(v >= st.min)) continue;
       if (st.max !== undefined && !(v <= st.max)) continue;
       return st;
@@ -488,7 +509,7 @@
     function add(item, n, at) {
       var r = region(n);
       if (!r || r.strip !== strip) return;
-      at.forEach(function (x) { out.push({ item: item, x: x }); });
+      at.forEach(function (x) { out.push({ item: item, x: x, region: n }); });
     }
     (stateArtData().STATE_ART || []).forEach(function (item) {
       add(item, item.region, item.at);
@@ -528,7 +549,13 @@
     hare: { ph: [0, 2, 3] },
     lynx: { ph: [2, 3] },
     wolf: { ph: [0, 2, 3] },
-    redSquirrel: { ph: [0, 1] }
+    redSquirrel: { ph: [0, 1] },
+    // batch 6: foothills and Rockies (teacher to confirm, with design §20)
+    grizzly: { ph: [0, 1, 2], away: [3], why: 'Grizzlies sleep in a den dug into a slope from late fall to spring.' },
+    bighorn: { ph: [0, 1, 2] },
+    pika: { ph: [0, 1], away: [3], why: 'Pikas stay under the snow in the rock piles all winter, eating the hay they stored in summer.' },
+    nutcracker: { ph: [0, 1] },
+    goldenEagle: { ph: [1] }
   };
   function activeOf(id) { return ACTIVE[id] || {}; }
   // Is this species out now? Returns null if yes, or the reason it isn't.
@@ -640,7 +667,7 @@
 
   var WORLD = { PEEK: PEEK, NEAR: NEAR, region: region, regionAt: regionAt, isHeld: isHeld, heldSpan: heldSpan,
     walkRange: walkRange, isPeek: isPeek, groundY: groundY, waterAt: waterAt, landmarks: landmarks, lmId: lmId,
-    truckStops: truckStops, docks: docks, hasGear: hasGear, seasonOf: seasonOf, canCanoe: canCanoe, canTruck: canTruck,
+    truckStops: truckStops, airKind: airKind, docks: docks, hasGear: hasGear, seasonOf: seasonOf, canCanoe: canCanoe, canTruck: canTruck,
     riding: riding, footSpeed: footSpeed,
     travelPlan: travelPlan, crossTime: crossTime, describePlan: describePlan,
     newClock: newClock, advanceClock: advanceClock, skipPhase: skipPhase, endSeason: endSeason, clockLabel: clockLabel,

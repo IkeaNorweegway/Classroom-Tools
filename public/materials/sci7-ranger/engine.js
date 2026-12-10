@@ -83,6 +83,10 @@
       s.promotions.push({ region: p.region, season: s.clock.season, step: s.model.step });
       s.tracked = 'main';
       if (p.next === 4) { s.flags.pondRises = true; then.push(function () { VR.ui.toast('Sam: "The beavers have raised the dam. The pond is creeping toward the road. The leveller is on the wetland dials now."', 'big'); }); }
+      if (p.next === 5) then.push(function () {   // batch 6: loosestrife reaches the wetland with the foothills
+        VR.ui.toast('Kai at the boat launch: "There\'s a purple plant stuck to a trailer that came in from the city. Never seen it here." The boat wash is on the wetland dials now.', 'big');
+        G.gearToast('helicopter');
+      });
       T.sync(s);                     // the new region's regional task (R2: camera traps)
       W.refillBoard(s, G.rand);
       then.push(function () {
@@ -231,8 +235,9 @@
       var leg = G.route.legs[G.route.i];
       if (!leg) { G.route = null; }
       else if (leg.mode === 'truck') {
-        G.drive = { from: s.x, to: leg.to, t: 0, dur: D.MODES.truck.drive, dir: leg.to > s.x ? 1 : -1, name: leg.stop, plane: !!leg.plane };
-        VR.ui.toast((leg.plane ? 'Flying to ' : 'Driving to ') + leg.stop + '…');
+        G.drive = { from: s.x, to: leg.to, t: 0, dur: D.MODES.truck.drive, dir: leg.to > s.x ? 1 : -1, name: leg.stop, plane: !!leg.plane, heli: !!leg.heli };
+        if (leg.heli) { s.used = s.used || {}; s.used.helicopter = true; }
+        VR.ui.toast((leg.plane || leg.heli ? 'Flying to ' : 'Driving to ') + leg.stop + '…');
         return;
       } else {
         if (leg.mode === 'canoe' && s.mode !== 'canoe') { if (!launch(true)) { G.route = null; return; } }
@@ -268,7 +273,8 @@
     if (!g) return;
     var opens = { dipNet: 'Dip-net the creek for mayfly larvae.', soilProbe: 'Probe the soil under the old spruce.', nightCam: 'Night finds now show on your camera.',
       drone: 'Count herds from above.', scope: 'Far, shy animals: a grouse dance, a wolverine.', hydrophone: 'Record calls: pikas, frogs, owls at night.',
-      horse: 'Fast land travel. H to get on or off.', floatplane: 'Fly between the lake docks.' }[id] || '';
+      horse: 'Fast land travel. H to get on or off.', floatplane: 'Fly between the lake docks.',
+      helicopter: 'Fly between the helipads: the station, the fire base and the Rockies.' }[id] || '';
     VR.ui.toast('New gear: ' + g.icon + ' ' + g.name + '. ' + opens, 'big');
   };
   G.checkGear = function () { C.earnGear(G.state).forEach(function (id) { G.gearToast(id); }); };
@@ -365,6 +371,7 @@
     for (var n = 0; n < lm.length; n++) {
       var t = lm[n];
       if ((t.use === 'truck' || t.truck) && W.canTruck(s)) return { kind: 'truck', label: 'Drive', icon: '🛻', title: t.name };
+      if (t.heli && W.hasGear(s, 'helicopter')) return { kind: 'truck', label: 'Fly', icon: '🚁', title: t.name };
     }
     return null;
   };
@@ -404,6 +411,8 @@
         save();
       } else if (finished) {
         VR.ui.toast(q.done);
+        if (q.once) { G.state.reqOnce = G.state.reqOnce || {}; G.state.reqOnce[q.id] = true; }
+        if (q.effect === 'beetles') M.releaseBeetles(G.state.model);      // batch 6: the leaf-beetle release
         G.addPoints(5, 'Field request');
         C.ensure(G.state).reqDone[j.region] = (G.state.reqDone[j.region] || 0) + 1;
         G.checkGear();
@@ -462,6 +471,7 @@
     s.lastSeason = { season: s.clock.season - 1, before: sum.before, after: sum.after, biggest: sum.biggest,
       at: Date.now(), event: eventLine(sum) };
     if (s.lastSeason.event) VR.ui.toast(s.lastSeason.event, 'big');
+    if (sum.fire) s.flags.fireSeen = true;
     // A frozen creek closes canoe jobs' steps until spring (they stay on the board).
     if (s.mode === 'canoe' && W.seasonOf(s.clock) === 3) {
       var seg = W.waterAt(s.strip, s.x);
@@ -481,9 +491,28 @@
 
   // The season's event in one line (design §6.5): the drought's forecast, the drought, its end.
   function eventLine(sum) {
+    var out = [droughtLine(sum), fireLine(sum)].filter(Boolean);
+    return out.length ? out.join(' ') : null;
+  }
+  function droughtLine(sum) {
     if (sum.droughtEnd) return G.state.model.reg[1].mt.water >= 50 ? 'The drought is over, and the marsh kept its water.' : 'The drought is over. The marsh dried out badly.';
     if (sum.drought) return 'Drought: no rain for weeks, and the creek is dropping. The beaver pond is the marsh\'s water store.';
     if (sum.droughtNext) return 'Dry summer coming: no rain in the long-range forecast. Check the beaver pond before it starts.';
+    return null;
+  }
+  // Batch 6: the lightning fire (design §6.5), what the fire plan did, and the big fire that years of
+  // putting every fire out build up to.
+  function fireLine(sum) {
+    var r5 = G.state.model.reg[5] && G.state.model.reg[5].mt;
+    if (sum.fire === 'big') return 'A big fire in the foothills: years of dead fuel went up at once, and it reached the town edge.';
+    if (sum.fire === 'lightning') {
+      var share = G.state.dials.burnShare || 0;
+      if (r5 && r5.townEdge > 10) return 'Lightning fire in the foothills. It was left to burn, and it reached the town edge.';
+      if (share < 20) return 'Lightning fire in the foothills. Crews put it out fast, and the dead fuel is still on the ground.';
+      return 'Lightning fire in the foothills. It burned ' + Math.round(r5 ? r5.burnArea : share) + '% of the backcountry and stopped at the fire guard.';
+    }
+    if (sum.fireNext === 'lightning') return 'Fire season coming: dry lightning in the forecast for the foothills. Set the fire plan before summer.';
+    if (sum.fireNext === 'big') return 'Dead fuel is piled high in the foothills. The next fire will be a big one.';
     return null;
   }
 

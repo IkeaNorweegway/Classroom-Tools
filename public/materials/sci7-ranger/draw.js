@@ -156,7 +156,7 @@
 
     // 6b. State art (batch 3c): each symptom in the state its meter picks, before the landmarks.
     W.artItems(s, strip).forEach(function (pair) {
-      var st = W.artState(s, pair.item);
+      var st = W.artState(s, pair.item, pair.region);
       if (!st || st.pop === null || st.pop === undefined) return;
       drawStateArt(ctx, G, pair, st, strip, left, x0, x1, season, t, waterY, top);
     });
@@ -280,6 +280,7 @@
     if (G.drive) {
       var dy = W.groundY(strip, G.drawX);
       if (G.drive.plane) drawPlane(ctx, rx, dy - 150 - 90 * Math.sin(Math.PI * Math.min(1, G.drive.t / G.drive.dur)), G.drive.dir);
+      else if (G.drive.heli) drawHeli(ctx, rx, dy - 60 - 160 * Math.sin(Math.PI * Math.min(1, G.drive.t / G.drive.dur)), G.drive.dir, t);
       else drawTruck(ctx, rx, dy, G.drive.dir, t);
     } else if (s.mode === 'canoe') {
       drawCanoe(ctx, rx, waterY + 34, s.facing, t, G.moving);
@@ -530,7 +531,7 @@
     if (x < x0 - 0.35 || x > x1 + 0.35) return;
     var sx = x * SW - left, gy = W.groundY(strip, x);
     var wy = waterY - gy;
-    var v = W.meter(G.state, item.meter);
+    var v = W.meter(G.state, item.meter, pair.region);
     ctx.save();
     ctx.translate(sx, gy);
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -1272,6 +1273,22 @@
     ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(-10, 9); ctx.lineTo(-14, 20); ctx.moveTo(14, 9); ctx.lineTo(18, 20); ctx.stroke();
     ctx.fillStyle = '#e5e7eb'; rr(ctx, -30, 18, 62, 6, 3); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(44, -8); ctx.lineTo(44, 8); ctx.stroke();
+    ctx.restore();
+  }
+  // The helicopter (batch 6), a hop between helipads: a red fire-service machine with skids and a spinning rotor.
+  function drawHeli(ctx, x, y, dir, t) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(dir, 1);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.fillStyle = '#b91c1c';
+    ctx.beginPath(); ctx.moveTo(-18, -4); ctx.lineTo(-62, -8); ctx.lineTo(-62, -2); ctx.lineTo(-18, 6); ctx.closePath(); ctx.fill(); ctx.stroke();   // tail boom
+    ctx.beginPath(); ctx.moveTo(-66, -20); ctx.lineTo(-58, -20); ctx.lineTo(-56, -2); ctx.lineTo(-64, -2); ctx.closePath(); ctx.fill(); ctx.stroke(); // fin
+    ctx.beginPath(); ctx.ellipse(4, 0, 28, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();                                                       // cabin
+    ctx.fillStyle = '#9fc3d9'; ctx.beginPath(); ctx.moveTo(10, -12); ctx.quadraticCurveTo(30, -10, 31, 2); ctx.lineTo(12, 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-10, 16); ctx.lineTo(-14, 26); ctx.moveTo(16, 16); ctx.lineTo(20, 26); ctx.stroke();
+    ctx.fillStyle = '#e5e7eb'; rr(ctx, -26, 25, 56, 5, 2.5); ctx.fill(); ctx.stroke();                                                               // skids
+    ctx.fillStyle = INK; ctx.fillRect(1, -22, 4, 7);
+    var span = 58 * Math.abs(Math.cos((t || 0) * 18));                                                                                              // rotor (still when motion is reduced)
+    ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(3 - Math.max(span, 20), -23); ctx.lineTo(3 + Math.max(span, 20), -23); ctx.stroke();
     ctx.restore();
   }
   // A museum specimen lying on the ground: a small object, by kind (its icon picks the shape).

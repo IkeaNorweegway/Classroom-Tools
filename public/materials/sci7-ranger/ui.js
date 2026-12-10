@@ -117,7 +117,7 @@
     set($('vr-goal-t'), 'text', g.title);
     var sub;
     var here = g.strip === s.strip && Math.abs(g.x - s.x) < W.NEAR;
-    if (G.drive) sub = 'Driving to ' + G.drive.name + '…';
+    if (G.drive) sub = (G.drive.plane || G.drive.heli ? 'Flying to ' : 'Driving to ') + G.drive.name + '…';
     else if (G.route) sub = 'On the way · ' + W.describePlan(G.route.plan);
     else if (here) sub = g.kind === 'main' ? 'You\'re here. Go inside.' : 'You\'re here.';
     else {
@@ -701,13 +701,14 @@
   function openTruck() {
     var s = G.state;
     var stops = W.truckStops(s, s.strip).filter(function (l) { return Math.abs(l.x - s.x) > W.NEAR; });
-    var body = h('div', {}, [h('p', { class: 'vr-lead', text: 'Drive to a stop you\'ve already reached. Every trip takes ' + D.MODES.truck.drive + ' s.' + (W.hasGear(s, 'floatplane') ? ' The floatplane lands at the lake docks (✈️).' : '') })]);
+    var body = h('div', {}, [h('p', { class: 'vr-lead', text: 'Drive to a stop you\'ve already reached. Every trip takes ' + D.MODES.truck.drive + ' s.' + (W.hasGear(s, 'floatplane') ? ' The floatplane lands at the lake docks (✈️).' : '') + (W.hasGear(s, 'helicopter') ? ' The helicopter lands at the helipads (🚁).' : '') })]);
     if (!stops.length) body.appendChild(h('p', { class: 'vr-muted', text: 'No other stops yet. Walk to a trailhead to add it.' }));
     stops.forEach(function (l) {
       body.appendChild(h('button', { class: 'vr-btn wide', onclick: function () {
         closeAll();
-        G.route = { legs: [{ mode: 'truck', from: s.x, to: l.x, sec: D.MODES.truck.drive, stop: l.name, plane: !!l.plane && !(l.use === 'truck' || l.truck) }], i: 0, plan: { mode: 'truck', seconds: D.MODES.truck.drive, legs: [] } };
-      } }, [(l.plane && !(l.use === 'truck' || l.truck) ? '✈️ ' : '🛻 ') + l.name + ' · ' + W.regionAt(s.strip, l.x).short]));
+        var air = W.airKind(s, l);
+        G.route = { legs: [{ mode: 'truck', from: s.x, to: l.x, sec: D.MODES.truck.drive, stop: l.name, plane: air === 'plane', heli: air === 'heli' }], i: 0, plan: { mode: 'truck', seconds: D.MODES.truck.drive, legs: [] } };
+      } }, [({ plane: '✈️ ', heli: '🚁 ' }[W.airKind(s, l)] || '🛻 ') + l.name + ' · ' + W.regionAt(s.strip, l.x).short]));
     });
     openPanel('truck', 'Truck', body, { icon: '🛻', cls: 'small' });
   }
