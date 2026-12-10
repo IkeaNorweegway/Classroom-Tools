@@ -231,5 +231,80 @@ const state = (held) => ({ held: held || [1], jobs: [], jobSeq: 0, gear: ['field
   ok(old.tasks.pyr && old.tasks.bio && old.tasks.cams && old.tasks.web, 'older saves get the pyramid and survey state');
 }
 
+// ── batch 6: R5 changes in the valley, the Elder; R6 services and the stewardship plan ──
+{
+  const startDials = () => { const d = {}; for (const id in D.DIALS) d[id] = D.DIALS[id].start; return d; };
+  ok(T.CHANGE_SITES.length === 5 && T.CHANGE_SITES[0].talk && T.CHANGE_SITES.slice(1).every(c => c.photo), 'the Elder, then 4 photo sites');
+  ok(T.CHANGE_SITES.every((c, i) => i === 0 || c.x > T.CHANGE_SITES[i - 1].x), 'change sites run west to east');
+  const uses = D.LANDMARKS.filter(l => l.strip === 'ghost' && l.use);
+  ok(T.CHANGE_SITES.every(c => !uses.some(l => Math.abs(l.x - c.x) < W.NEAR)), 'no change site sits within reach of a dock, stop or the station');
+  ok(T.ELDER.lines.length === 4 && T.ELDER.haldane, 'the Elder has 4 lines and Haldane answers with data');
+  ok(T.CHANGES.length === 10 && T.CHANGES.filter(c => c.nat).length === 5, '10 change cards, 5 natural and 5 human-caused');
+  ok(T.CHANGES.every(c => c.why && c.icon && c.t), 'every change card has a why');
+  ok(T.CHANGE_EXAMPLES.every(e => !T.CHANGES.some(c => c.t === e.t)), 'the worked examples are not among the 10');
+  // before the fire: no job, no Elder
+  const s = state([1, 2, 3, 4, 5]); s.model = M.newModel(3);
+  T.sync(s);
+  ok(!s.jobs.some(j => j.req === 'task-change') && !T.elderHere(s), 'no change job and no Elder before the lightning fire');
+  const dials = startDials();
+  for (let i = 0; i < 40 && !T.fireDone(s); i++) { M.stepSeason(s.model, dials, { held: s.held, season: i % 4 }); s.clock.season++; }
+  ok(T.fireDone(s), 'the lightning fire comes');
+  const add = T.sync(s);
+  const cj = s.jobs.find(j => j.req === 'task-change');
+  ok(add.length === 1 && cj && cj.spots.length === 5 && T.elderHere(s), 'after the fire: the change job, and the Elder at the burn');
+  ok(T.reqOf(cj).verbAt(0) === 'Talk' && T.reqOf(cj).verbAt(1) === 'Photograph', 'Talk at the Elder, Photograph at the sites');
+  ok(T.photoSite(s, 0) === null, 'the Elder is not a photo');
+  [1, 2, 3].forEach(i => T.photoSite(s, i));
+  ok(!T.changeStatus(s).open, 'three photos and no Elder: the sort board stays shut');
+  ok(T.photoSite(s, 4).all === false, 'four photos without the Elder are not all');
+  ok(T.elderHeard(s) && T.changeStatus(s).open, 'the Elder last: the board opens');
+  T.sync(s);
+  ok(s.jobs.filter(j => j.req === 'task-change').length === 1, 'sync doesn\'t add a second change job');
+  let r = T.changePick(s, 'loose', true);
+  ok(!r.ok && /Europe/.test(r.why), 'loosestrife as natural is wrong, with why');
+  r = T.changePick(s, 'loose', false);
+  ok(r.ok && !r.firstTry && r.done, 'second pick right, but not first try');
+  ok(T.changePick(s, 'fire', true).firstTry, 'the lightning fire is natural, first try');
+  ok(!T.changeFinish(s, 'Fire was natural and loosestrife was not.'), 'can\'t file the log before all ten are sorted');
+  T.CHANGES.forEach(c => T.changePick(s, c.id, c.nat));
+  const cs = T.changeStatus(s);
+  ok(cs.allSorted && cs.firstTry === 9, 'all sorted, 9 of 10 first try: ' + cs.firstTry);
+  ok(!T.changeFinish(s, 'too short'), 'a log under 15 characters is refused');
+  ok(T.changeFinish(s, 'The fire was natural; the cut lines were people, and harder.') && !T.changeFinish(s, 'again and again and again'), 'the log files once');
+  // R6: services
+  ok(T.SERVICES.length === 11 && T.SERVICE_TYPES.every(y => T.SERVICES.some(v => v.type === y.id)), '11 services, every type used');
+  ok(T.SERVICES.every(v => v.keys.every(k => T.EVIDENCE_KEYS.some(e => e[0] === k[0] && e[1] === k[1]))), 'every service key is an evidence card');
+  ok(!T.SERVICES.some(v => v.t === T.SERVICE_EXAMPLE.t), 'the worked example is not among the 11');
+  s.held.push(6);
+  r = T.servicePick(s, 'snow', 'provisioning');
+  ok(!r.ok && !r.closed, 'one wrong pick leaves a second try');
+  r = T.servicePick(s, 'snow', 'supporting');
+  ok(!r.ok && r.closed && /Regulating/.test(r.answer), 'two wrong picks close it with the answer');
+  ok(T.servicePick(s, 'honey', 'provisioning').firstTry, 'fireweed honey: provisioning, first try');
+  ok(!T.serviceFinish(s), 'can\'t finish the match early');
+  T.SERVICES.forEach(v => T.servicePick(s, v.id, v.type));
+  const sv = T.serviceStatus(s);
+  ok(sv.allClosed && sv.firstTry === 10 && T.serviceFinish(s), 'all 11 closed, 10 first try, and it finishes');
+  // the plan waits for 4 seasons of Rockies evidence
+  ok(!T.planReady(s), 'the plan waits for Rockies seasons');
+  ok(!T.planFinish(s, 'Keep the campground back from the creek, because the willows hold the bank.'), 'the plan can\'t be sent before it opens');
+  for (let i = 0; i < T.PLAN_SEASONS; i++) M.stepSeason(s.model, dials, { held: s.held, season: i % 4 });
+  ok(T.planReady(s), 'after ' + T.PLAN_SEASONS + ' Rockies seasons the plan opens');
+  const cards = T.evidenceCards(s);
+  ok(cards.length > 10 && cards.every(c => c.seasons >= 2 && typeof c.from === 'number'), 'trend cards from the student\'s own seasons: ' + cards.length);
+  ok(T.planServices(s).length === T.SERVICES.filter(v => v.keys.length).length, 'every service with evidence can be planned');
+  r = T.planEvidence(s, 'snow', '3:fescue');
+  ok(r && !r.ok && /Rough fescue/.test(r.why), 'fescue is not evidence for snowmelt');
+  ok(T.planEvidence(s, 'snow', '6:whitebark').ok && T.planStatus(s).service, 'whitebark pine is');
+  r = T.planChoice(s, 'principle', 'count');
+  ok(!r.ok && /kinds/.test(r.why), 'more of one kind is not biodiversity');
+  ok(T.planChoice(s, 'principle', 'kinds').ok && T.planChoice(s, 'fire', 'both').firstTry, 'principle and fire right');
+  ok(!T.planFinish(s, 'Short one.'), 'a sentence under 20 characters is refused');
+  ok(T.planFinish(s, 'Keep the whitebark pines healthy so the snow melts slowly into the creek.') && T.planStatus(s).finished, 'the plan goes to council');
+  const old = { tasks: { tags: {}, sort: { runs: [], passed: false } } };
+  T.ensure(old);
+  ok(old.tasks.chg && old.tasks.svc && old.tasks.plan, 'older saves get the batch 6 task state');
+}
+
 console.log((fail ? 'FAILED ' : 'ok ') + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

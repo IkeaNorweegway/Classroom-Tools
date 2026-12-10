@@ -226,6 +226,11 @@
       else { if (popHit) hidePop(); c.style.cursor = 'pointer'; }
     });
     c.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { mouse = null; hidePop(); } });
+    // Clicking the Elder opens the talk (as the job's step while the change-photos job is open).
+    function openElderHit() {
+      var st = G.state, j = st.jobs.filter(function (x) { return x.req === 'task-change' && !x.done; })[0];
+      VR.tasksui.openElder(j && !j.got[0] ? j : null, 0);
+    }
     c.addEventListener('pointerdown', function (e) {
       if (blocking()) return;
       var r = c.getBoundingClientRect();
@@ -236,12 +241,14 @@
           if (b.kind === 'sign') { openSignCard(b.ref); return; }
           if (b.kind === 'species') { openSpeciesCard(b.ref); return; }
           if (b.kind === 'find' && VR.collectui) { VR.collectui.openFind(b.ref); return; }
+          if (b.kind === 'person' && b.ref === 'elder' && VR.tasksui) { openElderHit(); return; }
           showPop(b); return;
         }
         if (tapHit && (tapHit.kind === 'sign' ? tapHit.ref === b.ref && tapHit.x === b.x : tapHit.name === b.name)) {
           tapHit = null;
           if (b.kind === 'sign') openSignCard(b.ref); else if (b.kind === 'species') openSpeciesCard(b.ref);
-          else if (b.kind === 'find' && VR.collectui) VR.collectui.openFind(b.ref); else openCard(b);
+          else if (b.kind === 'find' && VR.collectui) VR.collectui.openFind(b.ref);
+          else if (b.kind === 'person' && b.ref === 'elder' && VR.tasksui) openElderHit(); else openCard(b);
           return;
         }
         tapHit = b; showPop(b); return;

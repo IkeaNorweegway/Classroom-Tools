@@ -187,7 +187,7 @@
           return;
         }
         var bob = anim ? Math.sin(t * 3 + x * 7) * 4 : 0;
-        drawPin(ctx, jx, jy - 96 + bob, q.icon, tracked);
+        drawPin(ctx, jx, jy - 96 + bob, q.iconAt ? q.iconAt(i) : q.icon, tracked);
         G.hits.push({ kind: 'spot', ref: j, i: i, x: jx - 26, y: jy - 150 + bob - top, w: 52, h: 80, name: q.title, pop: spop || (q.title + (q.phase ? ' (' + q.phase.map(function (p) { return D.PHASES[p].toLowerCase(); }).join(' or ') + ')' : '')) });
       });
     });
@@ -274,6 +274,18 @@
         G.hits.push({ kind: 'sign', ref: sign, x: sx - 18, y: cy - 20 - top, w: 36, h: 40, name: name, pop: pop });
       });
     });
+
+    // 9-elder. The Elder, on a log at the edge of the burn, once the lightning fire is out (design §19)
+    if (VR.tasks && strip === 'ghost' && VR.tasks.elderHere(s)) {
+      var ex = VR.tasks.CHANGE_SITES[0].x, el = ex * SW - left + 56, ey = W.groundY(strip, ex);   // just east of where the ranger stands to talk
+      if (ex > x0 - 0.1 && ex < x1 + 0.1) {
+        ctx.fillStyle = '#6b4a2e'; ctx.fillRect(el - 30, ey - 12, 60, 12);
+        ctx.fillStyle = '#4a3220'; ctx.beginPath(); ctx.arc(el + 30, ey - 6, 6, 0, Math.PI * 2); ctx.fill();
+        if (VR.art) VR.art.person(ctx, 'elder', el, ey - 4, 0.9);
+        G.hits.push({ kind: 'person', ref: 'elder', x: el - 30, y: ey - 110 - top, w: 60, h: 110, name: 'The Elder',
+          pop: 'The Elder, watching the burn. Walk over and press Space to talk.' });
+      }
+    }
 
     // 10. The ranger (or the canoe, or the truck while driving)
     var rx = G.drawX * SW - left;

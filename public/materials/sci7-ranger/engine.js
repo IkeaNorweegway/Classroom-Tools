@@ -350,12 +350,14 @@
     if (best) {
       var q = W.reqOf(best.job);
       var why = W.spotBlocked(best.job, s, { inCanoe: s.mode === 'canoe' });
-      return { kind: 'spot', label: q.verb, icon: q.icon, title: q.title, blocked: why, job: best.job, i: best.i };
+      return { kind: 'spot', label: q.verbAt ? q.verbAt(best.i) : q.verb, icon: q.iconAt ? q.iconAt(best.i) : q.icon, title: q.title, blocked: why, job: best.job, i: best.i };
     }
     if (s.mode === 'canoe') {
       var dk = nearDock();
       return dk ? { kind: 'land', label: 'Get out', icon: '🛶', title: dk.name } : null;
     }
+    if (s.strip === 'ghost' && T.elderHere(s) && Math.abs(T.CHANGE_SITES[0].x - s.x) < W.NEAR)
+      return { kind: 'elder', label: 'Talk', icon: '💬', title: 'The Elder' };
     var lm = W.landmarks(s.strip).filter(function (l) { return Math.abs(l.x - s.x) < W.NEAR * 1.4; });
     for (var i = 0; i < lm.length; i++) {
       var l = lm[i];
@@ -385,10 +387,12 @@
     else if (it.kind === 'land') land(false);
     else if (it.kind === 'truck') VR.ui.openTruck();
     else if (it.kind === 'garden') { G.route = null; VR.foodui.openGarden(); }
+    else if (it.kind === 'elder') { G.route = null; VR.tasksui.openElder(null, 0); }
     else if (it.kind === 'spot') {
       if (G.inPeek()) { VR.ui.toast('Not your patch yet. Nothing here can be logged.'); return; }
       if (it.job.req === 'task-tags') { G.route = null; VR.tasksui.openTag(it.job, it.i); return; }
       if (it.job.req === 'task-bio') { G.route = null; VR.tasksui.openPlot(it.job, it.i); return; }
+      if (it.job.req === 'task-change' && T.CHANGE_SITES[it.i].talk) { G.route = null; VR.tasksui.openElder(it.job, it.i); return; }
       G.act = { job: it.job, i: it.i, t: 0, dur: 1.2 * F.actFactor(F.ensure(G.state)), label: it.label };
     }
   };
@@ -482,6 +486,7 @@
     var pay = F.payday(s);
     VR.ui.toast('💵 Payday: +$' + pay + ' for the season.');
     var added = W.refillBoard(s, G.rand);
+    added = added.concat(T.sync(s));       // batch 6: the change photos go on the board after the lightning fire
     s.newOnBoard = (s.newOnBoard || []).concat(added.map(function (j) { return j.uid; })).slice(-6);
     var then = afterModel();
     VR.ui.seasonCard(s.lastSeason);

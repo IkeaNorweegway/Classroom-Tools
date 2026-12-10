@@ -160,8 +160,88 @@ async function rockies() {
   await p.close();
 }
 
+// 6b: the change photos and the Elder (R5), the natural-or-human board, the services match and the plan (R6).
+async function changes() {
+  const p = await ready(PAGE + '?debug=1&seed=21');
+  const E = e => p.eval(e);
+  const panel = id => E('(document.getElementById("vr-p-' + id + '")||{}).textContent||""');
+  await E('RANGER.hold(2); RANGER.hold(3); RANGER.hold(4); RANGER.hold(5);' + SWEET14 + SWEET5); await E(closeAll);
+  ok(!await E('RANGER.state().jobs.some(j=>j.req==="task-change")'), 'no change job before the fire');
+  for (let i = 0; i < 30 && !await E('!!RANGER.state().model.events.lightningDone'); i++) { await E('RANGER.endSeason()'); await E(closeAll); }
+  ok(await E('!!RANGER.state().model.events.lightningDone'), 'the lightning fire has come');
+  ok(await E('RANGER.state().jobs.some(j=>j.req==="task-change"&&!j.done)'), 'the season tick puts the change job on the board');
+  // The Elder, on a log at the burn
+  await E('RANGER.place(3.3, "ghost"); RANGER.draw()');
+  ok(await E('RANGER.G.hits.some(h=>h.kind==="person"&&h.ref==="elder")'), 'the Elder is drawn at the burn');
+  const it = await E('(()=>{const i=RANGER.G.interaction();return i&&i.label})()');
+  ok(it === 'Talk', 'Space at the Elder says Talk: ' + it);
+  await shot(p, 'elder-world');
+  await E('RANGER.G.interact()'); await sleep(80);
+  let tx = await panel('elder');
+  ok(/Fire has always been part of this country/.test(tx) && /Watch what grows back/.test(tx), 'the Elder\'s lines');
+  ok(/Fuel on the forest floor: \d+ before the fire → \d+ now/.test(tx) && /Fireweed: \d+ before → \d+ now/.test(tx), 'Haldane\'s burn plots, from the model: ' + tx.slice(tx.indexOf('Fuel'), tx.indexOf('Fuel') + 80));
+  for (const [w, h] of [[1366, 768], [600, 800]]) { await p.resize(w, h); await sleep(60); ok(await fits(p, 'vr-p-elder') === 'ok', 'the Elder panel fits at ' + w + ': ' + await fits(p, 'vr-p-elder')); }
+  await p.resize(1366, 768); await shot(p, 'elder-talk');
+  await E('[...document.querySelectorAll("#vr-p-elder button")].find(b=>/Thank the Elder/.test(b.textContent)).click()'); await sleep(50);
+  ok(await E('RANGER.state().tasks.chg.elder === true'), 'talking with the Elder counts');
+  // The four photos
+  for (const x of [3.6, 4.15, 8.3, 11.8]) {
+    await E(closeAll); await E('RANGER.place(' + x + ', "ghost")');
+    const lab = await E('(()=>{const i=RANGER.G.interaction();return i&&i.label})()');
+    ok(lab === 'Photograph', 'Photograph at ' + x + ': ' + lab);
+    await E('RANGER.G.interact(); RANGER.tick(0.1, 30)');
+  }
+  await sleep(60);
+  ok(await E('RANGER.state().tasks.chg.open === true'), 'all four photos and the Elder open the board');
+  await E('(()=>{const r=document.querySelector("#vr-radio:not([hidden]) button"); if(r) r.click();})()'); await sleep(80);
+  tx = await panel('change');
+  ok(/Natural or human-caused/.test(tx) && /Example/.test(tx), 'Haldane\'s radio opens the sort board, with a worked example');
+  ok(await fits(p, 'vr-p-change') === 'ok', 'the sort board fits: ' + await fits(p, 'vr-p-change'));
+  await shot(p, 'change-board');
+  const nat = await E('JSON.stringify(RANGER.VR.tasks.CHANGES.map(c=>c.nat))');
+  const pts0 = await E('RANGER.state().points');
+  for (const [i, n] of JSON.parse(nat).entries()) {
+    await E('document.querySelectorAll("#vr-p-change .vr-chgrow")[' + i + '].querySelectorAll("button")[' + (n ? 0 : 1) + '].click()');
+  }
+  ok(await E('RANGER.state().points') - pts0 === 10, '+1 for each first-try sort');
+  ok(/Ranger log/.test(await panel('change')), 'the ranger log appears once all ten are sorted');
+  await E('document.querySelector("#vr-p-change textarea").value="The lightning fire was natural; the cut lines were people and took longer to heal."; [...document.querySelectorAll("#vr-p-change button")].find(b=>/File it/.test(b.textContent)).click()'); await sleep(50);
+  ok(await E('RANGER.state().tasks.chg.done === true && !document.getElementById("vr-p-change")'), 'the log files and the board closes');
+  // R6: services match on the board, then the plan
+  await E(closeAll); await E('RANGER.hold(6)'); await E(closeAll);
+  await E('RANGER.VR.ui.openBoard()'); await sleep(60);
+  ok(/Ecosystem services/.test(await E('document.body.textContent')), 'the services match is on the board');
+  await E(closeAll); await E('RANGER.VR.tasksui.openServices()'); await sleep(60);
+  ok(await fits(p, 'vr-p-services') === 'ok', 'the services panel fits: ' + await fits(p, 'vr-p-services'));
+  await shot(p, 'services');
+  const types = JSON.parse(await E('JSON.stringify(RANGER.VR.tasks.SERVICES.map(v=>["provisioning","regulating","cultural","supporting"].indexOf(v.type)))'));
+  // one wrong first, on the first row: then the right one
+  await E('document.querySelectorAll("#vr-p-services .vr-chgrow")[0].querySelectorAll("button")[' + ((types[0] + 1) % 4) + '].click()');
+  ok(/One more try/.test(await panel('services')), 'a wrong type gives a second try');
+  for (const [i, k] of types.entries()) await E('(()=>{const b=document.querySelectorAll("#vr-p-services .vr-chgrow")[' + i + '].querySelectorAll("button")[' + k + ']; if(!b.disabled) b.click();})()');
+  await E('[...document.querySelectorAll("#vr-p-services button")].find(b=>/Done/.test(b.textContent)).click()'); await sleep(50);
+  ok(await E('RANGER.state().tasks.svc.done === true'), 'the services match is done');
+  await E('RANGER.VR.ui.openBoard()'); await sleep(60);
+  ok(/Opens after 4 seasons of Rockies evidence/.test(await E('document.body.textContent')), 'the plan waits on the board');
+  await E(closeAll); await E('RANGER.seasons(4)'); await E(closeAll);
+  await E('RANGER.VR.tasksui.openPlan()'); await sleep(60);
+  ok(await fits(p, 'vr-p-plan') === 'ok', 'the plan panel fits: ' + await fits(p, 'vr-p-plan'));
+  await E('[...document.querySelectorAll("#vr-p-plan button")].find(b=>/Whitebark pines shade/.test(b.textContent)).click()'); await sleep(30);
+  await E('[...document.querySelectorAll("#vr-p-plan button")].find(b=>/Rough fescue/.test(b.textContent)).click()'); await sleep(30);
+  ok(/Doesn't fit/.test(await panel('plan')), 'the wrong trend card says why');
+  await E('[...document.querySelectorAll("#vr-p-plan button")].find(b=>/^Whitebark pine ·/.test(b.textContent)).click()'); await sleep(30);
+  ok(/Evidence: Whitebark pine/.test(await panel('plan')), 'the whitebark card backs the snowmelt service');
+  await E('[...document.querySelectorAll("#vr-p-plan button")].find(b=>/^Keep many kinds/.test(b.textContent)).click()'); await sleep(30);
+  await E('[...document.querySelectorAll("#vr-p-plan button")].find(b=>/^Let backcountry fires burn/.test(b.textContent)).click()'); await sleep(30);
+  await shot(p, 'plan');
+  await E('document.querySelector("#vr-p-plan textarea").value="Keep the whitebark pines healthy so the snow melts slowly into the creek."; [...document.querySelectorAll("#vr-p-plan button")].find(b=>/Send the plan/.test(b.textContent)).click()'); await sleep(50);
+  ok(await E('RANGER.state().tasks.plan.done === true'), 'the plan goes to council');
+  ok(p.logs.length === 0, 'no console errors (changes): ' + p.logs.join(' | '));
+  await p.close();
+}
+
 (async () => {
-  await foothills(); await rockies();
+  await foothills(); await rockies(); await changes();
   console.log((fail ? 'FAILED ' : 'ok ') + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

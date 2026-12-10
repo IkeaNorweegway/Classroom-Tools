@@ -1,7 +1,8 @@
 /* Valley Ranger · tasksui.js
    The panels for the regional tasks (rules in tasks.js): R1 the survey tag card and the sort round,
    R2 the camera clips and the food-web board, R3 the grass plots and the prairie pyramid (batch 5),
-   R4 the biodiversity survey plots (batch 5), plus their part of the job board and the station.
+   R4 the biodiversity survey plots (batch 5), R5 the Elder and the natural-or-human-caused board, R6 the
+   ecosystem services match and the stewardship plan (batch 6), plus their part of the job board and the station.
    Every panel stops the clock (ui.js openPanel). */
 (function (root) {
   'use strict';
@@ -201,6 +202,10 @@
         U().radio('Ranger Tamsin', 'Scaled up, the lease grows about 10 000 units of energy in grass a year. Let\'s see how much of it reaches the cattle and the coyotes. The pyramid board is on the job board.',
           function () { openPyramid(); });
       }
+    } else if (job.req === 'task-change') {
+      var ph = T.photoSite(s, i);
+      if (ph) U().toast('📸 ' + ph.site.photo + (finished ? '' : ' ' + T.changeStatus(s).sites + ' of ' + T.CHANGE_SITES.length + '.'));
+      if (finished) afterChangeSites(job);
     } else if (job.req === 'task-camcheck') {
       var c = T.checkCam(s, i);
       openClips(c.cam, function () {
@@ -507,6 +512,209 @@
     U().openPanel('bioplot', p.name, body, { icon: '🔢', cls: 'wide' });
   }
 
+  // ── R5: the Elder at the edge of the burn (design §19) ──
+  function personPic(id, w, hh) {
+    var c = h('canvas', { class: 'vr-sppic', width: w * 2, height: hh * 2, 'aria-hidden': 'true' });
+    c.style.width = w + 'px'; c.style.height = hh + 'px';
+    var ctx = c.getContext('2d'); ctx.scale(2, 2);
+    if (VR.art) VR.art.person(ctx, id, w / 2, hh - 6, Math.min(1.2, (hh - 12) / 110));
+    return c;
+  }
+  // The burn plots, from the model: fuel and fireweed before the fire and now.
+  function burnData(s) {
+    var m = s.model, f = m.events && m.events.fires && m.events.fires[0];
+    if (!f || !m.reg[5]) return null;
+    var before = m.history.filter(function (x) { return x.step === f.step - 1 && x.mt && x.mt[5]; })[0];
+    var b = before ? before.mt[5] : { fuel: 72, fireweed: 16 };
+    var now = m.reg[5];
+    return { fuel: [Math.round(b.fuel), Math.round(now.mt.fuel)], fireweed: [Math.round(b.fireweed || 0), Math.round(now.a.fireweed !== undefined ? now.a.fireweed : now.mt.fireweed || 0)], area: Math.round(now.mt.burnArea) };
+  }
+  function openElder(job, i) {
+    var s = game().state, body = h('div', { class: 'vr-elder' });
+    body.appendChild(h('div', { class: 'vr-tagthing' }, [personPic('elder', 110, 130), h('div', {},
+      [h('p', { class: 'vr-lead', text: 'The Elder is sitting on a log at the edge of the burn, watching it.' })].concat(
+        T.ELDER.lines.map(function (l) { return h('p', { class: 'vr-say', text: '“' + l + '”' }); })))]));
+    var d = burnData(s);
+    if (d) {
+      var box = h('div', { class: 'vr-example' }, [h('b', { text: 'Ranger Haldane\'s burn plots' })]);
+      box.appendChild(h('p', { text: 'Fuel on the forest floor: ' + d.fuel[0] + ' before the fire → ' + d.fuel[1] + ' now.' }));
+      box.appendChild(h('p', { text: 'Fireweed: ' + d.fireweed[0] + ' before → ' + d.fireweed[1] + ' now, on ' + d.area + '% of the backcountry that burned.' }));
+      box.appendChild(h('p', { class: 'vr-meta', text: 'Ranger Haldane: ' + T.ELDER.haldane }));
+      body.appendChild(box);
+    }
+    body.appendChild(h('div', { class: 'vr-row end' }, [h('button', { class: 'vr-btn big', text: 'Thank the Elder', onclick: function () {
+      U().closeById('elder');
+      var first = !T.ensure(s).chg.elder;
+      var all = T.elderHeard(s);
+      if (job && !job.got[i]) { W.completeSpot(job, i); if (first) U().toast('💬 You talked with the Elder.' + (all ? '' : ' ' + T.changeStatus(s).sites + ' of ' + T.CHANGE_SITES.length + '.')); }
+      if (all && job && job.done) afterChangeSites(job);
+      game().save(); U().refresh();
+    } })]));
+    U().openPanel('elder', 'The Elder', body, { icon: '🔥', cls: 'wide' });
+  }
+  function afterChangeSites(job) {
+    var s = game().state;
+    if (s.tracked === job.uid) s.tracked = 'main';
+    U().radio('Ranger Haldane', 'Good photos. Some of these changes came with the weather and the animals, and some came with us. Let\'s sort them out. The board is on the job board.',
+      function () { openChange(); });
+  }
+
+  // ── R5: natural or human-caused? ──
+  function openChange() {
+    var s = game().state, body = h('div', { class: 'vr-change' });
+    function render() {
+      body.innerHTML = '';
+      var t = T.ensure(s), st = T.changeStatus(s);
+      body.appendChild(h('p', { class: 'vr-lead', text: 'Did nature or people cause each change in Ghost Pine? Sort all ten. No timer.' }));
+      var ex = h('div', { class: 'vr-example' }, [h('b', { text: 'Example' })]);
+      T.CHANGE_EXAMPLES.forEach(function (e) { ex.appendChild(h('p', {}, [h('b', { text: e.t + ': ' + (e.nat ? 'natural' : 'human-caused') + '.' }), ' ' + e.why])); });
+      body.appendChild(ex);
+      var list = h('div', { class: 'vr-chglist' });
+      T.CHANGES.forEach(function (c) {
+        var e = t.chg.picks[c.id], say = h('p', { class: 'vr-meta', 'aria-live': 'polite' });
+        if (e && e.done) { say.className = e.ok ? 'vr-whyok' : 'vr-signwrong'; say.textContent = (e.ok ? 'Right. ' : 'It\'s ' + (c.nat ? 'natural' : 'human-caused') + '. ') + c.why; }
+        function btn(nat, label) {
+          var picked = e && e.done && c.nat === nat;
+          return h('button', { class: 'vr-btn ghost' + (picked ? ' right' : ''), text: label, disabled: e && e.done ? true : null, onclick: function () {
+            var r = T.changePick(s, c.id, nat);
+            if (r.ok && r.firstTry) game().addPoints(1, 'Natural or human-caused');
+            game().save(); render();
+          } });
+        }
+        list.appendChild(h('div', { class: 'vr-chgrow' }, [h('span', { class: 'vr-ji', 'aria-hidden': 'true', text: c.icon }),
+          h('div', { class: 'vr-jt' }, [h('p', { class: 'vr-jtitle', text: c.t }), say]),
+          h('div', { class: 'vr-chgbtns' }, [btn(true, '🌩️ Natural'), btn(false, '🧍 Human-caused')])]));
+      });
+      body.appendChild(list);
+      if (st.allSorted && !st.finished) {
+        body.appendChild(h('h3', { text: 'Ranger log' }));
+        var ta = h('textarea', { class: 'vr-note', rows: 3, 'aria-label': T.CHANGE_LOG, placeholder: T.CHANGE_LOG });
+        var warn = h('p', { class: 'vr-meta', 'aria-live': 'polite' });
+        body.appendChild(h('p', { text: T.CHANGE_LOG })); body.appendChild(ta); body.appendChild(warn);
+        body.appendChild(h('div', { class: 'vr-row end' }, [h('button', { class: 'vr-btn big', text: '✓ File it', onclick: function () {
+          if (!T.changeFinish(s, ta.value)) { warn.textContent = 'Write a sentence or two: one natural change, one human-caused, and which was harder to recover from.'; return; }
+          game().addPoints(10, 'Changes in the valley');
+          U().toast('Ranger log filed: ' + st.firstTry + ' of ' + st.total + ' sorted right first try.', 'big');
+          game().save(); U().closeById('change'); U().refresh();
+        } })]));
+      } else body.appendChild(h('div', { class: 'vr-row end' }, [h('button', { class: 'vr-btn ghost', text: st.finished ? 'Close' : 'Later (it\'s on the board)', onclick: function () { U().closeById('change'); } })]));
+    }
+    render();
+    U().openPanel('change', 'Natural or human-caused?', body, { icon: '🔀', cls: 'wide' });
+  }
+
+  // ── R6: the ecosystem services match ──
+  function openServices() {
+    var s = game().state, body = h('div', { class: 'vr-change' });
+    function render() {
+      body.innerHTML = '';
+      var t = T.ensure(s), st = T.serviceStatus(s);
+      body.appendChild(h('p', { class: 'vr-lead', text: 'Ecosystem services: what the valley gives people for free. Match each one to its type. Two tries each.' }));
+      var ex = h('div', { class: 'vr-example' }, [h('b', { text: 'Example' }), h('p', {}, [h('b', { text: T.SERVICE_EXAMPLE.t + ': provisioning.' }), ' ' + T.SERVICE_EXAMPLE.why])]);
+      ex.appendChild(h('p', { class: 'vr-meta', text: T.SERVICE_TYPES.map(function (y) { return y.name + ' = ' + y.note; }).join(' · ') }));
+      body.appendChild(ex);
+      var list = h('div', { class: 'vr-chglist' });
+      T.SERVICES.forEach(function (v) {
+        var e = t.svc.picks[v.id], closed = e && (e.done || e.tries >= 2);
+        var say = h('p', { class: 'vr-meta', 'aria-live': 'polite' });
+        if (e && e.done) { say.className = 'vr-whyok'; say.textContent = (e.ok ? 'Right. ' : 'Right on the second try. ') + v.why; }
+        else if (closed) { say.className = 'vr-signwrong'; say.textContent = 'It\'s ' + v.type + '. ' + v.why; }
+        else if (e && e.tries) { say.className = 'vr-signwrong'; say.textContent = 'Not ' + e.typesTried[e.typesTried.length - 1] + '. One more try.'; }
+        var btns = h('div', { class: 'vr-chgbtns four' });
+        T.SERVICE_TYPES.forEach(function (y) {
+          var tried = e && e.typesTried.indexOf(y.id) >= 0;
+          btns.appendChild(h('button', { class: 'vr-btn ghost' + (closed && v.type === y.id ? ' right' : tried && v.type !== y.id ? ' wrong' : ''), text: y.name,
+            disabled: closed || tried ? true : null, onclick: function () {
+              var r = T.servicePick(s, v.id, y.id);
+              if (r && r.ok && r.firstTry) game().addPoints(1, 'Ecosystem services');
+              game().save(); render();
+            } }));
+        });
+        list.appendChild(h('div', { class: 'vr-chgrow' }, [h('span', { class: 'vr-ji', 'aria-hidden': 'true', text: v.icon }),
+          h('div', { class: 'vr-jt' }, [h('p', { class: 'vr-jtitle', text: v.t }), say]), btns]));
+      });
+      body.appendChild(list);
+      var row = h('div', { class: 'vr-row end' });
+      if (st.allClosed && !st.finished) row.appendChild(h('button', { class: 'vr-btn big', text: '✓ Done', onclick: function () {
+        if (T.serviceFinish(s)) { game().addPoints(5, 'Ecosystem services match'); U().toast('Services matched: ' + st.firstTry + ' of ' + st.total + ' first try. The stewardship plan opens after ' + T.PLAN_SEASONS + ' seasons of Rockies evidence.', 'big'); game().save(); }
+        U().closeById('services'); U().refresh();
+      } }));
+      else row.appendChild(h('button', { class: 'vr-btn ghost', text: st.finished ? 'Close' : 'Later (it\'s on the board)', onclick: function () { U().closeById('services'); } }));
+      body.appendChild(row);
+    }
+    render();
+    U().openPanel('services', 'Ecosystem services', body, { icon: '🎁', cls: 'wide' });
+  }
+
+  // ── R6: the Ghost Pine Stewardship Plan ──
+  function openPlan() {
+    var s = game().state, body = h('div', { class: 'vr-change' }), pickSvc = null;
+    function render() {
+      body.innerHTML = '';
+      var t = T.ensure(s), st = T.planStatus(s), p = t.plan;
+      body.appendChild(h('p', { class: 'vr-lead', text: 'The Ghost Pine Stewardship Plan: what we protect, and the evidence from your own seasons.' }));
+      // 1. a service, backed by a trend card
+      body.appendChild(h('h3', { text: '1. A service we protect, with your evidence' }));
+      if (p.evidence) {
+        var sv = T.SERVICES.filter(function (x) { return x.id === p.service; })[0];
+        body.appendChild(h('p', { class: 'vr-whyok', text: sv.t + '. Evidence: ' + p.evidence.name + ' (' + p.evidence.region + ') ' + p.evidence.from + ' → ' + p.evidence.to + ' over ' + p.evidence.seasons + ' seasons.' }));
+      } else {
+        var svcRow = h('div', { class: 'vr-chgbtns wrap' });
+        T.planServices(s).forEach(function (v) {
+          svcRow.appendChild(h('button', { class: 'vr-btn ghost' + (pickSvc === v.id ? ' right' : ''), text: v.icon + ' ' + v.t, onclick: function () { pickSvc = v.id; render(); } }));
+        });
+        body.appendChild(svcRow);
+        if (pickSvc) {
+          var live = h('p', { class: 'vr-signwrong', 'aria-live': 'polite' });
+          body.appendChild(h('p', { class: 'vr-meta', text: 'Pick the trend card that shows it. Your cards: first season held → now.' }));
+          var cards = h('div', { class: 'vr-chgbtns wrap' });
+          T.evidenceCards(s).forEach(function (c) {
+            cards.appendChild(h('button', { class: 'vr-btn ghost vr-evcard', text: c.name + ' · ' + c.region + ' · ' + c.from + ' → ' + c.to, onclick: function (ev) {
+              var r = T.planEvidence(s, pickSvc, c.id);
+              if (r && r.ok) { game().save(); render(); } else if (r) { ev.currentTarget.classList.add('wrong'); live.textContent = r.why; }
+            } }));
+          });
+          body.appendChild(cards); body.appendChild(live);
+        }
+      }
+      // 2–3. a principle and fire
+      ['principle', 'fire'].forEach(function (part, k) {
+        var P = T.PLAN[part], e = p[part];
+        body.appendChild(h('h3', { text: (k + 2) + '. ' + P.q }));
+        var live2 = h('p', { class: 'vr-signwrong', 'aria-live': 'polite' });
+        var list = h('div', { class: 'vr-why' });
+        P.opts.forEach(function (o) {
+          var done = e && e.done;
+          list.appendChild(h('button', { class: 'vr-btn ghost vr-whyopt' + (done && o.ok ? ' right' : ''), text: o.t, disabled: done && !o.ok ? true : null, onclick: function (ev) {
+            if (p[part] && p[part].done) return;
+            var r = T.planChoice(s, part, o.id);
+            if (r.ok) { game().save(); render(); } else { ev.currentTarget.classList.add('wrong'); ev.currentTarget.disabled = true; live2.textContent = 'Not for this plan. ' + r.why; }
+          } }));
+        });
+        body.appendChild(list); body.appendChild(live2);
+      });
+      // 4. one sentence
+      body.appendChild(h('h3', { text: '4. ' + T.PLAN.sentence }));
+      var ta = h('textarea', { class: 'vr-note', rows: 2, 'aria-label': T.PLAN.sentence, placeholder: 'For example: keep the campground back from the water, because…' });
+      if (st.finished) { ta.value = p.sentence; ta.disabled = true; }
+      var warn = h('p', { class: 'vr-meta', 'aria-live': 'polite' });
+      body.appendChild(ta); body.appendChild(warn);
+      var row = h('div', { class: 'vr-row end' });
+      if (!st.finished) row.appendChild(h('button', { class: 'vr-btn big', text: '✓ Send the plan to council', onclick: function () {
+        var st2 = T.planStatus(s);
+        if (!st2.service || !st2.principle || !st2.fire) { warn.textContent = 'Finish parts 1 to 3 first.'; return; }
+        if (!T.planFinish(s, ta.value)) { warn.textContent = 'Write one full sentence for the council.'; return; }
+        game().addPoints(10, 'Stewardship plan');
+        U().toast('The Ghost Pine Stewardship Plan is with the Pine Bend council.', 'big');
+        game().save(); U().closeById('plan'); U().refresh();
+      } }));
+      row.appendChild(h('button', { class: 'vr-btn ghost', text: st.finished ? 'Close' : 'Later', onclick: function () { U().closeById('plan'); } }));
+      body.appendChild(row);
+    }
+    render();
+    U().openPanel('plan', 'Ghost Pine Stewardship Plan', body, { icon: '📜', cls: 'wide' });
+  }
+
   // ── the job board's "Regional tasks" items with no field spot (the sort round, the web board) ──
   function boardItems(onDone) {
     var s = game().state, out = [];
@@ -522,19 +730,30 @@
     var bs = T.bioStatus(s);
     if (bs.plotsDone && !bs.finished) out.push(item('🔢', 'Biodiversity survey: compare the plots', 'Ranger Lindqvist', 'Both plots are counted. Which has more biodiversity?',
       '▶ Open', function () { onDone(); var j = s.jobs.filter(function (q) { return q.req === 'task-bio'; }).pop(); openPlot(j || { got: [true, true], spots: [], done: true }, 1); }));
+    var cs = T.changeStatus(s);
+    if (cs.open && !cs.finished) out.push(item('🔀', 'Natural or human-caused?', 'Ranger Haldane', 'Sort ten changes in Ghost Pine, then write the ranger log. ' + cs.sorted + ' of ' + cs.total + ' sorted.',
+      '▶ Open', function () { onDone(); openChange(); }));
+    var sv = T.serviceStatus(s);
+    if (s.held.indexOf(6) >= 0 && !sv.finished) out.push(item('🎁', 'Ecosystem services', 'Ranger Moreau', 'What does the valley give people for free? Match ' + sv.total + ' services to their type. ' + sv.closed + ' of ' + sv.total + ' done.',
+      '▶ Open', function () { onDone(); openServices(); }));
+    var pl = T.planStatus(s);
+    if (sv.finished && !pl.finished) out.push(item('📜', 'Ghost Pine Stewardship Plan', 'Ranger Moreau', pl.ready ? 'Draft the plan from your own evidence, for the Pine Bend council.' : 'Opens after ' + pl.need + ' seasons of Rockies evidence: ' + Math.min(pl.since, pl.need) + ' of ' + pl.need + '.',
+      pl.ready ? '▶ Open' : 'Waiting', pl.ready ? function () { onDone(); openPlan(); } : null));
     return out;
   }
   function item(icon, title, who, text, label, fn) {
     return h('div', { class: 'vr-job main' }, [
       h('span', { class: 'vr-ji', 'aria-hidden': 'true', text: icon }),
       h('div', { class: 'vr-jt' }, [h('p', { class: 'vr-jtitle', text: title }), h('p', { text: text }), h('p', { class: 'vr-meta', text: who + ' · regional task' })]),
-      h('div', { class: 'vr-jb' }, [h('button', { class: 'vr-btn', text: label, onclick: fn })])
+      h('div', { class: 'vr-jb' }, [h('button', { class: 'vr-btn', text: label, onclick: fn, disabled: fn ? null : true })])
     ]);
   }
   function count() {
     var s = game().state, r1 = T.r1Status(s), w = T.webStatus(s);
     var py = T.pyrStatus(s), bs = T.bioStatus(s);
-    return (r1.sortOpen ? 1 : 0) + (w.open && !w.finished ? 1 : 0) + (py.open && !py.finished ? 1 : 0) + (bs.plotsDone && !bs.finished ? 1 : 0);
+    var cs = T.changeStatus(s), sv = T.serviceStatus(s), pl = T.planStatus(s);
+    return (r1.sortOpen ? 1 : 0) + (w.open && !w.finished ? 1 : 0) + (py.open && !py.finished ? 1 : 0) + (bs.plotsDone && !bs.finished ? 1 : 0) +
+      (cs.open && !cs.finished ? 1 : 0) + (s.held.indexOf(6) >= 0 && !sv.finished ? 1 : 0) + (pl.ready && !pl.finished ? 1 : 0);
   }
 
   // The station's food-web tab: once the cameras are checked.
@@ -548,5 +767,6 @@
   }
 
   VR.tasksui = { openTag: openTag, openSort: openSort, afterStep: afterStep, openClips: openClips, openWeb: openWeb, openPyramid: openPyramid, openPlot: openPlot,
+    openElder: openElder, openChange: openChange, openServices: openServices, openPlan: openPlan,
     boardItems: boardItems, count: count, webTab: webTab };
 })(this);

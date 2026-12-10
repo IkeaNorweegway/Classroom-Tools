@@ -13,6 +13,15 @@
      the beaver pond and in a drained roadside ditch (2 tries each; a worked example first), then say which
      has more biodiversity. The ditch has more living things but fewer kinds (misconception: more
      individuals = more biodiversity).
+   R5 (§5, 7-1-04, batch 6): after the lightning fire, photograph four changes around the valley and talk
+     with the Elder at the edge of the burn; then sort ten changes natural or human-caused (a worked
+     example first, one line of why each, no timer), and write the ranger log: one natural and one
+     human-caused change, and which was harder to recover from.
+   R6 (§6, 7-1-04, 7-1-05, batch 6): the ecosystem services match (eleven Ghost Pine services into the
+     notes' four types: provisioning, regulating, cultural, supporting; a worked example first), then,
+     after 4 seasons of Rockies evidence, the Ghost Pine Stewardship Plan: a service backed by one of the
+     student's own trend cards, a biodiversity principle, fire and the land (TEK with the burn data), and
+     one sentence for council. Misconception options are in the lists and don't count.
    Content is the main session's (do not change the wording in a build). Biotic = living, abiotic =
    non-living, as in the notes. Dead things (a fallen log, dead leaves) are left out of the tags on
    purpose: the notes don't say how to class them (teacher to decide; see _status.md). */
@@ -219,6 +228,106 @@
     return { ok: false, why: 'Doesn\'t fit. The ' + lc(nameOf(b)) + ' eats: ' + eatsOf(b).toLowerCase() + '.' };
   }
 
+
+  // ── R5: changes in the valley (batch 6) ──
+  // The job's spots, west to east. The first is the Elder (Space opens the talk); the rest are photos.
+  var CHANGE_SITES = [
+    { id: 'elder', x: 3.3, name: 'The Elder, at the edge of the burn', talk: true },
+    { id: 'burn', x: 3.6, name: 'The burn', photo: 'The burn: black trunks, and green already coming up between them.' },
+    { id: 'traps', x: 4.15, name: 'The wolf snares at Box K', photo: 'Snares along the Box K fence, set for the wolves.' },
+    { id: 'cutline', x: 8.3, name: 'An old cut line', photo: 'A straight line cut through the spruce for an oil and gas survey, years ago. Still bare.' },
+    { id: 'loose', x: 11.8, name: 'The boat-wash bin', photo: 'The boat-wash bin at the marsh: purple loosestrife pulled off boats and trailers.' }
+  ];
+  // The Elder's lines (design §19, v1 §9): general and publicly shared, no ceremony or protected
+  // knowledge. Placeholder name until a name and nation are chosen with the school's Indigenous
+  // education lead (design §20). Knowledge, beside the biologist's data, not a legend.
+  var ELDER = {
+    lines: [
+      'Fire has always been part of this country. Long before the ranch, long before the town.',
+      'The old burns made meadows and berry patches. The elk came to them, and the bears, and so did people.',
+      'People burned carefully, in the right season: early spring, when there was still snow in the shade and the grass was dry. To keep the land open.',
+      'Don\'t only count what burned. Watch what grows back.'
+    ],
+    haldane: 'My plots say the same thing. Fireweed the first summer, young aspen in a few years, and the elk on the new meadow. The Elder\'s people learned it from watching this land for a very long time.'
+  };
+  var CHANGE_EXAMPLES = [
+    { t: 'A beaver dam floods a meadow', nat: true, why: 'Animals and weather change ecosystems too. Nobody planned this one.' },
+    { t: 'A new highway cuts a forest in two', nat: false, why: 'People built it. A road splits the habitat and doesn\'t grow back on its own.' }
+  ];
+  // nat: natural (true) or human-caused (false).
+  var CHANGES = [
+    { id: 'fire', icon: '⚡', t: 'The lightning fire in the foothills', nat: true, why: 'Lightning starts fires on its own. Fire has always been part of the foothills.' },
+    { id: 'wolves', icon: '🪤', t: 'Pressure to remove the wolves at Box K', nat: false, why: 'People decide whether to remove wolves. The pack was here long before the ranch.' },
+    { id: 'loose', icon: '🌸', t: 'Purple loosestrife in the marsh', nat: false, why: 'People brought it from Europe as a garden plant, and it rides into new lakes on boats and trailers.' },
+    { id: 'lines', icon: '📏', t: 'Cut lines through the boreal forest', nat: false, why: 'People cut them to explore for oil and gas. They stay bare for decades unless they are replanted.' },
+    { id: 'drought', icon: '☀️', t: 'The dry summer that lowered the pond', nat: true, why: 'Dry years come and go with the weather.' },
+    { id: 'winter', icon: '❄️', t: 'A hard winter with deep snow', nat: true, why: 'Deep snow and cold are weather. Some deer and elk die, and the herds recover.' },
+    { id: 'dam', icon: '🦫', t: 'The beavers raising their dam', nat: true, why: 'Beavers change their ecosystem on their own. That is why they are a keystone species.' },
+    { id: 'bait', icon: '☠️', t: 'Poison bait in the hay fields', nat: false, why: 'People put the poison out, and it moves up the food web to the hawks and badgers.' },
+    { id: 'camp', icon: '⛺', t: 'Campsites trampling the creek bank', nat: false, why: 'People chose where to put the campground.' },
+    { id: 'fireweed', icon: '🌱', t: 'Fireweed spreading over the burn', nat: true, why: 'Succession: after a fire, fast-growing plants move in first.' }
+  ];
+  var CHANGE_LOG = 'Name one natural change and one human-caused change in Ghost Pine. Which was harder to recover from, and why?';
+
+  // ── R6: ecosystem services and the stewardship plan (batch 6) ──
+  // The notes' four types (§6). keys: the region and model value whose trend is evidence for it.
+  var SERVICE_TYPES = [
+    { id: 'provisioning', name: 'Provisioning', note: 'supplying materials' },
+    { id: 'regulating', name: 'Regulating', note: 'controlling processes' },
+    { id: 'cultural', name: 'Cultural', note: 'non-material value' },
+    { id: 'supporting', name: 'Supporting', note: 'underlying processes' }
+  ];
+  var SERVICE_EXAMPLE = { t: 'Trout from Long Lake for supper', type: 'provisioning', why: 'Food is a material the lake supplies.' };
+  var SERVICES = [
+    { id: 'filter', icon: '💧', t: 'The marsh filters the creek water', type: 'regulating', keys: [[1, 'waterQuality'], [1, 'cattail']],
+      why: 'Marsh plants and mud trap soil and take up extra nutrients: water treatment, for free.' },
+    { id: 'store', icon: '🦫', t: 'The beaver pond stores water for a dry summer', type: 'regulating', keys: [[1, 'water']],
+      why: 'The dam holds water back and lets it go slowly, so it evens out floods and droughts.' },
+    { id: 'pests', icon: '🦅', t: 'Hawks and badgers keep the ground squirrels down', type: 'regulating', keys: [[2, 'swainsons'], [2, 'badger'], [2, 'groundSquirrel']],
+      why: 'Predators control the pests for free, with no poison.' },
+    { id: 'snow', icon: '🌲', t: 'Whitebark pines shade the snow so it melts slowly into the creek', type: 'regulating', keys: [[6, 'whitebark'], [6, 'rust']],
+      why: 'The pines control when the water comes down. A slow melt keeps the creek running into summer.' },
+    { id: 'hay', icon: '🐄', t: 'Native grass feeds the ranch cattle', type: 'provisioning', keys: [[3, 'grassHeight'], [3, 'fescue']],
+      why: 'Grass is a material we use: food for cattle, and beef for people.' },
+    { id: 'timber', icon: '🪵', t: 'Spruce logs from the boreal go to the mill', type: 'provisioning', keys: [[4, 'spruce'], [4, 'cover']],
+      why: 'Wood is a material the forest supplies.' },
+    { id: 'honey', icon: '🍯', t: 'Fireweed honey from the hives on the burn', type: 'provisioning', keys: [[5, 'fireweed']],
+      why: 'Honey is food the burn supplies, through the bees.' },
+    { id: 'hike', icon: '🥾', t: 'Hikers come for the alpine views', type: 'cultural', keys: [[6, 'trampled'], [6, 'grizzly'], [6, 'bighorn']],
+      why: 'Enjoyment, recreation and tourism are non-material benefits.' },
+    { id: 'teach', icon: '🔥', t: 'The Elder teaches young people about fire on the land', type: 'cultural', keys: [],
+      why: 'Knowledge, identity and teaching passed down are cultural services.' },
+    { id: 'recycle', icon: '🍄', t: 'Fungi and bacteria break dead leaves down into nutrients', type: 'supporting', keys: [[1, 'nutrients'], [4, 'nutrients'], [4, 'fungi']],
+      why: 'Nutrient cycling sits under everything else the valley gives us.' },
+    { id: 'soil', icon: '🟫', t: 'Roots and dead grass build the prairie soil', type: 'supporting', keys: [[3, 'nutrients']],
+      why: 'Soil forms very slowly, and the grass, the cattle and the crops all depend on it.' }
+  ];
+  // The trend cards the plan can cite: a model value and its name, by region.
+  var EVIDENCE_KEYS = [
+    [1, 'waterQuality', 'Water quality'], [1, 'cattail', 'Cattails'], [1, 'water', 'Beaver pond water'], [1, 'leopardFrog', 'Leopard frogs'], [1, 'loosestrife', 'Loosestrife'], [1, 'nutrients', 'Soil nutrients'],
+    [2, 'swainsons', 'Swainson\'s hawks'], [2, 'badger', 'Badgers'], [2, 'groundSquirrel', 'Ground squirrels'],
+    [3, 'grassHeight', 'Grass height (cm)'], [3, 'fescue', 'Rough fescue'], [3, 'pronghorn', 'Pronghorn'], [3, 'nutrients', 'Prairie soil nutrients'],
+    [4, 'caribou', 'Caribou'], [4, 'lines', 'Open cut lines'], [4, 'cover', 'Old forest cover'], [4, 'spruce', 'White spruce'], [4, 'fungi', 'Fungi'], [4, 'nutrients', 'Forest soil nutrients'],
+    [5, 'willow', 'Creek willow'], [5, 'bullTrout', 'Bull trout'], [5, 'fuel', 'Fire fuel'], [5, 'fireweed', 'Fireweed'],
+    [6, 'whitebark', 'Whitebark pine'], [6, 'rust', 'Blister rust'], [6, 'nutcracker', 'Nutcrackers'], [6, 'trampled', 'Meadow trampled'], [6, 'grizzly', 'Grizzlies'], [6, 'bighorn', 'Bighorn sheep']
+  ];
+  var PLAN_SEASONS = 4;            // seasons of Rockies evidence before the plan opens
+  var PLAN = {
+    principle: { q: 'A biodiversity principle for the plan',
+      opts: [
+        { id: 'kinds', ok: true, t: 'Keep many kinds of living things in every region. A region with more kinds rides out a hard winter or a dry year better.' },
+        { id: 'count', ok: false, t: 'Keep the numbers of the animals people like high. More of one kind is more biodiversity.', why: 'Biodiversity counts the kinds of living things, not how many of each.' },
+        { id: 'recover', ok: false, t: 'Biodiversity takes care of itself. Nature always recovers, so the plan doesn\'t need it.', why: 'Not always. Ecosystems have tipping points: the caribou and the whitebark pine needed our help to recover.' }
+      ] },
+    fire: { q: 'Fire and the land',
+      opts: [
+        { id: 'both', ok: true, t: 'Let backcountry fires burn when the town is safe, burn carefully in the right season, and watch what grows back. The Elder\'s teaching and the burn plots agree.' },
+        { id: 'out', ok: false, t: 'Put every fire out as fast as possible.', why: 'Then the dead fuel builds up until a bigger fire reaches the town. Fire is part of this land.' },
+        { id: 'past', ok: false, t: 'Burning the land was only done long ago, so it has nothing to teach a plan today.', why: 'Traditional knowledge comes from long, careful watching of this land. Fire managers use it today, beside the science.' }
+      ] },
+    sentence: 'Your plan in one sentence for the Pine Bend council'
+  };
+
   // ── state ──
   function ensure(s) {
     if (!s.tasks || typeof s.tasks !== 'object') s.tasks = {};
@@ -229,6 +338,9 @@
     if (!t.web) t.web = { links: {}, wrong: [], done: false, open: false };
     if (!t.pyr) t.pyr = { plots: {}, open: false, rows: {}, follow: null, done: false };   // rows: id → { tries, ok (first try), typed: [] }
     if (!t.bio) t.bio = { plots: {}, compare: null, done: false };                      // plots: id → { kinds: {tries, ok}, total: {tries, ok} }
+    if (!t.chg) t.chg = { sites: {}, elder: false, picks: {}, log: '', open: false, done: false };   // picks: id → { first, ok (first try) }
+    if (!t.svc) t.svc = { picks: {}, done: false };                                      // picks: id → { tries, typesTried, ok (first try), done }
+    if (!t.plan) t.plan = { service: null, evidence: null, tries: [], principle: null, fire: null, sentence: '', done: false };
     return t;
   }
   function pyrPlotsDone(s) { var t = ensure(s); return PLOTS.every(function (p) { return !!t.pyr.plots[p.id]; }); }
@@ -260,6 +372,11 @@
       done: 'Both plots counted.', task: true,
       spotPop: function (i) { return BIO_PLOTS[i] ? BIO_PLOTS[i].name + ': count the kinds and the living things' : 'Survey plot'; } }
   };
+  REQ['task-change'] = { id: 'task-change', region: 5, who: 'Ranger Haldane', title: 'Changes in the valley: 4 photos and the Elder', verb: 'Photograph', icon: '📸', task: true,
+    verbAt: function (i) { return CHANGE_SITES[i] && CHANGE_SITES[i].talk ? 'Talk' : 'Photograph'; },
+    iconAt: function (i) { return CHANGE_SITES[i] && CHANGE_SITES[i].talk ? '💬' : '📸'; },
+    done: 'All four photos taken and the Elder visited. The sort board is on the job board.',
+    spotPop: function (i) { var c = CHANGE_SITES[i]; return c ? (c.talk ? c.name + '. Press Space to talk.' : c.name + ': photograph it for Ranger Haldane.') : 'Photo site'; } };
   function reqOf(job) { return REQ[job.req] || null; }
 
   function hasJob(s, req) { return s.jobs.some(function (j) { return j.req === req && !j.done; }); }
@@ -283,8 +400,14 @@
       added.push(makeJob(s, 'task-plots', 3, PLOTS.map(function (p) { return p.x; }), PLOTS.map(function (p) { return !!t.pyr.plots[p.id]; })));
     if (s.held.indexOf(4) >= 0 && !bioPlotsDone(s) && !hasJob(s, 'task-bio'))
       added.push(makeJob(s, 'task-bio', 4, BIO_PLOTS.map(function (p) { return p.x; }), BIO_PLOTS.map(function (p) { var e = t.bio.plots[p.id]; return !!(e && e.kinds && e.kinds.done && e.total && e.total.done); })));
+    // R5: once the lightning fire has burned (batch 6)
+    if (s.held.indexOf(5) >= 0 && fireDone(s) && !changeSitesDone(s) && !hasJob(s, 'task-change'))
+      added.push(makeJob(s, 'task-change', 5, CHANGE_SITES.map(function (c) { return c.x; }), CHANGE_SITES.map(function (c) { return c.talk ? !!t.chg.elder : !!t.chg.sites[c.id]; })));
     return added;
   }
+  // The Elder sits at the burn from the fire on, while the foothills are held.
+  function elderHere(s) { return s.held.indexOf(5) >= 0 && fireDone(s); }
+  function fireDone(s) { return !!(s.model && s.model.events && s.model.events.lightningDone); }
 
   // Absolute time-of-day count, for "a night has passed".
   function absPhase(clock) { return clock.season * 4 + clock.phase; }
@@ -462,6 +585,115 @@
   }
   function bioFinish(s) { var t = ensure(s), st = bioStatus(s); if (!st.plotsDone || !st.compare || t.bio.done) return false; t.bio.done = true; return true; }
 
+  // ── R5: changes in the valley ──
+  function changeSitesDone(s) { var t = ensure(s); return CHANGE_SITES.every(function (c) { return c.talk ? !!t.chg.elder : !!t.chg.sites[c.id]; }); }
+  function photoSite(s, i) {
+    var t = ensure(s), c = CHANGE_SITES[i];
+    if (!c || c.talk) return null;
+    t.chg.sites[c.id] = { season: s.clock.season };
+    if (changeSitesDone(s)) t.chg.open = true;
+    return { site: c, all: changeSitesDone(s) };
+  }
+  function elderHeard(s) { var t = ensure(s); t.chg.elder = true; if (changeSitesDone(s)) t.chg.open = true; return changeSitesDone(s); }
+  // One pick on the sort board. The first pick of a card is the one that counts; a wrong one shows why.
+  function changePick(s, id, nat) {
+    var t = ensure(s), c = CHANGES.filter(function (x) { return x.id === id; })[0];
+    if (!c) return null;
+    var e = t.chg.picks[id];
+    var right = c.nat === nat;
+    if (!e) e = t.chg.picks[id] = { first: nat, ok: right, done: right };
+    else if (!e.done && right) e.done = true;
+    return { ok: right, firstTry: right && e.ok, why: c.why, done: e.done };
+  }
+  function changeStatus(s) {
+    var t = ensure(s);
+    var done = CHANGES.filter(function (c) { return t.chg.picks[c.id] && t.chg.picks[c.id].done; }).length;
+    var first = CHANGES.filter(function (c) { return t.chg.picks[c.id] && t.chg.picks[c.id].ok; }).length;
+    return { sites: CHANGE_SITES.filter(function (c) { return c.talk ? t.chg.elder : t.chg.sites[c.id]; }).length, of: CHANGE_SITES.length,
+      open: !!t.chg.open, sorted: done, firstTry: first, total: CHANGES.length, allSorted: done === CHANGES.length,
+      log: t.chg.log, finished: !!t.chg.done };
+  }
+  function changeFinish(s, log) {
+    var t = ensure(s), st = changeStatus(s);
+    if (!st.allSorted || t.chg.done || String(log || '').trim().length < 15) return false;
+    t.chg.log = String(log).trim(); t.chg.done = true;
+    return true;
+  }
+
+  // ── R6: ecosystem services and the plan ──
+  function servicePick(s, id, type) {
+    var t = ensure(s), v = SERVICES.filter(function (x) { return x.id === id; })[0];
+    if (!v) return null;
+    var e = t.svc.picks[id] || (t.svc.picks[id] = { tries: 0, typesTried: [], ok: false, done: false });
+    if (e.done) return { ok: true, already: true, why: v.why };
+    e.tries++; e.typesTried.push(type);
+    var ok = v.type === type;
+    if (ok) { e.done = true; e.ok = e.tries === 1; }
+    var tn = SERVICE_TYPES.filter(function (x) { return x.id === v.type; })[0];
+    return { ok: ok, firstTry: ok && e.ok, why: ok ? v.why : 'Not ' + type + '. Think about what it gives people: is it a material, does it control something, is it about value to people, or does it sit under everything else?',
+      answer: !ok && e.tries >= 2 ? tn.name + ': ' + v.why : null, closed: ok || e.tries >= 2 };
+  }
+  function serviceStatus(s) {
+    var t = ensure(s);
+    var closed = SERVICES.filter(function (v) { var e = t.svc.picks[v.id]; return e && (e.done || e.tries >= 2); }).length;
+    var first = SERVICES.filter(function (v) { var e = t.svc.picks[v.id]; return e && e.ok; }).length;
+    return { closed: closed, total: SERVICES.length, firstTry: first, allClosed: closed === SERVICES.length, finished: !!t.svc.done };
+  }
+  function serviceFinish(s) { var t = ensure(s); if (!serviceStatus(s).allClosed || t.svc.done) return false; t.svc.done = true; return true; }
+
+  // The student's own trend cards: each value's first and latest season held, from the model history.
+  function evidenceCards(s) {
+    var M = root.VR && root.VR.model, out = [];
+    if (!s.model || !s.model.history) return out;
+    EVIDENCE_KEYS.forEach(function (k) {
+      var n = k[0], key = k[1];
+      if (s.held.indexOf(n) < 0) return;
+      var vals = s.model.history.filter(function (h) { return h.mt && h.mt[n] && h.mt[n][key] !== undefined; }).map(function (h) { return h.mt[n][key]; });
+      if (vals.length < 2) return;
+      var a = vals[0], b = vals[vals.length - 1];
+      var reg = root.VR.data.REGIONS.filter(function (r) { return r.n === n; })[0];
+      out.push({ id: n + ':' + key, n: n, key: key, name: k[2], region: reg ? reg.short : '', from: Math.round(a), to: Math.round(b), seasons: vals.length, change: b - a });
+    });
+    return out;
+  }
+  function planServices(s) {
+    return SERVICES.filter(function (v) { return v.keys.some(function (k) { return s.held.indexOf(k[0]) >= 0; }); });
+  }
+  function planReady(s) {
+    var t = ensure(s), r6 = s.model && s.model.reg && s.model.reg[6];
+    return s.held.indexOf(6) >= 0 && !!t.svc.done && !!r6 && r6.since >= PLAN_SEASONS;
+  }
+  // Pick evidence for the plan's service: fits when the card's region and value are among the service's keys.
+  function planEvidence(s, serviceId, cardId) {
+    var t = ensure(s), v = SERVICES.filter(function (x) { return x.id === serviceId; })[0];
+    var card = evidenceCards(s).filter(function (c) { return c.id === cardId; })[0];
+    if (!v || !card) return null;
+    var fits = v.keys.some(function (k) { return k[0] === card.n && k[1] === card.key; });
+    t.plan.tries.push({ service: serviceId, card: cardId, fits: fits });
+    if (fits) { t.plan.service = serviceId; t.plan.evidence = card; }
+    return { ok: fits, why: fits ? null : 'Doesn\'t fit. ' + card.name + ' in the ' + card.region + ' isn\'t evidence about "' + v.t.charAt(0).toLowerCase() + v.t.slice(1) + '".' };
+  }
+  function planChoice(s, part, id) {
+    var t = ensure(s), P = PLAN[part], o = P && P.opts.filter(function (x) { return x.id === id; })[0];
+    if (!o) return null;
+    var e = t.plan[part] || (t.plan[part] = { tries: 0, picks: [], done: false });
+    if (e.done) return { ok: true, already: true };
+    e.tries++; e.picks.push(id);
+    if (o.ok) { e.done = true; e.ok = e.tries === 1; }
+    return { ok: !!o.ok, firstTry: !!o.ok && e.tries === 1, why: o.why || null };
+  }
+  function planStatus(s) {
+    var t = ensure(s), p = t.plan;
+    return { ready: planReady(s), service: !!p.evidence, principle: !!(p.principle && p.principle.done), fire: !!(p.fire && p.fire.done),
+      sentence: p.sentence, finished: !!p.done, since: s.model && s.model.reg && s.model.reg[6] ? s.model.reg[6].since : 0, need: PLAN_SEASONS };
+  }
+  function planFinish(s, sentence) {
+    var t = ensure(s), st = planStatus(s);
+    if (!st.ready || !st.service || !st.principle || !st.fire || t.plan.done || String(sentence || '').trim().length < 20) return false;
+    t.plan.sentence = String(sentence).trim(); t.plan.done = true;
+    return true;
+  }
+
   var TASKS = { TAGS: TAGS, TAG_EXAMPLES: TAG_EXAMPLES, SORT: SORT, SORT_CARDS: SORT_CARDS, SORT_PASS: SORT_PASS, SORT_SECONDS: SORT_SECONDS,
     CAMS: CAMS, NODES: NODES, RIGHT: RIGHT, DECOMPOSER: DECOMPOSER, EXAMPLE_LINK: EXAMPLE_LINK, WEB_EXTRA: WEB_EXTRA, MSG: MSG, REQ: REQ,
     ensure: ensure, sync: sync, reqOf: reqOf, blocked: blocked, tag: tag, tagsDone: tagsDone, r1Status: r1Status,
@@ -471,7 +703,12 @@
     PLOTS: PLOTS, PYR: PYR, PYR_EXAMPLE: PYR_EXAMPLE, parseNum: parseNum, clipPlot: clipPlot, pyrAnswer: pyrAnswer, pyrFollow: pyrFollow,
     pyrStatus: pyrStatus, pyrFinish: pyrFinish, pyrPlotsDone: pyrPlotsDone,
     BIO_PLOTS: BIO_PLOTS, BIO_EXAMPLE: BIO_EXAMPLE, BIO_COMPARE: BIO_COMPARE, plotKinds: plotKinds, plotTotal: plotTotal,
-    bioAnswer: bioAnswer, bioCompare: bioCompare, bioStatus: bioStatus, bioFinish: bioFinish, bioPlotsDone: bioPlotsDone };
+    bioAnswer: bioAnswer, bioCompare: bioCompare, bioStatus: bioStatus, bioFinish: bioFinish, bioPlotsDone: bioPlotsDone,
+    CHANGE_SITES: CHANGE_SITES, ELDER: ELDER, CHANGE_EXAMPLES: CHANGE_EXAMPLES, CHANGES: CHANGES, CHANGE_LOG: CHANGE_LOG,
+    changeSitesDone: changeSitesDone, photoSite: photoSite, elderHeard: elderHeard, changePick: changePick, changeStatus: changeStatus, changeFinish: changeFinish, fireDone: fireDone, elderHere: elderHere,
+    SERVICE_TYPES: SERVICE_TYPES, SERVICE_EXAMPLE: SERVICE_EXAMPLE, SERVICES: SERVICES, EVIDENCE_KEYS: EVIDENCE_KEYS, PLAN: PLAN, PLAN_SEASONS: PLAN_SEASONS,
+    servicePick: servicePick, serviceStatus: serviceStatus, serviceFinish: serviceFinish, evidenceCards: evidenceCards, planServices: planServices,
+    planReady: planReady, planEvidence: planEvidence, planChoice: planChoice, planStatus: planStatus, planFinish: planFinish };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = TASKS;
   else { root.VR = root.VR || {}; root.VR.tasks = TASKS; }
