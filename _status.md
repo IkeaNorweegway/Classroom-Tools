@@ -1,5 +1,5 @@
 # Project Status
-*Last updated: 2026-12-02*
+*Last updated: 2026-12-10*
 
 Current state only, one line per item. Keep it under 130 lines: put session detail in the commit message, and move finished build or test logs to `_status-archive.md`. The archive's **2026-11-01 snapshot** has the full detail behind every line here: test logs, file lists, and the exact facts to check before printing.
 
@@ -133,6 +133,7 @@ Current state only, one line per item. Keep it under 130 lines: put session deta
 | PhysEd 5–6, 7–9 | context only | 7 units each; nothing built |
 
 ### Next up
+- Science 7 Space unit (field test, draft 7B): plan accepted, not built. Start from `_courses/grade-7-science/space/_plan.md`.
 - Teacher read-through of Math 7 and Math 8 (merged to `master` 2026-11-01).
 - Math 8 (draft): teacher read of all practice and unit tests (unit tests are on Drive).
 - Teacher read of the new Math 9 key flags (see Open items).
