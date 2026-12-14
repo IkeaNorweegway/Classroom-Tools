@@ -132,5 +132,20 @@ const PP = {}; WORDS.forEach((w, i) => PP[w.id] = Object.assign(M.blank(), { wri
 const pc = M.pickChallenge(WORDS, PP, 5, M.rng(3));
 ok(pc.length === 4 && pc.every(id => PP[id].writes >= 3), 'challenge: only words traced 3+ times');
 
+// ── letter spacing in a traced word (2026-12-14: gaps after i and l were 70% wider than the rest) ──
+{
+  const C = ctx.HW.core;
+  ['i', 'l'].forEach(k => { const xs = GLYPHS[k].strokes.flat().map(p => p[0]); ok(Math.abs(Math.min(...xs) + Math.max(...xs) - GLYPHS[k].w) < 1e-9, `${k} sits in the middle of its box`); });
+  WORDS.forEach(w => {
+    const L = C.layout(C.textItems(w.word, GLYPHS, 2).items, GLYPHS, 100, 1e6, 0).lines[0].items;
+    const ext = L.map(it => { const xs = it.strokes.flat().map(p => p.x); return [Math.min(...xs), Math.max(...xs)]; });
+    const text = w.word.replace(/ /g, '');
+    const gaps = ext.slice(1).map((e, i) => ({ pair: text[i] + text[i + 1], g: e[0] - ext[i][1], space: e[0] - ext[i][1] > 60 }));
+    const inWord = gaps.filter(x => !x.space).map(x => x.g);
+    ok(inWord.every(g => g >= 10 && g <= 36), `${w.id}: letter gaps 0.10–0.36 H (${gaps.map(x => x.pair + ':' + Math.round(x.g)).join(' ')})`);
+    ok(Math.max(...inWord) / Math.min(...inWord) <= 2.6, `${w.id}: widest gap no more than 2.6× the narrowest`);
+  });
+}
+
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

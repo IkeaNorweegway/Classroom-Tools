@@ -62,7 +62,8 @@
     next: '<path d="M5 12h13"/><path d="M13 6l6 6-6 6"/>',
     trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20h7M10 17h4v3h-4z"/>',
     undo: '<path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12h-1" transform="translate(0 -6)"/>',
-    check: '<path d="M4.5 12.5l4.5 4.5 10.5-11"/>'
+    check: '<path d="M4.5 12.5l4.5 4.5 10.5-11"/>',
+    sparkle: '<path class="f" d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path class="f" d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>'
   };
   const icon = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
   // every button: a picture, then one or two short words
@@ -190,7 +191,7 @@
   function paintPics() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     $$('canvas[data-pic]').forEach(cv => {
-      const r = cv.getBoundingClientRect(); if (!r.width || !r.height) return;
+      const r = { width: cv.clientWidth, height: cv.clientHeight }; if (!r.width || !r.height) return;
       cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
       const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const w = byId(cv.dataset.pic); if (w) SC.draw(ctx, w.pic, 0, 0, r.width, r.height);
@@ -240,7 +241,7 @@
   function startRound() {
     const ids = M.pickRound(active(), save.words, 5, DEBUG ? M.rng(save.round + 7) : Math.random);
     save.round++; persist();
-    R = { ids, i: 0, results: [] };
+    R = { ids, i: 0, results: [], info: [] };
     screen = 'card';
     startCard();
   }
@@ -558,7 +559,7 @@
     if (Q.viaTap && Q.how === 'self') r.p.tapped = (r.p.tapped || 0) + 1;
     r.p.factIdx = W ? W.factIdx : p.factIdx;
     save.words[w.id] = r.p; save.stars += r.stars; persist();
-    Q.stars = r.stars;
+    Q.stars = r.stars; Q.memNew = !p.memDate && !!r.p.memDate;
     const readIt = Q.before.writes >= 1;
     stopWriting();
     if (readIt) renderRead(); else nextCard();
@@ -574,7 +575,7 @@
   function startChallenge() {
     const ids = M.pickChallenge(active(), save.words, 5, DEBUG ? M.rng(save.round + 11) : Math.random);
     save.round++; persist();
-    R = { ids, i: 0, results: [], mode: 'challenge' };
+    R = { ids, i: 0, results: [], info: [], mode: 'challenge' };
     screen = 'card';
     startChallengeCard();
   }
@@ -743,20 +744,36 @@
   function nextCard() {
     if (!R) return;
     R.results.push(Q.stars || 1);
+    // what to celebrate on the end screen, one badge per word at most
+    R.info.push(Q.kind === 'challenge' ? (Q.right ? 'spelled' : null) : Q.memNew ? 'nodots' : Q.kind === 'meet' ? 'new' : null);
     R.i++;
     if (R.i >= R.ids.length) endRound(); else if (R.mode === 'challenge') startChallengeCard(); else startCard();
     renderTop();
   }
+  // The end of a round: stars for the round, a short word of praise read aloud, then each word with its picture,
+  // its own stars and at most one badge (New, No dots, Spelled). Tap a word to hear it. (Redesigned 2026-12-14:
+  // the old screen was half empty and its coloured bars meant nothing to a student.)
+  const BADGES = { new: ['sparkle', 'New'], nodots: ['show', 'No dots'], spelled: ['check', 'Spelled'] };
+  const PRAISE = { 3: 'Great work!', 2: 'Good work!', 1: 'You did it!' };
   function endRound() {
     Q = null; screen = 'end';
-    const mean = R.results.reduce((a, b) => a + b, 0) / R.results.length, stars = Math.max(1, Math.round(mean));
+    const mean = R.results.reduce((a, b) => a + b, 0) / R.results.length, stars = Math.max(1, Math.min(3, Math.round(mean)));
+    const praise = PRAISE[stars];
     sfx.done();
+    const mini = n => [1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}">${icon('star')}</i>`).join('');
     main.innerHTML = `<section class="end">
-      <div class="bigstars">${[1, 2, 3].map(i => `<span class="${i <= stars ? 'on' : ''}" style="animation-delay:${(i - 1) * 0.2}s">${icon('star')}</span>`).join('')}</div>
-      <div class="endwords">${R.ids.map((id, i) => `<button class="ew" data-act="hearword" data-id="${id}"><canvas data-pic="${id}"></canvas><span>${esc(byId(id).word)}</span><b class="s${R.results[i]}"></b></button>`).join('')}</div>
+      <div class="endtop">
+        <div class="bigstars" aria-label="${stars} of 3 stars">${[1, 2, 3].map(i => `<span class="${i <= stars ? 'on' : ''}" style="animation-delay:${(i - 1) * 0.18}s">${icon('star')}</span>`).join('')}</div>
+        <div class="praise" id="praise">${spans(praise)}</div>
+      </div>
+      <div class="endwords">${R.ids.map((id, i) => {
+        const b = BADGES[(R.info || [])[i]];
+        return `<button class="ew" data-act="hearword" data-id="${id}" style="animation-delay:${0.45 + i * 0.09}s"><span class="eww">${spans(byId(id).word)}</span><canvas data-pic="${id}"></canvas><span class="ews" aria-label="${R.results[i]} of 3 stars">${mini(R.results[i])}</span>${b ? `<em class="badge b-${R.info[i]}">${icon(b[0])}${b[1]}</em>` : ''}</button>`;
+      }).join('')}</div>
       <div class="homebtns">${btn('home', 'home', 'Home', 'mid')}${btn('go', 'play', 'Go', 'go mid')}</div>
     </section>`;
     paintPics();
+    later(() => { if (screen === 'end') speak(praise, { el: $('#praise'), kind: 'praise' }); }, 500);
   }
 
   // ───────────── teacher panel and the IPP report ─────────────
