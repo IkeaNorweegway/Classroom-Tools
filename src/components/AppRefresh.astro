@@ -1,0 +1,12 @@
+---
+// Reload button for the installed app, which has no browser toolbar. Hidden
+// outside standalone mode; styles and behaviour are in AppHead.astro.
+interface Props {
+  dark?: boolean;
+}
+const { dark = false } = Astro.props;
+---
+
+<button type="button" data-app-refresh aria-label="Refresh" title="Refresh" class:list={['app-refresh', { 'app-refresh--dark': dark }]}>
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3" /><path d="M20 4v7h-7" /></svg>
+</button>

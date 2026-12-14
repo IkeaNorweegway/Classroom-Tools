@@ -3,6 +3,8 @@
 // trainers and games, which fill the window), the back bar, and the document in
 // an iframe. Every src/pages/*/view/ page renders this.
 import Analytics from './Analytics.astro';
+import AppHead from './AppHead.astro';
+import AppRefresh from './AppRefresh.astro';
 import Nav from './Nav.astro';
 import PrintSupport from './PrintSupport.astro';
 import ViewerHeading from './ViewerHeading.astro';
@@ -32,6 +34,7 @@ const isGame = /-game-v\d+$/.test(doc);
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{viewerTitle(name)}</title>
   <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+  <AppHead />
   <style is:global>
     html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
     .viewer-shell { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
@@ -42,6 +45,11 @@ const isGame = /-game-v\d+$/.test(doc);
     .back-bar.app { padding: 0.3rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
     .fs-btn { font: 600 0.8rem 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif; color: #6b665d; background: #fff; border: 1px solid rgb(31 29 26 / 0.15); border-radius: 999px; padding: 0.3rem 0.75rem; cursor: pointer; white-space: nowrap; }
     .fs-btn:hover { color: #1f1d1a; }
+    .app-can-back .app-back-doc[hidden] { display: none; }
+    .app-can-back .back-bar .app-back-doc { padding: 0 0.75rem; }
+    .app-standalone .back-bar button:is(.app-back, .app-refresh) { margin-block: -0.4rem; }
+    .app-standalone .back-bar { display: flex; align-items: center; gap: 1rem; }
+    .app-standalone .back-bar .app-refresh { margin-right: auto; }
     .doc-frame { flex: 1; min-height: 0; border: none; width: 100%; display: block; }
     @media print {
       .viewer-nav, .back-bar { display: none !important; }
@@ -65,6 +73,10 @@ const isGame = /-game-v\d+$/.test(doc);
     )}
     <div class:list={['back-bar', { app: isApp }]} data-no-print={isGame ? '' : undefined}>
       <a href={`${base}${nav.back}`}>← {nav.backLabel}</a>
+      {/* Installed app, and the reader came from another document (notes to
+          answer key): the link above goes to the unit, this goes back. */}
+      <button type="button" class="app-back app-back-doc" data-app-back hidden>‹ Previous</button>
+      <AppRefresh />
       {isApp && <button type="button" id="fs-btn" class="fs-btn">⛶ Full screen</button>}
     </div>
     <ViewerHeading name={name} />
@@ -72,6 +84,11 @@ const isGame = /-game-v\d+$/.test(doc);
   </div>
   <DictionarySupport />
   <PrintSupport />
+  <script is:inline>
+    if (document.documentElement.classList.contains('app-standalone') && /\/(view|open)\//.test(document.referrer)) {
+      document.querySelector('.app-back-doc').hidden = false;
+    }
+  </script>
   <script is:inline>
     var fsBtn = document.getElementById('fs-btn');
     if (fsBtn) fsBtn.addEventListener('click', function () {

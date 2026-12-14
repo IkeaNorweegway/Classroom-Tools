@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { navSubjects, courseByKey, audiences, audiencePath, type Audience, type Course, type CourseKey } from '../data/courses';
 import Search from './Search.astro';
 import WordHelpButton from './WordHelpButton.astro';
+import AppRefresh from './AppRefresh.astro';
 
 interface Props {
   course?: CourseKey;
@@ -77,12 +78,18 @@ let n = 0; // entry stagger index
   <div class="max-w-5xl mx-auto px-4 sm:px-6">
 
     <div class="vt-nav-top relative z-10 flex flex-wrap items-center gap-x-3 sm:gap-x-6">
+      <!-- Installed app only (AppHead.astro): it has no browser toolbar -->
+      <button type="button" data-app-back aria-label="Back" class={`app-back ${dark ? 'app-back--dark' : ''}`}>
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        <span class="app-back-label">Back</span>
+      </button>
+      <AppRefresh dark={dark} />
       <a
         href={base}
-        class={`nav-intro group flex h-16 items-center gap-2.5 shrink-0 font-display text-[1.15rem] font-semibold tracking-tight ${dark ? 'text-white' : 'text-slate-900'}`}
+        class={`brand-link nav-intro group flex h-16 items-center gap-2.5 shrink-0 font-display text-[1.15rem] font-semibold tracking-tight ${dark ? 'text-white' : 'text-slate-900'}`}
       >
         <span class="brand-dot block h-2.5 w-2.5 rounded-full bg-accent transition-transform duration-300 ease-out group-hover:scale-125" aria-hidden="true"></span>
-        Mr. Bremness
+        <span class="brand-name">Mr. Bremness</span>
       </a>
 
       <!-- Subjects: inline on wide screens, a second row on small ones -->

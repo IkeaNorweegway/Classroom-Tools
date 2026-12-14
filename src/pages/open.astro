@@ -1,0 +1,78 @@
+---
+// The installed app's frame for a bare file from public/materials (games,
+// worksheet creator, French notes …), which has no way back of its own:
+// open/?file=materials/… (plus any query and hash). Only the app sends readers
+// here; see AppHead.astro.
+import Analytics from '../components/Analytics.astro';
+import AppHead from '../components/AppHead.astro';
+import AppRefresh from '../components/AppRefresh.astro';
+import PrintSupport from '../components/PrintSupport.astro';
+import '../styles/global.css';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Mr. Bremness</title>
+  <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+  <AppHead />
+  <style is:global>
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+    .open-shell { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+    .back-bar { display: flex; align-items: center; gap: 1rem; padding: 0.25rem 1rem; flex-shrink: 0; background: #f6f4ef; border-bottom: 1px solid rgb(31 29 26 / 0.07); }
+    .back-bar > button:first-child, .back-bar > a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: 0.875rem; color: #6b665d; }
+    .back-bar .print-btn { margin-left: auto; }
+    .doc-frame { flex: 1; min-height: 0; border: none; width: 100%; display: block; }
+    @media print {
+      .back-bar { display: none !important; }
+      .doc-frame { height: 100vh; }
+    }
+  </style>
+  <Analytics />
+</head>
+<body>
+  <div class="open-shell">
+    <div class="back-bar">
+      <button type="button" id="open-back">‹ Back</button>
+      <a href={base}>Home</a>
+      <AppRefresh />
+    </div>
+    <iframe class="doc-frame" title="Material" allowfullscreen></iframe>
+  </div>
+  <script is:inline define:vars={{ base }}>
+    (function () {
+      var file = new URLSearchParams(location.search).get('file');
+      var url;
+      try { url = new URL(base + file, location.origin); } catch (e) {}
+      // Only this site's own material pages may be framed.
+      if (!file || !url || url.origin !== location.origin || url.pathname.indexOf(base + 'materials/') !== 0 || !/\.html$/i.test(url.pathname)) {
+        location.replace(base);
+        return;
+      }
+      var bar = document.querySelector('.back-bar');
+      var frame = document.querySelector('.doc-frame');
+      // Games, sims and trainers have no Print button (PrintSupport reads this).
+      if (/-(sim|trainer|game)-v\d+\.html$/i.test(url.pathname)) bar.setAttribute('data-no-print', '');
+      frame.addEventListener('load', function () {
+        try {
+          if (frame.contentDocument.title) document.title = frame.contentDocument.title;
+          frame.contentWindow.focus(); // keyboard games
+        } catch (e) {}
+      });
+      // replace(), so the frame adds no history entry of its own.
+      frame.contentWindow.location.replace(url.href);
+      document.getElementById('open-back').addEventListener('click', function () {
+        var depth = history.state && history.state.appDepth;
+        var can = window.navigation ? window.navigation.canGoBack : depth ? true : history.length > 1;
+        if (can) history.back(); else location.assign(base);
+      });
+    })();
+  </script>
+  <PrintSupport />
+</body>
+</html>

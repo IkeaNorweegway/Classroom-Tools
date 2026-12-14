@@ -1,0 +1,210 @@
+---
+// Head tags for "Add to Home Screen" (manifest, icons, app name), and the
+// behaviour that applies only when the site runs that way (display-mode:
+// standalone, where there is no browser Back button). In an ordinary browser
+// the script stops at its first test, and the Back buttons stay hidden.
+// Used by BaseLayout, ViewerShell, pages/open.astro and the redirect pages.
+interface Props {
+  /** Off on the redirect pages, which need the tags only. */
+  behaviour?: boolean;
+}
+const { behaviour = true } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+<link rel="manifest" href={`${base}manifest.webmanifest`} />
+<link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+<meta name="apple-mobile-web-app-title" content="Classroom" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
+{behaviour && (
+  <script is:inline define:vars={{ base }}>
+    (function () {
+      var standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+      if (!standalone) return;
+      var root = document.documentElement;
+      root.classList.add('app-standalone');
+
+      // Is there a page to go back to? Where the Navigation API is missing,
+      // each page remembers how deep it is in this session's history.
+      function mark() {
+        var depth = history.state && history.state.appDepth;
+        try {
+          if (typeof depth !== 'number') {
+            var last = sessionStorage.getItem('appDepth');
+            depth = last === null ? 0 : Number(last) + 1;
+            history.replaceState(Object.assign({}, history.state, { appDepth: depth }), '');
+          }
+          sessionStorage.setItem('appDepth', depth);
+        } catch (e) {}
+        var back = window.navigation ? window.navigation.canGoBack : depth > 0;
+        root.classList.toggle('app-can-back', !!back);
+      }
+      mark();
+      addEventListener('pageshow', mark);
+
+      // A bare file opened from inside a running document (a trainer's "back to
+      // the notes"): show it on top, so the work underneath is not lost.
+      function overlay(url) {
+        var box = document.createElement('div');
+        box.className = 'app-overlay';
+        var bar = document.createElement('div');
+        bar.className = 'app-overlay-bar';
+        var close = document.createElement('button');
+        close.type = 'button';
+        close.textContent = '‹ Back';
+        close.addEventListener('click', function () { box.remove(); });
+        var frame = document.createElement('iframe');
+        frame.title = 'Linked page';
+        // Text fragments (#:~:text=…) do nothing in a frame: find the heading instead.
+        var wanted = url.href.split(':~:text=')[1];
+        frame.addEventListener('load', function () {
+          if (!wanted) return;
+          var text = decodeURIComponent(wanted.split('&')[0]).replace(/\s+/g, ' ').toLowerCase();
+          var heads = frame.contentDocument.querySelectorAll('h1, h2, h3');
+          for (var i = 0; i < heads.length; i++) {
+            if (heads[i].textContent.replace(/\s+/g, ' ').toLowerCase().indexOf(text) !== -1) {
+              heads[i].scrollIntoView();
+              break;
+            }
+          }
+        });
+        frame.src = url.href;
+        bar.appendChild(close);
+        box.appendChild(bar);
+        box.appendChild(frame);
+        document.body.appendChild(box);
+      }
+
+      function onClick(e) {
+        if (e.defaultPrevented) return;
+        var a = e.target.closest && e.target.closest('a[href]');
+        if (!a || a.hasAttribute('download')) return;
+        var href = a.getAttribute('href');
+        if (typeof href !== 'string' || href.charAt(0) === '#') return;
+        var url;
+        try { url = new URL(href, a.baseURI); } catch (err) { return; }
+        // Other sites are left alone: iOS opens them over the app with a Done button.
+        if (url.origin !== location.origin || url.pathname.indexOf(base) !== 0) return;
+        var inFrame = a.ownerDocument !== document;
+        var target = a.getAttribute('target');
+        var leaves = !!target && target !== '_self';
+        var ext = (url.pathname.match(/\.([a-z0-9]+)$/i) || [])[1];
+        if (ext && !/^html?$/i.test(ext)) {
+          a.setAttribute('target', '_blank'); // PDF, image: opens over the app
+          return;
+        }
+        if (ext) {
+          // A bare HTML file has no way back of its own.
+          if (url.pathname.indexOf(base + 'materials/') !== 0) return;
+          if (inFrame && !leaves) return; // stays under the viewer's back bar
+          e.preventDefault();
+          if (inFrame && target === '_blank') overlay(url);
+          else location.assign(base + 'open/?file=' + encodeURIComponent(url.pathname.slice(base.length) + url.search + url.hash));
+          return;
+        }
+        // A site page: same window, so its nav and the Back button work.
+        if (!leaves && !inFrame) return;
+        e.preventDefault();
+        location.assign(url.href);
+      }
+
+      document.addEventListener('click', onClick);
+      // Links inside the material frames, including ones added later.
+      document.addEventListener('load', function (e) {
+        if (e.target.tagName !== 'IFRAME') return;
+        try { e.target.contentDocument.addEventListener('click', onClick); } catch (err) {}
+      }, true);
+      document.addEventListener('click', function (e) {
+        if (!e.target.closest) return;
+        if (e.target.closest('[data-app-back]')) history.back();
+        else if (e.target.closest('[data-app-refresh]')) location.reload();
+      });
+
+      // Back on the network: offer a reload, never force one (it would lose
+      // answers, game state and the scroll position).
+      var notice;
+      function dismiss() { if (notice) notice.remove(); notice = null; }
+      addEventListener('offline', dismiss);
+      addEventListener('online', function () {
+        if (notice) return;
+        notice = document.createElement('div');
+        notice.className = 'app-notice';
+        notice.setAttribute('role', 'status');
+        var reload = document.createElement('button');
+        reload.type = 'button';
+        reload.className = 'app-notice-reload';
+        reload.textContent = 'Back online. Tap to refresh';
+        reload.addEventListener('click', function () { location.reload(); });
+        var close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'app-notice-close';
+        close.setAttribute('aria-label', 'Dismiss');
+        close.textContent = '×';
+        close.addEventListener('click', dismiss);
+        notice.append(reload, close);
+        document.body.appendChild(notice);
+      });
+    })();
+  </script>
+)}
+
+<style is:global>
+  /* Back and Refresh: only in the installed app; Back only with somewhere to go. */
+  .app-back, .app-refresh { display: none; }
+  .app-can-back .app-back,
+  .app-standalone .app-refresh {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem;
+    min-width: 44px;
+    height: 44px;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: rgb(84 79 71);
+    background: rgb(31 29 26 / 0.05);
+    box-shadow: inset 0 0 0 1px rgb(31 29 26 / 0.06);
+  }
+  .app-can-back .app-back--dark, .app-standalone .app-refresh--dark { color: rgb(226 222 212); background: rgb(255 255 255 / 0.1); box-shadow: none; }
+  .app-back-label { display: none; }
+  @media (min-width: 640px) {
+    .app-can-back .app-back { padding: 0 0.9rem 0 0.65rem; }
+    .app-back-label { display: inline; }
+  }
+  /* Phones: make room for Back beside the site name and the view switch. */
+  @media (max-width: 639px) {
+    .app-can-back .site-nav .app-back { margin-left: -0.5rem; margin-right: -0.5rem; }
+    /* The dot alone links home here. */
+    .app-standalone .site-nav .brand-name { display: none; }
+    .app-standalone .site-nav .brand-link { min-width: 44px; justify-content: center; }
+  }
+  /* iPad landscape: the subject tabs share the top row, so the name shrinks to
+     its dot and Back to an icon, and the gaps close up. */
+  @media (min-width: 1024px) {
+    .app-standalone .site-nav .brand-name { display: none; }
+    .app-standalone .site-nav .brand-link { min-width: 44px; justify-content: center; }
+    .app-standalone .site-nav .vt-nav-top { column-gap: 0.5rem; }
+    .app-can-back .site-nav .app-back { padding: 0; }
+    .app-can-back .site-nav .app-back-label { display: none; }
+  }
+
+  /* Viewers have their own back bar, so the nav's buttons stay off there. */
+  .app-can-back .viewer-nav .app-back,
+  .app-standalone .viewer-nav .app-refresh { display: none; }
+
+  .app-notice { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 110; display: flex; align-items: center; white-space: nowrap; border-radius: 9999px; background: #1f1d1a; color: #fff; box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.45); font: 600 0.9rem system-ui, sans-serif; }
+  .app-notice button { min-height: 44px; min-width: 44px; color: inherit; background: none; border: 0; cursor: pointer; }
+  .app-notice .app-notice-reload { padding: 0 0.5rem 0 1.1rem; }
+  .app-notice .app-notice-close { padding: 0 0.6rem; font-size: 1.3rem; }
+
+  .app-overlay { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; background: #f6f4ef; }
+  .app-overlay-bar { padding: 0.25rem 1rem; border-bottom: 1px solid rgb(31 29 26 / 0.1); }
+  .app-overlay-bar button { min-width: 44px; height: 44px; font: 600 0.95rem system-ui, sans-serif; color: #3d3a35; }
+  .app-overlay iframe { flex: 1; min-height: 0; width: 100%; border: 0; background: #fff; }
+  @media print { .app-overlay, .app-notice { display: none; } }
+</style>

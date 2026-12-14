@@ -16,6 +16,20 @@
 
 ---
 
+## Installed app (iPad / phone home screen)
+
+"Add to Home Screen" gives an icon named "Classroom" that opens full screen. No service worker and no offline support: a page that fails to load while offline shows the device's own error screen.
+
+| File | What it holds |
+|---|---|
+| `public/manifest.webmanifest`, `public/apple-touch-icon.png`, `public/icon-192.png`, `icon-512.png`, `icon-maskable-512.png` | Name, colours and icons (drawn from `favicon.svg`; the apple-touch and maskable ones are full-bleed) |
+| `src/components/AppHead.astro` | The head tags and all standalone-only behaviour. Every page with its own `<head>` must include it |
+| `src/pages/open.astro` | `open/?file=materials/…`: a back bar around a bare HTML file (game, worksheet creator, French notes) |
+
+Only when running as an app (`display-mode: standalone` or `navigator.standalone`): a Back button (when there is history) and a Refresh button (`AppRefresh.astro`) in the top nav (viewers have them in their back bar instead, with "Previous" when the reader came from another document); on phones the site name shrinks to its dot to make room; when the device comes back online, a dismissible "Back online. Tap to refresh" notice (never an automatic reload); links that would open a new tab to a site page open in the same window; links to bare HTML files go through `open/`, except `_blank` links inside a material (trainer "back to the notes"), which open on top of it. In a browser nothing changes. Link new bare files with an ordinary `<a href>`, not by script (`window.open`, `location.href`), or the app cannot catch them.
+
+---
+
 ## Courses on the Site
 
 Ten courses are live. PhysEd and eSports are in the workspace but not on the site.
