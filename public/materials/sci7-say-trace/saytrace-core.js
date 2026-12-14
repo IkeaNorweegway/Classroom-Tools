@@ -108,7 +108,7 @@
   }
   const GUIDE_NAMES = { 2: 'full dots', 1: 'faint dots', 0.5: 'start dot', 0: 'from memory' };
 
-  const blank = () => ({ seen: 0, said: 0, saidDef: 0, choice: 0, shown: 0, writes: 0, skips: 0, last: -1, factIdx: 0, first: null, memDate: null });
+  const blank = () => ({ seen: 0, said: 0, saidDef: 0, choice: 0, shown: 0, writes: 0, skips: 0, last: -1, factIdx: 0, first: null, memDate: null, chTries: 0, chRight: 0, chFirst: null, chLast: -1 });
   const prog = (P, id) => Object.assign(blank(), P && P[id]);
 
   function promptKind(p) {
@@ -201,7 +201,24 @@
     return { p: q, stars };
   }
 
-  const api = { norm, squash, soundKey, lev, allowance, matchWord, guideFor, GUIDE_NAMES, blank, prog, promptKind, mastered, stage, rng, shuffle, pickRound, distractors, nextFacts, RATES, DEFAULT_RATE, clampRate, wordTimes, scoreCard };
+  // ───────────── the Challenge ─────────────
+  // words traced at least 3 times; words not yet spelled right first, then the ones challenged longest ago
+  function pickChallenge(words, P, n, random) {
+    const ok = words.filter(w => prog(P, w.id).writes >= 3);
+    const sorted = ok.slice().sort((a, b) => {
+      const pa = prog(P, a.id), pb = prog(P, b.id), ra = pa.chRight > 0 ? 1 : 0, rb = pb.chRight > 0 ? 1 : 0;
+      return ra !== rb ? ra - rb : pa.chLast - pb.chLast;
+    });
+    return shuffle(sorted.slice(0, n || 5), random || Math.random).map(w => w.id);
+  }
+  function scoreChallenge(p, right, today, round) {
+    const q = Object.assign(blank(), p);
+    q.chTries++; q.chLast = round;
+    if (right) { q.chRight++; if (!q.chFirst) q.chFirst = today; }
+    return { p: q, stars: right ? 3 : 1 };
+  }
+
+  const api = { pickChallenge, scoreChallenge, norm, squash, soundKey, lev, allowance, matchWord, guideFor, GUIDE_NAMES, blank, prog, promptKind, mastered, stage, rng, shuffle, pickRound, distractors, nextFacts, RATES, DEFAULT_RATE, clampRate, wordTimes, scoreCard };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else { root.ST = root.ST || {}; root.ST.core = api; }
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -59,7 +59,10 @@
     tap: '<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M12 10.5a1.5 1.5 0 0 1 3 0V12a1.5 1.5 0 0 1 3 0v3.5a5.5 5.5 0 0 1-5.5 5.5h-.8a5.5 5.5 0 0 1-4.4-2.2L5 15.4a1.5 1.5 0 0 1 2.3-1.9L9 15"/><path d="M15.5 3.5a4 4 0 0 1 0 5M18 1.8a7 7 0 0 1 0 8.4"/>',
     lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
     words: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
-    next: '<path d="M5 12h13"/><path d="M13 6l6 6-6 6"/>'
+    next: '<path d="M5 12h13"/><path d="M13 6l6 6-6 6"/>',
+    trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20h7M10 17h4v3h-4z"/>',
+    undo: '<path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12h-1" transform="translate(0 -6)"/>',
+    check: '<path d="M4.5 12.5l4.5 4.5 10.5-11"/>'
   };
   const icon = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
   // every button: a picture, then one or two short words
@@ -211,11 +214,15 @@
       <div class="homebtns">
         ${btn('go', 'play', 'Go', 'go huge')}
         ${btn('words', 'words', 'My words', 'mid')}
+        ${btn('challenge', 'trophy', 'Challenge', 'mid' + (challengeReady() ? '' : ' faint'))}
       </div>
       <div class="tally" aria-label="Progress"><span title="Stars">${icon('star')} ${save.stars}</span><span class="met" title="Words met">${icon('words')} ${met} / ${total}</span><span class="memo" title="Written from memory">${icon('show')} ${memo}</span></div>
     </section>`;
     paintPics();
   }
+
+  // the Challenge opens once 3 words have been traced 3 times each
+  const challengeReady = () => active().filter(w => prog(w.id).writes >= 3).length >= 3;
 
   function renderWords() {
     main.innerHTML = `<section class="wordsgrid">${active().map(w => {
@@ -363,7 +370,7 @@
     renderTop();
   }
   function stopWriting() { W = null; cancelAnimationFrame(raf); raf = 0; demo = null; ink.active = false; window.removeEventListener('resize', onResize); }
-  function onResize() { if (W) sizeWriting(); paintPics(); }
+  function onResize() { if (W && !W.challenge) sizeWriting(); paintPics(); }
   const SIZE_CAP = { large: 190, medium: 140, small: 104 };
   function sizeWriting() {
     if (!W) return;
@@ -435,6 +442,8 @@
     const H = W.H, y0 = W.y0, now = performance.now();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W.w, W.h);
+    if (W.extra) W.extra();
+    if (W.mode === 'free' || W.mode === 'shown') { drawInkInProgress(); return; }
     const hl = (y, col, wd, dash) => { ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(10, y); ctx.lineTo(W.w - 10, y); ctx.stroke(); ctx.setLineDash([]); };
     hl(y0, COL.top, 2); hl(y0 + H / 2, COL.mid, 2, [10, 8]); hl(y0 + H, COL.base, 3); hl(y0 + 1.5 * H, COL.desc, 2);
     const width = Math.max(3, H * 0.034), gap = Math.max(8, H * 0.075), inkW = Math.max(3.5, H * 0.045);
@@ -485,7 +494,7 @@
       try { cv.setPointerCapture(e.pointerId); } catch (err) { /* fine */ }
       ink.active = true; ink.id = e.pointerId; ink.type = e.pointerType; ink.pts = [pos(e)];
       fadeInk = null; demo = null;
-      if (!W.started) { W.started = true; startFacts(); }
+      if (!W.started) { W.started = true; if (!W.challenge) startFacts(); }
     });
     cv.addEventListener('pointermove', e => {
       if (!ink.active || e.pointerId !== ink.id) return;
@@ -504,6 +513,7 @@
     cv.addEventListener('contextmenu', e => e.preventDefault());
   }
   function finishStroke(cancelled) {
+    if (W && W.mode === 'free') { const pts = ink.pts.slice(); ink.pts = []; if (!cancelled && pts.length) freeStroke(pts); return; }
     const it = W && W.items[W.cursor]; if (!it) return;
     const s = W.inst[W.cursor], guide = it.px[W.strokeIdx];
     const tol = C.tolerance(W.H, T.difficulty, ink.type);
@@ -529,7 +539,7 @@
     W.inst[W.cursor].done = true;
     W.strokeIdx = 0; W.cursor++;
     sfx.letter();
-    if (W.cursor >= W.items.length) { W.done = true; finishTrace('done'); }
+    if (W.cursor >= W.items.length) { W.done = true; if (W.onDone) W.onDone(); else finishTrace('done'); }
     else if (W.guide >= 2 || W.boost) startDemo();
   }
   async function finishTrace(how) {
@@ -553,6 +563,144 @@
     stopWriting();
     if (readIt) renderRead(); else nextCard();
   }
+
+  // ───────────── the Challenge: write the word with no dots, then check the spelling ─────────────
+  // One letter per slot (faint vertical lines) on the usual top, middle, base and descender lines. A new slot
+  // opens as the student writes, so the number of letters is not given away. If the spelling is wrong, the
+  // attempt stays up (wrong slots tinted) and the right word appears underneath, letter under slot, to trace.
+  let RECT = null;
+  const recT = () => RECT || (RECT = window.ST.recognize.templates(GLYPHS));
+  function startChallenge() {
+    const ids = M.pickChallenge(active(), save.words, 5, DEBUG ? M.rng(save.round + 11) : Math.random);
+    save.round++; persist();
+    R = { ids, i: 0, results: [], mode: 'challenge' };
+    screen = 'card';
+    startChallengeCard();
+  }
+  function startChallengeCard() {
+    const w = byId(R.ids[R.i]);
+    Q = { w, kind: 'challenge', phase: 'write' };
+    main.innerHTML = `<section class="trace challenge">
+      <div class="tstrip">
+        <canvas class="thumb" data-pic="${w.id}"></canvas>
+        <div class="fact on" id="cdesc">${spans(w.def)}</div>
+        ${btn('hearprompt', 'speaker', 'Hear', 'mid')}
+      </div>
+      <div id="stage"><canvas id="cv"></canvas></div>
+      <div class="tools" id="ctools"></div>
+    </section>`;
+    paintPics(); renderTop();
+    cv = $('#cv'); ctx = cv.getContext('2d');
+    W = { challenge: true, mode: 'free', letters: w.word.replace(/\s+/g, '').split(''), cells: [], order: [], items: [], inst: [], cursor: 0, strokeIdx: 0, guide: 2, boost: false, done: false, result: null };
+    W.extra = drawChallenge;
+    bindCanvas(); sizeChallenge();
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+    renderChallengeTools();
+    later(() => speak(w.def, { el: $('#cdesc'), kind: 'def' }), 350);
+  }
+  function sizeChallenge() {
+    const r = $('#stage').getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 3);
+    W.w = Math.max(240, Math.floor(r.width)); W.h = Math.max(160, Math.floor(r.height));
+    cv.width = W.w * dpr; cv.height = W.h * dpr; cv.style.width = W.w + 'px'; cv.style.height = W.h + 'px';
+    W.slots = W.letters.length + 2;
+    const H = Math.floor(Math.min(SIZE_CAP[T.size] || 190, 130, (W.h - 24) / 3.2, (W.w - 40) / (W.slots * 0.95)));
+    W.H = H; W.cellW = Math.round(H * 0.95);
+    W.x0 = Math.round((W.w - W.slots * W.cellW) / 2);
+    const gap = Math.round(0.2 * H);
+    W.rowA = Math.round((W.h - (3 * H + gap)) / 2);
+    W.y0 = W.rowA + Math.round(1.5 * H) + gap;            // the row under it, for tracing the right word
+  }
+  function renderChallengeTools() {
+    const t = $('#ctools'); if (!t || !Q) return;
+    const has = W && W.cells.some(c => c.length);
+    if (Q.phase === 'write') t.innerHTML = btn('cundo', 'undo', 'Undo', 'mid' + (has ? '' : ' faint')) + btn('cagain', 'again', 'Again', 'mid' + (has ? '' : ' faint')) + btn('ccheck', 'check', 'Check', 'go mid' + (has ? '' : ' faint'));
+    else if (Q.phase === 'retrace') t.innerHTML = btn('show', 'show', 'Show me', 'mid');
+    else t.innerHTML = btn('hearword', 'speaker', 'Hear', 'mid', `data-id="${Q.w.id}"`) + btn('next', 'next', 'Next', 'go mid');
+  }
+  function freeStroke(pts) {
+    const H = W.H, y = pts[0].y;
+    if (y < W.rowA - 0.35 * H || y > W.rowA + 1.85 * H) return;      // not in the writing row
+    let i = Math.floor((pts[0].x - W.x0) / W.cellW);
+    // a stroke belongs to the slot it starts in; past the open slot, it goes in the open slot
+    i = Math.max(0, Math.min(i, W.cells.length, W.slots - 1));
+    if (i === W.cells.length) W.cells.push([]);
+    W.cells[i].push(pts); W.order.push(i);
+    sfx.stroke(); renderChallengeTools();
+  }
+  function inkLine(pts, color, wd) {
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = wd; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (pts.length < 3 && C.dist(pts[0], pts[pts.length - 1]) < 2) { ctx.beginPath(); ctx.arc(pts[0].x, pts[0].y, wd * 0.7, 0, 7); ctx.fill(); return; }
+    ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.stroke();
+  }
+  function drawInkInProgress() {
+    if (ink.active && ink.pts.length) inkLine(ink.pts, COL.ink, Math.max(3.5, W.H * 0.045));
+  }
+  function drawChallenge() {
+    const H = W.H, A = W.rowA, x0 = W.x0, cw = W.cellW, xe = x0 + W.slots * cw;
+    const hl = (y, col, wd, dash) => { ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(x0 - 12, y); ctx.lineTo(xe + 12, y); ctx.stroke(); ctx.setLineDash([]); };
+    const lines = y => { hl(y, COL.top, 2); hl(y + H / 2, COL.mid, 2, [10, 8]); hl(y + H, COL.base, 3); hl(y + 1.5 * H, COL.desc, 2); };
+    lines(A);
+    if (W.mode === 'free') lines(W.y0);                      // the row under it waits, empty
+    const open = W.mode === 'free' ? Math.min(W.slots, W.cells.length + 1) : W.cells.length;
+    const TINT = { ok: 'rgba(63,154,110,0.13)', wrong: 'rgba(217,97,76,0.16)', extra: 'rgba(217,97,76,0.16)' };
+    for (let i = 0; i < open; i++) {
+      const x = x0 + i * cw;
+      const mark = W.marks && W.marks[i];
+      if (mark) { ctx.fillStyle = TINT[mark]; ctx.fillRect(x + 2, A - 0.06 * H, cw - 4, 1.62 * H); }
+      else if (i === W.cells.length) { ctx.fillStyle = 'rgba(46,125,114,0.06)'; ctx.fillRect(x + 2, A - 0.06 * H, cw - 4, 1.62 * H); }
+    }
+    // the slots: faint vertical lines between letters
+    ctx.strokeStyle = 'rgba(143,170,170,0.45)'; ctx.lineWidth = 1.5;
+    for (let i = 0; i <= open; i++) { const x = x0 + i * cw; ctx.beginPath(); ctx.moveTo(x, A - 0.06 * H); ctx.lineTo(x, A + 1.56 * H); ctx.stroke(); }
+    if (W.mode !== 'free') for (let i = 0; i <= W.letters.length; i++) { const x = x0 + i * cw; ctx.beginPath(); ctx.moveTo(x, W.y0 - 0.06 * H); ctx.lineTo(x, W.y0 + 1.56 * H); ctx.stroke(); }
+    const wd = Math.max(3.5, H * 0.045);
+    W.cells.forEach((c, i) => c.forEach(st => inkLine(st, W.marks && W.marks[i] && W.marks[i] !== 'ok' ? '#b5523f' : COL.ink, wd)));
+    // a missing letter: a small caret where it should go
+    if (W.result && W.result.missing.length) {
+      ctx.fillStyle = '#c4553f';
+      W.missingAt.forEach(i => { const x = x0 + i * cw; ctx.beginPath(); ctx.moveTo(x, A + 1.6 * H); ctx.lineTo(x - 7, A + 1.6 * H + 12); ctx.lineTo(x + 7, A + 1.6 * H + 12); ctx.closePath(); ctx.fill(); });
+    }
+  }
+  function checkChallenge() {
+    const used = W.cells.map((c, i) => ({ c, i })).filter(x => x.c.length);
+    if (!used.length) return;
+    stopVoice();
+    const H = W.H;
+    const units = used.map(({ c, i }) => c.map(st => st.map(p => ({ x: (p.x - (W.x0 + i * W.cellW)) / H, y: (p.y - W.rowA) / H }))));
+    const res = window.ST.recognize.word(units, Q.w.word, recT());
+    W.result = res;
+    W.marks = [];
+    used.forEach(({ i }, k) => { W.marks[i] = res.marks[k]; });
+    // where a missing letter goes: before the box that took the next target letter
+    W.missingAt = res.missing.map(j => { const after = res.pairs.find(([, t]) => t > j); return after ? used[after[0]].i : (used.length ? used[used.length - 1].i + 1 : 0); });
+    const p = prog(Q.w.id), r = M.scoreChallenge(p, res.right, today(), save.round);
+    save.words[Q.w.id] = r.p; save.stars += r.stars; persist();
+    Q.stars = r.stars; Q.right = res.right;
+    V.log.push({ kind: 'check', text: res.read, right: res.right, t: Date.now() });
+    if (res.right) {
+      Q.phase = 'done'; W.mode = 'shown'; W.done = true;
+      sfx.right();
+      const st = $('#stage'); if (st) st.classList.add('glow');
+      showWordInStrip();
+      speak(Q.w.word, { el: $('#cdesc'), kind: 'word' });
+      renderChallengeTools();
+      return;
+    }
+    // not yet: keep the attempt up, put the right word underneath to trace
+    sfx.soft();
+    Q.phase = 'retrace'; W.mode = 'trace';
+    W.items = W.letters.map((ch, j) => {
+      const g = GLYPHS[ch], x = W.x0 + j * W.cellW + (W.cellW - g.w * H) / 2;
+      return { key: ch, x, w: g.w * H, px: g.strokes.map(s => s.map(q => ({ x: x + q[0] * H, y: W.y0 + q[1] * H }))) };
+    });
+    W.inst = W.items.map(() => ({ retries: 0, fails: 0, inks: [], done: false }));
+    W.cursor = 0; W.strokeIdx = 0; W.guide = 2; W.done = false;
+    W.onDone = () => { Q.phase = 'done'; sfx.done(); showWordInStrip(); speak(Q.w.word, { el: $('#cdesc'), kind: 'word' }); renderChallengeTools(); };
+    renderChallengeTools();
+    speak(Q.w.word, { kind: 'word' }).then(() => { if (W && W.mode === 'trace' && !W.started2) startDemo(); });
+  }
+  function showWordInStrip() { const d = $('#cdesc'); if (d) { d.innerHTML = spans(Q.w.word); d.classList.add('bigword'); } }
 
   // ───────────── facts, read aloud while the student traces ─────────────
   const F = { run: 0, stopAfterCurrent: false };
@@ -594,7 +742,7 @@
     if (!R) return;
     R.results.push(Q.stars || 1);
     R.i++;
-    if (R.i >= R.ids.length) endRound(); else { startCard(); }
+    if (R.i >= R.ids.length) endRound(); else if (R.mode === 'challenge') startChallengeCard(); else startCard();
     renderTop();
   }
   function endRound() {
@@ -613,7 +761,7 @@
   function reportRows() {
     return WORDS.map(w => {
       const p = prog(w.id);
-      return { id: w.id, word: w.word, lo: w.lo, core: w.core, met: p.first || '', said: (p.said || 0) - (p.tapped || 0), tapped: p.tapped || 0, fromDef: p.saidDef || 0, choices: p.choice || 0, shown: p.shown || 0, traced: p.writes || 0, help: p.seen ? M.GUIDE_NAMES[M.guideFor(p.writes, T.fading)] : '', memory: p.memDate || '', skipped: p.skips || 0, stage: M.stage(p) };
+      return { id: w.id, word: w.word, lo: w.lo, core: w.core, met: p.first || '', said: (p.said || 0) - (p.tapped || 0), tapped: p.tapped || 0, fromDef: p.saidDef || 0, choices: p.choice || 0, shown: p.shown || 0, traced: p.writes || 0, help: p.seen ? M.GUIDE_NAMES[M.guideFor(p.writes, T.fading)] : '', memory: p.memDate || '', skipped: p.skips || 0, chTries: p.chTries || 0, chRight: p.chRight || 0, chFirst: p.chFirst || '', stage: M.stage(p) };
     });
   }
   function openTeacher() {
@@ -634,9 +782,9 @@
       <p class="tpnote">Speech recognition uses the device's own service (on iPad, Safari may send the audio to Apple to recognise it). This page stores nothing beyond this device and sends nothing. Turn the microphone off to use choices only.</p>
       <div id="report">
         <h3>IPP progress · Science 7 ${esc(D.unit)} (${esc(D.unitCode)}) · printed ${today()}</h3>
-        <p class="rnote">Said = said the word aloud without help. Said later = said it without help once past the first two times (the picture and description stay; there is less help). Tapped = picked it first try with the microphone off. Choices = needed the 3 choices. Help now = the writing help next time (full dots → faint dots → start dot → from memory). From memory = first date it was traced with no dots.</p>
-        <table><thead><tr><th>Word</th><th>LO</th><th>Met</th><th>Said</th><th>Said later</th><th>Tapped</th><th>Choices</th><th>Traced</th><th>Help now</th><th>From memory</th><th>Skipped</th></tr></thead>
-        <tbody>${rows.filter(r => T.set === 'all' || r.core || r.met).map(r => `<tr class="${r.met ? '' : 'unmet'}"><td>${esc(r.word)}${r.core ? '' : ' <small>(extra)</small>'}</td><td>${r.lo}</td><td>${r.met || '—'}</td><td>${r.said}</td><td>${r.fromDef}</td><td>${r.tapped}</td><td>${r.choices}</td><td>${r.traced}</td><td>${r.help || '—'}</td><td>${r.memory || '—'}</td><td>${r.skipped}</td></tr>`).join('')}</tbody></table>
+        <p class="rnote">Said = said the word aloud without help. Said later = said it without help once past the first two times (the picture and description stay; there is less help). Tapped = picked it first try with the microphone off. Choices = needed the 3 choices. Help now = the writing help next time (full dots → faint dots → start dot → from memory). From memory = first date it was traced with no dots. Spelled = Challenge: spelled right with no dots / tries.</p>
+        <table><thead><tr><th>Word</th><th>LO</th><th>Met</th><th>Said</th><th>Said later</th><th>Tapped</th><th>Choices</th><th>Traced</th><th>Help now</th><th>From memory</th><th>Skipped</th><th>Spelled</th></tr></thead>
+        <tbody>${rows.filter(r => T.set === 'all' || r.core || r.met).map(r => `<tr class="${r.met ? '' : 'unmet'}"><td>${esc(r.word)}${r.core ? '' : ' <small>(extra)</small>'}</td><td>${r.lo}</td><td>${r.met || '—'}</td><td>${r.said}</td><td>${r.fromDef}</td><td>${r.tapped}</td><td>${r.choices}</td><td>${r.traced}</td><td>${r.help || '—'}</td><td>${r.memory || '—'}</td><td>${r.skipped}</td><td>${r.chTries ? r.chRight + ' / ' + r.chTries : '—'}</td></tr>`).join('')}</tbody></table>
       </div>
       <div class="tpfoot"><button class="tbtn" data-act="print">Print the report</button><button class="tbtn danger" data-act="reset">Reset this device's progress</button></div>
     </div>`;
@@ -674,17 +822,24 @@
     unlockAudio();
     // Tap word also reads a button's short label (not the microphone: it would hear itself)
     const sayLabel = () => { if (S.tapword && b.dataset.say && act !== 'listen' && act !== 'choose') speak(b.dataset.say, { kind: 'label' }); };
-    if (act === 'go') { sfx.tap(); go('card'); startRound(); renderTop(); }
+    if (act === 'go') { sfx.tap(); const again = screen === 'end' && R && R.mode === 'challenge'; go('card'); if (again) startChallenge(); else startRound(); renderTop(); }
     else if (act === 'home') { sayLabel(); go('home'); }
     else if (act === 'words') { sayLabel(); go('words'); }
-    else if (act === 'hearword') { const w = byId(b.dataset.id); if (w && (prog(w.id).seen || screen === 'end')) speak(w.word, { el: b.querySelector('.wtw, span'), kind: 'word' }); }
+    else if (act === 'challenge') {
+      if (!challengeReady()) { sfx.soft(); shake(b); return; }
+      sayLabel(); go('card'); startChallenge(); renderTop();
+    }
+    else if (act === 'cundo') { if (W && W.mode === 'free' && W.order.length) { const i = W.order.pop(); W.cells[i].pop(); while (W.cells.length && !W.cells[W.cells.length - 1].length) W.cells.pop(); renderChallengeTools(); } }
+    else if (act === 'cagain') { if (W && W.mode === 'free') { W.cells = []; W.order = []; renderChallengeTools(); } }
+    else if (act === 'ccheck') { sayLabel(); if (W && W.mode === 'free') checkChallenge(); }
+    else if (act === 'hearword') { const w = byId(b.dataset.id); if (w && (prog(w.id).seen || screen === 'end' || screen === 'card')) speak(w.word, { el: b.querySelector('.wtw, span'), kind: 'word' }); }
     else if (act === 'slower' || act === 'faster') {
       S.rate = M.clampRate(S.rate + (act === 'faster' ? 1 : -1)); persist(); renderTop();
       speak(act === 'faster' ? 'Faster' : 'Slower', { kind: 'rate' });
     }
     else if (act === 'tapword') { S.tapword = !S.tapword; persist(); renderTop(); speak(S.tapword ? 'Tap word on' : 'Tap word off', { kind: 'label' }); }
     else if (act === 'listen') listen();
-    else if (act === 'hearprompt') { sayLabel(); stopFacts(); if (Q && Q.phase === 'say') speak(Q.w.def, { el: $('#prompt .desc'), kind: 'def' }); }
+    else if (act === 'hearprompt') { sayLabel(); stopFacts(); if (Q && Q.kind === 'challenge') speak(Q.w.def, { el: $('#cdesc'), kind: 'def' }); else if (Q && Q.phase === 'say') speak(Q.w.def, { el: $('#prompt .desc'), kind: 'def' }); }
     else if (act === 'choose') choose(b.dataset.id, b);
     else if (act === 'hearfact') { stopFacts(); if (W) { if (W.lastFact) speak(W.lastFact, { el: $('#fact'), kind: 'fact-replay' }); else speak(W.text, { kind: 'word' }); } }
     else if (act === 'show') { sayLabel(); if (W && !W.done) startDemo(W.strokeIdx); }
@@ -716,11 +871,14 @@
   if (DEBUG) {
     window.ST.debug = {
       M, D, save: () => save, log: V.log,
-      state: () => ({ screen, phase: Q && Q.phase, kind: Q && Q.kind, word: Q && Q.w.id, misses: Q && Q.misses, choices: !!(Q && Q.choices), cursor: W && W.cursor, letters: W && W.items.length, guide: W && W.guide, boost: W && W.boost, H: W && W.H, round: R && { ids: R.ids, i: R.i, results: R.results.slice() }, rate: rate(), tapword: S.tapword, busy: V.busy, demo: demoOn() }),
+      state: () => ({ screen, phase: Q && Q.phase, kind: Q && Q.kind, word: Q && Q.w.id, misses: Q && Q.misses, choices: !!(Q && Q.choices), cursor: W && W.cursor, letters: W && W.items.length, guide: W && W.guide, boost: W && W.boost, H: W && W.H, round: R && { ids: R.ids, i: R.i, results: R.results.slice(), mode: R.mode || 'say' }, rate: rate(), tapword: S.tapword, busy: V.busy, demo: demoOn() }),
       hear: alts => { if (Q && Q.phase === 'say') heard([].concat(alts)); },
       unheard: () => { stopListening(); answer({ result: 'unheard' }); },
       // the current letter's strokes in page pixels
       strokes: () => { if (!W || W.done) return null; const r = cv.getBoundingClientRect(), it = W.items[W.cursor]; return it.px.slice(W.strokeIdx).map(s => s.map(p => ({ x: p.x + r.left, y: p.y + r.top }))); },
+      // the Challenge: a slot's box in page pixels (x = slot's left edge, y = top line, H = letter height)
+      slot: i => { if (!W || !W.challenge) return null; const r = cv.getBoundingClientRect(); return { x: r.left + W.x0 + i * W.cellW, y: r.top + W.rowA, H: W.H, cellW: W.cellW }; },
+      challenge: () => W && W.challenge ? { mode: W.mode, cells: W.cells.length, marks: W.marks || null, read: W.result && W.result.read, right: W.result && W.result.right, rowB: W.y0, rowA: W.rowA } : null,
       teacher: patch => { Object.assign(T, patch || {}); },
       openTeacher, closeTeacher, reportRows,
       setProgress: (id, p) => { save.words[id] = Object.assign(M.blank(), p); }
