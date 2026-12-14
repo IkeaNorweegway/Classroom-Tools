@@ -331,6 +331,16 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL ' + m); }
   ok(s && s.H >= 70, `"biodiversity" traces at a usable size (H = ${s && s.H}px)`);
   await b.shot(dir, '11-trace-biodiversity');
 
+  // ── the recorded voice: everything said in this whole run had a clip; the teacher can switch to the device voice ──
+  {
+    const all = await log(), miss = [...new Set(all.filter(l => !l.rec).map(l => l.kind + ': ' + l.text))];
+    ok(all.length > 50 && miss.length === 0, `every spoken line has a recording (${all.length} spoken; missing ${miss.length}: ${miss.slice(0, 6).join(' | ')})`);
+    await ev(`ST.debug.teacher({voice:'device'})`);
+    await ev(`ST.debug.speak('Great work!')`);
+    ok((await log()).slice(-1)[0].rec === false, 'teacher setting: the device voice is used instead of the recording');
+    await ev(`ST.debug.teacher({voice:'rec'})`);
+  }
+
   ok(b.errs.length === 0, 'no script errors: ' + b.errs.join(' | '));
   console.log(`${pass} passed, ${fail} failed. Screenshots: ${dir}`);
   b.close();

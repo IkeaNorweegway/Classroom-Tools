@@ -28,7 +28,7 @@
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 
   // ───────────── saved state (versioned key, shape checked, starts fresh if it does not fit) ─────────────
-  const TEACHER_DEFAULTS = { set: 'core', speech: true, facts: true, palm: true, size: 'large', difficulty: 'easy', fading: 'auto' };
+  const TEACHER_DEFAULTS = { voice: 'rec', set: 'core', speech: true, facts: true, palm: true, size: 'large', difficulty: 'easy', fading: 'auto' };
   function fresh() { return { v: 1, round: 0, stars: 0, words: {}, settings: { rate: M.DEFAULT_RATE, tapword: false }, teacher: Object.assign({}, TEACHER_DEFAULTS) }; }
   let save = fresh();
   if (!DEBUG) {
@@ -105,18 +105,57 @@
   const rate = () => M.RATES[M.clampRate(S.rate)];
   function stopVoice() {
     V.token++; V.busy = false;
+    stopPlayer();
     $$('.w.lit').forEach(e => e.classList.remove('lit'));
     try {
       if ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending)) { speechSynthesis.cancel(); V.cancelAt = Date.now(); }
     } catch (e) { /* none */ }
     const rs = V.resolvers; V.resolvers = []; rs.forEach(r => r(false));
   }
+  /* The recorded voice (2026-12-14, user request: "something more human"): every line and every single word of
+   * the unit recorded once with ElevenLabs (scripts/say-trace/voice_eleven.py → voice-<unit>.js + voice/<name>/).
+   * A line with a clip plays it, lighting each word at its recorded start; speed is playbackRate with the pitch
+   * kept. Anything without a clip, or a clip that will not play, uses the device voice as before. The teacher
+   * panel can switch to the device voice. One <audio> element, unlocked on the first touch (iPad needs that). */
+  const VX = window.ST.voice || null;
+  const VOICE_LINES = ['Great work!', 'Good work!', 'You did it!', 'Faster', 'Slower', 'Tap word on', 'Tap word off'];
+  const vkey = t => String(t).replace(/\s+/g, ' ').trim();
+  const wkey = t => String(t).toLowerCase().replace(/[‘’]/g, "'").replace(/[^a-z0-9'-]/g, '');
+  function recFor(line, kind) {
+    if (!VX) return null;
+    const k = vkey(line), one = !/\s/.test(k), w = one && VX.words[wkey(k)];
+    const r = (kind === 'tapword' && w) ? null : VX.lines[k];
+    if (r) return { src: VX.dir + r[0], ms: r[1], starts: r[2] || [0] };
+    if (w) return { src: VX.dir + w[0], ms: w[1], starts: [0] };
+    return null;
+  }
+  const useRec = () => !!VX && T.voice !== 'device';
+  const REC_PACE = 0.88;   // the clips were recorded at ElevenLabs speed 0.8 (about 3 words a second); 0.88 matches the device voice's 2.6
+  const player = typeof Audio !== 'undefined' ? new Audio() : null;
+  if (player) {
+    player.preload = 'auto';
+    if ('preservesPitch' in player) player.preservesPitch = true; else player.webkitPreservesPitch = true;
+    // iPad: an <audio> element may only play from code once it has played inside a touch
+    const unlock = () => {
+      document.removeEventListener('pointerdown', unlock, true);
+      if (DEBUG || V.busy || !VX) return;
+      try {
+        player.muted = true; player.src = VX.dir + Object.values(VX.words)[0][0];
+        const p = player.play();
+        if (p) p.then(() => { if (player.muted) { player.pause(); player.muted = false; } }).catch(() => { player.muted = false; });
+      } catch (e) { player.muted = false; }
+    };
+    document.addEventListener('pointerdown', unlock, true);
+  }
+  function stopPlayer() { if (!player) return; player.onended = player.onerror = null; try { player.pause(); } catch (e) { /* fine */ } }
+
   /* speak(text, {el, kind}) → Promise<true if it finished, false if something else cut in> */
   function speak(text, opts) {
     opts = opts || {};
     stopVoice();
     const my = V.token, line = String(text);
-    V.log.push({ kind: opts.kind || 'line', text: line, rate: rate(), t: Date.now() });
+    const rec = useRec() ? recFor(line, opts.kind) : null;
+    V.log.push({ kind: opts.kind || 'line', text: line, rate: rate(), rec: !!rec, t: Date.now() });
     const lights = opts.el ? Array.from(opts.el.querySelectorAll('.w')) : [];
     const light = i => { lights.forEach((e, j) => e.classList.toggle('lit', j === i)); };
     const times = M.wordTimes(line, rate());
@@ -126,6 +165,29 @@
       const finish = ok => { if (done) return; done = true; if (V.token === my) { V.busy = false; lights.forEach(e => e.classList.remove('lit')); } V.resolvers = V.resolvers.filter(r => r !== finish); resolve(ok); };
       V.resolvers.push(finish);
       const fallback = () => { if (sawBoundary || V.token !== my) return; times.starts.forEach((t, i) => later(() => { if (!sawBoundary && V.token === my && !done) light(i); }, t)); };
+      if (rec && player && !DEBUG) {
+        const synth = () => { if (V.token === my && !done) { stopPlayer(); deviceVoice(); } };
+        try {
+          if (!player.src.endsWith(rec.src)) player.src = rec.src;
+          player.currentTime = 0; player.muted = false; player.playbackRate = rate() * REC_PACE;
+          player.onended = () => { if (V.token === my) { stopPlayer(); finish(true); } };
+          player.onerror = synth;
+          const tick = () => {
+            if (V.token !== my || done) return;
+            const t = player.currentTime * 1000; let i = -1;
+            while (i + 1 < rec.starts.length && rec.starts[i + 1] <= t) i++;
+            if (i >= 0) light(i);
+            requestAnimationFrame(tick);
+          };
+          const p = player.play();
+          if (p && p.catch) p.catch(synth);
+          requestAnimationFrame(tick);
+          setTimeout(() => { if (V.token === my && !done) { stopPlayer(); finish(true); } }, rec.ms / (rate() * REC_PACE) + 3000);
+        } catch (e) { synth(); }
+        return;
+      }
+      deviceVoice();
+      function deviceVoice() {
       if (DEBUG || !('speechSynthesis' in window)) {
         fallback();
         later(() => finish(V.token === my), times.total + 200);
@@ -149,6 +211,7 @@
         // Safari sometimes never fires onend: give up after the expected time plus a margin
         setTimeout(() => finish(V.token === my), times.total * 1.6 + 2500);
       } catch (e) { finish(false); }
+      }
     });
   }
   // wait until the voice is quiet (or until maxMs)
@@ -754,7 +817,7 @@
   // its own stars and at most one badge (New, No dots, Spelled). Tap a word to hear it. (Redesigned 2026-12-14:
   // the old screen was half empty and its coloured bars meant nothing to a student.)
   const BADGES = { new: ['sparkle', 'New'], nodots: ['show', 'No dots'], spelled: ['check', 'Spelled'] };
-  const PRAISE = { 3: 'Great work!', 2: 'Good work!', 1: 'You did it!' };
+  const PRAISE = { 3: VOICE_LINES[0], 2: VOICE_LINES[1], 1: VOICE_LINES[2] };   // recorded: keep the lines in VOICE_LINES
   function endRound() {
     Q = null; screen = 'end';
     const mean = R.results.reduce((a, b) => a + b, 0) / R.results.length, stars = Math.max(1, Math.min(3, Math.round(mean)));
@@ -790,6 +853,7 @@
     d.innerHTML = `<div class="tp">
       <div class="tphead"><h2>Teacher panel · ${esc(D.unit)}</h2>${btn('closeteacher', 'next', 'Close', 'sm')}</div>
       <div class="tpgrid">
+        <label>Voice ${sel('t-voice', VX && T.voice !== 'device' ? 'rec' : 'device', VX ? [['rec', 'Recorded (' + esc(VX.name) + ')'], ['device', 'This device\'s voice']] : [['device', 'This device\'s voice']])}</label>
         <label>Words ${sel('t-set', T.set, [['core', 'Core words (' + WORDS.filter(w => w.core).length + ')'], ['all', 'Core + extra (' + WORDS.length + ')']])}</label>
         <label>Say it with the microphone ${sel('t-speech', T.speech ? '1' : '0', [['1', 'On (3 choices after 2 misses)'], ['0', 'Off (always 3 choices)']])}</label>
         <label>Facts while tracing ${sel('t-facts', T.facts ? '1' : '0', [['1', 'On'], ['0', 'Off']])}</label>
@@ -812,7 +876,8 @@
   function closeTeacher() { const d = $('#teacher'); if (d.open && d.close) d.close(); else d.removeAttribute('open'); }
   $('#teacher').addEventListener('change', e => {
     const t = e.target, v = t.value;
-    if (t.id === 't-set') T.set = v;
+    if (t.id === 't-voice') { T.voice = v; stopVoice(); }
+    else if (t.id === 't-set') T.set = v;
     else if (t.id === 't-speech') T.speech = v === '1';
     else if (t.id === 't-facts') T.facts = v === '1';
     else if (t.id === 't-fading') T.fading = v;
@@ -899,6 +964,7 @@
       slot: i => { if (!W || !W.challenge) return null; const r = cv.getBoundingClientRect(); return { x: r.left + W.x0 + i * W.cellW, y: r.top + W.rowA, H: W.H, cellW: W.cellW }; },
       challenge: () => W && W.challenge ? { mode: W.mode, cells: W.cells.length, marks: W.marks || null, read: W.result && W.result.read, right: W.result && W.result.right, rowB: W.y0, rowA: W.rowA } : null,
       teacher: patch => { Object.assign(T, patch || {}); },
+      speak: (text, kind) => speak(text, { kind: kind || 'line' }),
       openTeacher, closeTeacher, reportRows,
       setProgress: (id, p) => { save.words[id] = Object.assign(M.blank(), p); }
     };
