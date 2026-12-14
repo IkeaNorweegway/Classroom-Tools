@@ -24,7 +24,12 @@ WORDS.forEach(w => {
   ok(w.word === w.word.toLowerCase(), `${w.id}: traced in lowercase`);
   ok(w.word.split('').every(ch => ch === ' ' || GLYPHS[ch]), `${w.id}: every letter has a glyph`);
   ok(nWords(w.def) >= 5 && nWords(w.def) <= 9, `${w.id}: definition is 5–9 words (${nWords(w.def)})`);
-  ok(!M.norm(w.def).split(' ').includes(M.norm(w.word).split(' ')[0]) || ['nonliving', 'living', 'foodweb'].includes(w.id), `${w.id}: definition does not say the word (food web names food chains on purpose)`);
+  // the description must not give the word away: no 4-letter piece of it (grass in grassland), no word starting
+  // like one of its parts (wet in wetland, food in food web)
+  { const t = M.squash(w.word), d = M.norm(w.def), dw = d.split(' '), give = [];
+    for (let n = 4; n <= t.length; n++) for (let i = 0; i + n <= t.length; i++) if (d.replace(/ /g, '').includes(t.slice(i, i + n))) give.push(t.slice(i, i + n));
+    M.norm(w.word).split(' ').forEach(p => { if (dw.some(x => x.startsWith(p.slice(0, 3)))) give.push(p.slice(0, 3) + '…'); });
+    ok(!give.length, `${w.id}: definition does not give the word away (${give.join(', ')})`); }
   ok(!defs.has(w.def), `${w.id}: definition is not shared`); defs.add(w.def);
   ok(nWords(w.sentence) <= 9 && M.norm(w.sentence).replace(/ /g, '').includes(M.squash(w.word)), `${w.id}: sentence is short and uses the word`);
   ok(w.facts.length >= 4 && w.facts.length <= 6, `${w.id}: 4–6 facts (${w.facts.length})`);

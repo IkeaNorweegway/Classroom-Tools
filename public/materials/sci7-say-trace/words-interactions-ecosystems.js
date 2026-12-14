@@ -29,7 +29,7 @@
     // ───────────── Living things and places ─────────────
     {
       id: 'living', word: 'living', group: 'places', lo: '7-1-01', core: true,
-      def: 'Living things grow, need food, and have young.',
+      def: 'Things that grow, need food, and have young.',
       sentence: 'A moose is a living thing.',
       facts: [
         'You are a living thing.',
@@ -43,7 +43,7 @@
     },
     {
       id: 'nonliving', word: 'nonliving', group: 'places', lo: '7-1-01', core: true,
-      def: 'Nonliving things do not grow or need food.',
+      def: 'Things like rocks, water, and air that never grow.',
       sentence: 'Rocks and water are nonliving.',
       facts: [
         'Sun, air, water, and rocks are nonliving.',
@@ -85,7 +85,7 @@
     },
     {
       id: 'wetland', word: 'wetland', group: 'places', lo: '7-1-05', core: true,
-      def: 'Soggy land that is wet most of the year.',
+      def: 'Soggy ground under shallow water much of the year.',
       sentence: 'Ducks and frogs live in the wetland.',
       facts: [
         'Marshes, bogs, and sloughs are all wetlands.',
@@ -99,7 +99,7 @@
     },
     {
       id: 'grassland', word: 'grassland', group: 'places', lo: '7-1-05', core: true,
-      def: 'Open land covered with grass and few trees.',
+      def: 'Open, flat ground with few trees, like the prairie.',
       sentence: 'Pronghorn run across the grassland.',
       facts: [
         'Southern Alberta has prairie grassland.',
@@ -283,7 +283,7 @@
     },
     {
       id: 'foodweb', word: 'food web', group: 'food', lo: '7-1-02', core: false,
-      def: 'Many food chains joined together.',
+      def: 'Many chains of who eats whom, joined together.',
       sentence: 'A food web shows many links.',
       facts: [
         'Most animals eat more than one kind of food.',
