@@ -147,5 +147,26 @@ ok(pc.length === 4 && pc.every(id => PP[id].writes >= 3), 'challenge: only words
   });
 }
 
+// ── the recorded voice (voice_eleven.py): a clip for every line and Tap word word, one word start per word ──
+{
+  const want = require('./voice_lines.cjs').collect('words-interactions-ecosystems.js');
+  const vf = path.join(dir, 'sci7-say-trace/voice-interactions-ecosystems.js');
+  ok(fs.existsSync(vf), 'the recorded voice manifest exists (run scripts/say-trace/voice_eleven.py)');
+  if (fs.existsSync(vf)) {
+    vm.runInContext(fs.readFileSync(vf, 'utf8'), ctx);
+    const VX = ctx.ST.voice, clip = f => fs.existsSync(path.join(dir, VX.dir, f));
+    const noLine = want.lines.filter(t => !VX.lines[t]), noWord = want.words.filter(t => !VX.words[t]);
+    ok(noLine.length === 0, `every line is recorded (missing ${noLine.length}: ${noLine.slice(0, 4).join(' | ')})`);
+    ok(noWord.length === 0, `every Tap word word is recorded (missing ${noWord.length}: ${noWord.slice(0, 8).join(' ')})`);
+    const bad = Object.entries(VX.lines).filter(([t, v]) => !clip(v[0]) || v[1] < 200 || v[2].length !== t.split(/\s+/).length);
+    ok(bad.length === 0, `each line's clip exists, has length and one start per word (${bad.slice(0, 4).map(b => b[0]).join(' | ')})`);
+    ok(Object.values(VX.words).every(v => clip(v[0]) && v[1] >= 150), "each word's clip exists and has length");
+    // pace: the recordings are not much faster than the device voice (2.6 words a second at normal speed)
+    const wps = Object.entries(VX.lines).filter(([t]) => t.split(/\s+/).length >= 6).map(([t, v]) => t.split(/\s+/).length / (v[1] / 1000 / 0.88));
+    const mean = wps.reduce((a, b) => a + b, 0) / Math.max(1, wps.length);
+    ok(!wps.length || mean <= 3.0, `recorded pace at normal speed ${mean.toFixed(2)} words a second (≤ 3.0)`);
+  }
+}
+
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
