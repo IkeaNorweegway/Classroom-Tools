@@ -509,7 +509,7 @@ func mini_on() -> bool:
 
 func _mini_sync_button() -> void:
 	if _mini_btn != null:
-		_mini_btn.text = "Map: " + ("on" if mini_on() else "off")
+		_mini_btn.text = "Hide map" if mini_on() else "Show map"
 
 
 func toggle_mini() -> void:
@@ -754,16 +754,39 @@ func choose(who: String, text: String, options: Array, best := 0) -> int:
 	return i
 
 
-func panel(title: String, build: Callable, buttons: Array, kicker := "", wide := false) -> Variant:
+## cols: lay the buttons out in a grid that many wide (0: the usual footer row).
+## Esc presses a button that only closes or goes back (ESC_LABELS); a panel without one, or with a typing box, ignores Esc.
+const ESC_LABELS := ["Close", "Back", "Go back", "Keep playing", "Got it"]
+
+
+func panel(title: String, build: Callable, buttons: Array, kicker := "", wide := false, cols := 0) -> Variant:
 	var p: Dictionary = ui.open_panel(title, kicker, wide)
 	if build.is_valid():
 		build.call(p.body)
 	var first_primary = null
+	var row: Container = p.foot
+	if cols > 0:
+		var grid := GridContainer.new()
+		grid.columns = cols
+		grid.add_theme_constant_override("h_separation", 8)
+		grid.add_theme_constant_override("v_separation", 8)
+		grid.size_flags_horizontal = Control.SIZE_SHRINK_END
+		p.foot.add_sibling(grid)
+		p.foot.visible = false
+		row = grid
+	var typing: bool = not p.body.find_children("*", "LineEdit", true, false).is_empty() or not p.body.find_children("*", "TextEdit", true, false).is_empty()
 	for b in buttons:
 		var primary: bool = b.size() > 2 and b[2]
 		var v = b[1]
 		var btn: Button = ui.button(b[0], primary, func(): _ui_done.emit(v))
-		p.foot.add_child(btn)
+		row.add_child(btn)
+		if b[0] in ESC_LABELS and not typing:
+			var key := InputEventKey.new()
+			key.keycode = KEY_ESCAPE
+			var sc := Shortcut.new()
+			sc.events = [key]
+			btn.shortcut = sc
+			btn.shortcut_in_tooltip = false
 		if primary and first_primary == null:
 			first_primary = v
 			btn.call_deferred("grab_focus")
@@ -1538,11 +1561,8 @@ func open_menu() -> void:
 		return
 	var v = await panel("Menu", func(body):
 		body.add_child(ui.label("%s · %s mode · %s played" % [P.name, G.mode.capitalize(), played_text()], "Muted")), [
-		["Report", "report", true], ["How to play", "help"]] + ([["Music: " + ("on" if music_on() else "off"), "music"]] if "music_dir" in D else []) + [["Start over", "restart"], ["Close", "close"]])
+		["Report", "report", true], ["How to play", "help"], ["Start over", "restart"], ["Close", "close"]])
 	match v:
-		"music":
-			toggle_music()
-			open_menu()
 		"report":
 			open_report()
 		"help":
@@ -1673,7 +1693,7 @@ func _show_title(saved) -> void:
 		btns = D.title_buttons(saved, btns)
 	var v = await panel(D.title, func(body):
 		body.add_child(ui.label(D.i_can, "Strong"))
-		body.add_child(ui.label(D.blurb, "")), btns, D.unit_label, false)
+		body.add_child(ui.label(D.blurb, "")), btns, D.unit_label, false, int(D.title_cols) if "title_cols" in D and btns.size() == 4 else 0)
 	if v == "continue":
 		G = saved
 		G.si = int(G.si)
@@ -1932,7 +1952,7 @@ func music_on() -> bool:
 
 
 func _music_label() -> String:
-	return "Music: " + ("on" if music_on() else "off")
+	return "Mute music" if music_on() else "Unmute music"
 
 
 func _music_sync_button() -> void:

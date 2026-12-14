@@ -52,10 +52,10 @@ func _initialize() -> void:
 	change_scene_to_file("res://main.tscn")
 	await secs(2.0)
 	var M = Tn.mini
-	ok(M != null and not M.visible and Tn._mini_btn.text == "Map: off", "off at the start")
+	ok(M != null and not M.visible and Tn._mini_btn.text == "Show map", "off at the start")
 	await key(KEY_M)
 	await secs(0.3)
-	ok(M.visible and Tn._mini_btn.text == "Map: on" and bool(Tn.P.mini_map), "M turns it on, kept in the profile")
+	ok(M.visible and Tn._mini_btn.text == "Hide map" and bool(Tn.P.mini_map), "M turns it on, kept in the profile")
 	ok(M.goal == Vector2i(47, 26) and M.way.size() > 20, "it shows the bridge and the way there (%d tiles)" % M.way.size())
 	var r: Rect2 = M.get_global_rect()
 	ok(root.get_visible_rect().encloses(r) and not r.intersects(Tn.ui.hud.get_global_rect()), "on the screen, clear of the top bar %s" % r)

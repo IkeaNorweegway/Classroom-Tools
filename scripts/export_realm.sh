@@ -21,4 +21,8 @@ done
 "$GODOT" --headless --path . -s res://tests/test_nav.gd -- game=realm
 mkdir -p ../../public/materials/math-9/realm
 "$GODOT" --headless --path . --export-release "Web-Realm" >/dev/null 2>&1
+# Godot titles the page from the shared project name ("CEFL Town v2"). The rest of the page shell is the preset's html/head_include.
+HTML=../../public/materials/math-9/realm/math9-realm-game-v1.html
+sed 's|<title>[^<]*</title>|<title>The Measure of the Realm · Mr. Bremness</title>|' "$HTML" > "$HTML.tmp"
+mv "$HTML.tmp" "$HTML"
 ls -la ../../public/materials/math-9/realm/

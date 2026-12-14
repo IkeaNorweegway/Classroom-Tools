@@ -10,7 +10,7 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("game="):
 			which = a.substr(5)
-	if OS.has_feature("web"):
+	if OS.has_feature("web") and not OS.has_feature("realm"):   # the Realm export carries no other game
 		var q = JavaScriptBridge.eval("new URLSearchParams(location.search).get('game') || ''")
 		if q is String and q != "":
 			which = q

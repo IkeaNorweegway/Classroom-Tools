@@ -144,6 +144,7 @@ func _make_theme() -> Theme:
 		t.set_stylebox("normal", ty, le)
 		t.set_stylebox("focus", ty, lef)
 		t.set_color("font_color", ty, INK)
+		t.set_color("font_placeholder_color", ty, MUTED)
 		t.set_font_size("font_size", ty, 18)
 	t.set_color("default_color", "RichTextLabel", BODY)
 	t.set_font("bold_font", "RichTextLabel", bold)
