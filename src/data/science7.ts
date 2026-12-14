@@ -56,7 +56,15 @@ export const science7: CourseManifest = {
   noun: 'unit',
   units: [
     unit('interactions-ecosystems', 'Interactions and Ecosystems',
-      [['food-webs', 'Food chains and food webs'], ['human-impact', 'Human impacts on ecosystems']]),
+      [['food-webs', 'Food chains and food webs'], ['human-impact', 'Human impacts on ecosystems']],
+      [
+        {
+          heading: 'Word practice (low reading)',
+          items: [
+            { label: 'Say It, Trace It (say, trace and read the key words)', doc: 'sci7-interactions-ecosystems-say-trace-trainer-v1', type: 'interactive', ...nonReader },
+          ],
+        },
+      ]),
     unit('plants-food-fibre', 'Plants for Food and Fibre',
       [['photosynthesis', 'Photosynthesis'], ['plant-parts', 'Plant parts and their jobs']],
       [
