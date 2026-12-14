@@ -102,7 +102,9 @@
   function stopVoice() {
     V.token++; V.busy = false;
     $$('.w.lit').forEach(e => e.classList.remove('lit'));
-    try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) { /* none */ }
+    try {
+      if ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending)) { speechSynthesis.cancel(); V.cancelAt = Date.now(); }
+    } catch (e) { /* none */ }
     const rs = V.resolvers; V.resolvers = []; rs.forEach(r => r(false));
   }
   /* speak(text, {el, kind}) → Promise<true if it finished, false if something else cut in> */
@@ -135,7 +137,11 @@
         u.onstart = () => setTimeout(fallback, 350);
         u.onend = () => finish(V.token === my);
         u.onerror = () => finish(false);
-        speechSynthesis.speak(u);
+        V.u = u;   // keep a reference: Chrome can drop an utterance that is garbage-collected before it ends
+        // Chrome drops a line spoken straight after cancel(): leave a short gap after a cancel
+        const gap = Math.max(0, 140 - (Date.now() - (V.cancelAt || 0)));
+        const go = () => { if (V.token !== my) return finish(false); try { if (speechSynthesis.paused) speechSynthesis.resume(); } catch (e) { /* fine */ } speechSynthesis.speak(u); };
+        if (gap > 0) setTimeout(go, gap); else go();
         // Safari sometimes never fires onend: give up after the expected time plus a margin
         setTimeout(() => finish(V.token === my), times.total * 1.6 + 2500);
       } catch (e) { finish(false); }
@@ -234,19 +240,18 @@
   function startCard() {
     const w = byId(R.ids[R.i]), p = prog(w.id);
     const kind = M.promptKind(p);
-    Q = { w, kind, phase: 'say', misses: 0, how: null, choices: !canListen(), viaTap: false, before: p };
+    // a new word: the 3 choices show from the start, so the student can read and pick it
+    Q = { w, kind, phase: 'say', misses: 0, how: null, choices: !canListen() || kind === 'meet', viaTap: false, before: p };
     renderSay(); renderTop();
-    if (kind === 'meet') later(() => speak(w.word, { el: $('#prompt .word'), kind: 'word' }), 350);
-    else if (kind === 'def') later(() => speak(w.def, { el: $('#prompt .def'), kind: 'def' }), 350);
+    later(() => speak(w.def, { el: $('#prompt .desc'), kind: 'def' }), 350);
   }
 
   function renderSay() {
     const w = Q.w, k = Q.kind;
-    const prompt = k === 'def'
-      ? `<div class="def">${spans(w.def)}</div>`
-      : `<canvas class="pic" data-pic="${w.id}"></canvas>${k === 'meet' ? `<div class="word">${spans(w.word)}</div>` : ''}`;
+    // the picture and its description; the word itself only shows once the student has it
+    const prompt = `<canvas class="pic" data-pic="${w.id}"></canvas><div class="desc">${spans(w.def)}</div>`;
     const mic = canListen() ? `<button class="mic" id="mic" data-act="listen" data-say="Say it" aria-label="Say it">${icon('mic')}<span class="lbl">Say it</span><span class="ring"></span></button>` : '';
-    const hear = k === 'pic' ? '' : btn('hearprompt', 'speaker', 'Hear', 'mid');
+    const hear = btn('hearprompt', 'speaker', 'Hear', 'mid');
     main.innerHTML = `<section class="say ${k}">
       <div class="prompt" id="prompt">${prompt}<div class="hint" id="hint"></div><div class="reveal" id="reveal"></div></div>
       <div class="side">${mic}<div class="sidebtns">${hear}</div><div class="choices" id="choices"></div></div>
@@ -259,7 +264,7 @@
     Q.choices = true;
     const w = Q.w;
     if (!Q.opts) Q.opts = M.shuffle([w.id].concat(M.distractors(w, active().length >= 3 ? active() : WORDS, 2, Math.random)), DEBUG ? M.rng(3) : Math.random);
-    const withPic = Q.kind === 'def';
+    const withPic = false;   // the prompt already shows the picture: choices are words to read
     $('#choices').innerHTML = Q.opts.map(id => {
       const o = byId(id);
       return `<button class="ch ${withPic ? 'withpic' : ''}" data-act="choose" data-id="${id}" data-say="${esc(o.word)}">${withPic ? `<canvas data-pic="${id}"></canvas>` : icon('speaker')}<span class="chw">${esc(o.word)}</span></button>`;
@@ -297,7 +302,7 @@
     if (r.result === 'right') { got(Q.choices && !canListen() ? 'self' : 'self', false); return; }
     Q.misses++;
     sfx.soft(); shake($('#mic'));
-    if (Q.misses === 1 && Q.kind !== 'meet') {
+    if (Q.misses === 1) {
       const w = Q.w.word;
       $('#hint').innerHTML = `<span class="first">${esc(w[0])}</span>` + w.slice(1).split('').map(c => (c === ' ' ? '<span class="gap"></span>' : '<span class="blank"></span>')).join('');
     }
@@ -321,9 +326,8 @@
     $$('#choices .ch').forEach(b => { b.disabled = true; if (b.dataset.id === Q.w.id) b.classList.add('yes'); });
     $('#hint').innerHTML = '';
     const rv = $('#reveal'); rv.innerHTML = spans(Q.w.word); rv.classList.add('on');
-    if (Q.kind === 'meet') { const wd = $('#prompt .word'); if (wd) wd.classList.add('got'); rv.classList.remove('on'); }
     sfx.right();
-    speak(Q.w.word, { el: Q.kind === 'meet' ? $('#prompt .word') : rv, kind: 'word' }).then(() => later(startTrace, 450));
+    speak(Q.w.word, { el: rv, kind: 'word' }).then(() => later(startTrace, 450));
   }
 
   // ───────────── tracing (Write It!'s engine and fading dots, kept per word) ─────────────
@@ -630,8 +634,8 @@
       <p class="tpnote">Speech recognition uses the device's own service (on iPad, Safari may send the audio to Apple to recognise it). This page stores nothing beyond this device and sends nothing. Turn the microphone off to use choices only.</p>
       <div id="report">
         <h3>IPP progress · Science 7 ${esc(D.unit)} (${esc(D.unitCode)}) · printed ${today()}</h3>
-        <p class="rnote">Said = said the word aloud without help. From def. = said it from the spoken definition. Tapped = picked it first try with the microphone off. Choices = needed the 3 choices. Help now = the writing help next time (full dots → faint dots → start dot → from memory). From memory = first date it was traced with no dots.</p>
-        <table><thead><tr><th>Word</th><th>LO</th><th>Met</th><th>Said</th><th>From def.</th><th>Tapped</th><th>Choices</th><th>Traced</th><th>Help now</th><th>From memory</th><th>Skipped</th></tr></thead>
+        <p class="rnote">Said = said the word aloud without help. Said later = said it without help once past the first two times (the picture and description stay; there is less help). Tapped = picked it first try with the microphone off. Choices = needed the 3 choices. Help now = the writing help next time (full dots → faint dots → start dot → from memory). From memory = first date it was traced with no dots.</p>
+        <table><thead><tr><th>Word</th><th>LO</th><th>Met</th><th>Said</th><th>Said later</th><th>Tapped</th><th>Choices</th><th>Traced</th><th>Help now</th><th>From memory</th><th>Skipped</th></tr></thead>
         <tbody>${rows.filter(r => T.set === 'all' || r.core || r.met).map(r => `<tr class="${r.met ? '' : 'unmet'}"><td>${esc(r.word)}${r.core ? '' : ' <small>(extra)</small>'}</td><td>${r.lo}</td><td>${r.met || '—'}</td><td>${r.said}</td><td>${r.fromDef}</td><td>${r.tapped}</td><td>${r.choices}</td><td>${r.traced}</td><td>${r.help || '—'}</td><td>${r.memory || '—'}</td><td>${r.skipped}</td></tr>`).join('')}</tbody></table>
       </div>
       <div class="tpfoot"><button class="tbtn" data-act="print">Print the report</button><button class="tbtn danger" data-act="reset">Reset this device's progress</button></div>
@@ -680,7 +684,7 @@
     }
     else if (act === 'tapword') { S.tapword = !S.tapword; persist(); renderTop(); speak(S.tapword ? 'Tap word on' : 'Tap word off', { kind: 'label' }); }
     else if (act === 'listen') listen();
-    else if (act === 'hearprompt') { sayLabel(); stopFacts(); if (Q) speak(Q.kind === 'def' ? Q.w.def : Q.w.word, { el: Q.kind === 'def' ? $('#prompt .def') : $('#prompt .word'), kind: Q.kind === 'def' ? 'def' : 'word' }); }
+    else if (act === 'hearprompt') { sayLabel(); stopFacts(); if (Q && Q.phase === 'say') speak(Q.w.def, { el: $('#prompt .desc'), kind: 'def' }); }
     else if (act === 'choose') choose(b.dataset.id, b);
     else if (act === 'hearfact') { stopFacts(); if (W) { if (W.lastFact) speak(W.lastFact, { el: $('#fact'), kind: 'fact-replay' }); else speak(W.text, { kind: 'word' }); } }
     else if (act === 'show') { sayLabel(); if (W && !W.done) startDemo(W.strokeIdx); }
@@ -702,7 +706,7 @@
   let unlocked = false;
   function unlockAudio() {
     if (unlocked) return; unlocked = true;
-    try { if ('speechSynthesis' in window && !DEBUG) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) { /* fine */ }
+    try { if ('speechSynthesis' in window && !DEBUG) speechSynthesis.getVoices(); } catch (e) { /* fine */ }
   }
   window.addEventListener('resize', () => { if (!W) paintPics(); });
 
