@@ -59,6 +59,12 @@ export const science7: CourseManifest = {
       [['food-webs', 'Food chains and food webs'], ['human-impact', 'Human impacts on ecosystems']],
       [
         {
+          heading: 'Word practice (low reading)',
+          items: [
+            { label: 'Say It, Trace It (say, trace and read the key words)', doc: 'sci7-interactions-ecosystems-say-trace-trainer-v1', type: 'interactive', ...nonReader },
+          ],
+        },
+        {
           heading: 'Simulations and games',
           items: [
             { label: 'Valley Ranger (Ecosystems Ranger Game)', doc: 'sci7-valley-ranger-game-v1', badge: 'Game', type: 'interactive' },

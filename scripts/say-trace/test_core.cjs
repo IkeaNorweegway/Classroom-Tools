@@ -1,0 +1,110 @@
+// Say It, Trace It: model and word-data checks, no browser.   node scripts/say-trace/test_core.cjs
+const fs = require('fs'), vm = require('vm'), path = require('path');
+const dir = path.join(__dirname, '..', '..', 'public', 'materials');
+const ctx = { console }; ctx.globalThis = ctx; ctx.window = undefined; vm.createContext(ctx);
+const load = f => vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx, { filename: f });
+['sci7-say-trace/hwcore.js', 'sci7-say-trace/glyphs.js', 'sci7-say-trace/saytrace-core.js', 'sci7-say-trace/words-interactions-ecosystems.js'].forEach(load);
+// Valley Ranger's species list (its IIFE is called with `this`)
+vm.runInContext(fs.readFileSync(path.join(dir, 'sci7-ranger/species.js'), 'utf8').replace(/\}\)\(this\);\s*$/, '})(globalThis);'), ctx);
+vm.runInContext(fs.readFileSync(path.join(dir, 'sci7-ranger/art.js'), 'utf8').replace(/\}\)\(this\);\s*$/, '})(globalThis);'), ctx);
+const M = ctx.ST.core, { WORDS, GROUPS } = ctx.ST.words, GLYPHS = ctx.HW.glyphs.GLYPHS, VR = ctx.VR;
+let pass = 0, fail = 0;
+const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL ' + m); } };
+const W = id => WORDS.find(w => w.id === id);
+const nWords = s => s.split(/\s+/).filter(Boolean).length;
+
+// ── word data ──
+ok(WORDS.length >= 20, `at least 20 words (${WORDS.length})`);
+ok(new Set(WORDS.map(w => w.id)).size === WORDS.length, 'word ids are unique');
+const defs = new Set();
+const artIds = new Set([].concat(Object.keys(VR.art.producers), Object.keys(VR.art.animals), Object.keys(VR.art.field), Object.keys(VR.art.people)));
+WORDS.forEach(w => {
+  ok(GROUPS.some(g => g.id === w.group), `${w.id}: group exists`);
+  ok(/^7-1-0[1-5]$/.test(w.lo), `${w.id}: outcome code`);
+  ok(w.word === w.word.toLowerCase(), `${w.id}: traced in lowercase`);
+  ok(w.word.split('').every(ch => ch === ' ' || GLYPHS[ch]), `${w.id}: every letter has a glyph`);
+  ok(nWords(w.def) >= 5 && nWords(w.def) <= 9, `${w.id}: definition is 5–9 words (${nWords(w.def)})`);
+  ok(!M.norm(w.def).split(' ').includes(M.norm(w.word).split(' ')[0]) || ['nonliving', 'living', 'foodweb'].includes(w.id), `${w.id}: definition does not say the word (food web names food chains on purpose)`);
+  ok(!defs.has(w.def), `${w.id}: definition is not shared`); defs.add(w.def);
+  ok(nWords(w.sentence) <= 9 && M.norm(w.sentence).replace(/ /g, '').includes(M.squash(w.word)), `${w.id}: sentence is short and uses the word`);
+  ok(w.facts.length >= 4 && w.facts.length <= 6, `${w.id}: 4–6 facts (${w.facts.length})`);
+  w.facts.forEach(f => ok(nWords(f) <= 12, `${w.id}: fact ≤ 12 words: "${f}"`));
+  (w.pic.items || []).filter(it => it[0] === 'sp' || it[0] === 'person').forEach(it => ok(artIds.has(it[1]), `${w.id}: picture species "${it[1]}" exists in Valley Ranger art`));
+  // the word itself and its listed alternatives are always heard as right
+  ok(M.matchWord([w.word], w, WORDS).result === 'right', `${w.id}: saying the word counts`);
+  (w.alts || []).forEach(a => ok(M.matchWord([a], w, WORDS).result === 'right', `${w.id}: alternative "${a}" counts`));
+});
+// every other word in the set, said exactly, is never right
+WORDS.forEach(w => WORDS.forEach(o => { if (o.id !== w.id) { const r = M.matchWord([o.word], w, WORDS, { early: true }); ok(r.result !== 'right' || (w.early || []).map(M.squash).includes(M.squash(o.word)), `${o.word} is not accepted for ${w.word}`); } }));
+// misconception facts come first
+ok(/important members/.test(W('decomposer').facts[0]), 'decomposer: misconception fact first');
+ok(/smaller/.test(W('energy').facts[0]), 'energy: "gets smaller" fact first');
+ok(/part of/.test(W('ecosystem').facts[0]) && /part of nature/.test(W('care').facts[0]), 'humans part of ecosystems: first fact');
+ok(/not always recover/.test(W('habitatloss').facts[0]), 'nature does not always recover: first fact');
+ok(/from the food to the eater/.test(W('foodchain').facts[0]), 'arrow direction: first fact');
+
+// ── matcher, hand cases ──
+const cases = [
+  ['non living', 'living', 'wrong'], ['abiotic', 'biotic', 'wrong'], ['biotic', 'abiotic', 'wrong'], ['a biotic', 'abiotic', 'right'],
+  ['pray', 'prey', 'right'], ['the composer', 'decomposer', 'right'], ['I think it is a producer', 'producer', 'right'],
+  ['predator', 'producer', 'wrong'], ['food web', 'foodchain', 'wrong'], ['habitat loss', 'habitat', 'wrong'],
+  ['spaces', 'species', 'right'], ['palooshun', 'pollution', 'right'], ['flower', 'plant', 'wrong'], ['dog', 'consumer', 'wrong'],
+  ['plant', 'producer', 'wrong'], ['animal', 'consumer', 'wrong'], ['bio diverse city', 'biodiversity', 'right'], ['echo system', 'ecosystem', 'right']
+];
+cases.forEach(([h, id, want]) => ok(M.matchWord([h], W(id), WORDS).result === want, `"${h}" for ${id} → ${want}`));
+ok(M.matchWord([], W('plant'), WORDS).result === 'unheard', 'nothing heard → unheard');
+ok(M.matchWord(['chain'], W('foodchain'), WORDS, { early: true }).result === 'right', '"chain" counts for food chain on picture prompts');
+ok(M.matchWord(['chain'], W('foodchain'), WORDS, { early: false }).result !== 'right', '"chain" alone does not count on definition prompts');
+ok(M.matchWord(['blah', 'living things'], W('living'), WORDS).result === 'right', 'any of the recogniser\'s alternatives can be right');
+
+// ── fading ──
+ok([0, 1, 2].every(n => M.guideFor(n) === 2) && [3, 4, 5].every(n => M.guideFor(n) === 1) && [6, 7, 8].every(n => M.guideFor(n) === 0.5) && M.guideFor(9) === 0, 'fading: 3 full, 3 faint, 3 start dot, then memory');
+ok(M.guideFor(20, 'dots') === 2 && M.guideFor(20, 'faint') === 1, 'teacher fading modes');
+
+// ── stages and prompts ──
+ok(M.promptKind(M.blank()) === 'meet', 'new word: meet');
+ok(M.promptKind(Object.assign(M.blank(), { seen: 1, said: 1 })) === 'pic', 'one say: picture');
+ok(M.promptKind(Object.assign(M.blank(), { seen: 1, said: 2 })) === 'def', 'two says: definition');
+
+// ── rounds ──
+const core = WORDS.filter(w => w.core);
+let P = {};
+let r = M.pickRound(core, P, 5, M.rng(1));
+ok(r.length === 5 && new Set(r).size === 5, 'a round is 5 different words');
+ok(r.filter(id => !(P[id] && P[id].seen)).length === 5 && r.slice(0, 3).join() === core.slice(0, 3).map(w => w.id).join(), 'first round: new words in teaching order');
+// play many rounds: every core word gets met, and no round has more than 2 new words once 2 are known
+let maxNew = 0;
+for (let round = 1; round < 40; round++) {
+  const ids = M.pickRound(core, P, 5, M.rng(round));
+  const nNew = ids.filter(id => !(P[id] && P[id].seen)).length;
+  if (round > 1) maxNew = Math.max(maxNew, nNew);
+  ids.forEach(id => { P[id] = M.scoreCard(M.prog(P, id), M.promptKind(M.prog(P, id)), 'self', 'done', 2, '2026-12-13', round).p; });
+}
+ok(maxNew <= 2, `at most 2 new words per round after the first (${maxNew})`);
+ok(core.every(w => P[w.id] && P[w.id].seen), 'every core word is met within 40 rounds');
+const writes = core.map(w => P[w.id].writes);
+ok(Math.max(...writes) - Math.min(...writes) <= 6, `practice spreads evenly (writes ${Math.min(...writes)}–${Math.max(...writes)})`);
+// distractors
+const d = M.distractors(W('foodchain'), WORDS, 2, M.rng(5));
+ok(d.length === 2 && !d.includes('foodchain') && !d.includes('foodweb'), 'distractors never share the first word (food chain / food web)');
+
+// ── facts rotate ──
+const f1 = M.nextFacts(W('decomposer'), 0, 3), f2 = M.nextFacts(W('decomposer'), f1.factIdx, 3);
+ok(f1.facts.length === 3 && f2.facts[0] !== f1.facts[0] && f2.facts[0] === W('decomposer').facts[3], 'facts rotate between visits');
+
+// ── scoring ──
+const s1 = M.scoreCard(M.blank(), 'meet', 'self', 'done', 2, '2026-12-13', 1);
+ok(s1.stars === 3 && s1.p.seen === 1 && s1.p.said === 1 && s1.p.writes === 1 && s1.p.first === '2026-12-13', 'scoring: said first try and traced');
+ok(M.scoreCard(M.blank(), 'pic', 'choice', 'done', 2, 'x', 1).stars === 2, 'scoring: choices give 2 stars');
+ok(M.scoreCard(M.blank(), 'pic', 'self', 'skip', 2, 'x', 1).stars === 1, 'scoring: a skipped trace gives 1 star');
+const mem = M.scoreCard(Object.assign(M.blank(), { seen: 1, writes: 9 }), 'def', 'self', 'done', 0, '2026-12-20', 9).p;
+ok(mem.memDate === '2026-12-20' && mem.saidDef === 1, 'scoring: first trace from memory dated');
+
+// ── voice speed ──
+ok(M.RATES.length === 5 && Math.min(...M.RATES) === 0.8 && Math.max(...M.RATES) === 1.15 && M.RATES[M.DEFAULT_RATE] === 1, 'voice speed: 5 steps, 0.8–1.15, default 1.0');
+ok(M.clampRate(-3) === 0 && M.clampRate(9) === 4, 'voice speed clamps');
+const t1 = M.wordTimes('Mushrooms and bacteria are decomposers.', 1), t2 = M.wordTimes('Mushrooms and bacteria are decomposers.', 0.8);
+ok(t1.starts.length === 5 && t2.total > t1.total, 'read-along timing slows with the voice');
+
+console.log(`${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);
