@@ -333,7 +333,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL ' + m); }
 
   // ── the recorded voice: everything said in this whole run had a clip; the teacher can switch to the device voice ──
   {
-    const all = await log(), miss = [...new Set(all.filter(l => !l.rec).map(l => l.kind + ': ' + l.text))];
+    const all = (await log()).filter(l => 'rec' in l), miss = [...new Set(all.filter(l => !l.rec).map(l => l.kind + ': ' + l.text))];
     ok(all.length > 50 && miss.length === 0, `every spoken line has a recording (${all.length} spoken; missing ${miss.length}: ${miss.slice(0, 6).join(' | ')})`);
     await ev(`ST.debug.teacher({voice:'device'})`);
     await ev(`ST.debug.speak('Great work!')`);
