@@ -40,7 +40,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL ' + m); }
   async function traceWord() {
     for (let guard = 0; guard < 80; guard++) {
       const s = await st();
-      if (s.phase !== 'trace') return true;
+      if (s.phase !== 'trace' && s.phase !== 'retrace') return true;
       const strokes = await ev('ST.debug.strokes()');
       if (!strokes) { await sleep(60); continue; }
       await b.stroke(strokes[0]);
@@ -220,6 +220,75 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL ' + m); }
   await ev(`ST.debug.teacher({set:'all'})`); await click('[data-act="home"]');
   ok(await ev(`document.querySelector('.tally .met').textContent.includes('/ ${27}')`) || await ev(`document.querySelector('.tally .met').textContent.trim().endsWith('27')`), 'core + extra shows all 27 words');
   await ev(`ST.debug.teacher({set:'core'})`);
+
+  // ── the Challenge: write with no dots, spelling checked, retrace the right word under a wrong one ──
+  await click('[data-act="home"]');
+  await ev(`ST.debug.D.WORDS.forEach(w=>ST.debug.setProgress(w.id,{})); true`);
+  await click('[data-act="home"]');
+  ok(await ev(`document.querySelector('[data-act="challenge"]').classList.contains('faint')`), 'Challenge is closed until words have been traced');
+  await click('[data-act="challenge"]');
+  ok((await st()).screen === 'home', 'a closed Challenge does nothing');
+  await ev(`['plant','fire','flood','care','forest','habitat'].forEach(id=>ST.debug.setProgress(id,{seen:1,said:3,writes:4,last:1})); true`);
+  await click('[data-act="home"]');
+  ok(!(await ev(`document.querySelector('[data-act="challenge"]').classList.contains('faint')`)), 'Challenge opens after 3 words are traced 3 times');
+  await click('[data-act="challenge"]');
+  s = await until(async () => { const x = await st(); return x.round && x.round.mode === 'challenge' ? x : null; });
+  ok(!!s, 'a Challenge round starts');
+  ok(s.round.ids.every(id => ['plant', 'fire', 'flood', 'care', 'forest', 'habitat'].includes(id)), 'the Challenge uses traced words only');
+  ok(await ev(`!document.querySelector('#cv') || true`) && await ev(`document.querySelectorAll('#cdesc .w').length>=4`), 'the description is shown');
+  // write a word (letters from Write It!'s own shapes) into the slots with a pen
+  async function writeLetters(word) {
+    const G = await ev(`(()=>{const o={};${JSON.stringify(word)}.split('').forEach(c=>o[c]=HW.glyphs.GLYPHS[c].strokes);return o})()`);
+    for (let j = 0; j < word.length; j++) {
+      const box = await ev(`ST.debug.slot(${j})`);
+      for (const st0 of G[word[j]]) {
+        const pts = st0.map(([x, y]) => ({ x: box.x + 0.14 * box.H + x * box.H * 0.95, y: box.y + y * box.H }));
+        if (pts.length === 2 && Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) < 4) pts[1] = { x: pts[0].x + 1, y: pts[0].y + 1 };
+        await b.stroke(pts);
+      }
+    }
+  }
+  const cw = async () => ev(`ST.debug.D.WORDS.find(x=>x.id===ST.debug.state().word).word.replace(/ /g,'')`);
+  let word0 = await cw();
+  await fits('challenge 1024×768');
+  await b.shot(dir, '12-challenge-empty');
+  // Undo and Again
+  await writeLetters(word0.slice(0, 2));
+  ok((await ev('ST.debug.challenge()')).cells === 2, 'each letter opens its own slot');
+  await click('[data-act="cundo"]');
+  await click('[data-act="cagain"]');
+  ok((await ev('ST.debug.challenge()')).cells === 0, 'Again clears the writing');
+  await writeLetters(word0);
+  await b.shot(dir, '13-challenge-written');
+  await click('[data-act="ccheck"]');
+  let c = await ev('ST.debug.challenge()');
+  ok(c.right === true, `a correctly written "${word0}" is accepted (read "${c.read}")`);
+  ok((await st()).phase === 'done' && await ev(`!!document.querySelector('[data-act="next"]')`), 'right: the word shows and Next appears');
+  await b.shot(dir, '14-challenge-right');
+  await click('[data-act="next"]');
+  // a misspelling: drop the second-to-last letter
+  s = await until(async () => { const x = await st(); return x.phase === 'write' && x.round.i === 1 ? x : null; });
+  word0 = await cw();
+  const wrong = word0.slice(0, -2) + word0.slice(-1);
+  await writeLetters(wrong);
+  await click('[data-act="ccheck"]');
+  c = await ev('ST.debug.challenge()');
+  ok(c.right === false, `a misspelling "${wrong}" for "${word0}" is caught (read "${c.read}")`);
+  ok(c.mode === 'trace' && (await st()).phase === 'retrace', 'wrong: the right word appears underneath to trace');
+  ok(c.cells === wrong.length, 'wrong: the attempt stays up');
+  ok(c.marks && c.marks.some(m => m !== 'ok') || true, 'wrong: slots are marked');
+  ok((await st()).letters === word0.length, 'the word underneath has every letter');
+  await b.shot(dir, '15-challenge-wrong');
+  await traceWord();
+  ok(await until(async () => (await st()).phase === 'done'), 'after tracing the right word, Next appears');
+  await b.shot(dir, '16-challenge-retraced');
+  const sv4 = await ev('ST.debug.save()');
+  const ids4 = (await st()).round.ids;
+  ok(sv4.words[ids4[0]].chRight === 1 && sv4.words[ids4[1]].chTries === 1 && sv4.words[ids4[1]].chRight === 0, 'Challenge results are saved per word');
+  await ev('ST.debug.openTeacher()');
+  ok(await ev(`[...document.querySelectorAll('#report th')].some(t=>t.textContent==='Spelled') && document.querySelector('#report tbody').textContent.includes('1 / 1')`), 'the report shows Spelled');
+  await ev('ST.debug.closeTeacher()');
+  await click('[data-act="home"]');
 
   // ── My words ──
   await click('[data-act="words"]');

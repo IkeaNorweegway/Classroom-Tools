@@ -106,5 +106,26 @@ ok(M.clampRate(-3) === 0 && M.clampRate(9) === 4, 'voice speed clamps');
 const t1 = M.wordTimes('Mushrooms and bacteria are decomposers.', 1), t2 = M.wordTimes('Mushrooms and bacteria are decomposers.', 0.8);
 ok(t1.starts.length === 5 && t2.total > t1.total, 'read-along timing slows with the voice');
 
+// ── challenge: handwriting recogniser and scoring (machine-messy letters from synth.cjs) ──
+load('sci7-say-trace/recognize.js');
+{
+  const R = ctx.ST.recognize, T = R.templates(GLYPHS), S = require('./synth.cjs'), r = S.rng(7);
+  let lok = 0, ln = 0;
+  for (let k = 0; k < 2; k++) for (const c of R.LETTERS) { ln++; if (R.letter(S.messy(GLYPHS[c].strokes, r, 1), T)[0].ch === c) lok++; }
+  ok(lok / ln >= 0.95, `recogniser: letters read right ≥ 95% (${(lok / ln * 100).toFixed(1)}%)`);
+  WORDS.forEach(w => ok(R.word(S.writeWord(w.word, GLYPHS, r, 1), w.word, T).right, `recogniser: neat "${w.word}" is accepted`));
+  [['habitat', 'habetat'], ['species', 'specis'], ['pollution', 'polution'], ['producer', 'prodoser'], ['grassland', 'grasland'], ['prey', 'pray'], ['animal', 'animul'], ['predator', 'predater'], ['forest', 'foret'], ['fire', 'fier']]
+    .forEach(([t, wrong]) => ok(!R.word(S.writeWord(wrong, GLYPHS, r, 1), t, T).right, `recogniser: "${wrong}" is caught for ${t}`));
+  const res = R.word(S.writeWord('foret', GLYPHS, r, 1), 'forest', T);
+  ok(res.missing && res.missing.length === 1, 'recogniser: a dropped letter is marked missing');
+  ok(!R.word([], 'fire', T).right, 'recogniser: a blank page is not right');
+}
+const ch1 = M.scoreChallenge(M.blank(), true, '2026-12-13', 1), ch2 = M.scoreChallenge(M.blank(), false, '2026-12-13', 1);
+ok(ch1.stars === 3 && ch1.p.chRight === 1 && ch1.p.chTries === 1 && ch1.p.chFirst === '2026-12-13', 'challenge: spelled right gives 3 stars and a date');
+ok(ch2.stars === 1 && ch2.p.chRight === 0 && ch2.p.chTries === 1, 'challenge: wrong still gives 1 star for the retrace');
+const PP = {}; WORDS.forEach((w, i) => PP[w.id] = Object.assign(M.blank(), { writes: i < 4 ? 3 : 1 }));
+const pc = M.pickChallenge(WORDS, PP, 5, M.rng(3));
+ok(pc.length === 4 && pc.every(id => PP[id].writes >= 3), 'challenge: only words traced 3+ times');
+
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
