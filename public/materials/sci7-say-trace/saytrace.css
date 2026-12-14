@@ -124,19 +124,31 @@ body.tapword .w { cursor: pointer; text-decoration: underline dotted rgba(46,125
 .stg i { width: 18px; height: 8px; border-radius: 4px; background: #e2ddd1; }
 .stg i.on { background: var(--teal); }
 
-/* ── end of a round ── */
-.end { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
+/* ── end of a round: round stars + praise (read aloud), then each word with its own stars and one badge ── */
+.end { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(18px, 4vh, 40px); padding: 12px; }
+.endtop { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .bigstars { display: flex; gap: 18px; }
-.bigstars span { color: #ddd6c6; animation: pop .5s ease-out both; }
-.bigstars span.on { color: var(--amber); }
-.bigstars .ico { width: 90px; height: 90px; }
+.bigstars span { color: #cfc5b0; animation: pop .5s cubic-bezier(.3,1.5,.5,1) both; }
+.bigstars span.on { color: var(--amber); filter: drop-shadow(0 3px 6px rgba(217,146,46,.35)); }
+.bigstars span:not(.on) .ico .f, .ews i:not(.on) .ico .f { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.bigstars .ico { width: clamp(72px, 12vh, 104px); height: clamp(72px, 12vh, 104px); }
+.praise { font-size: clamp(34px, 6vh, 48px); font-weight: 800; color: var(--teal-d); animation: rise .45s ease-out .5s both; }
 @keyframes pop { from { transform: scale(.4); opacity: 0; } }
-.endwords { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-.ew { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border: 2px solid var(--line); border-radius: var(--r); background: var(--card); width: 150px; }
-.ew canvas { width: 132px; height: 88px; border-radius: 8px; }
-.ew span { font-size: 20px; font-weight: 700; }
-.ew b { width: 40px; height: 6px; border-radius: 3px; }
-.ew b.s3 { background: var(--green); } .ew b.s2 { background: #8fbf73; } .ew b.s1 { background: var(--amber); }
+@keyframes rise { from { transform: translateY(10px); opacity: 0; } }
+.endwords { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; max-width: 1100px; }
+.ew { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 8px 10px; border: 2px solid var(--line); border-radius: var(--r); background: var(--card); box-shadow: var(--shadow); width: 180px; animation: rise .4s ease-out both; }
+.ew canvas { order: -1; width: 162px; height: 108px; border-radius: 10px; }
+.ew .eww { font-size: 24px; font-weight: 700; line-height: 1.15; }
+.ews { display: flex; gap: 2px; color: #cfc5b0; }
+.ews i.on { color: var(--amber); }
+.ews .ico { width: 24px; height: 24px; }
+.badge { position: absolute; top: -12px; right: -8px; display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px 4px 7px; border-radius: 999px; font-style: normal; font-size: 15px; font-weight: 800; color: #fff; background: var(--teal); box-shadow: 0 2px 6px rgba(34,49,58,.2); }
+.badge .ico { width: 17px; height: 17px; stroke-width: 2.6; }
+.badge.b-new { background: var(--amber); }
+.badge.b-spelled { background: var(--green); }
+/* narrow screens (iPad portrait): wrap 3 + 2, not 4 + 1 */
+@media (max-width: 960px) { .endwords { max-width: 600px; } }
+@media (prefers-reduced-motion: reduce) { .bigstars span, .praise, .ew { animation: none; } }
 
 .shake { animation: shake .4s; }
 @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }

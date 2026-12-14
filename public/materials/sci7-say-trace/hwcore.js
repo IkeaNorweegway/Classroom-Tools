@@ -155,7 +155,7 @@
    * Wraps at spaces. A line's pitch is 1.75 H. */
   function layout(items, glyphs, H, width, margin) {
     margin = margin == null ? 24 : margin;
-    const gap = 0.28 * H, spaceW = 0.55 * H;
+    const spaceW = 0.55 * H;
     const lines = [];
     let cur = { items: [], x: margin };
     const pitch = 1.75 * H;
@@ -169,24 +169,32 @@
       else w.push(it);
     });
     words.push({ items: w });
-    const wordWidth = ws => ws.reduce((a, it) => a + (glyphs[it.key] ? glyphs[it.key].w * H + gap : 0), 0);
+    // room on each side of a glyph: its own side bearings (by the shape of that side) or half the plain gap
+    const sbL = g => (g.sb ? g.sb[0] : 0.14) * H, sbR = g => (g.sb ? g.sb[1] : 0.14) * H;
+    let pend = 0;   // room still owed after the last glyph on this line
+    const wordWidth = ws => {
+      const gs = ws.map(it => glyphs[it.key]).filter(Boolean);
+      return gs.reduce((a, g, i) => a + g.w * H + (i ? sbR(gs[i - 1]) + sbL(g) : 0), 0);
+    };
     words.forEach(word => {
       if (word.items.length) {
-        const ww = wordWidth(word.items);
-        if (cur.items.length && cur.x + ww - gap > width - margin) push();
+        const ww = wordWidth(word.items), g0 = glyphs[word.items[0].key];
+        if (cur.items.length && g0 && cur.x + pend + sbL(g0) + ww > width - margin) { push(); pend = 0; }
         word.items.forEach(it => {
           const g = glyphs[it.key];
           if (!g) return;
-          if (cur.items.length && cur.x + g.w * H > width - margin) push();
+          if (cur.items.length && cur.x + pend + sbL(g) + g.w * H > width - margin) { push(); pend = 0; }
+          if (cur.items.length) cur.x += pend + sbL(g);
           cur.items.push({
             key: it.key, guide: it.guide, x: cur.x, w: g.w * H, H,
             strokes: g.strokes.map(s => s.map(p => ({ x: cur.x + p[0] * H, y: p[1] * H })))
           });
-          cur.x += g.w * H + gap;
+          cur.x += g.w * H;
+          pend = sbR(g);
         });
       }
-      if (word.br) { if (cur.items.length) push(); }
-      else if (word.space) cur.x += spaceW;
+      if (word.br) { if (cur.items.length) push(); pend = 0; }
+      else if (word.space) { cur.x += pend + spaceW; pend = 0; }
     });
     if (cur.items.length) push();
     lines.forEach((l, i) => { l.y = i * pitch; });

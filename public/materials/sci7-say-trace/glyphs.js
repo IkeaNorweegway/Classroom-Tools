@@ -117,17 +117,34 @@
   G["'"] = [[[0.1, 0], [0.05, 0.25]]];
   G['-'] = [[[0, 0.6], [0.35, 0.6]]];
 
-  // Normalise: shift so the glyph starts at x = 0, work out its width.
+  /* Spacing in a word (Say It, Trace It 2026-12-14: long words looked uneven). Equal gaps between boxes look
+   * uneven to the eye, so each lowercase side gets room by its shape, the way type is spaced: a straight stem
+   * needs the most, a round side less, a slanted or open side (v, y, the arm of r, the bar of t) the least.
+   * Values are the space from the ink to the edge of the letter's slot, in units of H; two neighbours add up. */
+  const SIDE = { stem: 0.17, round: 0.12, open: 0.08, slant: 0.06 };
+  const SIDES = {
+    a: 'round stem', b: 'stem round', c: 'round open', d: 'round stem', e: 'round open', f: 'open open', g: 'round stem',
+    h: 'stem stem', i: 'stem stem', j: 'open stem', k: 'stem slant', l: 'stem stem', m: 'stem stem', n: 'stem stem',
+    o: 'round round', p: 'stem round', q: 'round stem', r: 'stem open', s: 'round round', t: 'open open', u: 'stem stem',
+    v: 'slant slant', w: 'slant slant', x: 'slant slant', y: 'slant slant', z: 'open open'
+  };
+  const DEFAULT_SIDE = 0.14;   // capitals, numbers, punctuation: half the old fixed gap of 0.28 H
+
+  // Normalise: shift so the glyph starts at x = 0, work out its width. A glyph narrower than the minimum width
+  // (i, l, ', .) sits in the middle of its box, not against the left edge.
   const GLYPHS = {};
   function add(key, strokes) {
     let minX = Infinity, maxX = -Infinity, maxY = -Infinity;
     strokes.forEach(s => s.forEach(p => { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); maxY = Math.max(maxY, p[1]); }));
-    const w = Math.max(maxX - minX, 0.2);
+    const ink = maxX - minX, w = Math.max(ink, 0.2), pad = (w - ink) / 2;
+    const sides = SIDES[key] ? SIDES[key].split(' ').map(s => SIDE[s]) : [DEFAULT_SIDE, DEFAULT_SIDE];
     GLYPHS[key] = {
       key,
       w,
       desc: maxY > 1.05,
-      strokes: strokes.map(s => s.map(p => [p[0] - minX, p[1]]))
+      // sb: room to leave on the left and right of the box (the padding of a narrow glyph already counts)
+      sb: sides.map(s => Math.max(0, s - pad)),
+      strokes: strokes.map(s => s.map(p => [p[0] - minX + pad, p[1]]))
     };
   }
   Object.keys(G).forEach(k => add(k, G[k]));

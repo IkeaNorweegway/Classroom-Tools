@@ -122,7 +122,17 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL ' + m); }
   ok(s && s.round.results[0] === 2, 'two misses then the right choice gives 2 stars');
   ok(s && s.round.results.slice(1).every(x => x === 3), 'said first try gives 3 stars');
   await fits('end 1024×768');
+  ok(await ev(`/work|did it/.test(document.querySelector('#praise').textContent)`), 'end: a short word of praise');
+  await until(async () => (await log()).some(l => l.kind === 'praise'), 3000);
+  ok((await log()).some(l => l.kind === 'praise'), 'end: the praise is read aloud');
+  ok(await ev(`JSON.stringify([...document.querySelectorAll('.ew .ews')].map(e=>e.querySelectorAll('i.on').length))`) === JSON.stringify(s.round.results), 'end: each word shows its own stars');
+  ok(await ev(`document.querySelectorAll('.ew .badge.b-new').length`) === 5, 'end: words met for the first time say New');
+  await sleep(1500);
   await b.shot(dir, '03-end');
+  for (const [wd, ht] of [[820, 1180], [1366, 768]]) {
+    await b.size(wd, ht); await sleep(200); await fits(`end ${wd}×${ht}`); await b.shot(dir, `03-end-${wd}`);
+  }
+  await b.size(1024, 768); await sleep(200);
   const sv1 = await ev('ST.debug.save()');
   ok(Object.keys(sv1.words).length === 5, 'five words saved after round 1');
   ok(sv1.words[r1.word].choice === 1 && sv1.words[r1.word].writes === 1, 'first word: 1 choice, traced once');
