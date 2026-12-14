@@ -565,9 +565,10 @@
   }
 
   // ───────────── the Challenge: write the word with no dots, then check the spelling ─────────────
-  // One letter per slot (faint vertical lines) on the usual top, middle, base and descender lines. A new slot
-  // opens as the student writes, so the number of letters is not given away. If the spelling is wrong, the
-  // attempt stays up (wrong slots tinted) and the right word appears underneath, letter under slot, to trace.
+  // One letter per slot on the usual top, middle, base and descender lines. Every slot is drawn from the start,
+  // with vertical guidelines between them, so the student sees how many letters the word has (user request
+  // 2026-12-14). If the spelling is wrong, the attempt stays up (wrong slots tinted) and the right word appears
+  // underneath, letter under slot, to trace.
   let RECT = null;
   const recT = () => RECT || (RECT = window.ST.recognize.templates(GLYPHS));
   function startChallenge() {
@@ -603,7 +604,7 @@
     dpr = Math.min(window.devicePixelRatio || 1, 3);
     W.w = Math.max(240, Math.floor(r.width)); W.h = Math.max(160, Math.floor(r.height));
     cv.width = W.w * dpr; cv.height = W.h * dpr; cv.style.width = W.w + 'px'; cv.style.height = W.h + 'px';
-    W.slots = W.letters.length + 2;
+    W.slots = W.letters.length;                            // one slot per letter: the count is a hint
     const H = Math.floor(Math.min(SIZE_CAP[T.size] || 190, 130, (W.h - 24) / 3.2, (W.w - 40) / (W.slots * 0.95)));
     W.H = H; W.cellW = Math.round(H * 0.95);
     W.x0 = Math.round((W.w - W.slots * W.cellW) / 2);
@@ -622,9 +623,9 @@
     const H = W.H, y = pts[0].y;
     if (y < W.rowA - 0.35 * H || y > W.rowA + 1.85 * H) return;      // not in the writing row
     let i = Math.floor((pts[0].x - W.x0) / W.cellW);
-    // a stroke belongs to the slot it starts in; past the open slot, it goes in the open slot
-    i = Math.max(0, Math.min(i, W.cells.length, W.slots - 1));
-    if (i === W.cells.length) W.cells.push([]);
+    // a stroke belongs to the slot it starts in (any slot; a slot left empty reads as a missing letter)
+    i = Math.max(0, Math.min(i, W.slots - 1));
+    while (W.cells.length <= i) W.cells.push([]);
     W.cells[i].push(pts); W.order.push(i);
     sfx.stroke(); renderChallengeTools();
   }
@@ -642,16 +643,17 @@
     const lines = y => { hl(y, COL.top, 2); hl(y + H / 2, COL.mid, 2, [10, 8]); hl(y + H, COL.base, 3); hl(y + 1.5 * H, COL.desc, 2); };
     lines(A);
     if (W.mode === 'free') lines(W.y0);                      // the row under it waits, empty
-    const open = W.mode === 'free' ? Math.min(W.slots, W.cells.length + 1) : W.cells.length;
+    const open = W.slots;
+    const next = W.mode === 'free' ? (i => (i < 0 ? W.cells.length : i))(W.cells.findIndex(c => !c.length)) : -1;
     const TINT = { ok: 'rgba(63,154,110,0.13)', wrong: 'rgba(217,97,76,0.16)', extra: 'rgba(217,97,76,0.16)' };
     for (let i = 0; i < open; i++) {
       const x = x0 + i * cw;
       const mark = W.marks && W.marks[i];
       if (mark) { ctx.fillStyle = TINT[mark]; ctx.fillRect(x + 2, A - 0.06 * H, cw - 4, 1.62 * H); }
-      else if (i === W.cells.length) { ctx.fillStyle = 'rgba(46,125,114,0.06)'; ctx.fillRect(x + 2, A - 0.06 * H, cw - 4, 1.62 * H); }
+      else if (i === next) { ctx.fillStyle = 'rgba(46,125,114,0.06)'; ctx.fillRect(x + 2, A - 0.06 * H, cw - 4, 1.62 * H); }
     }
-    // the slots: faint vertical lines between letters
-    ctx.strokeStyle = 'rgba(143,170,170,0.45)'; ctx.lineWidth = 1.5;
+    // the slots: vertical guidelines between letters, clear enough to count the letters by
+    ctx.strokeStyle = 'rgba(110,145,145,0.7)'; ctx.lineWidth = 2;
     for (let i = 0; i <= open; i++) { const x = x0 + i * cw; ctx.beginPath(); ctx.moveTo(x, A - 0.06 * H); ctx.lineTo(x, A + 1.56 * H); ctx.stroke(); }
     if (W.mode !== 'free') for (let i = 0; i <= W.letters.length; i++) { const x = x0 + i * cw; ctx.beginPath(); ctx.moveTo(x, W.y0 - 0.06 * H); ctx.lineTo(x, W.y0 + 1.56 * H); ctx.stroke(); }
     const wd = Math.max(3.5, H * 0.045);
