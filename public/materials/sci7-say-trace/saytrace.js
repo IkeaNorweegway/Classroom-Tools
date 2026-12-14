@@ -350,7 +350,7 @@
     main.innerHTML = `<section class="trace">
       <div class="tstrip">
         <canvas class="thumb" data-pic="${w.id}"></canvas>
-        <div class="fact" id="fact"></div>
+        <div class="fact on pre" id="fact">${spans(w.def)}</div>
         ${btn('hearfact', 'speaker', 'Hear', 'mid')}
       </div>
       <div id="stage"><canvas id="cv"></canvas></div>
@@ -594,9 +594,9 @@
     cv = $('#cv'); ctx = cv.getContext('2d');
     W = { challenge: true, mode: 'free', letters: w.word.replace(/\s+/g, '').split(''), cells: [], order: [], items: [], inst: [], cursor: 0, strokeIdx: 0, guide: 2, boost: false, done: false, result: null };
     W.extra = drawChallenge;
+    renderChallengeTools();                                 // the buttons first, so the stage is measured at its real height
     bindCanvas(); sizeChallenge();
     cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
-    renderChallengeTools();
     later(() => speak(w.def, { el: $('#cdesc'), kind: 'def' }), 350);
   }
   function sizeChallenge() {
@@ -720,7 +720,7 @@
       const fact = pick.facts[i];
       W.lastFact = fact;
       const el = $('#fact'); if (!el) return;
-      el.innerHTML = spans(fact); el.classList.add('on');
+      el.innerHTML = spans(fact); el.classList.add('on'); el.classList.remove('pre');
       const ok = await speak(fact, { el, kind: 'fact' });
       if (!ok || F.run !== my || F.stopAfterCurrent) return;
       await wait(1500);
