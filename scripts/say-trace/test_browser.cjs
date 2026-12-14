@@ -97,9 +97,11 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL ' + m); }
   await click('[data-act="go"]');
   let s = await until(async () => { const x = await st(); return x.phase === 'say' ? x : null; });
   ok(s && s.kind === 'meet', 'first card meets a new word');
-  ok(await ev(`!!document.querySelector('#prompt .word') && !!document.querySelector('#prompt canvas[data-pic]')`), 'meet shows the picture and the word');
+  ok(await ev(`!!document.querySelector('#prompt canvas[data-pic]') && document.querySelectorAll('#prompt .desc .w').length >= 4`), 'meet shows the picture and its description');
+  ok(await ev(`(()=>{const w=ST.debug.D.WORDS.find(x=>x.id===ST.debug.state().word).word; return !document.querySelector('#prompt').innerText.toLowerCase().split(/\\s+/).includes(w.split(' ')[0]) || w==='living' || w==='nonliving'})()`), 'the word itself is not written in the prompt');
+  ok(await ev(`document.querySelectorAll('#choices .ch').length`) === 3, 'a new word shows the 3 choices from the start');
   await sleep(120);
-  ok((await log()).some(l => l.kind === 'word'), 'the word is read aloud when met');
+  ok((await log()).some(l => l.kind === 'def'), 'the description is read aloud');
   await fits('say (meet) 1024×768');
   await b.shot(dir, '02-say-meet');
   const kinds = [];
@@ -132,7 +134,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL ' + m); }
   let sawRead = false, sawPic = false;
   for (let r = 0; r < 5; r++) {
     const x = await until(async () => { const y = await st(); return y.phase === 'say' ? y : null; }); if (!x) break;
-    if (x.kind === 'pic') { sawPic = true; ok(await ev(`!document.querySelector('#prompt .word') && !document.querySelector('[data-act="hearprompt"]')`), `${x.word}: picture prompt hides the word and Hear`); }
+    if (x.kind === 'pic') { sawPic = true; ok(await ev(`!document.querySelector('#prompt .word') && !!document.querySelector('#prompt .desc') && !!document.querySelector('#prompt canvas[data-pic]') && document.querySelectorAll('#choices .ch').length === 0`), `${x.word}: picture + description, no word, no choices yet`); }
     if (x.word === r1.word) {
       // a fresh visit to the first word: the facts should continue from where they stopped
       await ev('ST.debug.log.length = 0');
@@ -152,21 +154,21 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL ' + m); }
   await ev(`ST.debug.D.WORDS.forEach(w=>ST.debug.setProgress(w.id,{seen:1,said:2,writes:3,last:1,first:'2026-12-13'})); true`);
   await click('[data-act="home"]'); await click('[data-act="go"]');
   s = await until(async () => { const x = await st(); return x.phase === 'say' ? x : null; });
-  ok(s.kind === 'def', 'after two unhelped says the prompt is the definition');
-  ok(await ev(`document.querySelectorAll('#prompt .def .w').length>=4`), 'definition shown as word spans');
+  ok(s.kind === 'def', 'after two unhelped says the card is at the later stage');
+  ok(await ev(`document.querySelectorAll('#prompt .desc .w').length>=4 && !!document.querySelector('#prompt canvas[data-pic]')`), 'later prompts keep the picture and the description');
   await sleep(100);
   ok((await log()).some(l => l.kind === 'def'), 'definition read aloud');
   await fits('say (definition) 1024×768');
   await b.shot(dir, '04-say-def');
   // Tap word off: tapping text says nothing
   await ev('ST.debug.log.length = 0');
-  await click('#prompt .def .w');
+  await click('#prompt .desc .w');
   ok((await log()).filter(l => l.kind === 'tapword').length === 0, 'Tap word off: tapping a word says nothing');
   await click('#tapbtn');
   ok((await st()).tapword === true, 'Tap word turns on');
   ok(await ev(`document.querySelector('#tapbtn').classList.contains('on')`), 'Tap word button shows it is on');
   await ev('ST.debug.log.length = 0');
-  const tapped = await ev(`(()=>{const w=document.querySelectorAll('#prompt .def .w')[2]; w.dispatchEvent(new MouseEvent('click',{bubbles:true})); return w.dataset.w})()`);
+  const tapped = await ev(`(()=>{const w=document.querySelectorAll('#prompt .desc .w')[2]; w.dispatchEvent(new MouseEvent('click',{bubbles:true})); return w.dataset.w})()`);
   L = await log();
   ok(L.length === 1 && L[0].kind === 'tapword' && L[0].text === tapped, `Tap word on: reads only "${tapped}" (${JSON.stringify(L.map(l => l.text))})`);
   await click('#tapbtn');
