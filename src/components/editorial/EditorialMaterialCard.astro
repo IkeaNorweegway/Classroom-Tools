@@ -22,13 +22,17 @@ interface Props {
   newTab?: boolean;
   lead?: boolean;
   index?: number;
+  /** Bare file URL of a tool that installs as its own home-screen app: adds a quiet "Own app ↗" link. */
+  ownApp?: string;
 }
-const { label, href, badge, heading, type, doc, tagline, compact = false, typeLine, plainTitle = false, newTab = false, lead = false } = Astro.props;
+const { label, href, badge, heading, type, doc, tagline, compact = false, typeLine, plainTitle = false, newTab = false, lead = false, ownApp } = Astro.props;
+const Wrap = ownApp ? 'div' : Fragment;
 const copy = materialCopy({ label, doc: doc ?? href, type }, { heading });
 const t = materialTypes[copy.kind];
 const line = tagline === false ? undefined : tagline ?? copy.tagline;
 ---
 
+<Wrap {...(ownApp ? { class: "own-app-wrap" } : {})}>
 <a href={href} target={newTab ? '_blank' : undefined} rel={newTab ? 'noopener' : undefined} class:list={['ed-mcard', { 'ed-mcard--compact': compact, 'ed-mcard--lead': lead }]} data-type={copy.kind} style={`--t: ${t.rgb}; --t-soft: ${t.soft}`}>
   <span class="ed-micon" aria-hidden="true">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" set:html={t.icon} />
@@ -41,3 +45,5 @@ const line = tagline === false ? undefined : tagline ?? copy.tagline;
   {badge && <span class="ed-badge" data-no-define>{badge}</span>}
   <span class="ed-open" aria-hidden="true"><span class="ed-open-word">Open </span>{newTab ? '↗' : '→'}</span>
 </a>
+{ownApp && <a class="own-app" href={ownApp} target="_blank" rel="noopener" title="Open on its own, then Share → Add to Home Screen">Own app ↗</a>}
+</Wrap>

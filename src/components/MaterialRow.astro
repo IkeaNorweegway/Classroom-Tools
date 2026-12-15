@@ -16,15 +16,19 @@ interface Props {
   course?: CourseKey;
   audience?: Audience;
   design?: Design;
+  /** Bare file URL of a tool that installs as its own home-screen app. */
+  ownApp?: string;
 }
 
-const { label, href, badge, heading, type, index = 0, compact = false, course, audience, design } = Astro.props;
+const { label, href, badge, heading, type, index = 0, compact = false, course, audience, design, ownApp } = Astro.props;
+const Wrap = ownApp ? 'div' : Fragment;
 const editorial = useEditorial(design, course, audience);
 const kind = type ?? inferType(label, heading);
 const t = materialTypes[kind];
 ---
 
-{editorial ? <EditorialMaterialCard label={label} href={href} badge={badge} heading={heading} type={type} compact={compact} index={index} /> : (
+{editorial ? <EditorialMaterialCard label={label} href={href} badge={badge} heading={heading} type={type} compact={compact} index={index} ownApp={ownApp} /> : (
+<Wrap {...(ownApp ? { class: "own-app-wrap" } : {})}>
 <a
   href={href}
   class={`mcard ${compact ? 'mcard--compact' : ''} rise`}
@@ -40,5 +44,6 @@ const t = materialTypes[kind];
   </span>
   {badge && <span class="mcard-badge">{badge}</span>}
   <span class="mcard-open">Open <span class="mcard-arrow" aria-hidden="true">→</span></span>
-</a>
+</a>{ownApp && <a class="own-app" href={ownApp} target="_blank" rel="noopener" title="Open on its own, then Share → Add to Home Screen">Own app ↗</a>}
+</Wrap>
 )}

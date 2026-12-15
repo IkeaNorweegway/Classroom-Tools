@@ -1,5 +1,5 @@
 # Project Status
-*Last updated: 2026-12-14*
+*Last updated: 2026-12-15*
 
 Current state only, one line per item. Keep it under 130 lines: put session detail in the commit message, and move finished build or test logs to `_status-archive.md`. The archive's **2026-11-01 snapshot** has the full detail behind every line here: test logs, file lists, and the exact facts to check before printing.
 
@@ -7,6 +7,7 @@ Current state only, one line per item. Keep it under 130 lines: put session deta
 
 ## Workspace
 
+- **Own home-screen apps** (2026-12-15, branch `home-apps`, not merged): Say It, Trace It and five sims (Plant Lab, Flower Lab, Fractions, Lines, Pythagoras) install as their own icons, each with a manifest, icons and head tags; the three Science 7 tools show an "Own app ↗" link on the unit page. The three Math 9 sims are not linked from any page yet, so they have no link. Details in `_site-context.md` (Installed app). Not tested on a real iPad.
 - **Home screen app** (2026-12-14, `master`): the site installs on an iPad as "Classroom", full screen, with its own Back and Refresh buttons and a back-online notice (standalone only; no offline). Details in `_site-context.md` (Installed app). Headless checks only: try icon, Back, games, PDF links and printing on a real iPad.
 - **STEAM 8 Cyberdeck special project** (2026-12-09, `master`): build guide and wiring/setup/games sheet, labelled prototype draft; sources in `steam/grade-8/cyberdeck/`, render with `scripts/render_steam_project.py`. Design comes from the `cyberdeck` branch (not `main`, the old handheld) of the private `pi-handheld` repo (build info only: no prices, scripts or STLs); corrected 2026-12-09. Hardware untested: update steps and pins, and add pictures, after the Phase 1–3 bench tests. Parent Grade 8 guide still says "four projects" and now lists the two Cyberdeck documents too.
 - **UX findings U-001 to U-409 fixed** (2026-12-07, `master`): site and materials; site build passes. Realm/Godot parts (`godot/`) still uncommitted and untested. Re-run `scripts/apply_material_ux.py` after new renders. Leftovers listed in `_ux-review/findings.md`.

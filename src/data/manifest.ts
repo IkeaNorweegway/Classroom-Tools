@@ -14,6 +14,8 @@ export interface Doc {
   type?: MaterialType;
   /** A page link instead of a viewer document (e.g. a lesson page). */
   href?: string;
+  /** The tool installs as its own home-screen app (manifest + icons next to the file): the unit page adds an "Own app ↗" link to the bare file. */
+  app?: boolean;
 }
 
 /** One numbered step on a student page: a single material, or a project

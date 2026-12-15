@@ -23,6 +23,7 @@ const { manifest: m, unit: u, title, eyebrow, back, intro, Content, description,
 const base = import.meta.env.BASE_URL;
 const course = courseByKey(m.course)!;
 const href = (d: Doc) => `${base}${d.href ?? m.viewHref(u.slug, d.doc)}`;
+const ownApp = (d: Doc) => (d.app ? `${base}materials/${d.doc}.html` : undefined);
 const kindOf = (d: Doc): MaterialType => d.type ?? inferType(d.label);
 const copyOf = (d: Doc, heading?: string) => materialCopy(d, { heading });
 
@@ -149,7 +150,7 @@ const pathHeading = u.path.some((s) => s.title) ? 'Your projects' : 'Your path';
       <EditorialSection title={g.heading} id="get-ready">
         <div class="ed-cards ed-cards--auto">
           {g.items.map((d, i) => (
-            <EditorialMaterialCard label={d.label} href={href(d)} doc={d.doc} badge={d.badge} type={d.type} heading={g.heading} index={i} />
+            <EditorialMaterialCard ownApp={ownApp(d)} label={d.label} href={href(d)} doc={d.doc} badge={d.badge} type={d.type} heading={g.heading} index={i} />
           ))}
         </div>
       </EditorialSection>
@@ -172,7 +173,7 @@ const pathHeading = u.path.some((s) => s.title) ? 'Your projects' : 'Your path';
                 {text && <p class={isHint ? 'ed-hint' : 'ed-tagline'}>{text}</p>}
                 <div class:list={['ed-cards', { 'ed-cards--two': multi }]}>
                   {step.items.map((d, j) => (
-                    <EditorialMaterialCard label={d.label} href={href(d)} doc={d.doc} badge={d.badge} type={d.type} tagline={false} compact={multi} index={i + j} />
+                    <EditorialMaterialCard ownApp={ownApp(d)} label={d.label} href={href(d)} doc={d.doc} badge={d.badge} type={d.type} tagline={false} compact={multi} index={i + j} />
                   ))}
                 </div>
               </div>
@@ -186,7 +187,7 @@ const pathHeading = u.path.some((s) => s.title) ? 'Your projects' : 'Your path';
       <EditorialSection title={g.heading}>
         <div class="ed-cards ed-cards--auto">
           {g.items.map((d, i) => (
-            <EditorialMaterialCard label={d.label} href={href(d)} doc={d.doc} badge={d.badge} type={d.type} heading={g.heading} index={i} />
+            <EditorialMaterialCard ownApp={ownApp(d)} label={d.label} href={href(d)} doc={d.doc} badge={d.badge} type={d.type} heading={g.heading} index={i} />
           ))}
         </div>
       </EditorialSection>
@@ -197,7 +198,7 @@ const pathHeading = u.path.some((s) => s.title) ? 'Your projects' : 'Your path';
         {lastCheck.hint && !math && <p class="ed-hint">{lastCheck.hint}</p>}
         <div class="ed-cards ed-cards--auto">
           {lastCheck.items.map((d, i) => (
-            <EditorialMaterialCard label={d.label} href={href(d)} doc={d.doc} badge={d.badge} type={d.type} tagline={lastCheck.hint && !math ? false : undefined} index={i} />
+            <EditorialMaterialCard ownApp={ownApp(d)} label={d.label} href={href(d)} doc={d.doc} badge={d.badge} type={d.type} tagline={lastCheck.hint && !math ? false : undefined} index={i} />
           ))}
         </div>
       </EditorialSection>

@@ -28,6 +28,20 @@
 
 Only when running as an app (`display-mode: standalone` or `navigator.standalone`): a Back button (when there is history) and a Refresh button (`AppRefresh.astro`) in the top nav (viewers have them in their back bar instead, with "Previous" when the reader came from another document); on phones the site name shrinks to its dot to make room; when the device comes back online, a dismissible "Back online. Tap to refresh" notice (never an automatic reload); links that would open a new tab to a site page open in the same window; links to bare HTML files go through `open/`, except `_blank` links inside a material (trainer "back to the notes"), which open on top of it. In a browser nothing changes. Link new bare files with an ordinary `<a href>`, not by script (`window.open`, `location.href`), or the app cannot catch them.
 
+### Tools as their own apps
+
+Say It, Trace It and the sims can also be installed alone: own icon and name, opening straight into the tool (no site nav, no Back).
+
+| Tool | Home-screen name | Manifest | Icons |
+|---|---|---|---|
+| Say It, Trace It (Ecosystems) | Say It | `public/materials/sci7-say-trace/app.webmanifest` | `sci7-say-trace/icons/` |
+| Plant Lab, Flower Lab | Plant Lab, Flower Lab | `sci7-<name>-sim-v2.webmanifest` beside the HTML | `icons/plant-lab/`, `icons/flower-lab/` |
+| Math 9 Fractions, Lines, Pythagoras sims | Fractions, Lines, Pythagoras | `<file-stem>.webmanifest` beside the HTML in `math-9/practice/` | `math-9/practice/icons/<tool>/` |
+
+Each icon folder holds `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png` and `icon-maskable-512.png` (full-bleed; art in the centre 80 %). The drawings are `scripts/app-icons/<tool>.svg`; `node scripts/app-icons/render.cjs [tool]` renders them with Playwright (set `CHROME=/path/to/google-chrome` if its own Chromium is missing). Icon backgrounds and `theme_color` copy each tool's own background (Say It cream; Plant Lab, Flower Lab, Fractions, Pythagoras `#f8fafc`; Lines dark `#070a10`).
+
+**Adding one:** (1) draw `scripts/app-icons/<tool>.svg`, add it to `APPS` in `render.cjs`, run it; (2) write the manifest (`name`, `short_name`, unique `id`, `start_url` = the HTML file, `scope` = its folder, `display: standalone`, colours, icons 192/512/maskable); (3) in the tool's `<head>` add `rel="manifest"`, `rel="apple-touch-icon"`, `apple-mobile-web-app-title` (= short_name), `apple-mobile-web-app-capable`, `mobile-web-app-capable`, `theme-color`; (4) set `app: true` on the item in `src/data/<course>.ts`. The unit page then shows "Own app ↗" next to the item (bare file URL, new tab: iOS installs the top-level page, so it must not be inside the viewer or the `open/` frame). The link is hidden in the installed Classroom app (`html.app-standalone .own-app`). Check that the tool has no link that leaves the page: there is no Back in the installed tool.
+
 ---
 
 ## Courses on the Site

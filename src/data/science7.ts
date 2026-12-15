@@ -61,7 +61,7 @@ export const science7: CourseManifest = {
         {
           heading: 'Word practice (low reading)',
           items: [
-            { label: 'Say It, Trace It (say, trace and read the key words)', doc: 'sci7-interactions-ecosystems-say-trace-trainer-v1', type: 'interactive', ...nonReader },
+            { label: 'Say It, Trace It (say, trace and read the key words)', doc: 'sci7-interactions-ecosystems-say-trace-trainer-v1', app: true, type: 'interactive', ...nonReader },
           ],
         },
         {
@@ -77,8 +77,8 @@ export const science7: CourseManifest = {
         {
           heading: 'Simulations and games',
           items: [
-            { label: 'Plant Lab (Photosynthesis Simulation)', doc: 'sci7-photosynthesis-sim-v2', type: 'interactive' },
-            { label: 'Flower Lab (Flower Reproduction Simulation)', doc: 'sci7-flower-reproduction-sim-v2', type: 'interactive' },
+            { label: 'Plant Lab (Photosynthesis Simulation)', doc: 'sci7-photosynthesis-sim-v2', app: true, type: 'interactive' },
+            { label: 'Flower Lab (Flower Reproduction Simulation)', doc: 'sci7-flower-reproduction-sim-v2', app: true, type: 'interactive' },
             { label: 'Flower Field (Seed Reproduction Game)', doc: 'sci7-flower-field-game-v2', badge: 'Game', type: 'interactive' },
             { label: 'Clone Field (Asexual Reproduction Game)', doc: 'sci7-clone-field-game-v2', badge: 'Game', type: 'interactive' },
             { label: 'Seed to Seed (Grow and Breed a Plant Game)', doc: 'sci7-seed-to-seed-game-v2', badge: 'Game', type: 'interactive' },
