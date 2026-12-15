@@ -64,8 +64,8 @@
       var e = stack[i];
       stack.splice(i, 1);
       if (e.el.parentNode) e.el.parentNode.removeChild(e.el);
-      if (e.onClose) e.onClose();
       if (!stack.length) { $('vr-panels').hidden = true; G.save(); (e.back && e.back.focus ? e.back : $('vr-stage')).focus(); }
+      if (e.onClose) e.onClose();   // after the focus goes back, so a radio or panel it opens keeps focus
       refresh();
       return true;
     }
@@ -84,6 +84,11 @@
     $('vr-go').addEventListener('click', go);
     $('vr-act').addEventListener('click', function () { G.interact(); });
     $('vr-card').addEventListener('click', function () { $('vr-card').hidden = true; openReport(); });
+    // A mouse click doesn't move focus onto a HUD button, so Space and Enter keep acting in the world
+    // (a Tab-focused button still works from the keyboard).
+    ['vr-b-board', 'vr-b-map', 'vr-b-journal', 'vr-b-camp', 'vr-b-menu', 'vr-go', 'vr-act', 'vr-card'].forEach(function (id) {
+      $(id).addEventListener('mousedown', function (e) { e.preventDefault(); });
+    });
   }
 
   function frame() {
@@ -119,7 +124,7 @@
     var here = g.strip === s.strip && Math.abs(g.x - s.x) < W.NEAR;
     if (G.drive) sub = (G.drive.plane || G.drive.heli ? 'Flying to ' : 'Driving to ') + G.drive.name + '…';
     else if (G.route) sub = 'On the way · ' + W.describePlan(G.route.plan);
-    else if (here) sub = g.kind === 'main' ? 'You\'re here. Go inside.' : 'You\'re here.';
+    else if (here) sub = g.kind === 'main' ? 'You\'re here. Go inside.' : g.kind === 'free' ? g.sub : 'You\'re here.';
     else {
       var p = g.strip === s.strip ? G.planTo(g.x, { canoe: g.canoe }) : null;
       sub = (g.kind === 'job' && g.of > 1 ? 'Step ' + g.step + ' of ' + g.of + ' · ' : g.sub ? g.sub + ' · ' : '') + (p ? W.describePlan(p) : g.strip !== s.strip ? 'in ' + D.STRIPS[g.strip].name + ', by truck' : g.canoe ? (W.canCanoe(s) ? 'by canoe' : 'canoe: wait for open water') : '');
@@ -340,7 +345,7 @@
     var s = G.state, B = VR.badges, wrap = h('div', { class: 'vr-badges' });
     var all = B.progress(s, G.prestigeRec);
     var nE = B.earnedCount(s, G.prestigeRec);
-    wrap.appendChild(h('p', { class: 'vr-lead', text: nE + ' badge' + (nE === 1 ? '' : 's') + ' earned (a I–III badge counts once a tier). Every badge counts something you do in the valley; none of them is a race.' }));
+    wrap.appendChild(h('p', { class: 'vr-lead', text: nE + ' badge' + (nE === 1 ? '' : 's') + ' earned (each tier of a I–III badge counts as one). Every badge counts something you do in the valley; none of them is a race.' }));
     var grid = h('div', { class: 'vr-bgrid' });
     all.forEach(function (p) {
       var got = B.best(s, p), rw = B.BADGES.filter(function (b) { return b.id === p.id; })[0].reward;
@@ -460,7 +465,7 @@
       return;
     }
     var p = G.travel(g.x, { canoe: g.canoe });
-    if (p) toast(W.describePlan(p) + ' to ' + (g.kind === 'main' ? 'the station' : g.title.toLowerCase()) + '.');
+    if (p) toast(W.describePlan(p) + ' to ' + (g.kind === 'main' || g.kind === 'free' ? (g.strip === 'coulee' ? 'the ranger office' : 'the station') : g.title.toLowerCase()) + '.');
     if (tut && tut.wantGo) tut.went = true;
   }
   function arrived() {
@@ -531,7 +536,7 @@
     var p = W.promotion(s);
     var rows = [
       [s.solved[n] ? '✅' : pr.solvedRun ? '◐' : '○', s.solved[n] ? 'Problem solved' : 'Problem: ' + (pr.solvedRun ? 'getting there (' + pr.solvedRun + ' of 2 seasons)' : 'not solved yet')],
-      [pr.streak >= (p ? p.need : 3) ? '✅' : '○', 'Health at ' + reg.target + ' or more: ' + pr.streak + ' of ' + (p ? p.need : 3) + ' seasons in a row' + (p && p.lowSupport ? ' (town support is low, so 4)' : '')]
+      [pr.streak >= (p ? p.need : 3) ? '✅' : '○', 'Health at ' + reg.target + ' or more: ' + Math.min(pr.streak, p ? p.need : 3) + ' of ' + (p ? p.need : 3) + ' seasons in a row' + (p && p.lowSupport ? ' (town support is low, so 4)' : '')]
     ];
     if (p && p.region === n) rows.push([p.journal.got >= p.journal.need ? '✅' : '○', 'Survey: ' + p.journal.got + ' of ' + p.journal.need + ' species logged']);
     rows.forEach(function (r) { box.appendChild(h('p', { class: 'vr-progline' }, [h('span', { 'aria-hidden': 'true', text: r[0] }), ' ' + r[1]])); });
@@ -653,7 +658,7 @@
       var pts = hist.map(function (v, i) { return (i * 76 / (hist.length - 1) + 2).toFixed(1) + ',' + (22 - (v - lo) / (hi - lo) * 20).toFixed(1); });
       var up = hist[hist.length - 1] >= hist[0];
       svg += '<polyline fill="none" stroke="' + (up ? '#059669' : '#b45309') + '" stroke-width="2" points="' + pts.join(' ') + '"/>';
-    } else svg += '<text x="40" y="16" text-anchor="middle" font-size="9" fill="#64748b">no trend yet</text>';
+    } else svg += '<text x="40" y="16" text-anchor="middle" font-size="11" fill="#475569">no trend yet</text>';
     return h('span', { class: 'vr-spark', html: svg + '</svg>' });
   }
 
@@ -665,7 +670,7 @@
       var lo = Math.min.apply(null, hist) - 2, hi = Math.max.apply(null, hist) + 2;
       var pts = hist.map(function (v, i) { return (i * 76 / (hist.length - 1) + 2).toFixed(1) + ',' + (22 - (v - lo) / (hi - lo) * 20).toFixed(1); });
       svg += '<polyline fill="none" stroke="#059669" stroke-width="2" points="' + pts.join(' ') + '"/>';
-    } else svg += '<text x="40" y="16" text-anchor="middle" font-size="9" fill="#64748b">no trend yet</text>';
+    } else svg += '<text x="40" y="16" text-anchor="middle" font-size="11" fill="#475569">no trend yet</text>';
     return h('span', { class: 'vr-spark', html: svg + '</svg>' });
   }
 
@@ -808,7 +813,7 @@
     else {
       var ul = h('ul', { class: 'vr-deltas' });
       Object.keys(ls.after).forEach(function (n) {
-        var d = ls.after[n] - ls.before[n];
+        var d = Math.round(ls.after[n]) - Math.round(ls.before[n]);
         ul.appendChild(h('li', {}, [W.region(+n).short + ' ', h('b', { text: Math.round(ls.after[n]) }), ' ', arrow(d)]));
       });
       sec1.appendChild(ul);
@@ -825,12 +830,12 @@
     var ru = W.currentRumour(s);
     body.appendChild(h('div', { class: 'vr-nsec' }, [h('h3', { text: '👂 Rumour' }), h('p', { text: ru ? ru.rumour : 'No rumours this week.' })]));
     // Nearly there
-    body.appendChild(h('div', { class: 'vr-nsec' }, [h('h3', { text: '🏅 Nearly there' }), h('p', { text: nearlyThere() })]));
+    body.appendChild(h('div', { class: 'vr-nsec' }, [h('h3', { text: '🏅 Closest to done' }), h('p', { text: nearlyThere() })]));
     body.appendChild(h('div', { class: 'vr-row end' }, [h('button', { class: 'vr-btn big', text: 'Start the day', onclick: function () { closeById('news'); } })]));
     openPanel('news', 'Valley news · ' + W.clockLabel(s.clock).season + ', year ' + W.clockLabel(s.clock).year, body, { icon: '📰', cls: 'wide', noClose: false,
       onClose: function () { if (!s.tutorialDone) startTutorial(); } });
   }
-  function arrow(d) { return h('span', { class: 'vr-arrow ' + (d > 0.4 ? 'up' : d < -0.4 ? 'down' : 'flat'), text: d > 0.4 ? '▲ ' + d.toFixed(1) : d < -0.4 ? '▼ ' + Math.abs(d).toFixed(1) : '● steady' }); }
+  function arrow(d) { return h('span', { class: 'vr-arrow ' + (d > 0.4 ? 'up' : d < -0.4 ? 'down' : 'flat'), text: d > 0.4 ? '▲ ' + (+d.toFixed(1)) : d < -0.4 ? '▼ ' + (+Math.abs(d).toFixed(1)) : '● steady' }); }
   function biggestLine(ls) {
     var b = ls.biggest;
     if (ls.event) return ls.event + (b.text && b.text.indexOf('quiet') < 0 ? ' ' + b.text : '');
@@ -859,7 +864,7 @@
     var n = Math.max.apply(null, Object.keys(ls.after).map(Number));
     var here = G.region().n;
     if (ls.after[here] !== undefined) n = here;
-    var d = ls.after[n] - ls.before[n];
+    var d = Math.round(ls.after[n]) - Math.round(ls.before[n]);   // the change between the two numbers shown
     c.appendChild(h('span', {}, [W.region(n).short + ' health ' + Math.round(ls.before[n]) + ' → ' + Math.round(ls.after[n]) + ' ', arrow(d)]));
     c.appendChild(h('small', { text: biggestLine(ls) + ' Tap for the report.' }));
     c.hidden = false;
@@ -950,7 +955,7 @@
   function openAbout() {
     var limits = [
       'Populations are scores from 0 to 100, not real counts.',
-      'The food web has 44 journal species plus 4 hidden food groups; real valleys have thousands.',
+      'The food web has 45 journal species plus 4 hidden food groups; real valleys have thousands.',
       'The 10% rule is used as a fixed share; real transfer varies (about 5–20%).',
       'A lost species comes back only through a restoration job; in real valleys it might come back on its own, or never.',
       'Fire, drought and the hard winter come on a fixed or seeded schedule so every player sees them.',
@@ -974,7 +979,7 @@
       h('p', { class: 'vr-ican', text: ICAN }),
       h('p', { class: 'vr-lead', text: 'You\'re the new ranger in Ghost Pine Valley, and they\'ve given you one small patch: the creek and the wetland. Keep it healthy, and the station chief gives you more.' }),
       h('div', { class: 'vr-row end' }, [h('button', { class: 'vr-btn big', text: 'Start', onclick: function () { closeById('title'); } })])
-    ]), { icon: '🌲', cls: 'wide', onClose: function () { radio('Sam', D.LINES.welcome, startTutorial); } });
+    ]), { icon: '🌲', cls: 'wide noesc', noClose: true, focus: '.vr-btn.big', onClose: function () { radio('Sam', D.LINES.welcome, startTutorial); } });
   }
 
   // Radio: a portrait line, not a panel (the clock keeps running).
@@ -1119,6 +1124,7 @@
     bindPointer();
     $('vr-stage').setAttribute('tabindex', '-1');
     if (opts.first && !G.state.sessions_seenTitle) { G.state.sessions_seenTitle = true; openTitle(); }
+    else if (!G.state.tutorialDone) startTutorial();   // reloaded mid-tutorial: pick it back up
     else openNews();
   }
 

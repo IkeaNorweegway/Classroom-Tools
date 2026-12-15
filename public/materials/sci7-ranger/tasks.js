@@ -7,7 +7,7 @@
      each camera's clips show 2 feeding links. Then the food-web board: draw arrows from the food to the
      eater. All 8 camera links plus 4 of your own earns the trail camera.
    R3 (§3, 7-1-02, batch 5): clip 3 grass plots on the lease, then the prairie pyramid: type the energy
-     that reaches the cattle and the coyotes from 10 000 units of grass (no timer; 2 tries a box; a worked
+     that reaches the ground squirrels and the coyotes from 10 000 units of grass (no timer; 2 tries a box; a worked
      example first, on the creek willow), then say where the rest of the energy went.
    R4 (§4, 7-1-03, batch 5): the biodiversity survey: count the kinds and the living things in a plot at
      the beaver pond and in a drained roadside ditch (2 tries each; a worked example first), then say which
@@ -173,16 +173,16 @@
   var PYR = {
     base: { name: 'Rough fescue (the lease\'s grass)', value: 10000, sp: 'fescue' },
     rows: [
-      { id: 'cattle', name: 'Cattle (eat the grass)', answer: 1000, icon: '🐄',
+      { id: 'squirrel', name: 'Ground squirrels (eat the grass)', answer: 1000, sp: 'groundSquirrel',
         hint: 'About 10% of the grass\'s energy reaches what eats it: 10 000 × 0.1.',
-        why: 'The cattle get about 10% of 10 000 = 1 000 units.' },
-      { id: 'coyote', name: 'Coyotes (eat ground squirrels, which eat the grass)', answer: 100, sp: 'coyote',
-        hint: 'Ground squirrels get about 1 000 units, like the cattle. Then 10% of that reaches the coyotes.',
-        why: 'Ground squirrels get about 1 000; the coyotes get about 10% of that = 100 units.' }
+        why: 'The ground squirrels get about 10% of 10 000 = 1 000 units.' },
+      { id: 'coyote', name: 'Coyotes (eat the ground squirrels)', answer: 100, sp: 'coyote',
+        hint: 'The ground squirrels got about 1 000 units. About 10% of that reaches the coyotes.',
+        why: 'The coyotes get about 10% of 1 000 = 100 units.' }
     ],
-    follow: { q: 'The grass had 10 000 units. Where did most of it go before it reached the cattle?',
-      right: 'The grass and the cattle used it for living (growing, moving, keeping warm), and most of it was lost as heat.',
-      wrong: [['It is stored in the cattle and passed on later.', 'Only about a tenth is stored in the cattle\'s bodies. The rest is used up for living and lost as heat.'],
+    follow: { q: 'The grass had 10 000 units. Where did most of it go before it reached the ground squirrels?',
+      right: 'The grass and the ground squirrels used it for living (growing, moving, keeping warm), and most of it was lost as heat.',
+      wrong: [['It is stored in the ground squirrels and passed on later.', 'Only about a tenth is stored in the ground squirrels\' bodies. The rest is used up for living and lost as heat.'],
         ['Decomposers recycle it back to the grass.', 'Decomposers recycle matter (nutrients), not energy. Energy comes into the prairie only as sunlight.']] }
   };
   // Parse a typed number: "1000", "1 000" and "1,000" all count.

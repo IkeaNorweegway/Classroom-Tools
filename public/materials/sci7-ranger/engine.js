@@ -236,6 +236,12 @@
       var hall = W.landmarks('coulee').filter(function (l) { return l.use === 'council'; })[0];
       return { kind: 'council', x: hall.x, strip: 'coulee', title: 'The county council meets', icon: '🏛️', region: reg, sub: 'Present your evidence at the county hall' };
     }
+    if (s.ending && s.solved[newest]) {             // after the council: free play, or wait for the next meeting
+      var K = VR.council, wait = K ? K.recallIn(s) : null, home = G.stationOn(s.strip);
+      return { kind: 'free', x: home.x, strip: s.strip, icon: '🧭', region: reg,
+        title: wait !== null && s.ending.id !== 'thriving' ? 'Make your valleys stronger' : 'Both valleys are yours',
+        sub: wait !== null && s.ending.id !== 'thriving' ? 'The council can meet again in ' + wait + ' season' + (wait === 1 ? '' : 's') : 'Field requests, rare finds and badges are on the board' };
+    }
     return { kind: 'main', x: st.x, strip: reg.strip, title: reg.problem.title, icon: '📻', region: reg,
       sub: reg.strip === 'coulee' ? 'Set the plan at the ranger office' : 'Set the plan at the station' };
   };
