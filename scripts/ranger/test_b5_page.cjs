@@ -179,7 +179,7 @@ async function tasks() {
   // The top box is the coyotes, the next the cattle (top level first). Answer cattle by the Enter key.
   const pts0 = await E('RANGER.state().points');
   await typeIn(p, '#vr-p-pyramid .lvl1 input', '1 000'); await p.key('Enter'); await sleep(60);
-  ok(/Right\. First try/.test(await E('document.querySelector("#vr-p-pyramid .lvl1 .vr-numsay").textContent')), 'cattle 1 000 by Enter: right first try');
+  ok(/Right\. First try/.test(await E('document.querySelector("#vr-p-pyramid .lvl1 .vr-numsay").textContent')), 'ground squirrels 1 000 by Enter: right first try');
   ok(await E('RANGER.state().points') === pts0 + 5, '+5 for a first-try value');
   await typeIn(p, '#vr-p-pyramid .lvl2 input', '1000'); await checkBtn(p); await sleep(60);
   ok(/One more try/.test(await E('document.querySelector("#vr-p-pyramid .lvl2 .vr-numsay").textContent')), 'coyotes 1000: not quite, one more try');

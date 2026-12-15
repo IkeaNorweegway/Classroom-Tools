@@ -179,9 +179,9 @@ const state = (held) => ({ held: held || [1], jobs: [], jobSeq: 0, gear: ['field
   ok(!T.pyrStatus(s).open, 'two plots are not enough');
   ok(T.clipPlot(s, 2).all && T.pyrStatus(s).open, 'the third plot opens the pyramid');
   ok(T.parseNum('1 000') === 1000 && T.parseNum('1,000') === 1000 && isNaN(T.parseNum('a thousand')), 'typed numbers: spaces and commas are fine');
-  ok(T.pyrAnswer(s, 'cattle', 'lots').bad && !T.ensure(s).pyr.rows.cattle.tries, 'a non-number costs no try');
-  let r = T.pyrAnswer(s, 'cattle', '1000');
-  ok(r.ok && r.firstTry, 'cattle: 1 000 right first try');
+  ok(T.pyrAnswer(s, 'squirrel', 'lots').bad && !T.ensure(s).pyr.rows.squirrel.tries, 'a non-number costs no try');
+  let r = T.pyrAnswer(s, 'squirrel', '1000');
+  ok(r.ok && r.firstTry, 'ground squirrels: 1 000 right first try');
   r = T.pyrAnswer(s, 'coyote', '1000');
   ok(!r.ok && !r.closed && /10% of that/.test(r.hint), 'coyote: 1 000 is wrong, with a hint about the extra step');
   r = T.pyrAnswer(s, 'coyote', '100');
@@ -194,12 +194,12 @@ const state = (held) => ({ held: held || [1], jobs: [], jobSeq: 0, gear: ['field
   ok(T.pyrFinish(s) && !T.pyrFinish(s), 'the pyramid finishes once');
   // two wrong answers close the box and show the answer
   const s2 = state([1, 2, 3]); T.sync(s2); [0, 1, 2].forEach(i => T.clipPlot(s2, i));
-  T.pyrAnswer(s2, 'cattle', '9000'); r = T.pyrAnswer(s2, 'cattle', '100');
+  T.pyrAnswer(s2, 'squirrel', '9000'); r = T.pyrAnswer(s2, 'squirrel', '100');
   ok(!r.ok && r.closed && /1,000|1 000/.test(r.why), 'two wrong tries show the answer: ' + r.why);
-  ok(T.pyrAnswer(s2, 'cattle', '1000').already, 'and the box is closed after that');
+  ok(T.pyrAnswer(s2, 'squirrel', '1000').already, 'and the box is closed after that');
   // a perfect run
   const s3 = state([1, 2, 3]); [0, 1, 2].forEach(i => T.clipPlot(s3, i));
-  T.pyrAnswer(s3, 'cattle', '1,000'); T.pyrAnswer(s3, 'coyote', '100');
+  T.pyrAnswer(s3, 'squirrel', '1,000'); T.pyrAnswer(s3, 'coyote', '100');
   ok(T.pyrStatus(s3).perfect, 'both right first try is a perfect pyramid (badge)');
 }
 

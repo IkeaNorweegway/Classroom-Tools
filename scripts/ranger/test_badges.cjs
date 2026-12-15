@@ -146,7 +146,7 @@ function full() {
   T.ensure(s);
   s.tasks.web.links['grass>gopher'] = { at: 3 };
   s.tasks.web.wrong.push({ link: 'hawk>grass', why: 'Arrows point from the food to the eater.', season: 3 });
-  s.tasks.pyr = { perfect: false, done: true, rows: { cattle: { typed: ['100', '1000'], ok: false, done: true }, coyote: { typed: ['100'], ok: true, done: true } } };
+  s.tasks.pyr = { perfect: false, done: true, rows: { squirrel: { typed: ['100', '1000'], ok: false, done: true }, coyote: { typed: ['100'], ok: true, done: true } } };
   s.tasks.plan = { sentence: 'Keep the cattle off the flats in spring.', tries: [{}, {}], done: true };
   s.tasks.chg = { log: 'Fire: natural. Road: human-caused.', done: true };
   s.council = { meetings: [{ season: 29, evidence: 4, support: 66, vh: 81, ending: 'thriving', rows: [{ t: 'Abiotic', card: { name: 'Sand bars', text: 'up 30' }, fits: true, why: null }] }] };

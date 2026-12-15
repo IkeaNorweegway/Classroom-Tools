@@ -79,6 +79,7 @@
     C.ensure(s);
     var best = s.album[f.id];
     var live = h('div', { class: 'vr-photosay', 'aria-live': 'polite' });
+    var albumNote = h('span', { class: 'vr-meta', text: best ? 'Album: ' + stars(best.stars) : 'Not in the album yet.' });
     box.appendChild(h('div', { class: 'vr-row' }, [
       h('button', { class: 'vr-btn', text: '📷 Take a photo', onclick: function () {
         var r = C.photo(s, f.id, f.region);
@@ -90,9 +91,10 @@
         ul.appendChild(h('li', { text: r.habitat ? '★ Habitat: good habitat behind it.' : '☆ Habitat: the place behind it is in poor shape for it.' }));
         live.appendChild(ul);
         if (r.gain) game().addPoints(r.gain, 'Album photo');
+        var nb = s.album[f.id]; if (nb) albumNote.textContent = 'Album: ' + stars(nb.stars);
         game().save();
       } }),
-      h('span', { class: 'vr-meta', text: best ? 'Album: ' + stars(best.stars) : 'Not in the album yet.' })
+      albumNote
     ]));
     box.appendChild(live);
     return box;

@@ -39,6 +39,7 @@
     body.appendChild(h('div', { class: 'vr-tagthing' }, [pic(g.sp, g.icon, 120, 96),
       h('div', {}, [h('h3', { text: g.name }), h('p', { text: g.look }), h('p', { class: 'vr-lead', text: 'Is it biotic or abiotic?' })])]));
     var live = h('p', { class: 'vr-signwrong', 'aria-live': 'polite' });
+    var meta = h('p', { class: 'vr-meta', text: 'Tagged ' + st.tagged + ' of ' + st.of + '. A right tag on the first try: +1.' });
     var row = h('div', { class: 'vr-row' });
     var done = false;
     function answer(bio, btn) {
@@ -51,6 +52,7 @@
         live.textContent = '✓ ' + (g.b ? 'Biotic. ' : 'Abiotic. ') + r.why + (r.first ? ' +1' : '');
         if (r.first) game().addPoints(1, 'Survey tag');
         W.completeSpot(job, i);
+        meta.textContent = 'Tagged ' + T.r1Status(s).tagged + ' of ' + st.of + '. A right tag on the first try: +1.';
         row.innerHTML = '';
         if (r.all) {
           job.done = true;
@@ -75,7 +77,7 @@
     var bAbio = h('button', { class: 'vr-btn big vr-abio', text: '🪨 Abiotic', onclick: function () { answer(false, bAbio); } });
     row.appendChild(bBio); row.appendChild(bAbio);
     body.appendChild(row); body.appendChild(live);
-    body.appendChild(h('p', { class: 'vr-meta', text: 'Tagged ' + st.tagged + ' of ' + st.of + '. A right tag on the first try: +1.' }));
+    body.appendChild(meta);
     U().openPanel('tag', 'Wetland survey', body, { icon: '🏷️', cls: 'small' });
   }
 
@@ -199,7 +201,7 @@
       U().toast('✂️ ' + pr.plot.name + ': ' + pr.plot.grams + '.' + (finished ? '' : ' ' + job.got.filter(Boolean).length + ' of 3.'));
       if (finished) {
         if (s.tracked === job.uid) s.tracked = 'main';
-        U().radio('Ranger Tamsin', 'Scaled up, the lease grows about 10 000 units of energy in grass a year. Let\'s see how much of it reaches the cattle and the coyotes. The pyramid board is on the job board.',
+        U().radio('Ranger Tamsin', 'Scaled up, the lease grows about 10 000 units of energy in grass a year. Let\'s see how much of it reaches the ground squirrels and the coyotes. The pyramid board is on the job board.',
           function () { openPyramid(); });
       }
     } else if (job.req === 'task-change') {
@@ -725,7 +727,7 @@
     if (w.open && !w.finished) out.push(item('🕸️', 'Build the food web', 'Ranger Okafor', 'Draw the 8 camera links and 4 of your own: from the food to the eater. ' + (w.camDrawn + Math.min(w.extra, w.extraNeed)) + ' of 12 so far.',
       '▶ Open', function () { onDone(); openWeb(); }));
     var py = T.pyrStatus(s);
-    if (py.open && !py.finished) out.push(item('🔺', 'Prairie pyramid', 'Ranger Tamsin', 'How much of the grass\'s 10 000 units of energy reaches the cattle and the coyotes? No timer.',
+    if (py.open && !py.finished) out.push(item('🔺', 'Prairie pyramid', 'Ranger Tamsin', 'How much of the grass\'s 10 000 units of energy reaches the ground squirrels and the coyotes? No timer.',
       '▶ Open', function () { onDone(); openPyramid(); }));
     var bs = T.bioStatus(s);
     if (bs.plotsDone && !bs.finished) out.push(item('🔢', 'Biodiversity survey: compare the plots', 'Ranger Lindqvist', 'Both plots are counted. Which has more biodiversity?',

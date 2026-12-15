@@ -81,7 +81,7 @@
     if (meet.ending !== 'thriving') body.appendChild(h('p', { class: 'vr-meta', text: 'Not the ending you wanted? Species can come back. Keep playing, and the council can meet again in ' + C.RECALL + ' seasons.' }));
     var end = h('div', { class: 'vr-row end' });
     end.appendChild(h('button', { class: 'vr-btn ghost', text: '⭐ New Game+', onclick: confirmPlus }));
-    end.appendChild(h('button', { class: 'vr-btn big', text: 'Keep playing', onclick: function () { U().closeById('ending'); U().toast('Both valleys stay live. The board keeps filling, and there is more to find.', 'big'); U().refresh(); } }));
+    end.appendChild(h('button', { class: 'vr-btn big', text: 'Keep playing', onclick: function () { U().closeById('ending'); VR.world.refillBoard(game().state, game().rand); U().toast('Both valleys stay live. The board keeps filling, and there is more to find.', 'big'); U().refresh(); } }));
     body.appendChild(end);
     U().openPanel('ending', 'The council has voted', body, { icon: '🏛️', cls: 'wide' });
   }
