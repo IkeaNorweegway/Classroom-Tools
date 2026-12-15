@@ -58,17 +58,30 @@ ok(JSON.stringify(W.walkRange(s, 'ghost')) === '[9,14]', 'peek one screen each s
 ok(W.isPeek(s, 'ghost', 9.5) && !W.isPeek(s, 'ghost', 11), 'peek detection');
 ok(W.walkRange(s, 'coulee') === null, 'Coulee Bend closed until R7');
 
-// ── travel: the batch 2 check (design §22): crossing held regions by the fastest mode ≤ 10 s ──
-for (let n = 1; n <= 6; n++) {
-  const held = []; for (let i = 1; i <= n; i++) held.push(i);
-  const st = state(held, gearFor(n));
-  [0, 1, 2, 3].forEach(season => {
-    st.clock.season = season;
-    const t = W.crossTime(st, 'ghost');
-    ok(t <= 10, 'cross R1–R' + n + ' in ' + ['spring', 'summer', 'fall', 'winter'][season] + ': ' + t.toFixed(1) + ' s ≤ 10');
-  });
+// ── travel (teacher request 2026-12-15): slow at the start, faster ways unlock with each region ──
+// The ladder: walk < canoe < horse; truck < floatplane < helicopter. Crossing all held regions by the
+// fastest mode (every stop found) stays ≤ 12 s, and the wetland (10–13) never gets slower as gear comes.
+ok(D.MODES.foot.speed < D.MODES.canoe.speed && D.MODES.canoe.speed < D.MODES.horse.speed, 'walk < canoe < horse');
+ok(D.MODES.truck.speed < D.MODES.floatplane.speed && D.MODES.floatplane.speed < D.MODES.helicopter.speed, 'truck < floatplane < helicopter');
+ok(W.driveSec(2, 12, null) > W.driveSec(2, 12, 'plane') && W.driveSec(2, 12, 'plane') > W.driveSec(2, 12, 'heli'), 'a long trip: truck slower than plane slower than helicopter');
+ok(W.driveSec(10, 11, null) === D.MODES.truck.min, 'a short drive takes the minimum');
+{
+  let last = Infinity;
+  for (let n = 1; n <= 6; n++) {
+    const held = []; for (let i = 1; i <= n; i++) held.push(i);
+    const st = state(held, gearFor(n));
+    [0, 1, 2, 3].forEach(season => {
+      st.clock.season = season;
+      const t = W.crossTime(st, 'ghost');
+      ok(t <= 12, 'cross R1–R' + n + ' in ' + ['spring', 'summer', 'fall', 'winter'][season] + ': ' + t.toFixed(1) + ' s ≤ 12');
+    });
+    st.clock.season = 0;
+    const w = W.travelPlan(st, 'ghost', 10, 13, { allStops: true }).seconds;
+    ok(w <= last + 1e-9, 'the wetland crossing is no slower with R' + n + ' gear: ' + w.toFixed(1) + ' s');
+    last = w;
+  }
 }
-{ const st = state([7], gearFor(7)); st.held = [1, 2, 3, 4, 5, 6, 7]; ok(W.crossTime(st, 'coulee') <= 10, 'cross Coulee Bend ≤ 10 s: ' + W.crossTime(st, 'coulee').toFixed(1)); }
+{ const st = state([7], gearFor(7)); st.held = [1, 2, 3, 4, 5, 6, 7]; ok(W.crossTime(st, 'coulee') <= 12, 'cross Coulee Bend ≤ 12 s: ' + W.crossTime(st, 'coulee').toFixed(1)); }
 
 // Plans: legs join up, start at from, end at to; canoe legs stay on one stretch of water
 function checkPlan(st, a, b, opts, label) {

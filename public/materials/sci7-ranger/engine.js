@@ -79,7 +79,9 @@
       D.GEAR.forEach(function (g) { if (g.region === p.next && s.gear.indexOf(g.id) < 0) s.gear.push(g.id); });
       var pg = C.PROMO_GEAR[p.region];      // batch 5: the drone (out of R3), the scope (R4), the sound recorder (R5)
       if (pg && s.gear.indexOf(pg) < 0) { s.gear.push(pg); then.push(function () { G.gearToast(pg); }); }
+      if (p.next === 2) then.push(function () { G.gearToast('truck'); });
       if (p.next === 3) then.push(function () { G.gearToast('horse'); });
+      if (p.next === 4) then.push(function () { G.gearToast('floatplane'); });
       s.promotions.push({ region: p.region, season: s.clock.season, step: s.model.step });
       s.tracked = 'main';
       if (p.next === 4) { s.flags.pondRises = true; then.push(function () { VR.ui.toast('Sam: "The beavers have raised the dam. The pond is creeping toward the road. The leveller is on the wetland dials now."', 'big'); }); }
@@ -217,18 +219,46 @@
   };
   G.paused = function () { return VR.ui.blocking() || (root.document && root.document.hidden); };
 
-  // The goal the strip points at: the tracked job's next spot, or the main problem (the station).
-  G.goal = function () {
+  // The one thing to do now (the job board shows only this, so students always know what's next).
+  // Order: the council → a regional task out in the valley → a regional task opened from the board →
+  // this season's plan for the main problem (once a season, until it's solved) → one field request
+  // (it stays until it's done) → back to the main problem.
+  G.currentJob = function () {
     var s = G.state;
-    if (s.tracked !== 'main') {
-      var j = s.jobs.filter(function (q) { return q.uid === s.tracked && !q.done; })[0];
-      if (j) {
-        var i = W.nextSpot(j, s.x), q = W.reqOf(j);
-        return { kind: 'job', job: j, i: i, x: j.spots[i], strip: j.strip, title: q.title, icon: q.icon,
-          step: j.got.filter(Boolean).length + 1, of: j.spots.length, canoe: q.mode === 'canoe' };
-      }
-      s.tracked = 'main';
+    if (G.forceJob) {                                   // tests only (?debug=1): pin one job
+      var fj = s.jobs.filter(function (j) { return j.uid === G.forceJob && !j.done; })[0];
+      if (fj) return { kind: 'job', job: fj };
     }
+    if (s.council && s.council.ready) return { kind: 'main' };
+    var tasks = s.jobs.filter(function (j) { return !j.done && j.task; });
+    var tj = tasks.filter(function (j) { return !W.spotBlocked(j, s, { inCanoe: true }); })[0];   // one that has to wait steps aside
+    if (tj) return { kind: 'job', job: tj };
+    var bt = VR.tasksui && VR.tasksui.nextTask ? VR.tasksui.nextTask() : null;
+    if (bt) return { kind: 'board', task: bt };
+    var newest = Math.max.apply(null, s.held);
+    if (!s.ending && !s.solved[newest] && s.planStep !== s.model.step) return { kind: 'main', plan: true };
+    var open = s.jobs.filter(function (j) { return !j.done && !j.task; });
+    var cur = open.filter(function (j) { return j.uid === s.curReq; })[0];
+    var frozen = function (j) { return W.spotBlocked(j, s, { inCanoe: true }) === D.LINES.frozen; };
+    if (!cur || frozen(cur)) {
+      var free = open.filter(function (j) { return !frozen(j); });
+      cur = free.filter(function (j) { return j.restore; })[0] || free.filter(function (j) { return !W.spotBlocked(j, s, { inCanoe: true }); })[0] || free[0] || null;
+      s.curReq = cur ? cur.uid : null;
+    }
+    if (cur) return { kind: 'job', job: cur };
+    return { kind: 'main', waiting: true };
+  };
+  // The goal the strip points at: the current job's next spot, or the main problem (the station).
+  G.goal = function () {
+    var s = G.state, cj = G.currentJob();
+    s.tracked = cj.kind === 'job' ? cj.job.uid : 'main';
+    if (cj.kind === 'job') {
+      var j = cj.job, i = W.nextSpot(j, s.x), q = W.reqOf(j);
+      return { kind: 'job', job: j, i: i, x: j.spots[i], strip: j.strip, title: q.title, icon: q.icon,
+        step: j.got.filter(Boolean).length + 1, of: j.spots.length, canoe: q.mode === 'canoe' };
+    }
+    if (cj.kind === 'board')
+      return { kind: 'board', x: s.x, strip: s.strip, title: cj.task.title, icon: cj.task.icon, sub: 'Open the job board (J) to start' };
     var newest = Math.max.apply(null, s.held);
     var reg = W.region(newest);
     var st = G.stationOn(reg.strip);
@@ -242,8 +272,9 @@
         title: wait !== null && s.ending.id !== 'thriving' ? 'Make your valleys stronger' : 'Both valleys are yours',
         sub: wait !== null && s.ending.id !== 'thriving' ? 'The council can meet again in ' + wait + ' season' + (wait === 1 ? '' : 's') : 'Field requests, rare finds and badges are on the board' };
     }
+    var where = reg.strip === 'coulee' ? 'the ranger office' : 'the station';
     return { kind: 'main', x: st.x, strip: reg.strip, title: reg.problem.title, icon: '📻', region: reg,
-      sub: reg.strip === 'coulee' ? 'Set the plan at the ranger office' : 'Set the plan at the station' };
+      sub: cj.waiting && !s.solved[newest] ? 'Plan set. End the season at ' + where + ' to see what happens' : 'Set the plan (the dials) at ' + where };
   };
   // The station (Ghost Pine) or the ranger office (Coulee Bend) on a strip.
   G.stationOn = function (strip) { return W.landmarks(strip).filter(function (l) { return l.kind === 'station'; })[0]; };
@@ -343,7 +374,7 @@
       var leg = G.route.legs[G.route.i];
       if (!leg) { G.route = null; }
       else if (leg.mode === 'truck') {
-        G.drive = { from: s.x, to: leg.to, t: 0, dur: leg.valley ? G.VALLEY_DRIVE : D.MODES.truck.drive, dir: leg.to > s.x ? 1 : -1, name: leg.stop, plane: !!leg.plane, heli: !!leg.heli,
+        G.drive = { from: s.x, to: leg.to, t: 0, dur: leg.valley ? G.VALLEY_DRIVE : (leg.sec || W.driveSec(s.x, leg.to, leg.heli ? 'heli' : leg.plane ? 'plane' : null)), dir: leg.to > s.x ? 1 : -1, name: leg.stop, plane: !!leg.plane, heli: !!leg.heli,
           valley: leg.valley, toX: leg.toX };
         if (leg.valley) { if (s.mode === 'canoe') land(true); }
         if (leg.heli) { s.used = s.used || {}; s.used.helicopter = true; }
@@ -385,8 +416,9 @@
     if (!g) return;
     var opens = { dipNet: 'Dip-net the creek for mayfly larvae.', soilProbe: 'Probe the soil under the old spruce.', nightCam: 'Night finds now show on your camera.',
       drone: 'Count the herds from above: press C (or use it from the gear tab).', scope: 'Far, shy animals: a grouse dance, a wolverine.', hydrophone: 'Record calls: pikas, frogs, owls at night. Press R (or use it from the gear tab).',
-      horse: 'Fast land travel. H to get on or off.', floatplane: 'Fly between the lake docks.',
-      helicopter: 'Fly between the helipads: the station, the fire base and the Rockies.' }[id] || '';
+      truck: 'Drive between the trailheads you have walked to. Much faster than walking.',
+      horse: 'Fast land travel, about twice your walking speed. H to get on or off.', floatplane: 'Fly between the lake docks: faster than the truck.',
+      helicopter: 'The fastest way around: fly between the helipads at the station, the fire base and the Rockies.' }[id] || '';
     VR.ui.toast('New gear: ' + g.icon + ' ' + g.name + '. ' + opens, 'big');
   };
   G.checkGear = function () { C.earnGear(G.state).forEach(function (id) { G.gearToast(id); }); };
@@ -449,8 +481,9 @@
     if (G.drive || G.act) return null;
     // a job spot within reach: the tracked job first, and survey flags give way to other jobs' spots
     var best = null, bd = Infinity;
+    G.goal();                                   // sets s.tracked to the one current job
     s.jobs.forEach(function (j) {
-      if (j.done || j.strip !== s.strip) return;
+      if (j.done || j.strip !== s.strip || j.uid !== s.tracked) return;
       j.spots.forEach(function (x, i) {
         if (j.got[i]) return;
         var d = Math.abs(x - s.x);

@@ -100,7 +100,7 @@ async function flows() {
   const job = await E('(()=>{const j=RANGER.state().jobs.find(j=>!j.done&&!j.task&&!RANGER.world.reqOf(j).phase&&RANGER.world.reqOf(j).mode!=="canoe");return j&&j.uid})()');
   if (!job) ok(false, 'a land job with no time limit on the board'); else {
     const pts0 = await E('RANGER.state().points');
-    await E('RANGER.state().tracked=' + job);
+    await E('RANGER.G.forceJob=' + job);
     for (let step = 0; step < 4; step++) {
       if (await E('RANGER.state().jobs.find(j=>j.uid===' + job + ').done')) break;
       await E('document.getElementById("vr-go").click()');
@@ -115,7 +115,7 @@ async function flows() {
     ok(await E('RANGER.state().jobs.filter(j=>!j.done&&!j.task).length') === 3, 'board refilled to 3 requests');
   }
   // a canoe job: launch at a dock, paddle, do it
-  await E('RANGER.state().jobs.push({uid:900,req:"r1-depth",region:1,strip:"ghost",spots:[11.1],got:[false],done:false}); RANGER.state().tracked=900; RANGER.place(12.8)');
+  await E('RANGER.state().jobs.push({uid:900,req:"r1-depth",region:1,strip:"ghost",spots:[11.1],got:[false],done:false}); RANGER.G.forceJob=900; RANGER.place(12.8)');
   await E('document.getElementById("vr-go").click()');
   for (let i = 0; i < 80 && !(await E('RANGER.G.route===null')); i++) await E('RANGER.tick(0.05,2)');
   ok(await E('RANGER.state().mode') === 'canoe', 'Go to a canoe job launches the canoe on the way');
@@ -140,10 +140,10 @@ async function flows() {
   ok(await E('document.querySelectorAll("#vr-p-truck .vr-btn.wide").length') >= 1, 'truck lists the stops reached');
   await E('[...document.querySelectorAll("#vr-p-truck .vr-btn.wide")].find(b=>/station/i.test(b.textContent)).click()');
   for (let i = 0; i < 25; i++) await E('RANGER.tick(0.1,1)');
-  ok(Math.abs(await E('RANGER.state().x') - 12.85) < 1e-6, 'drive to the station takes 1 s and arrives');
+  ok(Math.abs(await E('RANGER.state().x') - 12.85) < 1e-6, 'a short drive to the station takes 2 s and arrives');
   // crossing check in the page, every stage
   for (let n = 3; n <= 6; n++) await E('RANGER.hold(' + n + ')');
-  ok(await E('RANGER.cross()') <= 10, 'crossing all held regions ≤ 10 s: ' + await E('RANGER.cross()'));
+  ok(await E('RANGER.cross()') <= 12, 'crossing all held regions ≤ 12 s: ' + await E('RANGER.cross()'));
   // news and map render
   await E('RANGER.VR.ui.openNews()'); await sleep(80);
   ok(await E('document.querySelectorAll("#vr-p-news .vr-nsec").length') === 4, 'news has its 4 parts');

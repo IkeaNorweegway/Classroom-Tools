@@ -114,8 +114,7 @@
     // rank and board
     var rk = W.rankOf(s.points);
     set($('vr-rank'), 'text', (s.prestige ? '★' + s.prestige + ' ' : '') + rk.name + ' · ' + s.points);
-    var open = s.jobs.filter(function (j) { return !j.done; }).length + 1 + (VR.tasksui ? VR.tasksui.count() : 0);
-    set($('vr-board-n'), 'text', String(open));
+    set($('vr-board-n'), 'hidden', true);           // the board holds one job at a time, so no count
     // goal strip
     var g = G.goal();
     set($('vr-goal-ico'), 'text', g.icon);
@@ -124,7 +123,7 @@
     var here = g.strip === s.strip && Math.abs(g.x - s.x) < W.NEAR;
     if (G.drive) sub = (G.drive.plane || G.drive.heli ? 'Flying to ' : 'Driving to ') + G.drive.name + '…';
     else if (G.route) sub = 'On the way · ' + W.describePlan(G.route.plan);
-    else if (here) sub = g.kind === 'main' ? 'You\'re here. Go inside.' : g.kind === 'free' ? g.sub : 'You\'re here.';
+    else if (here) sub = g.kind === 'main' ? 'You\'re here. Go inside.' : g.kind === 'free' || g.kind === 'board' ? g.sub : 'You\'re here.';
     else {
       var p = g.strip === s.strip ? G.planTo(g.x, { canoe: g.canoe }) : null;
       sub = (g.kind === 'job' && g.of > 1 ? 'Step ' + g.step + ' of ' + g.of + ' · ' : g.sub ? g.sub + ' · ' : '') + (p ? W.describePlan(p) : g.strip !== s.strip ? 'in ' + D.STRIPS[g.strip].name + ', by truck' : g.canoe ? (W.canCanoe(s) ? 'by canoe' : 'canoe: wait for open water') : '');
@@ -459,6 +458,7 @@
   // ── ➜ Go ──
   function go() {
     var g = G.goal();
+    if (g.kind === 'board') { openBoard(); return; }
     if (g.strip !== G.state.strip) {           // batch 7: drive to the other valley first
       var vp = G.valleyTrip(g.strip, g.x);
       if (vp) toast('About ' + Math.round(vp.seconds) + ' s to ' + D.STRIPS[g.strip].name + '.');
@@ -475,57 +475,41 @@
 
   // ── job board ──
   function boardBody(inStation) {
+    // One thing at a time (teacher request): only the current job, picked by G.currentJob.
     var s = G.state;
     var wrap = h('div', { class: 'vr-board' });
-    // main problem for the newest region
-    var g = G.goal(), newest = Math.max.apply(null, s.held);
+    var cj = G.currentJob(), g = G.goal(), newest = Math.max.apply(null, s.held);
     var reg = W.region(newest);
-    wrap.appendChild(h('h3', { text: 'Main problem' }));
-    wrap.appendChild(jobCard({ icon: '📻', title: reg.problem.title, who: reg.problem.who, text: reg.problem.text,
-      meta: reg.short + ' · ' + reg.section, tracked: s.tracked === 'main', main: true,
-      onTrack: function () { s.tracked = 'main'; rerender(); }, onGo: function () { s.tracked = 'main'; closeAll(); go(); } }));
-    wrap.appendChild(problemBox(newest, rerender));
-    // regional tasks (fixed content, one time per region: design §9)
-    var tjobs = s.jobs.filter(function (j) { return !j.done && j.task; });
-    var titems = VR.tasksui ? VR.tasksui.boardItems(closeAll) : [];
-    if (tjobs.length || titems.length) {
-      wrap.appendChild(h('h3', { text: 'Regional tasks' }));
-      titems.forEach(function (el) { wrap.appendChild(el); });
-      tjobs.forEach(function (j) {
-        var q = W.reqOf(j);
-        wrap.appendChild(jobCard({ icon: q.icon, title: q.title, who: q.who, meta: W.region(j.region).short + ' · regional task',
-          progress: j.got.filter(Boolean).length + ' of ' + j.spots.length, isNew: (s.newOnBoard || []).indexOf(j.uid) >= 0 || j.isNew,
-          tracked: s.tracked === j.uid, onTrack: function () { s.tracked = j.uid; rerender(); },
-          onGo: function () { s.tracked = j.uid; closeAll(); go(); } }));
-      });
+    wrap.appendChild(h('h3', { text: 'Your job now' }));
+    var council = VR.councilui ? VR.councilui.boardItems(VR.tasksui.item, closeAll) : [];
+    if (s.council && s.council.ready && council.length) wrap.appendChild(council[0]);
+    else if (cj.kind === 'board') {
+      var p = VR.tasksui.nextTask(closeAll);
+      wrap.appendChild(VR.tasksui.item(p.icon, p.title, p.who, p.text, p.label, p.fn));
+    } else if (cj.kind === 'job') {
+      var j = cj.job, q = W.reqOf(j);
+      var meta = W.region(j.region).short + (j.task ? ' · regional task' : '') + (q.phase ? ' · ' + q.phase.map(function (ph) { return D.PHASES[ph].toLowerCase(); }).join(' or ') + ' only' : '') + (q.mode === 'canoe' ? ' · by canoe' : '');
+      wrap.appendChild(jobCard({ icon: q.icon, title: q.title, who: q.who, text: q.text || null, meta: meta,
+        progress: j.spots.length > 1 ? j.got.filter(Boolean).length + ' of ' + j.spots.length : null,
+        isNew: (s.newOnBoard || []).indexOf(j.uid) >= 0 || j.isNew, tracked: true,
+        onGo: function () { closeAll(); go(); } }));
+      j.isNew = false;
+    } else if (s.ending && s.solved[newest]) {
+      wrap.appendChild(jobCard({ icon: g.icon, title: g.title, meta: g.sub, tracked: true, onGo: function () { closeAll(); go(); } }));
+      if (council.length) wrap.appendChild(council[0]);
+    } else {
+      var how = cj.plan ? 'Go to the ' + (reg.strip === 'coulee' ? 'ranger office' : 'station') + ' and set this season\'s plan on the dials.'
+        : 'Your plan is set. End the season at the ' + (reg.strip === 'coulee' ? 'ranger office' : 'station') + ' (or camp) and see what happens to Region Health.';
+      wrap.appendChild(jobCard({ icon: '📻', title: reg.problem.title, who: reg.problem.who, text: reg.problem.text,
+        meta: reg.short + ' · ' + reg.section, tracked: true, main: true,
+        goLabel: inStation ? (cj.plan ? '🎚️ Set the dials' : '🗓️ Season') : null,
+        onGo: inStation ? function () { closeAll(); openStation(cj.plan ? 'dials' : 'season'); } : function () { closeAll(); go(); } }));
+      wrap.appendChild(h('p', { class: 'vr-lead', text: how }));
+      wrap.appendChild(problemBox(newest, rerender));
     }
-    // field requests
-    var open = s.jobs.filter(function (j) { return !j.done && !j.task; });
-    wrap.appendChild(h('h3', { text: 'Field requests (' + open.length + ')' }));
-    if (!open.length) wrap.appendChild(h('p', { class: 'vr-muted', text: 'All done. New requests come with the next season.' }));
-    open.forEach(function (j) {
-      var q = W.reqOf(j);
-      var meta = W.region(j.region).short + (q.phase ? ' · ' + q.phase.map(function (p) { return D.PHASES[p].toLowerCase(); }).join(' or ') + ' only' : '') + (q.mode === 'canoe' ? ' · by canoe' : '');
-      var isNew = (s.newOnBoard || []).indexOf(j.uid) >= 0 || j.isNew;
-      wrap.appendChild(jobCard({ icon: q.icon, title: q.title, who: q.who, meta: meta, progress: j.spots.length > 1 ? j.got.filter(Boolean).length + ' of ' + j.spots.length : null,
-        isNew: isNew, tracked: s.tracked === j.uid,
-        onTrack: function () { s.tracked = j.uid; rerender(); },
-        onGo: function () { s.tracked = j.uid; closeAll(); go(); } }));
-    });
-    // rumour
-    var ru = W.currentRumour(s);
-    wrap.appendChild(h('h3', { text: 'Rumour' }));
-    wrap.appendChild(h('div', { class: 'vr-job rumour' }, [h('span', { class: 'vr-ji', 'aria-hidden': 'true', text: '👂' }),
-      h('div', {}, [h('p', { text: ru ? ru.rumour : 'No rumours right now.' }), ru ? h('p', { class: 'vr-meta', text: 'A rare find, somewhere in the ' + W.region(ru.region).short.toLowerCase() + '.' }) : null])]));
-    // alerts (batch 6)
-    wrap.appendChild(h('h3', { text: 'Alerts' }));
-    wrap.appendChild(h('p', { class: 'vr-muted', text: 'No alerts. The valley is quiet.' }));
-    // mark seen
-    open.forEach(function (j) { j.isNew = false; });
-    tjobs.forEach(function (j) { j.isNew = false; });
+    wrap.appendChild(h('p', { class: 'vr-muted', text: 'Finish this and the next job appears here.' }));
     s.newOnBoard = [];
     function rerender() { var b = wrap.parentNode; if (b) { b.replaceChild(boardBody(inStation), wrap); } }
-    void g;
     return wrap;
   }
   // Progress on the main problem, hints and the consultant (design §3, §8).
@@ -571,8 +555,7 @@
         h('p', { class: 'vr-meta', text: (o.who ? o.who + ' · ' : '') + o.meta + (o.progress ? ' · ' + o.progress : '') })
       ]),
       h('div', { class: 'vr-jb' }, [
-        o.tracked ? h('span', { class: 'vr-tag', text: '★ Goal' }) : h('button', { class: 'vr-btn ghost', onclick: o.onTrack, text: 'Make goal' }),
-        h('button', { class: 'vr-btn', onclick: o.onGo, text: '➜ Go' })
+        h('button', { class: 'vr-btn', onclick: o.onGo, text: o.goLabel || '➜ Go' })
       ])
     ]);
   }
@@ -599,7 +582,7 @@
       Array.prototype.forEach.call(bar.children, function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === id ? 'true' : 'false'); });
       pane.innerHTML = '';
       if (id === 'board') pane.appendChild(boardBody(true));
-      if (id === 'dials') pane.appendChild(dialsBody());
+      if (id === 'dials') { pane.appendChild(dialsBody()); s.planStep = s.model.step; }
       if (id === 'season') pane.appendChild(seasonBody());
       if (id === 'gear') pane.appendChild(gearBody());
       if (id === 'signs') pane.appendChild(signsBody());
@@ -742,7 +725,7 @@
   function openTruck() {
     var s = G.state;
     var stops = W.truckStops(s, s.strip).filter(function (l) { return Math.abs(l.x - s.x) > W.NEAR; });
-    var body = h('div', {}, [h('p', { class: 'vr-lead', text: 'Drive to a stop you\'ve already reached. Every trip takes ' + D.MODES.truck.drive + ' s.' + (W.hasGear(s, 'floatplane') ? ' The floatplane lands at the lake docks (✈️).' : '') + (W.hasGear(s, 'helicopter') ? ' The helicopter lands at the helipads (🚁).' : '') })]);
+    var body = h('div', {}, [h('p', { class: 'vr-lead', text: 'Drive to a stop you\'ve already reached. Farther stops take longer.' + (W.hasGear(s, 'floatplane') ? ' The floatplane is faster and lands at the lake docks (✈️).' : '') + (W.hasGear(s, 'helicopter') ? ' The helicopter is fastest and lands at the helipads (🚁).' : ' Earn more regions to unlock faster ways to travel.') })]);
     if (!stops.length && s.held.indexOf(7) < 0) body.appendChild(h('p', { class: 'vr-muted', text: 'No other stops yet. Walk to a trailhead to add it.' }));
     if (s.held.indexOf(7) >= 0) {             // batch 7: the drive between the valleys, station to station
       var other = s.strip === 'ghost' ? 'coulee' : 'ghost';
@@ -752,9 +735,9 @@
     stops.forEach(function (l) {
       body.appendChild(h('button', { class: 'vr-btn wide', onclick: function () {
         closeAll();
-        var air = W.airKind(s, l);
-        G.route = { legs: [{ mode: 'truck', from: s.x, to: l.x, sec: D.MODES.truck.drive, stop: l.name, plane: air === 'plane', heli: air === 'heli' }], i: 0, plan: { mode: 'truck', seconds: D.MODES.truck.drive, legs: [] } };
-      } }, [({ plane: '✈️ ', heli: '🚁 ' }[W.airKind(s, l)] || '🛻 ') + l.name + ' · ' + W.regionAt(s.strip, l.x).short]));
+        var air = W.airKind(s, l), sec = W.driveSec(s.x, l.x, air);
+        G.route = { legs: [{ mode: 'truck', from: s.x, to: l.x, sec: sec, stop: l.name, plane: air === 'plane', heli: air === 'heli' }], i: 0, plan: { mode: 'truck', seconds: sec, legs: [] } };
+      } }, [({ plane: '✈️ ', heli: '🚁 ' }[W.airKind(s, l)] || '🛻 ') + l.name + ' · ' + W.regionAt(s.strip, l.x).short + ' · ' + Math.round(W.driveSec(s.x, l.x, W.airKind(s, l))) + ' s']));
     });
     openPanel('truck', 'Truck', body, { icon: '🛻', cls: 'small' });
   }
@@ -821,11 +804,8 @@
     }
     body.appendChild(sec1);
     // New on the board
-    var newJobs = s.jobs.filter(function (j) { return !j.done && ((s.newOnBoard || []).indexOf(j.uid) >= 0 || j.isNew); });
-    var sec2 = h('div', { class: 'vr-nsec' }, [h('h3', { text: '📋 New on the board' })]);
-    if (!newJobs.length) sec2.appendChild(h('p', { text: 'Nothing new. ' + s.jobs.filter(function (j) { return !j.done; }).length + ' requests still open.' }));
-    else { var ul2 = h('ul'); newJobs.forEach(function (j) { var q = W.reqOf(j); ul2.appendChild(h('li', { text: q.icon + ' ' + q.title })); }); sec2.appendChild(ul2); }
-    body.appendChild(sec2);
+    var gj = G.goal();
+    body.appendChild(h('div', { class: 'vr-nsec' }, [h('h3', { text: '📋 Your job now' }), h('p', { text: gj.icon + ' ' + gj.title + (gj.sub ? ' · ' + gj.sub : '') })]));
     // Rumour
     var ru = W.currentRumour(s);
     body.appendChild(h('div', { class: 'vr-nsec' }, [h('h3', { text: '👂 Rumour' }), h('p', { text: ru ? ru.rumour : 'No rumours this week.' })]));

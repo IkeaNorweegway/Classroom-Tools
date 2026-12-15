@@ -174,7 +174,7 @@
 
     // 9. Job spots
     s.jobs.forEach(function (j) {
-      if (j.done || j.strip !== strip) return;
+      if (j.done || j.strip !== strip || j.uid !== s.tracked) return;   // only the one current job shows
       var q = W.reqOf(j);
       j.spots.forEach(function (x, i) {
         if (j.got[i] || x < x0 || x > x1) return;

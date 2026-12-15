@@ -31,15 +31,14 @@ const fits = (sel, W, H) => '(()=>{const e=document.querySelector("' + sel + '")
 async function survey() {
   const p = await ready(PAGE + '?debug=1&seed=31');
   const E = e => p.eval(e);
-  // the board shows the survey under Regional tasks, and the field requests still number 3
+  // one thing at a time: the board shows only the survey (the field requests wait their turn)
   await E('RANGER.VR.ui.openBoard()'); await sleep(80);
-  ok(await E('/Regional tasks/.test(document.querySelector("#vr-p-board").textContent) && /tag 18 things/.test(document.querySelector("#vr-p-board").textContent)'), 'the board lists the wetland survey as a regional task');
-  ok(await E('/Field requests \\(3\\)/.test(document.querySelector("#vr-p-board").textContent)'), 'still 3 field requests beside it');
-  ok(await E('document.getElementById("vr-board-n").textContent') === '5', 'the HUD badge counts the task too: 5');
-  // Make goal, then Go: the ranger walks to the nearest flag
-  await E('[...document.querySelectorAll("#vr-p-board .vr-job")].find(j=>/tag 18/.test(j.textContent)).querySelector(".vr-btn.ghost").click()'); await sleep(50);
-  ok(await E('RANGER.state().jobs.find(j=>j.req==="task-tags").uid===RANGER.state().tracked'), 'Make goal tracks the survey');
-  await E('document.querySelector("#vr-p-board .vr-job.tracked .vr-btn:not(.ghost)").click()'); await sleep(50);
+  ok(await E('document.querySelectorAll("#vr-p-board .vr-job").length') === 1 && await E('/tag 18 things/.test(document.querySelector("#vr-p-board").textContent)'), 'the board shows one job: the wetland survey');
+  ok(!(await E('/Field requests|Rumour/.test(document.querySelector("#vr-p-board").textContent)')), 'no field requests or rumour beside it');
+  ok(await E('document.getElementById("vr-board-n").hidden'), 'no count on the HUD badge');
+  ok(await E('RANGER.state().jobs.find(j=>j.req==="task-tags").uid===RANGER.state().tracked'), 'the survey is the goal without a click');
+  // Go: the ranger walks to the nearest flag
+  await E('document.querySelector("#vr-p-board .vr-job .vr-btn").click()'); await sleep(50);
   for (let i = 0; i < 200 && !(await E('RANGER.G.route===null')); i++) await E('RANGER.tick(0.05,2)');
   await E('RANGER.tick(0.05,1)');
   const it = await E('JSON.stringify(RANGER.G.interaction())');
@@ -136,12 +135,12 @@ async function cameras() {
   await E('RANGER.VR.tasks.sync(RANGER.state()); RANGER.VR.ui.refresh()');
   const set = await E('JSON.stringify(RANGER.state().jobs.find(j=>j.req==="task-camset").spots)');
   ok(JSON.parse(set).length === 4, 'set 4 cameras is on the board');
-  // a field request at the same place as a flag: the tracked job wins Space
-  await E('(()=>{const s=RANGER.state();const j={uid:777,req:"r1-ducks",region:1,strip:"ghost",spots:[10.95],got:[false],done:false};s.jobs.push(j);s.tracked=777;})()');
+  // a field request at the same place as a flag: only the current job answers Space
+  await E('(()=>{const s=RANGER.state();const j={uid:777,req:"r1-ducks",region:1,strip:"ghost",spots:[10.95],got:[false],done:false};s.jobs.push(j);RANGER.G.forceJob=777;})()');
   await E('RANGER.place(10.95)');
   ok(await E('RANGER.G.interaction().job.uid') === 777, 'a tracked field request beats the survey flag at the same spot');
-  await E('RANGER.state().tracked="main"');
-  ok(await E('RANGER.G.interaction().job.req') === 'r1-ducks', 'untracked, the flag still gives way to the field request');
+  await E('RANGER.G.forceJob=null');
+  ok(await E('((RANGER.G.interaction()||{}).job||{}).uid') !== 777, 'not the current job, the field request is ignored by Space');
   await E('RANGER.state().jobs=RANGER.state().jobs.filter(j=>j.uid!==777)');
   // set each camera by walking and Space
   for (const x of JSON.parse(set)) {

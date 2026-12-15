@@ -219,10 +219,15 @@
 
   // ── Travel modes (design v1 §4; speeds in screens per second) ──
   var MODES = {
-    foot:  { name: 'on foot', speed: 1.5 },
-    canoe: { name: 'by canoe', speed: 3, gear: 'canoe' },
-    horse: { name: 'by horse', speed: 3, gear: 'horse' },
-    truck: { name: 'by truck', drive: 1, gear: 'truck' }
+    // Speeds in screens a second. Travel starts slow and gets faster with each region earned:
+    // walk and canoe (R1) → truck (R2) → horse (R3) → floatplane (R4) → helicopter (R5).
+    // Trips by truck and air take longer the farther they go (W.driveSec), never less than min.
+    foot:  { name: 'on foot', speed: 0.5 },
+    canoe: { name: 'by canoe', speed: 0.8, gear: 'canoe' },
+    horse: { name: 'by horse', speed: 1.2, gear: 'horse' },
+    truck: { name: 'by truck', speed: 2, min: 2, gear: 'truck' },
+    floatplane: { name: 'by floatplane', speed: 4, min: 1.5, gear: 'floatplane' },
+    helicopter: { name: 'by helicopter', speed: 8, min: 1, gear: 'helicopter' }
   };
 
   // ── Gear (design §13). "fieldKit" is the notebook + binoculars. ──
