@@ -3,7 +3,10 @@
 (() => {
   const g = new URLSearchParams(location.hash.slice(1)).get('gen');
   if (g) { const all = []; for (const t in MODEL.TOPICS) for (const l in MODEL.TOPICS[t]) all.push(...MODEL.TOPICS[t][l]); const f = all.find(x => x.name === g); if (f) MODEL.gen = () => f(); }
-  window.WRONG = (t, it) => !it.errs || !it.errs.length ? null : it.poly ? MODEL.resp(it, it.errs[0].v) : { v: String(Math.round(it.errs[0].v * 1e6) / 1e6) };
+  // Part C: #gen=<scenario>&part=<n> (0 = a) forces one part of one scenario on its tab.
+  const pn = +(new URLSearchParams(location.hash.slice(1)).get('part') || 0);
+  for (const tp in WPC.SCEN) { const f = WPC.SCEN[tp].find(x => x.name === g); if (f) { const t = window.DRILL.PAGE.tabs.find(x => x.id === tp + 'c'); t.gen = () => WPC.build(tp, f)[pn]; } }
+  window.WRONG = (t, it) => it.wrong ? it.wrong : it.opts ? null : !it.errs || !it.errs.length ? null : it.poly ? MODEL.resp(it, it.errs[0].v) : { v: String(Math.round(it.errs[0].v * 1e6) / 1e6) };
 })();
 </script>
 <script>
@@ -47,6 +50,64 @@ window.EXTRA = ok => {
   ok(M.check(pi, { v: String(Math.round(pi.v * 100) / 100) }).ok, 'probability to 2 decimal places');
   ok(M.check(pi, { v: String(R2(pi.v * 100)) }).code === 'over1', 'a percent without % is flagged');
   ok(!M.check(pi, { v: '1/' + (Math.round(1 / pi.v) + 3) }).ok, 'a wrong fraction is not accepted');
+  // Part C: every scenario, 200 builds. Answers pass, named mistakes are caught and named, lengths fit, options differ.
+  const W = WPC;
+  for (const tp in W.SCEN) W.SCEN[tp].forEach(f => {
+    const bad = [];
+    for (let i = 0; i < 200 && bad.length < 3; i++) {
+      let its; try { its = W.build(tp, f); } catch (e) { bad.push('build ' + e.message); continue; }
+      const fail = m => bad.push(m + ' ' + JSON.stringify(its[0].stem).slice(0, 80));
+      if (its.length < 3 || its.length > 4) fail('parts ' + its.length);
+      if (text(its[0].stem).length > 200) fail('stem ' + text(its[0].stem).length + ' chars');
+      its.forEach((it, j) => {
+        const L = 'abcd'[j] + ': ';
+        if (!/\?$/.test(text(it.ask)) && !/(^|[.?] )(Write|Evaluate) [^?]*\.$/.test(text(it.ask))) fail(L + 'ask ends with no question or task');
+        if (text(it.ask).length > 130) fail(L + 'ask ' + text(it.ask).length + ' chars');
+        if (!/^(PE|LR)\d$/.test(it.code)) fail(L + 'code ' + it.code);
+        if (words(it.cue) > 6) fail(L + 'cue over 6 words: ' + it.cue);
+        if (it.steps.length < 2) fail(L + 'fewer than 2 steps');
+        it.steps.forEach(st => { if (st.l.length > 19) fail(L + 'step label long: ' + st.l); if (st.m.length > 50) fail(L + 'step working long: ' + st.m); });
+        if (!W.check(it, it.opts ? { v: 'a' } : it.show).ok) fail(L + 'Show me answer fails');
+        if (!it.errs.length) fail(L + 'no named mistake');
+        it.errs.forEach((e, k) => {
+          if (words(e.cue) > 6) fail(L + 'mistake cue over 6 words: ' + e.cue);
+          if (!(e.s >= 0 && e.s < it.steps.length)) fail(L + 'mistake step out of range: ' + e.cue);
+          if (it.opts) return;
+          const r = {}; for (const kk in it.val) r[kk] = String(kk in e.f ? e.f[kk] : it.val[kk]);
+          const c = W.check(it, r);
+          if (c.ok) fail(L + 'mistake accepted: ' + e.cue); else if (c.code !== 'e' + k) fail(L + 'mistake not named: ' + e.cue + ' got ' + c.code);
+        });
+        if (it.opts) {
+          const ts = it.opts.map(o => o.t);
+          if (new Set(ts).size !== ts.length) fail(L + 'two options the same');
+          if (ts.some(t => t.length > 100)) fail(L + 'option over 100 chars: ' + ts.find(t => t.length > 100));
+          if (!ts.some(t => it.opts.find(o => o.v === 'a').t === t)) fail(L + 'no best answer');
+        } else if (W.check(it, it.wrong).ok) fail(L + 'test wrong answer accepted');
+      });
+    }
+    ok(bad.length === 0, 'Part C ' + tp + ' ' + f.name + ': answers, mistakes and lengths ' + bad.join(' | ').slice(0, 300));
+  });
+  // A Part C round is whole scenarios, in order, 10 parts in all.
+  ['pe', 'lr'].forEach(tp => {
+    let bad = '';
+    for (let r = 0; r < 60 && !bad; r++) {
+      const seq = []; let cur = null, next = 0;
+      for (let n = 0; n < 10; n++) {
+        const it = cur && next < cur.length ? cur[next] : W.start(tp, 10 - n)[0];
+        if (it.part === 0) cur = it.all; next = it.part + 1; seq.push(it);
+      }
+      const runs = []; seq.forEach(it => { if (it.part === 0) runs.push({ of: it.all.length, p: [] }); runs[runs.length - 1].p.push(it.part); });
+      if (seq[0].part !== 0 || runs.some(x => x.p.length !== x.of || x.of < 3 || x.p.some((y, i) => y !== i))) bad = JSON.stringify(runs);
+    }
+    ok(!bad, 'Part C ' + tp + ': a round is whole scenarios ' + bad);
+  });
+  // Two-box answers: one box right gets its own cue; a fraction or a decimal both pass for a negative exponent.
+  let pm; do pm = W.build('pe', W.SCEN.pe.find(f => f.name === 'peMap'))[0]; while (!pm);
+  const c1 = W.check(pm, { e: String(pm.val.e), v: String(pm.val.v + 1) });
+  ok(!c1.ok && c1.code === 'box', 'exponent right, value wrong: its own cue (' + c1.cue + ')');
+  const pr = W.build('pe', W.SCEN.pe.find(f => f.name === 'peTracer'))[2];
+  ok(W.check(pr, { v: pr.show.v }).ok && W.check(pr, { v: String(Math.round(pr.val.v * 1000) / 1000) }).ok, 'negative exponent: fraction and 3-place decimal pass (' + pr.show.v + ')');
+  ok(W.check(pm, { e: '', v: '' }).code === 'other', 'empty boxes are not accepted');
   // Every story type has at least one named mistake.
   for (const tp in M.TOPICS) for (const l in M.TOPICS[tp]) M.TOPICS[tp][l].forEach(g => { let n = 0; for (let i = 0; i < 40; i++) n = Math.max(n, g().errs.length); ok(n > 0, g.name + ' has a named mistake'); });
 };

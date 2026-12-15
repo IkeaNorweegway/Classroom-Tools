@@ -14,13 +14,15 @@ const NOTES9 = {
 };
 // Each item opens the notes at its own section (RN2, LR3, PO6 ...).
 const link9 = topic => it => Object.assign({ sec: +it.code.replace(/\D/g, '') }, NOTES9[it.topic || topic]);
+// Part C: test-style situations in linked parts (wpc.js), one tab after each topic that has them.
+const tabC = id => WPC.tab({ id: id + 'c', topic: id, code: id.toUpperCase(), name: 'Part C', link: link9(id), notes: NOTES9[id].notes, sep: NOTES9[id].sep });
 const tab9 = (id, code, name) => WP.tab(Object.assign({ id, code, name, gen: n => MODEL.gen(id, n), link: link9(id) }, NOTES9[id]));
 const PAGE = {
   key: 'math9-word-problems-trainer-v1', course: 'Math 9 · Word problems', title: 'Word Problems',
   notes: NOTES9.rn.notes,
   tabs: [
-    tab9('rn', 'RN', 'Rational'), tab9('sr', 'SR', 'Roots'), tab9('pe', 'PE', 'Powers'),
-    tab9('lr', 'LR', 'Relations'), tab9('le', 'LE', 'Equations'), tab9('po', 'PO', 'Polynomials'),
+    tab9('rn', 'RN', 'Rational'), tab9('sr', 'SR', 'Roots'), tab9('pe', 'PE', 'Powers'), tabC('pe'),
+    tab9('lr', 'LR', 'Relations'), tabC('lr'), tab9('le', 'LE', 'Equations'), tab9('po', 'PO', 'Polynomials'),
     tab9('cg', 'CG', 'Circles'), tab9('me', 'ME', 'Solids'), tab9('si', 'SI', 'Similarity'),
     tab9('st', 'ST', 'Scatter'), tab9('pr', 'PR', 'Probability'),
     WP.tab({ id: 'mix', code: 'All', name: 'Mixed', gen: n => MODEL.genMix(n), link: link9('rn'), notes: NOTES9.rn.notes })
