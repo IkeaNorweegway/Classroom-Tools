@@ -15,13 +15,13 @@ The trainer plays a clip when one exists and falls back to the device voice when
 start times ElevenLabs returns (the /with-timestamps endpoint). Speed: the trainer sets playbackRate (pitch kept).
 
 API key: $ELEVENLABS_API_KEY, else .env.local in the main project or this worktree (gitignored), never in the repo.
-Licence: the voice is the user's own instant clone; paid plans include commercial use of the output.
+Licence: River is an ElevenLabs premade voice; paid plans include commercial use of the output.
 """
 import argparse, base64, hashlib, json, os, pathlib, subprocess, sys, time, urllib.request, urllib.error
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DIR = ROOT / "public/materials/sci7-say-trace"
-VOICE = {"name": "ejan", "id": "SXOTBtwFkUVXMZrm4m4v", "label": "Ejan"}
+VOICE = {"name": "river", "id": "SAz9YHcvj6GT2YYXdXww", "label": "River"}   # ElevenLabs premade, labelled calm (user request 2026-12-16; was the "ejan" clone)
 MODEL = "eleven_multilingual_v2"
 FORMAT = "mp3_44100_64"
 # calm and clear for very low readers: a touch slower than natural, steady, no added style
