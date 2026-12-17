@@ -26,7 +26,10 @@ TEMPLATE = os.path.join(OUT, "steam8-motor-notes-v1.html")
 SOURCES = [
     "steam/grade-8/cyberdeck/steam8-cyberdeck-guide-v1.md",
     "steam/grade-8/cyberdeck/steam8-cyberdeck-wiring-v1.md",
+    "steam/grade-8/cyberdeck/steam8-cyberdeck-submit-game-v1.md",
 ]
+# One-page handouts: these get body class "one-page" (tight print spacing).
+ONE_PAGE = {"steam8-cyberdeck-submit-game-v1"}
 PICTURES = {"concept-keyboard-deck.svg": "steam8-cyberdeck-concept-v1.svg"}
 
 EXTRA = """<style>
@@ -42,6 +45,8 @@ EXTRA = """<style>
   figcaption { margin-top: 6px; text-align: center; font-size: 9.5pt; }
   .b.fill { width: 90px; }
   td.empty { height: 2.6rem; }
+  ul.tasks { list-style: none; padding-left: 0; }
+  ul.tasks li::before { content: ""; display: inline-block; width: .8em; height: .8em; border: 1.5px solid #333; border-radius: 2px; margin-right: .5em; vertical-align: -1px; }
   @media screen and (max-width: 640px) {
     body { padding: 18px 14px 32px; }
     pre { white-space: pre !important; overflow-wrap: normal !important; font-size: 8pt; padding: 10px 8px; }
@@ -52,6 +57,18 @@ EXTRA = """<style>
     .draft-box, .safety-box, th, td, pre { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     table.long { break-inside: auto; }
     figure img { max-width: 540px; }
+    @page { margin: 0.4in; }
+    body.one-page { font-size: 9pt; line-height: 1.25; padding: 0; max-width: none; }
+    body.one-page h1 { font-size: 17pt; margin-bottom: 0; }
+    body.one-page .header-strip { margin-bottom: 8px; }
+    body.one-page hr.section-break { margin: 6px 0; }
+    body.one-page h2 { margin: 8px 0 3px; font-size: 11.5pt; }
+    body.one-page p, body.one-page ul, body.one-page ol { margin-top: 2px; margin-bottom: 4px; }
+    body.one-page li { margin-bottom: 1px; }
+    body.one-page pre { font-size: 8pt; padding: 5px 10px; margin: 4px 0 6px; }
+    body.one-page table th, body.one-page table td { padding: 2px 6px; }
+    body.one-page .name-row { margin: 6px 0 8px; }
+    body.one-page .header-strip { padding-top: 6px; padding-bottom: 6px; }
   }
 </style>"""
 
@@ -133,11 +150,15 @@ def convert(lines, folder):
             marker = r"- " if tag == "ul" else r"\d+\. "
             # A list split by write-on lines keeps the source's numbers.
             start = "" if tag == "ul" or m.group(1) == "1." else ' start="%s"' % m.group(1)[:-1]
-            items = []
+            items, tasks = [], False
             while i < n and re.match(marker, lines[i]):
-                items.append("<li>%s</li>" % inline(re.sub("^" + marker, "", lines[i].rstrip())))
+                body = re.sub("^" + marker, "", lines[i].rstrip())
+                if tag == "ul" and body.startswith("[ ] "):
+                    tasks, body = True, body[4:]
+                items.append("<li>%s</li>" % inline(body))
                 i += 1
-            out.append("<%s%s>\n%s\n</%s>" % (tag, start, "\n".join(items), tag))
+            cls = ' class="tasks"' if tasks else ""
+            out.append("<%s%s%s>\n%s\n</%s>" % (tag, cls, start, "\n".join(items), tag))
         else:
             out.append("<p>%s</p>" % inline(line))
             i += 1
@@ -168,7 +189,7 @@ def render(src, styles):
 %s
 %s
 </head>
-<body>
+<body%s>
 
 <div class="header-strip">
   <div class="course-label">%s</div>
@@ -179,7 +200,7 @@ def render(src, styles):
 
 </body>
 </html>
-""" % (html.escape(title, quote=False), styles, EXTRA, inline(label), inline(title), name_row, convert(rest, os.path.dirname(os.path.join(ROOT, src))))
+""" % (html.escape(title, quote=False), styles, EXTRA, ' class="one-page"' if name in ONE_PAGE else "", inline(label), inline(title), name_row, convert(rest, os.path.dirname(os.path.join(ROOT, src))))
     dest = os.path.join(OUT, name + ".html")
     with open(dest, "w", encoding="utf-8", newline="\n") as f:
         f.write(page)

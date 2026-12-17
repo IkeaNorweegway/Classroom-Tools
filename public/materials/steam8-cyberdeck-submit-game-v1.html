@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyberdeck — Handing In Your Game | STEAM Grade 8</title>
+<style>
+  /* ── Fonts (site faces, shared from /fonts/; system fallbacks print fine offline) ── */
+  @font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: normal; font-weight: 200 800; font-display: swap; src: url('../fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2-variations'); }
+  @font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: italic; font-weight: 200 800; font-display: swap; src: url('../fonts/atkinson-hyperlegible-next-latin-wght-italic.woff2') format('woff2-variations'); }
+  @font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../fonts/fraunces-latin-wght-normal.woff2') format('woff2-variations'); }
+  :root {
+    --font-body:    'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --font-mono:    Consolas, 'Courier New', monospace;
+  }
+  body { font-kerning: normal; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-body);
+    font-size: 11pt;
+    line-height: 1.55;
+    color: #1f1d1a;
+    background: #fff;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 28px 32px 48px;
+  }
+  :root {
+    --accent: #6650c2;
+    --accent-light: #efecf9;
+    --accent-mid: #6650c2;
+  }
+  h1 { font-family: var(--font-display); font-size: 22pt; font-weight: 600; color: #1f1d1a; margin-bottom: 4px; }
+  h2 { font-family: var(--font-display); font-size: 14pt; font-weight: 600; color: var(--accent); margin: 28px 0 10px; border-bottom: 2px solid var(--accent-light); padding-bottom: 4px; }
+  h3 { font-size: 11pt; font-weight: 700; color: #3f3b35; margin: 18px 0 6px; text-transform: uppercase; letter-spacing: .04em; }
+  p { margin-bottom: 8px; }
+  ul, ol { margin: 6px 0 10px 20px; }
+  li { margin-bottom: 4px; }
+  strong { font-weight: 700; }
+  em { font-style: italic; color: #3f3b35; }
+
+  .b { display: inline-block; border-bottom: 1.5px solid #3f3b35; vertical-align: bottom; }
+  .b-sm { width: 60px; } .b-md { width: 110px; } .b-lg { width: 170px; } .b-xl { width: 240px; }
+
+  .al { display: block; border-bottom: 1.25px solid #6b665d; height: 1.8rem; margin: 6px 0; }
+
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 10.5pt; }
+  th { background: var(--accent-light); color: var(--accent); font-weight: 700; text-align: left; padding: 7px 10px; border: 1px solid var(--accent-light); }
+  td { padding: 8px 10px; border: 1px solid #c9c4b9; vertical-align: top; }
+  tr:nth-child(even) td { background: #faf9f6; }
+
+  .misconception { border-left: 4px solid #dc2626; background: #fef2f2; padding: 10px 14px; margin: 14px 0; border-radius: 0 6px 6px 0; }
+  .misconception .label { font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #b91c1c; margin-bottom: 4px; }
+
+  .connection { border-left: 4px solid #f97316; background: #fff7ed; padding: 10px 14px; margin: 14px 0; border-radius: 0 6px 6px 0; }
+  .connection .label { font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #c2410c; margin-bottom: 4px; }
+
+  .newword { border-left: 4px solid #059669; background: #ecfdf5; padding: 10px 14px; margin: 14px 0; border-radius: 0 6px 6px 0; }
+  .newword .label { font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #047857; margin-bottom: 4px; }
+
+  .howto-box { background: var(--accent-light); border-radius: 8px; padding: 10px 16px; margin: 0 0 20px; font-size: 10pt; font-style: italic; color: #3f3b35; }
+
+  .retrieval { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 14px 18px; margin: 18px 0; }
+  .retrieval-header { font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: #6650c2; margin-bottom: 10px; }
+  .retrieval ol { margin-left: 18px; }
+  .retrieval li { margin-bottom: 14px; }
+
+  .learning-target { font-size: 10pt; font-style: italic; color: #3f3b35; margin-bottom: 12px; padding: 6px 12px; border-left: 3px solid var(--accent-mid); background: var(--accent-light); }
+
+  .section-break { border: none; border-top: 2px dashed #c9c4b9; margin: 28px 0; }
+
+  .header-strip { border-left: 5px solid var(--accent); padding: 10px 16px; margin-bottom: 24px; background: var(--accent-light); border-radius: 0 8px 8px 0; }
+  .header-strip .course-label { font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-mid); margin-bottom: 4px; }
+
+  .name-row { display: flex; gap: 24px; margin: 16px 0 24px; font-size: 10.5pt; }
+  .name-row span { color: #544f47; }
+  .name-row .b { flex: 1; }
+
+  .pre-knowledge { border: 1px solid var(--accent-light); border-radius: 8px; padding: 16px 20px; margin: 16px 0 24px; background: var(--accent-light); }
+  .pre-knowledge .pk-label { font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--accent); margin-bottom: 8px; }
+
+  .synthesis { margin: 24px 0; }
+  .synthesis-item { margin-bottom: 20px; }
+  .synthesis-item strong { display: block; color: var(--accent); font-size: 10.5pt; margin-bottom: 6px; }
+
+  @media print {
+    body { padding: 18px 22px 32px; font-size: 10.5pt; }
+    .section-break { margin: 18px 0; }
+    h2 { margin: 20px 0 8px; }
+    .section { break-before: page; }
+    .question, .retrieval, .misconception, .connection, .newword, .self-check, .worked-example, .learning-target, .name-row, table, figure { break-inside: avoid; }
+    h2, h3, h4 { break-after: avoid; }
+    p { orphans: 3; widows: 3; }
+  }
+</style>
+<style data-ux="phone">
+@media screen and (max-width: 640px) {
+  body { overflow-wrap: break-word; }
+  img, svg[viewBox] { max-width: 100% !important; }
+  img[width], svg[viewBox][width] { height: auto !important; }
+  table { max-width: 100% !important; min-width: 0 !important; font-size: .85em; }
+  th, td { width: auto !important; min-width: 0 !important; padding-left: 4px !important; padding-right: 4px !important; overflow-wrap: anywhere; white-space: normal !important; }
+  pre { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+  .name-row, .name-line { flex-wrap: wrap !important; row-gap: 10px; }
+  .name-row .b, .b, .blank, [class*="blank"] { max-width: 100% !important; }
+  th .b, td .b, td [class*="blank"] { width: 2.5em !important; min-width: 0 !important; }
+  th > .b:only-child, td > .b:only-child { width: 100% !important; }
+  .blank[style] { min-width: 4em !important; }
+  table[style*="margin-left"] { margin-left: 0 !important; }
+  .ch, .ch > :not(.ch-l) { min-width: 0 !important; overflow-wrap: anywhere; }
+  .q-body, .question > *, .t-main { min-width: 0 !important; }
+  .student-line, .name-date-row { flex-wrap: wrap !important; }
+  .student-line span, .name-date-row label { white-space: normal !important; max-width: 100%; }
+  .choices { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; flex-wrap: wrap !important; }
+  .choices > *, .qgrid > * { min-width: 0 !important; }
+}
+</style>
+<style>
+  /* ── Special project pages ── */
+  .draft-box { border: 2px dashed #b45309; background: #fffbeb; border-radius: 8px; padding: 10px 14px; margin: 14px 0; }
+  .safety-box { border: 2px solid #dc2626; border-left-width: 6px; background: #fef2f2; border-radius: 6px; padding: 10px 14px; margin: 14px 0; }
+  .draft-box p, .safety-box p { margin: 0; }
+  code { font-family: var(--font-mono); font-size: .92em; background: #f4f2ed; border-radius: 3px; padding: 0 3px; overflow-wrap: anywhere; }
+  pre { font-family: Consolas, 'DejaVu Sans Mono', Menlo, 'Courier New', monospace; font-size: 9.5pt; line-height: 1.25; background: #faf9f6; border: 1px solid #c9c4b9; border-radius: 8px; padding: 12px 14px; margin: 10px 0 14px; white-space: pre; overflow-x: auto; max-width: 100%; }
+  pre code { font-family: inherit; font-size: inherit; background: none; padding: 0; overflow-wrap: normal; }
+  figure { margin: 12px 0; }
+  figure img { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto; }
+  figcaption { margin-top: 6px; text-align: center; font-size: 9.5pt; }
+  .b.fill { width: 90px; }
+  td.empty { height: 2.6rem; }
+  ul.tasks { list-style: none; padding-left: 0; }
+  ul.tasks li::before { content: ""; display: inline-block; width: .8em; height: .8em; border: 1.5px solid #333; border-radius: 2px; margin-right: .5em; vertical-align: -1px; }
+  @media screen and (max-width: 640px) {
+    body { padding: 18px 14px 32px; }
+    pre { white-space: pre !important; overflow-wrap: normal !important; font-size: 8pt; padding: 10px 8px; }
+  }
+  @media print {
+    pre { overflow: visible; font-size: 9pt; }
+    pre, .draft-box, .safety-box, figure, tr { break-inside: avoid; }
+    .draft-box, .safety-box, th, td, pre { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    table.long { break-inside: auto; }
+    figure img { max-width: 540px; }
+    @page { margin: 0.4in; }
+    body.one-page { font-size: 9pt; line-height: 1.25; padding: 0; max-width: none; }
+    body.one-page h1 { font-size: 17pt; margin-bottom: 0; }
+    body.one-page .header-strip { margin-bottom: 8px; }
+    body.one-page hr.section-break { margin: 6px 0; }
+    body.one-page h2 { margin: 8px 0 3px; font-size: 11.5pt; }
+    body.one-page p, body.one-page ul, body.one-page ol { margin-top: 2px; margin-bottom: 4px; }
+    body.one-page li { margin-bottom: 1px; }
+    body.one-page pre { font-size: 8pt; padding: 5px 10px; margin: 4px 0 6px; }
+    body.one-page table th, body.one-page table td { padding: 2px 6px; }
+    body.one-page .name-row { margin: 6px 0 8px; }
+    body.one-page .header-strip { padding-top: 6px; padding-bottom: 6px; }
+  }
+</style>
+</head>
+<body class="one-page">
+
+<div class="header-strip">
+  <div class="course-label">STEAM · Grade 8 · Special Project</div>
+  <h1>Cyberdeck — Handing In Your Game</h1>
+</div>
+
+<div class="name-row">
+  <span>Name:</span><span class="b b-lg">&nbsp;</span>
+  <span>Game title:</span><span class="b b-lg">&nbsp;</span>
+</div>
+<p>You hand in <strong>one folder</strong> with your game in it. The Cyberdeck reads three files from that folder to show your game in its library: the game, its cover picture and its info.</p>
+<hr class="section-break">
+<h2>1. Make the folder</h2>
+<ol>
+<li>In microStudio, open your project and choose <strong>Export → HTML5</strong>. A <code>.zip</code> file downloads.</li>
+<li>Unzip it. Rename the folder <strong>your game's name, then your first name</strong>: all lowercase, hyphens, no spaces.</li>
+</ol>
+<p>   - ✔ <code>space-dodge-jordan</code> ✘ <code>Space Dodge (Jordan)</code> ✘ <code>my_game final2</code></p>
+<ol start="3">
+<li>Open the folder. <code>index.html</code> must be right inside it, not in another folder.</li>
+</ol>
+<pre><code>space-dodge-jordan/
+  index.html     &lt;- your game (from the export)
+  cover.png      &lt;- you add this: the picture in the library
+  game.json      &lt;- you add this: the title and info
+  ...            &lt;- everything else from the export: leave it alone</code></pre>
+<h2>2. Add a cover picture</h2>
+<ul>
+<li>Name it exactly <code>cover.png</code> (<code>.jpg</code> also works).</li>
+<li>Make it <strong>wide</strong>: 4:3 or 16:9, at least <strong>320 pixels</strong> wide. A screenshot of your game or your title screen works well.</li>
+<li>No cover means the library shows <strong>NO SIGNAL</strong> for your game.</li>
+</ul>
+<h2>3. Add your game's info</h2>
+<p>Make a plain text file called <code>game.json</code> (not <code>game.json.txt</code>). Copy this and change the words in quotes:</p>
+<pre><code>{
+  "title": "SPACE DODGE",
+  "author": "Jordan",
+  "year": "2026",
+  "about": "Dodge the rocks with the arrow keys. Z fires. Enter pauses."
+}</code></pre>
+<table>
+<thead><tr><th>Line</th><th>What to write</th><th>Longest</th></tr></thead>
+<tbody>
+<tr><td><code>title</code></td><td>Your game's name, in capitals</td><td>60 letters</td></tr>
+<tr><td><code>author</code></td><td>Your first name only</td><td>60 letters</td></tr>
+<tr><td><code>year</code></td><td>This year</td><td>4 digits</td></tr>
+<tr><td><code>about</code></td><td>What you do in the game, and its keys</td><td>2 sentences</td></tr>
+</tbody>
+</table>
+<p>Keep every quote mark, colon and comma exactly as shown, with <strong>no comma after the last line</strong>. One missing quote and the deck ignores the whole file.</p>
+<h2>4. Check your controls</h2>
+<p>Every game on the deck uses the same keys. <strong>Esc always quits to the library</strong>, so your game can't use it.</p>
+<table>
+<thead><tr><th>Move</th><th>Main action</th><th>Second action</th><th>Start / pause</th><th>Back</th></tr></thead>
+<tbody>
+<tr><td>Arrow keys</td><td>Z</td><td>X</td><td>Enter</td><td>Backspace</td></tr>
+</tbody>
+</table>
+<hr class="section-break">
+<h2>Before you hand it in</h2>
+<ul class="tasks">
+<li>Folder name: lowercase, hyphens, my first name at the end</li>
+<li><code>index.html</code> is right inside the folder</li>
+<li><code>cover.png</code> is there and is wide, not tall</li>
+<li><code>game.json</code> has my title, first name, year and a short "about" with the keys</li>
+<li>My game doesn't use Esc</li>
+</ul>
+<p><strong>Hand in the whole folder</strong> the way your teacher tells you (USB stick or class drive).</p>
+
+</body>
+</html>

@@ -64,6 +64,7 @@ const specials: Record<number, Project[]> = {
     ['cyberdeck', 'Cyberdeck', [
       { label: 'Build Guide', doc: 'steam8-cyberdeck-guide-v1', type: 'project' },
       { label: 'Wiring, Setup and Games', doc: 'steam8-cyberdeck-wiring-v1', type: 'reference' },
+      { label: 'Handing In Your Game', doc: 'steam8-cyberdeck-submit-game-v1', type: 'reference' },
     ]],
   ],
 };
