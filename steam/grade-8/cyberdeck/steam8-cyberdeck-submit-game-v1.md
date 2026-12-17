@@ -1,5 +1,5 @@
 # Cyberdeck — Handing In Your Game
-STEAM · Grade 8 · Special Project
+STEAM · Cyberdeck
 
 **Name:** _________________________ **Game title:** _________________________
 
