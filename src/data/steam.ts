@@ -45,6 +45,7 @@ const projects: Record<number, Project[]> = {
       { ...notes('steam9-python-notes-v1', 'Python — Notes'), badge: 'Python' },
       { ...journal('steam9-python-workbook-v1', 'Python — Design Journal'), badge: 'Python' },
       trainer('steam9-python-trainer-v1', 'Python — Trainer (write and run code)'),
+      { label: 'Cyberdeck — Handing In Your Game', doc: 'steam8-cyberdeck-submit-game-v1', type: 'reference' },
     ]],
     ['rev-robotics', 'REV Robotics (Intro)', [
       { ...notes('steam9-rev-notes-v1', 'Notes (Java path)'), badge: 'Java path' },
@@ -98,6 +99,7 @@ function projectUnit(g: number, [slug, title, items]: Project): CourseUnit {
   const of = (type: Doc['type']) => items.filter((d) => d.type === type);
   const choose = of('notes').length > 1;
   const practice = of('interactive');
+  const handouts = of('reference');
   return {
     slug: `${g}-${slug}`,
     label: title,
@@ -105,7 +107,10 @@ function projectUnit(g: number, [slug, title, items]: Project): CourseUnit {
       { hint: choose ? twoLanguages : 'Start here. The big ideas and new words for this project.', items: of('notes') },
       { hint: choose ? 'Use the journal that matches your notes.' : 'Your project log: plan, sketch, build, test and reflect.', items: of('journal') },
     ],
-    extras: practice.length ? [{ heading: 'Practice', items: practice }] : [],
+    extras: [
+      ...(practice.length ? [{ heading: 'Practice', items: practice }] : []),
+      ...(handouts.length ? [{ heading: 'Handouts', items: handouts }] : []),
+    ],
     keys: [],
     home: [],
   };
