@@ -405,18 +405,27 @@ const WPC = (() => {
     return { code: 'other', cue: it.cue, s: -1 };
   }
 
-  /* ---------- a tab: one topic's scenarios. o: { id, topic, code, name, notes, sep, link } ---------- */
+  /* ---------- the Part C tab: one tab over every unit that has scenarios; students pick the units ----------
+     o: { id, code, name, units: [{id (topic), code, name}], link, notes, sep }. The shell's unit picker (TAB.units)
+     opens when the tab is clicked; the pick is remembered on this device. Picked units take turns, a whole scenario each. */
   const RUN = {};
   function tab(o) {
+    const KEY = 'math9-word-problems-partc-units', ids = o.units.map(u => u.id);
+    let picks = ids.slice(), deck = [];
+    try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (Array.isArray(v) && v.some(x => ids.includes(x))) picks = ids.filter(x => v.includes(x)); } catch (e) { /* no storage */ }
+    const nextUnit = () => { if (!deck.length) deck = shuffle(picks.slice()); return deck.shift(); };
     return {
-      id: o.id, code: o.code, name: o.name, sec: 1, notes: o.notes, sep: o.sep, q: () => '', typeOf: it => it.t, link: o.link,
+      id: o.id, code: o.code, name: o.name, sec: 1, notes: o.notes, sep: o.sep, q: () => '', typeOf: it => it.t, link: o.link, pin: true,
       kind: it => it.opts ? 'choice' : 'slots',
+      units: { list: o.units, title: 'Part C practice', get: () => picks.slice(),
+        set(v) { picks = ids.filter(x => v.includes(x)); deck = []; try { if (typeof DEBUG === 'undefined' || !DEBUG) localStorage.setItem(KEY, JSON.stringify(picks)); } catch (e) { /* no storage */ } },
+        lines: ['Test-style questions: one situation, 3 or 4 linked parts.', 'Pick the units you are studying.', 'Most end with a claim: is it right, and why?'] },
       // n: the item's place in the round. The next part of the scenario in progress, or part a of a new one that fits.
-      gen(n) { const R0 = RUN[o.id]; if (n && R0 && R0.next < R0.parts.length) return R0.parts[R0.next]; return start(o.topic, n == null ? 10 : 10 - n)[0]; },
+      gen(n) { const R0 = RUN[o.id]; if (n && R0 && R0.next < R0.parts.length) return R0.parts[R0.next]; return start(nextUnit(), n == null ? 10 : 10 - n)[0]; },
       prompt(it) {
         RUN[o.id] = { parts: it.all, next: it.part + 1 };
         const L = 'abcd'[it.part];
-        return '<div class="lvl pc">Part C · part ' + L + ' of ' + it.of + '</div><div class="story">' + it.stem + ' <span class="ask">(' + L + ') ' + it.ask + '</span></div>';
+        return '<div class="lvl pc">Part C · ' + it.topic.toUpperCase() + ' · part ' + L + ' of ' + it.of + '</div><div class="story">' + it.stem + ' <span class="ask">(' + L + ') ' + it.ask + '</span></div>';
       },
       slots: it => it.form, choices: it => it.opts.map(c => ({ v: c.v, label: c.t, aria: c.t })),
       check: (it, r) => check(it, r), answer: it => it.opts ? { v: 'a' } : Object.assign({}, it.show), draw: WP.draw

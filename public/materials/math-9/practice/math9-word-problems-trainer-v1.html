@@ -1644,6 +1644,9 @@ const MODEL = (() => {
      draw(A, item, V)      -> draws the picture. V.phase: ask | wrong | right | show; V.res from check; V.anim on a new phase
      link(item)            -> {notes, sec, sep} for this item's 📖 link (optional; a tab whose items span topics)
      typeOf(item)          -> the question type, for weighting (optional; default: the item's form/kind/shape/... fields)
+     units                 -> optional: a tab that draws from several units. { list: [{id, code, name}], get() -> ids,
+                              set(ids), title, lines: [text] }. Clicking the tab opens a unit picker (like Mixed review)
+                              before the round; the score screen offers Change units. setTab (tests, saved tab) skips it.
    Rounds are 10 items. A dot is green (first try), yellow (second try) or red (shown).
    Stars: on a levelled page a round of 9 or 10 first try earns the level's star and opens the next level.
    Streak: first-try rights in a row, counted only at the open level (a lower level cannot break it); the best is kept.
@@ -2020,10 +2023,11 @@ const DRILL = (() => {
     d.innerHTML = '<div class="score">' + score + '<small>/' + ROUND + '</small></div>' +
       (won ? '<div class="won">' + won + '</div>' : '') +
       '<button type="button" class="btn primary" id="bAgain">' + (earned && played < PAGE.levels ? 'Level ' + (played + 1) + ' →' : '↻ Again') + '</button>' +
-      (nx ? '<button type="button" class="btn" id="bNextTab">' + nx.name + ' →</button>' : '') +
+      (tab.units ? '<button type="button" class="btn" id="bUnits">Change units</button>' : nx ? '<button type="button" class="btn" id="bNextTab">' + nx.name + ' →</button>' : '') +
       (score < 7 ? '<a class="notes" style="justify-content:center" href="' + notesHref(linkOf()) + '" target="_blank" rel="noopener">📖 Jump back to the notes <small>§' + linkOf().sec + '</small></a>' : '');
     $('bAgain').onclick = () => setTab(tab.id);
-    if (nx) $('bNextTab').onclick = () => setTab(nx.id);
+    if (tab.units) $('bUnits').onclick = () => unitPicker(tab);
+    else if (nx) $('bNextTab').onclick = () => setTab(nx.id);
     $('svg').innerHTML = ''; defs($('svg'));
     roundMarks(el('g', {}, $('svg')));
     if (!COARSE) $('bAgain').focus();
@@ -2092,7 +2096,7 @@ const DRILL = (() => {
       const stars = PAGE.levels ? (save.stars[t.id] || 0) : 0;
       b.innerHTML = '<small>' + t.code + (stars ? ' <span class="tstars" aria-label="' + stars + (stars === 1 ? ' star' : ' stars') + '">' + '★'.repeat(stars) + '</span>' : '') + '</small>' + t.name +
         (!PAGE.levels && (save.best[t.id] || 0) >= 8 ? '<span class="star" aria-label="8 or more"></span>' : '');
-      b.addEventListener('click', () => setTab(t.id));
+      b.addEventListener('click', () => t.units ? unitPicker(t) : setTab(t.id));
       bar.appendChild(b);
     });
     // The mixed review button sits after the tabs, outside the scrolling bar, so it is always in view.
@@ -2131,6 +2135,36 @@ const DRILL = (() => {
   }
   /* ---------- mixed review (any trainer) and unit review (a review page: PAGE.units) ---------- */
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  // A tab that draws from several units (TAB.units): pick one or more, then start the round on that tab.
+  function unitPicker(t) {
+    const U = t.units, L = U.list;
+    let sel = (U.get() || []).filter(id => L.some(u => u.id === id)); if (!sel.length) sel = L.map(u => u.id);
+    tab = t; mix = null; picking = false; marks = []; lastKey = ''; gen++; timers.forEach(clearTimeout); timers = [];
+    save.tab = t.id; store();
+    if (typeof setWork === 'function') setWork(false);
+    tabsBar(); rankLine(); dots(); hideAsk(); setNotes(t);
+    const d = $('done'); d.hidden = false;
+    d.innerHTML = '<div class="q">' + esc(U.title || t.name) + '</div>' +
+      '<div class="mixh">Units <button type="button" class="mixall" id="mixAll"></button></div>' +
+      '<div class="mixgrid" role="group" aria-label="Units">' + L.map(u => '<button type="button" data-id="' + esc(u.id) + '"><small>' + esc(u.code) + '</small>' + esc(u.name) + '</button>').join('') + '</div>' +
+      '<button type="button" class="btn primary" id="mixGo"></button>';
+    const sync = () => {
+      d.querySelectorAll('.mixgrid button').forEach(b => b.setAttribute('aria-pressed', sel.includes(b.dataset.id)));
+      $('mixAll').textContent = sel.length === L.length ? 'Clear' : 'All';
+      const go = $('mixGo'); go.disabled = !sel.length;
+      go.textContent = sel.length ? 'Start: ' + sel.length + (sel.length === 1 ? ' unit' : ' units') + ' →' : 'Pick one or more units';
+    };
+    d.querySelectorAll('.mixgrid button').forEach(b => b.onclick = () => {
+      const id = b.dataset.id; sel = sel.includes(id) ? sel.filter(x => x !== id) : L.map(u => u.id).filter(x => x === id || sel.includes(x)); sync();
+    });
+    $('mixAll').onclick = () => { sel = sel.length === L.length ? [] : L.map(u => u.id); sync(); };
+    $('mixGo').onclick = () => { U.set(sel.slice()); setTab(t.id); };
+    sync();
+    const svg = $('svg'); svg.innerHTML = ''; defs(svg); const g = el('g', {}, svg);
+    tx(g, 320, 150, U.title || t.name, { 'font-size': 40, 'font-weight': 700 });
+    (U.lines || []).forEach((s2, i) => tx(g, 320, 205 + i * 30, s2, { 'font-size': 19, fill: C.muted }));
+    if (!COARSE) $('mixGo').focus();
+  }
   function hideAsk() { $('askBox').hidden = true; $('ans').hidden = true; $('acts').hidden = true; $('fb').hidden = true; }
   const REV = () => !!PAGE.units, MIXED = 4;   // level 4 on a review page is Mixed: a random level for each question
   // What the picker offers: units on a review page, single tabs on a trainer.
@@ -2274,7 +2308,7 @@ const DRILL = (() => {
       if (save.pick) { mixSel = save.pick.ids; mixLv = save.pick.lv; }
       mixPicker();
     } else setTab(save.tab);
-    if (DEBUG) window.DRILL = { PAGE, MODEL: typeof MODEL !== 'undefined' ? MODEL : null, setTab, setLevel, level, newItem, check, show,
+    if (DEBUG) window.DRILL = { PAGE, MODEL: typeof MODEL !== 'undefined' ? MODEL : null, setTab, unitPicker, setLevel, level, newItem, check, show,
       mixStart, mixPicker, mixState: () => mix && { ids: mix.ids.slice(), lv: mix.lv, cur: mix.cur, miss: JSON.parse(JSON.stringify(mix.miss)) }, picking: () => picking,
       clean: raw => clean(raw, PAGE), getSave: () => JSON.parse(JSON.stringify(save)), putSave: raw => { save = clean(raw, PAGE); if (PAGE.units) { mixSel = save.pick ? save.pick.ids : null; if (save.pick) mixLv = save.pick.lv; mixPicker(); } else setTab(save.tab); },
       fill: vals => { $('ans').querySelectorAll('.slot').forEach(inp => { inp.value = vals[inp.dataset.k] != null ? vals[inp.dataset.k] : ''; }); },
@@ -3276,18 +3310,27 @@ const WPC = (() => {
     return { code: 'other', cue: it.cue, s: -1 };
   }
 
-  /* ---------- a tab: one topic's scenarios. o: { id, topic, code, name, notes, sep, link } ---------- */
+  /* ---------- the Part C tab: one tab over every unit that has scenarios; students pick the units ----------
+     o: { id, code, name, units: [{id (topic), code, name}], link, notes, sep }. The shell's unit picker (TAB.units)
+     opens when the tab is clicked; the pick is remembered on this device. Picked units take turns, a whole scenario each. */
   const RUN = {};
   function tab(o) {
+    const KEY = 'math9-word-problems-partc-units', ids = o.units.map(u => u.id);
+    let picks = ids.slice(), deck = [];
+    try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (Array.isArray(v) && v.some(x => ids.includes(x))) picks = ids.filter(x => v.includes(x)); } catch (e) { /* no storage */ }
+    const nextUnit = () => { if (!deck.length) deck = shuffle(picks.slice()); return deck.shift(); };
     return {
       id: o.id, code: o.code, name: o.name, sec: 1, notes: o.notes, sep: o.sep, q: () => '', typeOf: it => it.t, link: o.link,
       kind: it => it.opts ? 'choice' : 'slots',
+      units: { list: o.units, title: 'Part C practice', get: () => picks.slice(),
+        set(v) { picks = ids.filter(x => v.includes(x)); deck = []; try { if (typeof DEBUG === 'undefined' || !DEBUG) localStorage.setItem(KEY, JSON.stringify(picks)); } catch (e) { /* no storage */ } },
+        lines: ['Test-style questions: one situation, 3 or 4 linked parts.', 'Pick the units you are studying.', 'Most end with a claim: is it right, and why?'] },
       // n: the item's place in the round. The next part of the scenario in progress, or part a of a new one that fits.
-      gen(n) { const R0 = RUN[o.id]; if (n && R0 && R0.next < R0.parts.length) return R0.parts[R0.next]; return start(o.topic, n == null ? 10 : 10 - n)[0]; },
+      gen(n) { const R0 = RUN[o.id]; if (n && R0 && R0.next < R0.parts.length) return R0.parts[R0.next]; return start(nextUnit(), n == null ? 10 : 10 - n)[0]; },
       prompt(it) {
         RUN[o.id] = { parts: it.all, next: it.part + 1 };
         const L = 'abcd'[it.part];
-        return '<div class="lvl pc">Part C · part ' + L + ' of ' + it.of + '</div><div class="story">' + it.stem + ' <span class="ask">(' + L + ') ' + it.ask + '</span></div>';
+        return '<div class="lvl pc">Part C · ' + it.topic.toUpperCase() + ' · part ' + L + ' of ' + it.of + '</div><div class="story">' + it.stem + ' <span class="ask">(' + L + ') ' + it.ask + '</span></div>';
       },
       slots: it => it.form, choices: it => it.opts.map(c => ({ v: c.v, label: c.t, aria: c.t })),
       check: (it, r) => check(it, r), answer: it => it.opts ? { v: 'a' } : Object.assign({}, it.show), draw: WP.draw
@@ -3312,18 +3355,21 @@ const NOTES9 = {
 };
 // Each item opens the notes at its own section (RN2, LR3, PO6 ...).
 const link9 = topic => it => Object.assign({ sec: +it.code.replace(/\D/g, '') }, NOTES9[it.topic || topic]);
-// Part C: test-style situations in linked parts (wpc.js), one tab after each topic that has them.
-const tabC = id => WPC.tab({ id: id + 'c', topic: id, code: id.toUpperCase(), name: 'Part C', link: link9(id), notes: NOTES9[id].notes, sep: NOTES9[id].sep });
+// Part C: test-style situations in linked parts (wpc.js), one tab for every unit that has them; students pick the units.
+const UNITC = { rn: 'Rational', sr: 'Roots', pe: 'Powers', lr: 'Relations', le: 'Equations', po: 'Polynomials', cg: 'Circles', me: 'Solids', si: 'Similarity', st: 'Scatter', pr: 'Probability' };
+const tabC = () => WPC.tab({ id: 'pc', code: 'TEST', name: 'Part C', link: it => link9(it.topic)(it), notes: NOTES9.pe.notes, sep: NOTES9.pe.sep,
+  units: Object.keys(UNITC).filter(id => WPC.SCEN[id]).map(id => ({ id, code: id.toUpperCase(), name: UNITC[id] })) });
 const tab9 = (id, code, name) => WP.tab(Object.assign({ id, code, name, gen: n => MODEL.gen(id, n), link: link9(id) }, NOTES9[id]));
 const PAGE = {
   key: 'math9-word-problems-trainer-v1', course: 'Math 9 · Word problems', title: 'Word Problems',
   notes: NOTES9.rn.notes,
   tabs: [
-    tab9('rn', 'RN', 'Rational'), tab9('sr', 'SR', 'Roots'), tab9('pe', 'PE', 'Powers'), tabC('pe'),
-    tab9('lr', 'LR', 'Relations'), tabC('lr'), tab9('le', 'LE', 'Equations'), tab9('po', 'PO', 'Polynomials'),
+    tab9('rn', 'RN', 'Rational'), tab9('sr', 'SR', 'Roots'), tab9('pe', 'PE', 'Powers'),
+    tab9('lr', 'LR', 'Relations'), tab9('le', 'LE', 'Equations'), tab9('po', 'PO', 'Polynomials'),
     tab9('cg', 'CG', 'Circles'), tab9('me', 'ME', 'Solids'), tab9('si', 'SI', 'Similarity'),
     tab9('st', 'ST', 'Scatter'), tab9('pr', 'PR', 'Probability'),
-    WP.tab({ id: 'mix', code: 'All', name: 'Mixed', gen: n => MODEL.genMix(n), link: link9('rn'), notes: NOTES9.rn.notes })
+    WP.tab({ id: 'mix', code: 'All', name: 'Mixed', gen: n => MODEL.genMix(n), link: link9('rn'), notes: NOTES9.rn.notes }),
+    tabC()
   ]
 };
 DRILL.boot(PAGE);
