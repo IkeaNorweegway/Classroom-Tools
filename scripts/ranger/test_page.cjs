@@ -178,7 +178,7 @@ async function saving() {
 async function touch() {
   const p = await open(PAGE + '?debug=1&seed=3', { w: 1000, h: 700, touch: true });
   const E = e => p.eval(e);
-  await E('while(RANGER.VR.ui.blocking()) RANGER.VR.ui.closeTop(); document.querySelector("#vr-radio button").click(); document.querySelector("#vr-tut .vr-btn.ghost").click()');
+  await E('document.querySelector("#vr-p-title .vr-btn.big")?.click(); while(RANGER.VR.ui.blocking()) RANGER.VR.ui.closeTop(); document.querySelector("#vr-radio button").click(); document.querySelector("#vr-tut .vr-btn.ghost").click()');
   await E('RANGER.place(13.0)'); await sleep(1500); await E('RANGER.draw()');   // let the camera settle on the ranger
   const hb = await E('(()=>{const k=RANGER.G.view.k;const H=RANGER.G.hits;const ov=(a,b)=>!(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y);const b=H.find(h=>h.kind==="landmark"&&h.x*k>220&&(h.x+h.w)*k<780&&h.y*k>80&&!H.some(s=>s.kind==="sign"&&ov(h,s)));return b&&[(b.x+b.w/2)*k,(b.y+b.h/2)*k,b.name]})()');
   const tap = async (x, y) => E(`(()=>{const c=RANGER.G.canvas,r=c.getBoundingClientRect();const o={pointerType:"touch",clientX:r.left+${x},clientY:r.top+${y},pointerId:7,bubbles:true};c.dispatchEvent(new PointerEvent("pointerdown",o));c.dispatchEvent(new PointerEvent("pointerup",o));})()`);
@@ -203,7 +203,7 @@ async function layout() {
   for (const [w, h] of [[1340, 760], [1366, 768], [1000, 700], [600, 800]]) {
     const p = await open(PAGE + '?debug=1&seed=2', { w, h });
     const E = e => p.eval(e);
-    await E('while(RANGER.VR.ui.blocking()) RANGER.VR.ui.closeTop(); document.querySelector("#vr-radio button").click(); document.querySelector("#vr-tut .vr-btn.ghost").click()');
+    await E('document.querySelector("#vr-p-title .vr-btn.big")?.click(); while(RANGER.VR.ui.blocking()) RANGER.VR.ui.closeTop(); document.querySelector("#vr-radio button").click(); document.querySelector("#vr-tut .vr-btn.ghost").click()');
     await sleep(150);
     ok(await E('document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight'), w + ': no scrolling');
     const boxes = await E('["vr-clock","vr-rh","vr-rank","vr-b-board","vr-b-map","vr-b-camp","vr-b-menu","vr-goal"].map(id=>{const r=document.getElementById(id).getBoundingClientRect();return [id,r.left,r.top,r.right,r.bottom]})');
@@ -236,7 +236,7 @@ async function reduced() {
 async function signs() {
   const p = await open(PAGE + '?debug=1&seed=7', { w: 1366, h: 768 });
   const E = e => p.eval(e);
-  await E('while(RANGER.VR.ui.blocking()) RANGER.VR.ui.closeTop(); document.querySelector("#vr-radio button").click(); document.querySelector("#vr-tut .vr-btn.ghost").click()');
+  await E('document.querySelector("#vr-p-title .vr-btn.big")?.click(); while(RANGER.VR.ui.blocking()) RANGER.VR.ui.closeTop(); document.querySelector("#vr-radio button").click(); document.querySelector("#vr-tut .vr-btn.ghost").click()');
   await sleep(100);
   await E('RANGER.place(10.4)'); await E('RANGER.draw()');
   const hit = () => E('(()=>{const h=RANGER.G.hits.find(h=>h.kind==="sign"&&h.ref.id==="s-beaver");if(!h)return null;const k=RANGER.G.view.k;return [(h.x+h.w/2)*k,(h.y+h.h/2)*k]})()');
@@ -296,7 +296,7 @@ async function signs() {
 async function stateArt() {
   const p = await open(PAGE + '?debug=1&seed=13', { w: 1366, h: 768 });
   const E = e => p.eval(e);
-  await E('while(RANGER.VR.ui.blocking()) RANGER.VR.ui.closeTop(); document.querySelector("#vr-radio button").click(); document.querySelector("#vr-tut .vr-btn.ghost").click()');
+  await E('document.querySelector("#vr-p-title .vr-btn.big")?.click(); while(RANGER.VR.ui.blocking()) RANGER.VR.ui.closeTop(); document.querySelector("#vr-radio button").click(); document.querySelector("#vr-tut .vr-btn.ghost").click()');
   await sleep(100);
   const items = await E('RANGER.VR.stateArt.STATE_ART.map(i=>({id:i.id,name:i.name,region:i.region,at:i.at,meter:i.meter,needs:i.needs,phase:i.phase,states:i.states.map(s=>({id:s.id,min:s.min,max:s.max,meter:s.meter,pop:s.pop}))}))');
   const regions = await E('RANGER.data.REGIONS.map(r=>({n:r.n,strip:r.strip}))');
