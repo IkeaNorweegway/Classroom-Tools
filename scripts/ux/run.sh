@@ -29,7 +29,9 @@ tidy() {
 }
 trap tidy EXIT
 trap 'exit 1' INT TERM HUP
-export TMPDIR="$PROF"   # Chrome's own temp files go in the profile too
+# Chrome's own temp files go in the profile too, unless its path is long: Chrome cannot start when its socket
+# path passes 107 characters.
+[ ${#PROF} -le 60 ] && export TMPDIR="$PROF"
 for p in "$@"; do
   slug=$(echo "${p:-home}" | sed 's#/$##; s#[/?&=\#]#_#g'); [ -n "$slug" ] || slug=home
   enc=$(printf '%s' "/Classroom-Tools/$p" | sed 's/%/%25/g; s/&/%26/g; s/?/%3F/g; s/#/%23/g')

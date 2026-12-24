@@ -14,7 +14,7 @@ const shot = async (p, n) => { if (!SHOTS) return; await p.eval('!RANGER.VR.ui.b
 async function ready(url, o) {
   const p = await open(url, Object.assign({ w: 1366, h: 768, settle: 600 }, o || {}));
   for (let i = 0; i < 40; i++) { if (await p.eval('typeof RANGER === "object"')) break; await sleep(100); }
-  await p.eval('while(RANGER.VR.ui.blocking()) RANGER.VR.ui.closeTop(); const r=document.querySelector("#vr-radio button"); if(r) r.click(); const t=document.querySelector("#vr-tut .vr-btn.ghost"); if(t) t.click();');
+  await p.eval('document.querySelector("#vr-p-title .vr-btn.big")?.click(); while(RANGER.VR.ui.blocking()) RANGER.VR.ui.closeTop(); const r=document.querySelector("#vr-radio button"); if(r) r.click(); const t=document.querySelector("#vr-tut .vr-btn.ghost"); if(t) t.click();');
   await sleep(100);
   return p;
 }

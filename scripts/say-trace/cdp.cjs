@@ -16,6 +16,9 @@ function tidy(chrome, dir) {
     if (!fs.existsSync(dir)) return;
   }
 }
+// Chrome's own temp files go in the profile too, so they are removed with it. Chrome cannot start when its
+// socket path passes 107 characters, so a profile with a long path keeps the normal temp folder.
+const chromeEnv = dir => (dir.length <= 60 ? { ...process.env, TMPDIR: dir } : process.env);
 // Tidy up when the test ends, crashes or is stopped (Ctrl-C, timeout).
 const opened = [];
 function tidyOnExit(chrome, dir) {
@@ -35,7 +38,7 @@ async function open(opts) {
   const port = server.address().port;
   const dbg = 9400 + Math.floor(Math.random() * 400);
   const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'stchrome-'));
-  const chrome = spawn('google-chrome', ['--headless=new', '--remote-debugging-port=' + dbg, '--no-sandbox', '--disable-gpu', '--user-data-dir=' + prof, '--window-size=1024,768', 'about:blank'], { stdio: 'ignore', detached: true, env: { ...process.env, TMPDIR: prof } });
+  const chrome = spawn('google-chrome', ['--headless=new', '--remote-debugging-port=' + dbg, '--no-sandbox', '--disable-gpu', '--user-data-dir=' + prof, '--window-size=1024,768', 'about:blank'], { stdio: 'ignore', detached: true, env: chromeEnv(prof) });
   tidyOnExit(chrome, prof);
   const kill = () => tidy(chrome, prof);
   let targets = [];
