@@ -8,12 +8,32 @@ const CHROME = ['google-chrome', 'chromium', 'chromium-browser'].find(c => {
   try { require('child_process').execSync('command -v ' + c, { stdio: 'ignore' }); return true; } catch (e) { return false; }
 });
 
+// Stops Chrome and every helper process, then removes its profile. It checks again after a moment, because
+// a helper that is still shutting down can write part of the folder back.
+function tidy(chrome, dir) {
+  try { process.kill(-chrome.pid, 'SIGKILL'); } catch (e) { /* gone */ }
+  for (let i = 0; i < 20; i++) {
+    try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) { /* still being written */ }
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
+    if (!fs.existsSync(dir)) return;
+  }
+}
+// Tidy up when the test ends, crashes or is stopped (Ctrl-C, timeout).
+const opened = [];
+function tidyOnExit(chrome, dir) {
+  opened.push([chrome, dir]);
+  if (opened.length > 1) return;
+  process.on('exit', () => { for (const [c, d] of opened) if (fs.existsSync(d)) tidy(c, d); });
+  for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, () => process.exit(1));
+}
+
 async function open(url, o = {}) {
   const w = o.w || 1366, h = o.h || 768;
   const port = 9300 + Math.floor(Math.random() * 500);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vr-chrome-'));
   const proc = spawn(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--mute-audio',
-    '--remote-debugging-port=' + port, '--user-data-dir=' + dir, '--window-size=' + w + ',' + h, 'about:blank'], { stdio: 'ignore' });
+    '--remote-debugging-port=' + port, '--user-data-dir=' + dir, '--window-size=' + w + ',' + h, 'about:blank'], { stdio: 'ignore', detached: true, env: { ...process.env, TMPDIR: dir } });
+  tidyOnExit(proc, dir);
   let list;
   for (let i = 0; i < 80; i++) {
     await sleep(100);
@@ -59,7 +79,7 @@ async function open(url, o = {}) {
     async move(x, y) { await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y }); },
     async resize(w2, h2) { await send('Emulation.setDeviceMetricsOverride', { width: w2, height: h2, deviceScaleFactor: 1, mobile: false }); await sleep(200); },
     sleep, send,
-    async close() { try { ws.close(); } catch (e) {} proc.kill('SIGKILL'); try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {} }
+    async close() { try { ws.close(); } catch (e) {} tidy(proc, dir); }
   };
   return page;
 }

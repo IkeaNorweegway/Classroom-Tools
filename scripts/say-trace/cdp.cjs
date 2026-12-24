@@ -6,6 +6,25 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const root = path.join(__dirname, '..', '..', 'public', 'materials');
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.png': 'image/png' };
 
+// Stops Chrome and every helper process, then removes its profile. It checks again after a moment, because
+// a helper that is still shutting down can write part of the folder back.
+function tidy(chrome, dir) {
+  try { process.kill(-chrome.pid, 'SIGKILL'); } catch (e) { /* gone */ }
+  for (let i = 0; i < 20; i++) {
+    try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) { /* still being written */ }
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
+    if (!fs.existsSync(dir)) return;
+  }
+}
+// Tidy up when the test ends, crashes or is stopped (Ctrl-C, timeout).
+const opened = [];
+function tidyOnExit(chrome, dir) {
+  opened.push([chrome, dir]);
+  if (opened.length > 1) return;
+  process.on('exit', () => { for (const [c, d] of opened) if (fs.existsSync(d)) tidy(c, d); });
+  for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, () => process.exit(1));
+}
+
 async function open(opts) {
   opts = opts || {};
   const server = http.createServer((q, r) => {
@@ -16,8 +35,9 @@ async function open(opts) {
   const port = server.address().port;
   const dbg = 9400 + Math.floor(Math.random() * 400);
   const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'stchrome-'));
-  const chrome = spawn('google-chrome', ['--headless=new', '--remote-debugging-port=' + dbg, '--no-sandbox', '--disable-gpu', '--user-data-dir=' + prof, '--window-size=1024,768', 'about:blank'], { stdio: 'ignore', detached: true });
-  const kill = () => { try { process.kill(-chrome.pid, 'SIGKILL'); } catch (e) { /* gone */ } };
+  const chrome = spawn('google-chrome', ['--headless=new', '--remote-debugging-port=' + dbg, '--no-sandbox', '--disable-gpu', '--user-data-dir=' + prof, '--window-size=1024,768', 'about:blank'], { stdio: 'ignore', detached: true, env: { ...process.env, TMPDIR: prof } });
+  tidyOnExit(chrome, prof);
+  const kill = () => tidy(chrome, prof);
   let targets = [];
   for (let i = 0; i < 60; i++) { try { targets = await (await fetch(`http://127.0.0.1:${dbg}/json`)).json(); if (targets.some(t => t.type === 'page')) break; } catch (e) { /* wait */ } await sleep(200); }
   const page = targets.find(t => t.type === 'page');

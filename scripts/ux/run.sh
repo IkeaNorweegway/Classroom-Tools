@@ -21,6 +21,15 @@ if ! curl -s -o /dev/null "http://127.0.0.1:$PORT/Classroom-Tools/"; then
   for i in 1 2 3 4 5 6 7 8 9 10; do curl -s -o /dev/null "http://127.0.0.1:$PORT/Classroom-Tools/" && break; sleep 0.5; done
 fi
 PROF=$(mktemp -d)
+# Always remove the profile and stop the server, also after an error or Ctrl-C.
+# A Chrome helper that is still shutting down can write part of the folder back, so check again.
+tidy() {
+  [ -n "$SRV" ] && kill $SRV 2>/dev/null
+  for i in 1 2 3 4 5 6 7 8 9 10; do rm -rf "$PROF" 2>/dev/null; sleep 0.2; [ -e "$PROF" ] || break; done
+}
+trap tidy EXIT
+trap 'exit 1' INT TERM HUP
+export TMPDIR="$PROF"   # Chrome's own temp files go in the profile too
 for p in "$@"; do
   slug=$(echo "${p:-home}" | sed 's#/$##; s#[/?&=\#]#_#g'); [ -n "$slug" ] || slug=home
   enc=$(printf '%s' "/Classroom-Tools/$p" | sed 's/%/%25/g; s/&/%26/g; s/?/%3F/g; s/#/%23/g')
@@ -37,6 +46,4 @@ for p in "$@"; do
     if grep -q . "$OUT/$slug-$s.txt"; then cat "$OUT/$slug-$s.txt"; else echo "PROBE | no results (page failed to load or probe did not run)"; fi
   done
 done
-rm -rf "$PROF"
-[ -n "$SRV" ] && kill $SRV 2>/dev/null
 exit 0
