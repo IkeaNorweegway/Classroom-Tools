@@ -11,7 +11,7 @@ fs.mkdirSync(SDIR, { recursive: true });
 (async () => {
   const p = await open(PAGE + '?debug=1&seed=11', { w: 1366, h: 768 });
   const E = e => p.eval(e);
-  await E('while(RANGER.VR.ui.blocking()) RANGER.VR.ui.closeTop(); document.querySelector("#vr-radio button").click(); document.querySelector("#vr-tut .vr-btn.ghost").click()');
+  await E('document.querySelector("#vr-p-title .vr-btn.big")?.click(); while(RANGER.VR.ui.blocking()) RANGER.VR.ui.closeTop(); document.querySelector("#vr-radio button").click(); document.querySelector("#vr-tut .vr-btn.ghost").click()');
   await sleep(100);
 
   const items = await E('RANGER.VR.stateArt.STATE_ART.map(i=>({id:i.id,name:i.name,region:i.region,at:i.at,meter:i.meter,needs:i.needs,phase:i.phase,states:i.states.map(s=>({id:s.id,min:s.min,max:s.max,meter:s.meter,pop:s.pop}))}))');

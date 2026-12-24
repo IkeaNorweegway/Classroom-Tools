@@ -9,7 +9,7 @@ const SDIR = path.join(__dirname, 'shots'); if (SHOTS) fs.mkdirSync(SDIR, { recu
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL ' + m); } };
 const shot = async (p, n) => { if (!SHOTS) return; await p.eval('!RANGER.VR.ui.blocking() && RANGER.draw()'); await p.shot(path.join(SDIR, n + '.png')); };
-const START = 'while(RANGER.VR.ui.blocking()) RANGER.VR.ui.closeTop(); document.querySelector("#vr-radio button").click(); document.querySelector("#vr-tut .vr-btn.ghost").click()';
+const START = 'document.querySelector("#vr-p-title .vr-btn.big")?.click(); while(RANGER.VR.ui.blocking()) RANGER.VR.ui.closeTop(); document.querySelector("#vr-radio button").click(); document.querySelector("#vr-tut .vr-btn.ghost").click()';
 const btn = (sel, re) => `[...document.querySelectorAll(${JSON.stringify(sel)})].find(b=>${re}.test(b.textContent))`;
 
 async function flows() {
@@ -104,10 +104,15 @@ async function flows() {
 // Saves from before the garden still load and get a pack.
 async function oldSave() {
   const p = await open(PAGE + '?seed=3', { w: 1366, h: 768 });
-  await p.eval('localStorage.clear()');
-  await p.eval('(()=>{const s=RANGER_OLD=JSON.parse(JSON.stringify(VR.game.state));delete s.food;localStorage.setItem("sci7-valley-ranger-v1",JSON.stringify(s));})()').catch(() => {});
-  await p.eval('location.reload()'); await sleep(600);
-  ok(await p.eval('VR.game.state.food && VR.game.state.food.energy === 80'), 'an old save without food loads with a fresh pack');
+  // Write a save with no food, marked with 123 points. The game saves itself as the page unloads, which would
+  // put the food back, so writing is switched off until the reload.
+  ok(await p.eval('(()=>{const k="sci7-valley-ranger-v1",s=JSON.parse(JSON.stringify(VR.game.state));delete s.food;s.points=123;localStorage.setItem(k,JSON.stringify(s));Storage.prototype.setItem=()=>{};return !("food" in JSON.parse(localStorage.getItem(k)))})()'), 'the old save has no food');
+  await p.eval('window.BEFORE = 1; location.reload()');
+  for (let i = 0; i < 100; i++) { await sleep(100); if (await p.eval('!window.BEFORE && document.readyState === "complete" && !!(window.VR && VR.game && VR.game.state)').catch(() => false)) break; }
+  await sleep(200);
+  ok(await p.eval('VR.game.state.points') === 123, 'the game loaded the old save, not a new game');
+  // energy already ticks down once the game runs, so allow a little under 80
+  ok(await p.eval('(()=>{const f=VR.game.state.food;return !!f && f.energy > 79 && f.energy <= 80 && f.money === 20 && f.seeds.strawSeed === 2})()'), 'an old save without food loads with a fresh pack');
   ok(await p.eval('document.getElementById("vr-e-val").textContent') === '80', 'and the HUD shows it');
   await p.eval('localStorage.clear()');
   await p.close();
