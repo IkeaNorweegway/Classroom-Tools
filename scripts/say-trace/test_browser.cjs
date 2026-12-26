@@ -69,7 +69,17 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL ' + m); }
       await click(`#choices .ch[data-id="${w}"]`);
     } else if (mode === 'tap') {
       ok(await ev(`!document.querySelector('#mic') && document.querySelectorAll('#choices .ch').length===3`), `${w}: speech off shows choices, no mic`);
+      ok(await ev(`document.querySelectorAll('#choices .chear').length`) === 3, `${w}: every choice has its own speaker`);
+      // the speaker beside a wrong word: reads it (recorded voice), picks nothing
+      const other = await ev(`[...document.querySelectorAll('#choices .ch')].find(c=>c.dataset.id!==${JSON.stringify(w)}).dataset.id`);
+      const otherWord = await ev(`ST.debug.D.WORDS.find(x=>x.id===${JSON.stringify(other)}).word`);
+      await click(`#choices .chear[data-id="${other}"]`);
+      const last = (await log()).slice(-1)[0];
+      ok(last.kind === 'choice' && last.text === otherWord, `${w}: the speaker reads its word aloud`);
+      ok(last.rec, `${w}: the speaker plays the recorded voice`);
+      ok(await ev(`!document.querySelector('#choices .ch[data-id="${other}"]').classList.contains('no')`) && (await st()).phase === 'say', `${w}: the speaker does not pick the word`);
       await click(`#choices .ch[data-id="${w}"]`);
+      s = await st(); ok(s.phase !== 'say', `${w}: tapping the word still picks it`);
     } else {
       const word = await ev(`ST.debug.D.WORDS.find(x=>x.id===${JSON.stringify(w)}).word`);
       await click('#mic');

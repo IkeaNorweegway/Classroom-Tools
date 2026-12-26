@@ -100,7 +100,7 @@ async function foothills() {
   await shot(p, 'marsh-purple');
   const loose = await E('RANGER.state().model.reg[1].mt.loosestrife');
   ok(await E('RANGER.world.requestAvailable(RANGER.data.REQUESTS.find(q=>q.id==="r5-beetles"), RANGER.state())'), 'the leaf-beetle job can be drawn once loosestrife passes 10% (' + loose.toFixed(0) + '%)');
-  await E('(()=>{const s=RANGER.state();s.jobs=s.jobs.filter(j=>j.task||j.restore);s.jobs.push({uid:++s.jobSeq,req:"r5-beetles",region:1,strip:"ghost",spots:[11.9,12.1],got:[false,false],done:false});s.tracked=s.jobSeq;})()');
+  await E('(()=>{const s=RANGER.state();s.jobs=s.jobs.filter(j=>j.task||j.restore);s.jobs.push({uid:++s.jobSeq,req:"r5-beetles",region:1,strip:"ghost",spots:[11.9,12.1],got:[false,false],done:false});RANGER.G.forceJob=s.jobSeq;})()');
   for (const x of [11.9, 12.1]) { await E('RANGER.place(' + x + '); RANGER.G.interact(); RANGER.tick(0.1, 20)'); await E(closeAll); }
   ok(await E('RANGER.state().model.reg[1].mt.beetles') === 100, 'releasing the beetles puts them in the model');
   ok(!(await E('RANGER.world.requestAvailable(RANGER.data.REQUESTS.find(q=>q.id==="r5-beetles"), RANGER.state())')), 'the beetle job is one-time');

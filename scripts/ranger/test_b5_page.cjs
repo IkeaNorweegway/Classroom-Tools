@@ -163,7 +163,7 @@ async function tasks() {
   await E(closeAll);
   // Clip each plot: Space at the spot, a short hold, then the step counts.
   for (let i = 0; i < 3; i++) {
-    await E('RANGER.place(' + job.spots[i] + '); RANGER.state().tracked=' + job.uid + '; RANGER.draw()');
+    await E('RANGER.place(' + job.spots[i] + '); RANGER.G.forceJob=' + job.uid + '; RANGER.draw()');
     const it = await E('JSON.stringify(RANGER.G.interaction())');
     ok(/"label":"Clip"/.test(it), 'Space at plot ' + (i + 1) + ' says Clip');
     await p.key(' '); await sleep(30); await E('RANGER.tick(0.1, 14)');
@@ -197,7 +197,7 @@ async function tasks() {
   await E('RANGER.hold(4); RANGER.VR.tasks.sync(RANGER.state()); RANGER.VR.ui.refresh()');
   const bj = await E('(()=>{const j=RANGER.state().jobs.find(j=>j.req==="task-bio");return j&&{uid:j.uid,spots:j.spots}})()');
   ok(bj && bj.spots.length === 2, 'the boreal has the 2-plot survey');
-  await E('RANGER.time(1, 1); RANGER.place(' + bj.spots[0] + '); RANGER.state().tracked=' + bj.uid + '; RANGER.draw()');
+  await E('RANGER.time(1, 1); RANGER.place(' + bj.spots[0] + '); RANGER.G.forceJob=' + bj.uid + '; RANGER.draw()');
   ok(/"label":"Survey"/.test(await E('JSON.stringify(RANGER.G.interaction())')), 'Space at the pond plot says Survey');
   await p.key(' '); await sleep(120);
   ok(await E('!!document.getElementById("vr-p-bioplot")'), 'Space opens the plot');

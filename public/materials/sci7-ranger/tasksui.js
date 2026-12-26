@@ -718,33 +718,41 @@
   }
 
   // ── the job board's "Regional tasks" items with no field spot (the sort round, the web board) ──
-  function boardItems(onDone) {
+  // The board-launched regional tasks as plain specs: [icon, title, who, text, label, fn].
+  function specs(onDone) {
     var s = game().state, out = [];
     var r1 = T.r1Status(s);
-    if (r1.sortOpen) out.push(item('🗂️', 'Wetland survey: the sort round', 'Sam', 'Sort 20 things: biotic or abiotic. ' + T.SORT_PASS + ' right earns the water kit.' + (r1.best ? ' Best so far: ' + r1.best + '.' : ''),
+    if (r1.sortOpen) out.push(spec('🗂️', 'Wetland survey: the sort round', 'Sam', 'Sort 20 things: biotic or abiotic. ' + T.SORT_PASS + ' right earns the water kit.' + (r1.best ? ' Best so far: ' + r1.best + '.' : ''),
       '▶ Start', function () { onDone(); openSort(); }));
     var w = T.webStatus(s);
-    if (w.open && !w.finished) out.push(item('🕸️', 'Build the food web', 'Ranger Okafor', 'Draw the 8 camera links and 4 of your own: from the food to the eater. ' + (w.camDrawn + Math.min(w.extra, w.extraNeed)) + ' of 12 so far.',
+    if (w.open && !w.finished) out.push(spec('🕸️', 'Build the food web', 'Ranger Okafor', 'Draw the 8 camera links and 4 of your own: from the food to the eater. ' + (w.camDrawn + Math.min(w.extra, w.extraNeed)) + ' of 12 so far.',
       '▶ Open', function () { onDone(); openWeb(); }));
     var py = T.pyrStatus(s);
-    if (py.open && !py.finished) out.push(item('🔺', 'Prairie pyramid', 'Ranger Tamsin', 'How much of the grass\'s 10 000 units of energy reaches the ground squirrels and the coyotes? No timer.',
+    if (py.open && !py.finished) out.push(spec('🔺', 'Prairie pyramid', 'Ranger Tamsin', 'How much of the grass\'s 10 000 units of energy reaches the ground squirrels and the coyotes? No timer.',
       '▶ Open', function () { onDone(); openPyramid(); }));
     var bs = T.bioStatus(s);
-    if (bs.plotsDone && !bs.finished) out.push(item('🔢', 'Biodiversity survey: compare the plots', 'Ranger Lindqvist', 'Both plots are counted. Which has more biodiversity?',
+    if (bs.plotsDone && !bs.finished) out.push(spec('🔢', 'Biodiversity survey: compare the plots', 'Ranger Lindqvist', 'Both plots are counted. Which has more biodiversity?',
       '▶ Open', function () { onDone(); var j = s.jobs.filter(function (q) { return q.req === 'task-bio'; }).pop(); openPlot(j || { got: [true, true], spots: [], done: true }, 1); }));
     var cs = T.changeStatus(s);
-    if (cs.open && !cs.finished) out.push(item('🔀', 'Natural or human-caused?', 'Ranger Haldane', 'Sort ten changes in Ghost Pine, then write the ranger log. ' + cs.sorted + ' of ' + cs.total + ' sorted.',
+    if (cs.open && !cs.finished) out.push(spec('🔀', 'Natural or human-caused?', 'Ranger Haldane', 'Sort ten changes in Ghost Pine, then write the ranger log. ' + cs.sorted + ' of ' + cs.total + ' sorted.',
       '▶ Open', function () { onDone(); openChange(); }));
     var sv = T.serviceStatus(s);
-    if (s.held.indexOf(6) >= 0 && !sv.finished) out.push(item('🎁', 'Ecosystem services', 'Ranger Moreau', 'What does the valley give people for free? Match ' + sv.total + ' services to their type. ' + sv.closed + ' of ' + sv.total + ' done.',
+    if (s.held.indexOf(6) >= 0 && !sv.finished) out.push(spec('🎁', 'Ecosystem services', 'Ranger Moreau', 'What does the valley give people for free? Match ' + sv.total + ' services to their type. ' + sv.closed + ' of ' + sv.total + ' done.',
       '▶ Open', function () { onDone(); openServices(); }));
     var pl = T.planStatus(s);
-    if (sv.finished && !pl.finished) out.push(item('📜', 'Ghost Pine Stewardship Plan', 'Ranger Moreau', pl.ready ? 'Draft the plan from your own evidence, for the Pine Bend council.' : 'Opens after ' + pl.need + ' seasons of Rockies evidence: ' + Math.min(pl.since, pl.need) + ' of ' + pl.need + '.',
+    if (sv.finished && !pl.finished) out.push(spec('📜', 'Ghost Pine Stewardship Plan', 'Ranger Moreau', pl.ready ? 'Draft the plan from your own evidence, for the Pine Bend council.' : 'Opens after ' + pl.need + ' seasons of Rockies evidence: ' + Math.min(pl.since, pl.need) + ' of ' + pl.need + '.',
       pl.ready ? '▶ Open' : 'Waiting', pl.ready ? function () { onDone(); openPlan(); } : null));
+    return out;
+  }
+  function spec(icon, title, who, text, label, fn) { return { icon: icon, title: title, who: who, text: text, label: label, fn: fn }; }
+  function boardItems(onDone) {
+    var out = specs(onDone).map(function (p) { return item(p.icon, p.title, p.who, p.text, p.label, p.fn); });
     if (VR.councilui) out = VR.councilui.boardItems(item, onDone).concat(out);   // batch 7b: the council comes first
     if (VR.alertsui) out = out.concat(VR.alertsui.boardItems(item));     // batch 6c: alerts still past their line
     return out;
   }
+  // The one board task to do now (the job board shows one thing at a time): the first that can be opened.
+  function nextTask(onDone) { return specs(onDone || function () {}).filter(function (p) { return !!p.fn; })[0] || null; }
   function item(icon, title, who, text, label, fn) {
     return h('div', { class: 'vr-job main' }, [
       h('span', { class: 'vr-ji', 'aria-hidden': 'true', text: icon }),
@@ -772,5 +780,5 @@
 
   VR.tasksui = { openTag: openTag, openSort: openSort, afterStep: afterStep, openClips: openClips, openWeb: openWeb, openPyramid: openPyramid, openPlot: openPlot,
     openElder: openElder, openChange: openChange, openServices: openServices, openPlan: openPlan,
-    boardItems: boardItems, count: count, webTab: webTab };
+    boardItems: boardItems, nextTask: nextTask, item: item, count: count, webTab: webTab };
 })(this);

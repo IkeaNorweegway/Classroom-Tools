@@ -5,7 +5,7 @@
   if (g) { const all = []; for (const t in MODEL.TOPICS) for (const l in MODEL.TOPICS[t]) all.push(...MODEL.TOPICS[t][l]); const f = all.find(x => x.name === g); if (f) MODEL.gen = () => f(); }
   // Part C: #gen=<scenario>&part=<n> (0 = a) forces one part of one scenario on its tab.
   const pn = +(new URLSearchParams(location.hash.slice(1)).get('part') || 0);
-  for (const tp in WPC.SCEN) { const f = WPC.SCEN[tp].find(x => x.name === g); if (f) { const t = window.DRILL.PAGE.tabs.find(x => x.id === tp + 'c'); t.gen = () => WPC.build(tp, f)[pn]; } }
+  for (const tp in WPC.SCEN) { const f = WPC.SCEN[tp].find(x => x.name === g); if (f) { const t = window.DRILL.PAGE.tabs.find(x => x.id === 'pc'); t.gen = () => WPC.build(tp, f)[pn]; } }
   window.WRONG = (t, it) => it.wrong ? it.wrong : it.opts ? null : !it.errs || !it.errs.length ? null : it.poly ? MODEL.resp(it, it.errs[0].v) : { v: String(Math.round(it.errs[0].v * 1e6) / 1e6) };
 })();
 </script>
@@ -101,6 +101,14 @@ window.EXTRA = ok => {
     }
     ok(!bad, 'Part C ' + tp + ': a round is whole scenarios ' + bad);
   });
+  // The Part C tab: only the picked units come up, and they take turns.
+  const pc = window.DRILL.PAGE.tabs.find(x => x.id === 'pc'), was = pc.units.get();
+  pc.units.set(['lr']); let onlyLr = true; for (let i = 0; i < 40; i++) if (pc.gen(0).topic !== 'lr') onlyLr = false;
+  ok(onlyLr, 'Part C: one unit picked, only that unit comes up');
+  pc.units.set(['pe', 'lr']); const seen = new Set(); for (let i = 0; i < 4; i++) seen.add(pc.gen(0).topic);
+  ok(seen.size === 2, 'Part C: two units picked, both come up in turn');
+  pc.units.set(was);
+  ok(pc.units.list.map(u => u.id).join() === Object.keys(W.SCEN).join(), 'Part C: the picker lists every unit with scenarios');
   // Two-box answers: one box right gets its own cue; a fraction or a decimal both pass for a negative exponent.
   let pm; do pm = W.build('pe', W.SCEN.pe.find(f => f.name === 'peMap'))[0]; while (!pm);
   const c1 = W.check(pm, { e: String(pm.val.e), v: String(pm.val.v + 1) });

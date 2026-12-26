@@ -114,6 +114,11 @@
   }
 
   function hasGear(state, id) { return state.gear.indexOf(id) >= 0; }
+  // Seconds for a truck or air trip: longer the farther it goes (air is 'plane', 'heli' or null).
+  function driveSec(from, to, air) {
+    var m = air === 'heli' ? D.MODES.helicopter : air === 'plane' ? D.MODES.floatplane : D.MODES.truck;
+    return Math.max(m.min, Math.abs(to - from) / m.speed);
+  }
   function seasonOf(clock) { return clock.season % 4; }
   function canCanoe(state) { return hasGear(state, 'canoe') && seasonOf(state.clock) !== 3; }
   function canTruck(state) { return hasGear(state, 'truck'); }
@@ -137,7 +142,7 @@
         if (a !== b) {
           plans.push({ mode: 'truck', legs: [
             { mode: 'foot', from: from, to: a.x, sec: Math.abs(a.x - from) / foot },
-            { mode: 'truck', from: a.x, to: b.x, sec: D.MODES.truck.drive, stop: b.name, plane: airKind(state, b) === 'plane', heli: airKind(state, b) === 'heli' },
+            { mode: 'truck', from: a.x, to: b.x, sec: driveSec(a.x, b.x, airKind(state, b)), stop: b.name, plane: airKind(state, b) === 'plane', heli: airKind(state, b) === 'heli' },
             { mode: 'foot', from: b.x, to: to, sec: Math.abs(to - b.x) / foot }] });
         }
       }
@@ -206,7 +211,9 @@
   function describePlan(p) {
     if (!p) return '';
     var sec = Math.max(1, Math.round(p.seconds));
-    return sec + ' s ' + (p.mode === 'foot' && p.riding ? D.MODES.horse.name : D.MODES[p.mode].name);
+    var air = p.mode === 'truck' && (p.legs || []).filter(function (l) { return l.plane || l.heli; })[0];
+    var name = air ? D.MODES[air.heli ? 'helicopter' : 'floatplane'].name : p.mode === 'foot' && p.riding ? D.MODES.horse.name : D.MODES[p.mode].name;
+    return sec + ' s ' + name;
   }
 
   // ── Clock (design §5) ─────────────────────────────────────
@@ -670,7 +677,7 @@
 
   var WORLD = { PEEK: PEEK, NEAR: NEAR, region: region, regionAt: regionAt, isHeld: isHeld, heldSpan: heldSpan,
     walkRange: walkRange, isPeek: isPeek, groundY: groundY, waterAt: waterAt, landmarks: landmarks, lmId: lmId,
-    truckStops: truckStops, airKind: airKind, docks: docks, hasGear: hasGear, seasonOf: seasonOf, canCanoe: canCanoe, canTruck: canTruck,
+    truckStops: truckStops, airKind: airKind, driveSec: driveSec, docks: docks, hasGear: hasGear, seasonOf: seasonOf, canCanoe: canCanoe, canTruck: canTruck,
     riding: riding, footSpeed: footSpeed,
     travelPlan: travelPlan, crossTime: crossTime, describePlan: describePlan,
     newClock: newClock, advanceClock: advanceClock, skipPhase: skipPhase, endSeason: endSeason, clockLabel: clockLabel,

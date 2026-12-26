@@ -4,7 +4,7 @@
  * A round is 5 word cards. Each card:
  *   1. Say it   a picture (first time: the word too, read aloud; later: the definition, read with each word lit).
  *               The student taps 🎤 and says the word. Forgiving match (saytrace-core.js). A miss shows the first
- *               letter; two misses, or speech off, show 3 choices, each read aloud when tapped.
+ *               letter; two misses, or speech off, show 3 choices, each with a speaker beside it (hear it without picking it).
  *   2. Trace it the word in lowercase with Write It!'s fading dots, kept per word. Short facts are read aloud,
  *               one at a time, from the first stroke.
  *   3. Read it  from the second time a word comes up: one sentence, read with each word lit.
@@ -338,7 +338,8 @@
     const withPic = false;   // the prompt already shows the picture: choices are words to read
     $('#choices').innerHTML = Q.opts.map(id => {
       const o = byId(id);
-      return `<button class="ch ${withPic ? 'withpic' : ''}" data-act="choose" data-id="${id}" data-say="${esc(o.word)}">${withPic ? `<canvas data-pic="${id}"></canvas>` : icon('speaker')}<span class="chw">${esc(o.word)}</span></button>`;
+      // the speaker beside each choice reads the word aloud without picking it; the word itself is the pick
+      return `<div class="chrow"><button class="chear" data-act="hearchoice" data-id="${id}" aria-label="Hear ${esc(o.word)}">${icon('speaker')}</button><button class="ch ${withPic ? 'withpic' : ''}" data-act="choose" data-id="${id}" data-say="${esc(o.word)}">${withPic ? `<canvas data-pic="${id}"></canvas>` : ''}<span class="chw">${esc(o.word)}</span></button></div>`;
     }).join('');
     paintPics();
   }
@@ -394,7 +395,7 @@
     if (how === 'self' && Q.misses >= 2 && canListen()) how = 'choice';
     Q.how = how; Q.viaTap = viaTap; Q.phase = 'right';
     stopListening();
-    $$('#choices .ch').forEach(b => { b.disabled = true; if (b.dataset.id === Q.w.id) b.classList.add('yes'); });
+    $$('#choices .ch, #choices .chear').forEach(b => { b.disabled = true; if (b.classList.contains('ch') && b.dataset.id === Q.w.id) b.classList.add('yes'); });
     $('#hint').innerHTML = '';
     const rv = $('#reveal'); rv.innerHTML = spans(Q.w.word); rv.classList.add('on');
     sfx.right();
@@ -925,6 +926,11 @@
     else if (act === 'listen') listen();
     else if (act === 'hearprompt') { sayLabel(); stopFacts(); if (Q && Q.kind === 'challenge') speak(Q.w.def, { el: $('#cdesc'), kind: 'def' }); else if (Q && Q.phase === 'say') speak(Q.w.def, { el: $('#prompt .desc'), kind: 'def' }); }
     else if (act === 'choose') choose(b.dataset.id, b);
+    else if (act === 'hearchoice') {
+      // hear a choice without picking it (the recorded voice when there is one)
+      const o = byId(b.dataset.id);
+      if (o && Q && Q.phase === 'say') { stopFacts(); b.classList.add('on'); speak(o.word, { kind: 'choice' }).then(() => b.classList.remove('on')); }
+    }
     else if (act === 'hearfact') { stopFacts(); if (W) { if (W.lastFact) speak(W.lastFact, { el: $('#fact'), kind: 'fact-replay' }); else speak(W.text, { kind: 'word' }); } }
     else if (act === 'show') { sayLabel(); if (W && !W.done) startDemo(W.strokeIdx); }
     else if (act === 'again') {
